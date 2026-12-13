@@ -6,6 +6,6 @@ namespace Core
         int Seed { get; }
         int NextInt(int minInclusive, int maxExclusive);
         float NextFloat();
-        bool Chance(float propability);
+        bool Chance(float probability);
     }
 }

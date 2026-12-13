@@ -8,48 +8,104 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Whole panel with all rows with cells, also with labels
+    /// Rola: cały ekran przydziału: nagłówki stanowisk, wiersze mieszkańców, przycisk Cofnij.
+    /// Wejście: stan gry (Render, wołany przez GameController po każdej komendzie i zmianie fazy).
+    /// Zmienia: tylko własne UI; kliknięcia przekazuje zdarzeniami do kontrolera.
+    /// Używane przez: GameController (lista widoków i zdarzenia).
     /// </summary>
     public class AssignmentPanelView : GameView
     {
-        
-        [SerializeField] Transform rowContainer;
-        [SerializeField] AssignmentRowView assignmentRowPrefab;
-        [SerializeField] Transform labelContainer;
-        [SerializeField] TMP_Text labelPrefab;
+        private const string RestLabel = "Odpoczynek";
+
+        [SerializeField] private Transform rowContainer;
+        [SerializeField] private AssignmentRowView assignmentRowPrefab;
+        [SerializeField] private Transform labelContainer;
+        [SerializeField] private TMP_Text labelPrefab;
         [SerializeField] public Button undoButton;
-        
-        List<AssignmentRowView> assignmentRows = new  List<AssignmentRowView>();
-        List<string> labelTexts =  new  List<string>();
-        
+
+        private readonly List<AssignmentRowView> assignmentRows = new List<AssignmentRowView>();
+        private readonly List<TMP_Text> labelTexts = new List<TMP_Text>();
+
         public event Action<int, string> AssignRequested;
         public event Action<int, string> RemoveRequested;
 
         public override void Render(GameState state)
         {
-            if (assignmentRows.Count != state.ResidentCount)
+            EnsureRows(state);
+            EnsureLabels(state);
+
+            // Zawsze odświeżamy wiersze i nagłówki, nie tylko przy tworzeniu.
+            foreach (var row in assignmentRows)
             {
-                foreach(var row in assignmentRows)
-                    Destroy(row.gameObject);
-                assignmentRows.Clear();
+                row.Refresh(state);
             }
-            if (assignmentRows.Count==0)
+            UpdateLabels(state);
+        }
+
+        // Wiersze powstają raz (albo od nowa, gdy zmieni się liczba mieszkańców).
+        private void EnsureRows(GameState state)
+        {
+            if (assignmentRows.Count == state.ResidentCount)
             {
-                foreach (Resident resident in state.Residents)
-                {
-                    var row = Instantiate(assignmentRowPrefab, rowContainer);
-                    row.Setup(state, resident);
-                    assignmentRows.Add(row);
-                    row.Refresh(state);
-                }
+                return;
+            }
+
+            foreach (var row in assignmentRows)
+            {
+                Destroy(row.gameObject);
+            }
+            assignmentRows.Clear();
+
+            foreach (Resident resident in state.Residents)
+            {
+                var row = Instantiate(assignmentRowPrefab, rowContainer);
+                row.AssignRequested += OnRowAssignRequested;
+                row.RemoveRequested += OnRowRemoveRequested;
+                row.Setup(state, resident);
+                assignmentRows.Add(row);
+            }
+        }
+
+        // Nagłówki: po jednym na stanowisko + jeden na odpoczynek (kolejność jak komórki w wierszu).
+        private void EnsureLabels(GameState state)
+        {
+            int expected = state.Content.Positions.Count + 1;
+            if (labelTexts.Count == expected)
+            {
+                return;
+            }
+
+            foreach (var label in labelTexts)
+            {
+                Destroy(label.gameObject);
             }
             labelTexts.Clear();
-            foreach (var pos in state.Content.Positions)
+
+            for (int i = 0; i < expected; i++)
             {
-                var label = Instantiate(labelPrefab, labelContainer);
-                label.text = $"{pos.Name} {state.Assignments.PointsOn(pos.Id)}/{pos.PointLimitPerDay}}}";
-                labelTexts.Add(label.text);
+                labelTexts.Add(Instantiate(labelPrefab, labelContainer));
             }
+        }
+
+        private void UpdateLabels(GameState state)
+        {
+            var positions = state.Content.Positions;
+            for (int i = 0; i < positions.Count; i++)
+            {
+                var position = positions[i];
+                labelTexts[i].text = $"{position.Name} {state.Assignments.PointsOn(position.Id)}/{position.PointLimitPerDay}";
+            }
+            labelTexts[positions.Count].text = RestLabel;
+        }
+
+        private void OnRowAssignRequested(int residentId, string targetId)
+        {
+            AssignRequested?.Invoke(residentId, targetId);
+        }
+
+        private void OnRowRemoveRequested(int residentId, string targetId)
+        {
+            RemoveRequested?.Invoke(residentId, targetId);
         }
     }
 }

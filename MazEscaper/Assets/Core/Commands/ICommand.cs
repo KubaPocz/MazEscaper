@@ -1,6 +1,4 @@
-﻿using PlasticPipe.PlasticProtocol.Messages;
-
-namespace Core
+﻿namespace Core
 {
     public interface ICommand
     {
