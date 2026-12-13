@@ -44,10 +44,8 @@ namespace Core
                 return false;
             if (FreePoints(state, residentId) <= 0)
                 return false;
-
             if (targetId == AssignmentPlan.RestId)
                 return true;
-
             PositionDefinition position = state.Content.FindPosition(targetId);
             if (position == null)
                 return false;

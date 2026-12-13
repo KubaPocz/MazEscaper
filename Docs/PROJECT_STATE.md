@@ -1,0 +1,190 @@
+# MazEscaper: stan projektu dla nowego czatu (kontekst skompresowany)
+
+Ten plik razem z `ARCHITECTURE.md` (zasady kodu) i GDD (reguły gry) wystarcza, żeby kontynuować pracę bez historii poprzednich rozmów. Aktualizuj go po każdej skończonej części.
+
+---
+
+## 0. Instrukcja dla agenta (jak pracować z tym użytkownikiem)
+
+- Język: polski, krótko i konkretnie. Użytkownik: student informatyki (Kuba), robi grę jako projekt do portfolio.
+- **Użytkownik sam pisze kod i testy.** Ty opisujesz: co zrobić, jak podzielić na skrypty, nazwy i foldery, co ma zawierać każdy skrypt, jakie pola, jak podpiąć w Unity (krok po kroku w Inspectorze), oraz co ma sprawdzać każdy test (z konkretnymi liczbami). **Nie pisz gotowych skryptów**, chyba że użytkownik o to poprosi w danej wiadomości. Krótkie szkielety składni (kilka linii) tylko gdy prosi o wyjaśnienie.
+- Gdy użytkownik wkleja kod: **zrób jeden kompletny przegląd**, wypisz wszystkie błędy naraz od najważniejszych (blokujące kompilację/uruchomienie, potem logiczne, potem styl), z krótkim uzasadnieniem. Nie oceniaj kodu kawałkami w kolejnych wiadomościach: użytkownik jest tym zmęczony.
+- Przy opisie skryptu zawsze podaj: **po co jest klasa**, co zawiera, czego nie robi.
+- Przy błędach z Unity (NullReference itp.) wskaż konkretną przyczynę i jak sprawdzić w Inspectorze.
+- Reguły gry bierz z GDD (v3, "po Części 1"), reguły kodu z `ARCHITECTURE.md`. Gdy coś nie jest rozstrzygnięte w GDD, zaproponuj decyzję z uzasadnieniem, nie zgaduj po cichu.
+- Testy: odchudzone podejście. Testuj arytmetykę, zaokrąglenia, wartości graniczne, zgodność dwóch ścieżek liczenia. Nie testuj getterów ani widoków.
+- Pytaj najwyżej jedno pytanie na raz. Nie pytaj "czy to dobrze?" w kółko: oceniaj sam.
+
+---
+
+## 1. Gra w skrócie
+
+MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, punkty akcji), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
+
+Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6 mieszkańców, dwa stanowiska produkcji (uprawa, studnia).
+
+### Plan prototypu (części)
+
+| Część | Zakres | Status |
+|---|---|---|
+| 0 | Setup: projekt, assembly, config, generator losowości z seedem, scena z przyciskiem fazy | zrobiona |
+| 1 | Dzień i surowce: fazy, magazyn, zużycie, psucie, prognoza z kolorami, log zdarzeń | zrobiona |
+| 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | logika zrobiona, UI w trakcie |
+| 3 | Statusy mieszkańców i wydarzenia w osadzie | do zrobienia |
+| 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | do zrobienia |
+| 5 | Zdarzenia w wyprawie, rany, śmierć | do zrobienia |
+| 6 | Zamknięcie pętli (zapis, wygrana/porażka, licznik zamykania) | do zrobienia |
+| 7 | Bot i symulacje bez edytora | do zrobienia |
+
+---
+
+## 2. Struktura repozytorium
+
+```
+<root repo>/
+├─ Docs/              MazEscaper_GDD.docx, ARCHITECTURE.md, PROJECT_STATE.md
+└─ MazEscaper/        projekt Unity (6000.3, URP, uGUI + TMP)
+   └─ Assets/
+      ├─ Core/        asmdef MazEscaper.Core (No Engine References = ON), czysty C#
+      │  │            luzem: GameState, Storehouse, ResourceStore, Resident, Assignment, AssignmentPlan,
+      │  │            EveningReport, ResourceForecast, EventLog, EventLogEntry, IRandom, SeededRandom, ILogSink
+      │  ├─ Commands/      ICommand, IUndoableCommand, AdvancePhaseCommand, AssignPointCommand, RemovePointCommand, CommandHistory
+      │  ├─ Config/        GameConfig
+      │  ├─ Definitions/   TraitDefinition, PositionDefinition, GameContent
+      │  ├─ Enums/         Phase, ResourceType, ForecastLevel, TraitDomain
+      │  ├─ Rules/         ConsumptionRules, ProductionRules, AssignmentRules
+      │  └─ Systems/       PhaseSystem, EveningPhaseSystem, ResidentGeneratorSystem, ResourceForecastSystem
+      ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset (+ GameConfig.asset)
+      ├─ UI/          asmdef MazEscaper.UI: GameController, UnityLogSink; Views/ (widoki), Prefabs/
+      ├─ Scenes/      Prototype.unity
+      └─ Tests/       asmdef MazEscaper.Tests (Editor, NUnit, UNITY_INCLUDE_TESTS)
+```
+
+Zależności: UI → Data → Core, UI → Core, Tests → Core + Data. Core nie zna nikogo.
+
+Namespace'y: jeden na assembly: `Core`, `Data`, `UI`, `Tests` (także GameConfig, enumy i TestHelpers). Nazwy assembly mają prefiks `MazEscaper.`. C# 9 (bez zapisu plikowego namespace'a, bez `record` z `init`). W Core zakaz: `UnityEngine`, `Mathf`, `Debug`, `Time`, `Input`, zmiennych pól statycznych, magicznych liczb.
+
+---
+
+## 3. Architektura (skrót zasad)
+
+- Stan to dane (`GameState`), reguły to klasy statyczne (systemy i `...Rules`) przyjmujące `GameState`, zmiana stanu tylko przez komendy (`ICommand.Execute(state)`).
+- Metody obliczające są czyste (`Calculate...`), zmieniające to `Apply...`. Prognoza i wieczór liczą **tymi samymi funkcjami** (jedno źródło reguły).
+- Widoki (`GameView.Render(GameState)`) tylko wyświetlają, nie zmieniają stanu. Kliknięcia idą zdarzeniami w górę: komórka → wiersz → panel → `GameController` → komenda → odświeżenie widoków.
+- Config: jedna płaska klasa `GameConfig`, czytana przez `state.Config`. Asset zwraca kopię (`Clone`). Po zmianie wartości w kodzie zresetować asset w Inspectorze.
+- Losowość tylko przez `IRandom` ze stanu (`SeededRandom`: własny SplitMix64, odtwarzalny na każdej platformie); `UnityEngine.Random` wyłącznie do wylosowania seeda w kontrolerze.
+- Interfejs tworzymy, gdy kod traktuje wiele implementacji jednakowo (komendy) albo Core potrzebuje czegoś z Unity (np. `ILogSink` → `UnityLogSink`). Nie robimy `ISystem`.
+
+---
+
+## 4. Stan kodu: Core
+
+### GameState (`Core/`)
+
+`Config`, `Random`, `Phase`, `CurrentDay` (start 1), `Storehouse`, `Content` (GameContent), `Residents` (List<Resident>), `Assignments` (AssignmentPlan), `ResidentCount` (= Residents.Count), `EveningReport` (null przed pierwszym wieczorem), `EventLog` (nigdy null). Konstruktor: `(GameConfig, IRandom, GameContent content = null)`; null daje `GameContent.CreatePrototype()`. Mieszkańców generuje `ResidentGenerator` z `StartingResidentCount`.
+
+### Magazyn
+
+- `ResourceStore`: `Capacity`, `CurrentAmount`, `AddResource(n)` (przycina do pojemności, zwraca ile dodano), `RemoveResource(n)` (nie poniżej 0, zwraca ile zdjęto), `PreviewRemove(n)`; ujemny argument rzuca wyjątek.
+- `Storehouse`: sześć `ResourceStore` (Food, Water, Wood, Stone, Parts, Medicine), `Get(ResourceType)`. Pojemności z configu (osobne dla grup zasobów: FoodWater 400, WoodStone, Parts, Medicine), wartości startowe 80/80/40/20/0/0.
+
+### Fazy
+
+`PhaseSystem.NextPhase(state)`: Poranek → Dzień → Wieczór → Poranek; dzień rośnie przy zawinięciu z Wieczoru; liczba faz z enuma. Potem `OnPhaseEntered`: `switch (state.Phase)`: **Evening** → `EveningPhaseSystem.ApplyPhase(state)`; **Morning** → `state.Assignments.Clear()`.
+
+### Wieczór (GDD 2.1, 4.7)
+
+`EveningPhaseSystem.CalculateReport(state)` (czysta) i `ApplyPhase(state)` (zmienia stan). Kolejność: **produkcja z planu → zużycie → psucie reszty żywności**. Raport `EveningReport` (tylko do odczytu): NeededFood/UsedFood/SpoiledFood/NeededWater/UsedWater, ProducedFood/Water, LostFood/Water (nadwyżka ponad pojemność), `MissingFood/Water` = Needed − Used. Zasób nie spada poniżej zera. `ApplyPhase` dopisuje wpisy do `EventLog` (produkcja, przepadło, zużyto, zepsuło się, brakuje; teksty bez polskich znaków).
+
+### Reguły
+
+- `ConsumptionRules`: `NeededFood/Water(state)` = suma po mieszkańcach `stawka * (100 + procent cechy) / 100` (Skromny −25% → 3 zamiast 4), `SpoiledFood(foodAfterUse, config)` = floor(zapas × `FoodSpoilageRate`), a poniżej `FoodSpoilageMinStock` (20) zero, `StockAfterProduction(current, produced, capacity)`, `FoodAfterDay(current, produced, needed, capacity, config)` (produkcja → zużycie → psucie), `WaterAfterDay(...)` (bez psucia).
+- `ProductionRules`: `UnitsPerPoint(config, type)` (Food/Water: `FoodWaterPerActionPoint` = 8, Wood/Stone: 4), `Produced(state, resource)` = suma po wpisach planu na stanowiskach z tym zasobem: `punkty * jednostki * (100 + premia cechy) / 100`.
+- `AssignmentRules`: `FindResident`, `AvailablePoints` (= ActionPointsPerDay; Część 3 odejmie kary ze statusów), `FreePoints`, `CanAssign(state, residentId, targetId)` (faza Dzień, osoba istnieje, ma wolny PA, cel istnieje, stanowisko poniżej limitu; odpoczynek zawsze), `CanRemove`.
+- `ResidentGeneratorSystem.Generate(count, content, random)`: unikalne imiona, po jednej cesze z każdej dziedziny, reszta losowo, tasowanie (reguła trzech dziedzin z GDD 5.7).
+
+### Prognoza (GDD 4.7)
+
+`ResourceForecastSystem.ForecastFood/ForecastWater(state)` → `ResourceForecast` (TomorrowAmount, DailyBalance = jutro − dziś, DaysToEmpty `int?`, Level). Zakłada, że obecny plan dnia powtarza się w kolejnych dniach. Dni do wyczerpania liczone symulacją na horyzoncie 10 dni (`null` = dłużej, poziom zielony). Poziomy: Red ≤ 1 dzień (`ForecastRedDays`), Yellow 2–3 (`ForecastYellowDays`), Green więcej. Prognoza nie jest zapisywana w stanie (liczona w `Render`).
+
+### Model i definicje
+
+`Resident` (Id, Name, Trait możliwy null, Experience), `Assignment` (ResidentId, TargetId, Points), `AssignmentPlan` (`RestId = "rest"`, `Add`, `Remove`, `GetPoints`, `PointsUsedBy`, `PointsOn`, `Clear`, `Entries`), `EventLog`/`EventLogEntry` (dzień, faza, tekst).
+`GameContent.CreatePrototype()` (treść w kodzie, docelowo ScriptableObjecty): cechy Rolnik (+25% żywności), Wodonosz (+25% wody), Majsterkowicz, Skromny (−25% zużycia), Twardziel, Tropiciel (cztery ostatnie bez efektu do Części 3–5); dziedziny `TraitDomain` {Production, Construction, Survival}; stanowiska `farm` (Uprawa, Food, limit 6 pkt/dzień) i `well` (Studnia, Water, limit 6); 12 imion.
+
+### Komendy
+
+`ICommand.Execute(state)`; `IUndoableCommand : ICommand` z `Undo(state)`; `AdvancePhaseCommand`; `AssignPointCommand(residentId, targetId)` i `RemovePointCommand(...)` (niedozwolone wykonanie rzuca `InvalidOperationException`; widok sprawdza wcześniej `CanAssign/CanRemove`); `CommandHistory` (napisana przez użytkownika: `Add`, `Remove(state)` cofa ostatnią, `Clear(state)`, `CanUndo`).
+
+---
+
+## 5. Stan kodu: Data i UI
+
+- `GameConfigAsset` (Data): `[SerializeField] GameConfig`, `ToConfig()` zwraca `Clone()`.
+- `GameController` (UI): pola `configAsset`, `fixedSeed` (0 = losuj), `List<GameView> views`, `AssignmentPanelView`. `Start`: seed z `UnityEngine.Random`, log przez `UnityLogSink`, tworzy stan, `RenderViews`, subskrybuje zdarzenia panelu. `OnNextPhaseClicked` (podpięte w On Click przycisku): komenda fazy, `commandHistory.Clear`, odświeżenie. `OnAssignRequested/OnRemoveRequested`: komenda, `commandHistory.Add`, odświeżenie. `OnUndoButtonClicked`. `RenderViews` woła `Render` na widokach i ustawia aktywność przycisku "Cofnij" z `CanUndo`.
+- Widoki (`UI/Views/`): `GameView` (abstrakcyjny `Render(GameState)`), `LabelView` (baza etykiet), `PhaseLabelView`, `DayLabelView`, `EveningReportView`, `ResourceBarView` + `ResourceRowView` (wiersz per zasób, typ ustawiany w Inspectorze; żywność i woda z prognozą i kolorem), `EventLogView` (Scroll View, wpisy, przewijanie na dół).
+- Ekran przydziału (w trakcie): `AssignmentCellView` (jeden mieszkaniec, jeden cel: tekst punktów, przyciski + i −, zdarzenia `PlusClicked/MinusClicked(residentId, targetId)`, `Refresh` ustawia `CanAssign/CanRemove`), `AssignmentRowView` (jeden mieszkaniec: imię, cecha, wolne PA, komórki: po jednej na stanowisko i odpoczynek), `AssignmentPanelView : GameView` (wiersze, nagłówek "Uprawa 4/6", zdarzenia `AssignRequested/RemoveRequested`). Tylko panel jest w tablicy widoków kontrolera.
+- Scena: `Assets/Scenes/Prototype.unity` (jedyna w Build Settings). Podpięcie w scenie: prefaby `AssignmentCell` i `AssignmentRow`, prefab etykiety nagłówka, obiekt `AssignmentPanel` w Canvasie (Vertical Layout Group z kontenerami Header i Rows), przycisk "Cofnij".
+
+---
+
+## 6. Decyzje z GDD, które wpływają na kod
+
+- **Skala jednostek:** zużycie 4 żywność + 4 woda na mieszkańca dziennie; 1 PA = 8 jednostek żywności/wody lub 4 drewna/kamienia; 3 PA na mieszkańca; utrzymanie osoby ≈ 1 PA z 3.
+- **Magazyn:** pojemność osobno na zasób, nadwyżka przepada i jest w raporcie; start 80/80/40/20/0/0; pojemność żywność/woda 400 (ROBOCZE; przy 200 maksymalne psucie to 10/dzień i Zatrucie z progiem 15 nie mogłoby wystąpić).
+- **Psucie:** 5% pozostałego zapasu żywności po zużyciu, w dół, poniżej 20 jednostek nic; woda i reszta się nie psują.
+- **Niedobór:** zasób do zera, brak zapisany w raporcie; decyzja "kto je" i statusy Głód/Pragnienie dopiero w Części 3.
+- **Produkcja** zapisuje się wieczorem; przydział PA tylko w fazie Dzień; plan czyszczony na początku dnia (Poranek); niewykorzystane PA przepadają; odpoczynek to cel bez produkcji (efekt w Części 3).
+- **Prognoza:** horyzont 10 dni, progi 1 / 3 dni, odświeżana na żywo przy zmianie planu.
+- **Zatrucie pokarmowe (4.9):** próg 15 jednostek zepsutej żywności (`FoodPoisoningSpoiledThreshold`), osiągalny od ok. 300 jednostek zapasu po zużyciu. Zaopatrzeniowiec (12.3): 2000 jednostek żywności.
+
+Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `MazeSize` 5, `MissionTimeBudget` 10, `StartingResidentCount` 5, `ForecastHorizonDays` 10, `RiskChancePerPoint` 0,05, `DailyEventChance` 0,30, `MinCrewSize`/`MaxCrewSize` 2/4, `ClosingCounterDays` 25 i pozostałe pola na Części 3–6 (z komentarzem źródła w GDD).
+
+---
+
+## 7. Testy (EditMode, wszystko zielone po logice Części 2)
+
+- `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
+- Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction.
+- Konwencja nazw: `Metoda_Warunek_Wynik`; przypadki liczbowe przez `[TestCase]`.
+- Typowa pułapka: komunikat `Expected / But was` z liczbą mniejszą od oczekiwanej to zwykle ucięcie przez pojemność magazynu.
+
+---
+
+## 8. Co zostało w Części 2 i dalej
+
+1. Dokończyć ekran przydziału: poprawki wg przeglądu (komórka: `minusButton` zamiast drugiego `plusButton`; wiersz: pola `TMP_Text` z `[SerializeField]`; panel: zawsze odświeżać wiersze, nagłówek tworzony raz i tylko aktualizowany, literówka `}}}`, etykieta "Odpoczynek"; usunąć bezskuteczne `OnDestroy` z odpisywaniem lambd; nazwy zdarzeń wiersza ujednolicić). Aktualny błąd: `NullReferenceException` w `AssignmentRowView.Setup` (puste pola tekstów w prefabie wiersza albo brak `[SerializeField]`).
+2. Testy do napisania przez użytkownika: `CommandHistoryTests` (CanUndo, cofanie w odwrotnej kolejności, pusty stos rzuca wyjątek, Clear, cofanie komendy usunięcia punktu) i `BalanceOverTenDaysTests` (dobry przydział: brak niedoboru przez 10 dni; brak przydziału: niedobór czwartego wieczoru; proporcja z GDD 4.6: minimum 5 punktów z 15).
+3. Test ręczny: poza fazą Dzień przyciski nieaktywne; plus dodaje punkt i zmienia prognozę; limit 3 PA na osobę i 6 punktów na stanowisko; "Cofnij" cofa po kolei i jest nieaktywny po zmianie fazy.
+4. Pokazać w UI premie cech (np. tekst przy mieszkańcu).
+5. Część 3: statusy (katalog GDD 5.8), wydarzenia w osadzie (4.9), decyzja o racjach przy niedoborze. Plan: statusy i wydarzenia jako ScriptableObjecty (przeniesienie `GameContent` do Data).
+6. ~~Zaktualizować `ARCHITECTURE.md`~~ (zrobione 2026-12-13, patrz sekcja 9a).
+
+## 9. Znane odstępstwa
+
+- Treść gry (cechy, stanowiska) w kodzie (`GameContent`), nie w ScriptableObjectach (decyzja dla tempa, migracja w Części 3).
+- Teksty logu składane w Core (docelowo rodzaj zdarzenia + liczby, tekst w widoku).
+- Polskie znaki w TMP: teksty w UI bez ogonków do czasu dodania fontu z ogonkami.
+- Ekran przydziału: przycisk "Cofnij" pole panelu (czytelniej w kontrolerze).
+
+---
+
+## 9a. Ujednolicenie projektu (2026-12-13)
+
+Rozbieżności kod ↔ dokumenty usunięte, zanim urosną w kolejnych częściach:
+- Core odcięty od Unity (`noEngineReferences: true`), usunięte `using UnityEngine` (AssignmentRules) i `using PlasticPipe...` (ICommand).
+- Assembly przemianowane na `MazEscaper.Core/Data/UI/Tests` (referencje po GUID, nic nie trzeba przepinać).
+- `ILogger` → `ILogSink`, `UnityLogger` → `UnityLogSink` (nazwa `ILogger` kolidowała z `UnityEngine.ILogger`).
+- `SeededRandom`: SplitMix64 zamiast `System.Random`; literówka `propability` w `IRandom`.
+- `GameConfig` w `namespace Core`, wartości domyślne = GDD (4/4 zużycie, 8/4 za PA, start 80/80/40/20, pojemność 400, wyprawa 4/4); nowe pola `FoodSpoilageMinStock` (20) i `FoodPoisoningSpoiledThreshold` (15); `GameConfig.asset` zaktualizowany.
+- Wszystkie testy w `namespace Tests`.
+- Scena `SampleScene` → `Prototype` (GUID zachowany), dokumenty w `Docs/`.
+- GDD bez zmian: kod został dopasowany do GDD, a liczby nieokreślone w GDD są oznaczone ROBOCZE w configu.
+
+## 10. Jak zacząć nowy czat
+
+Pliki są w repo w `Docs/` (`ARCHITECTURE.md`, `PROJECT_STATE.md`, `MazEscaper_GDD.docx`). Pierwsza wiadomość:
+
+"Kontynuujemy projekt MazEscaper (Unity). Przeczytaj PROJECT_STATE.md, ARCHITECTURE.md i GDD, pracuj w trybie z sekcji 0. Teraz robimy: [krok]. Nie pisz kodu, tylko opisuj co i jak."
+
+Przy kolejnych krokach wklejaj tylko zmieniane klasy, nie cały projekt.

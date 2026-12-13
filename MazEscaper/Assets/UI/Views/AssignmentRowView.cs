@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Core;
 using TMPro;
 using UnityEngine;
@@ -8,43 +7,42 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// One resident, one goal
+    /// Rola: wiersz jednego mieszkańca: imię, cecha, wolne PA i komórki (po jednej na stanowisko + odpoczynek).
+    /// Wejście: stan gry i mieszkaniec (Setup), stan gry (Refresh).
+    /// Zmienia: tylko własne UI, stanu gry nie.
+    /// Używane przez: AssignmentPanelView.
     /// </summary>
-    public class AssignmentRowView:MonoBehaviour
+    public class AssignmentRowView : MonoBehaviour
     {
-        [SerializeField] Transform container;
-        [SerializeField] AssignmentCellView cellPrefab;
-        
-        TMP_Text residentName;
-        TMP_Text residentTrait;
-        TMP_Text freePoints;
-        List<AssignmentCellView> cells  = new List<AssignmentCellView>();
-        int residentId;
-        
-        public event Action<int, string> PlusClicked;
-        public event Action<int, string> MinusClicked;
+        [SerializeField] private Transform container;
+        [SerializeField] private AssignmentCellView cellPrefab;
+        [SerializeField] private TMP_Text residentName;
+        [SerializeField] private TMP_Text residentTrait;
+        [SerializeField] private TMP_Text freePoints;
 
+        private readonly List<AssignmentCellView> cells = new List<AssignmentCellView>();
+        private int residentId;
+
+        public event Action<int, string> AssignRequested;
+        public event Action<int, string> RemoveRequested;
+
+        // Tworzy komórki raz. Odświeżenie wartości robi Refresh (woła je panel).
         public void Setup(GameState state, Resident resident)
         {
             residentId = resident.Id;
             residentName.text = resident.Name;
-            residentTrait.text = resident.Trait.Name;
-            foreach (var pos in state.Content.Positions)
+            // Cecha bywa null (mieszkaniec bez cechy).
+            residentTrait.text = resident.Trait != null ? resident.Trait.Name : "-";
+
+            foreach (var position in state.Content.Positions)
             {
-                var cell = Instantiate(cellPrefab, container);
-                cell.Setup(residentId,pos.Id);
-                cell.PlusClicked += (r,t) =>PlusClicked?.Invoke(r,t);
-                cell.MinusClicked += (r,t) =>MinusClicked?.Invoke(r,t);
-                cells.Add(cell);
+                AddCell(position.Id);
             }
-            var restCell = Instantiate(cellPrefab, container);
-            //:TODO change this string into read value from file
-            restCell.Setup(residentId, AssignmentPlan.RestId);
-            
-            cells.Add(restCell);
-            Refresh(state);
+            // TODO: id odpoczynku z danych, nie z kodu
+            AddCell(AssignmentPlan.RestId);
         }
-        //:TODO change this string to be read from file
+
+        // TODO: tekst "wolne PA" docelowo z pliku tekstów
         public void Refresh(GameState state)
         {
             freePoints.text = $"wolne PA:{AssignmentRules.FreePoints(state, residentId)}";
@@ -52,6 +50,27 @@ namespace UI
             {
                 cell.Refresh(state);
             }
+        }
+
+        private void AddCell(string targetId)
+        {
+            var cell = Instantiate(cellPrefab, container);
+            cell.Setup(residentId, targetId);
+            cell.PlusClicked += OnCellPlusClicked;
+            cell.MinusClicked += OnCellMinusClicked;
+            cells.Add(cell);
+        }
+
+        private void OnCellPlusClicked(int residentId, string targetId)
+        {
+            AssignRequested?.Invoke(residentId, targetId);
+            Debug.Log($"Adding {residentId} to {targetId}");
+        }
+
+        private void OnCellMinusClicked(int residentId, string targetId)
+        {
+            RemoveRequested?.Invoke(residentId, targetId);
+            Debug.Log($"Removing {residentId} from {targetId}");
         }
     }
 }

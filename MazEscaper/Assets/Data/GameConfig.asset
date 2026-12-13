@@ -17,9 +17,10 @@ MonoBehaviour:
     MazeSize: 5
     MissionTimeBudget: 10
     FoodSpoilageRate: 0.05
+    FoodSpoilageMinStock: 20
     FoodPerResidentPerDay: 4
     WaterPerResidentPerDay: 4
-    FoodWaterStorageCapacity: 200
+    FoodWaterStorageCapacity: 400
     WoodStoneStorageCapacity: 100
     PartsStorageCapacity: 100
     MedicineStorageCapacity: 100
@@ -50,6 +51,7 @@ MonoBehaviour:
     HungerToInjuredDays: 2
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
+    FoodPoisoningSpoiledThreshold: 15
     CampfireApCost: 1
     RepairCostPoints: 2
     MinCrewSize: 2

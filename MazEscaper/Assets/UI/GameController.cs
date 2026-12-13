@@ -1,5 +1,4 @@
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Core;
 using Data;
@@ -20,7 +19,7 @@ namespace UI
         private void Start()
         {
             commandHistory = new CommandHistory();
-            UnityLogger logger = new UnityLogger();
+            ILogSink logger = new UnityLogSink();
             GameConfig config = configAsset.ToConfig();
             int seed = fixedSeed != 0
                 ? fixedSeed
@@ -29,15 +28,16 @@ namespace UI
             logger.Log($"Seed: {seed}");
             state = new GameState(config, new SeededRandom(seed));
             RenderViews();
+            
+            assignmentPanelView.AssignRequested += OnAssignRequested;
+            assignmentPanelView.RemoveRequested += OnRemoveRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
-            assignmentPanelView.AssignRequested += AssignPoint;
-            assignmentPanelView.RemoveRequested += RemovePoint;
         }
 
         void OnDestroy()
         {
-            assignmentPanelView.AssignRequested -= AssignPoint;
-            assignmentPanelView.RemoveRequested -= RemovePoint;
+            assignmentPanelView.AssignRequested -= OnAssignRequested;
+            assignmentPanelView.RemoveRequested -= OnRemoveRequested;
         }
 
         private void RenderViews()
@@ -51,18 +51,19 @@ namespace UI
         {
             var advancePhaseCommand = new AdvancePhaseCommand();
             advancePhaseCommand.Execute(state);
-            commandHistory.Clear(state);
+            commandHistory.Clear();
             RenderViews();
         }
 
-        private void AssignPoint(int residentId, string positionId)
+        private void OnAssignRequested(int residentId, string positionId)
         {
             AssignPointCommand command = new AssignPointCommand(residentId, positionId);
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();
+            Debug.Log($"Assigned position: {positionId}");
         }
-        private void RemovePoint(int residentId, string positionId)
+        private void OnRemoveRequested(int residentId, string positionId)
         {
             RemovePointCommand command = new RemovePointCommand(residentId, positionId);
             command.Execute(state);

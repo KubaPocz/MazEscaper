@@ -30,10 +30,10 @@ namespace Core
             return total;
         }
 
-        // Ile żywności się psuje z zapasu PO zużyciu (w dół, poniżej 20 jednostek nic).
+        // Ile żywności się psuje z zapasu PO zużyciu (w dół; poniżej FoodSpoilageMinStock nic, GDD 4.7).
         public static int SpoiledFood(int foodAfterUse, GameConfig config)
         {
-            if (foodAfterUse <= 0)
+            if (foodAfterUse <= 0 || foodAfterUse < config.FoodSpoilageMinStock)
                 return 0;
             return (int)Math.Floor(foodAfterUse * (double)config.FoodSpoilageRate + 0.000001);
         }

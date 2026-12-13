@@ -1,9 +1,9 @@
-using UnityEngine;
-using ILogger = Core.ILogger;
+﻿using UnityEngine;
+using Core;
 
 namespace UI
 {
-    public class UnityLogger:ILogger
+    public class UnityLogSink : ILogSink
     {
         public void Log(string message)
         {

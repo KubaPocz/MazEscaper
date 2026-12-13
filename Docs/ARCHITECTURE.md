@@ -20,19 +20,27 @@ Dokument dla całej gry, nie tylko prototypu. Odpowiada na pytania: gdzie umieś
 ## 2. Foldery
 
 ```
-MazEscaper/
-├─ Docs/              dokumenty projektowe (poza Assets/, bez plików .meta)
-├─ Packages/
-├─ ProjectSettings/
-└─ Assets/
-   ├─ Core/           logika gry (czysty C#)
-   │  ├─ Enums/       enumy
-   │  ├─ Commands/    akcje gracza
-   │  └─ Systems/     reguły gry
-   ├─ Data/           ScriptableObjecty i ich pliki .asset
-   ├─ UI/             wszystko, co widać i co dotyka Unity
-   ├─ Tests/          testy EditMode
-   └─ TextMesh Pro/   tworzy Unity, nie ruszać
+<root repo>/
+├─ Docs/                 dokumenty projektowe (GDD, ten plik, PROJECT_STATE.md); poza projektem Unity
+└─ MazEscaper/           projekt Unity
+   ├─ Packages/
+   ├─ ProjectSettings/
+   └─ Assets/
+      ├─ Core/           logika gry (czysty C#)
+      │  ├─ Commands/    akcje gracza
+      │  ├─ Config/      konfiguracja (GameConfig)
+      │  ├─ Definitions/ szablony rzeczy (cechy, stanowiska) i GameContent
+      │  ├─ Enums/       enumy
+      │  ├─ Rules/       klasy zasad (...Rules): czyste funkcje
+      │  └─ Systems/     systemy (...System): fazy, rozliczenia, prognozy
+      ├─ Data/           ScriptableObjecty i ich pliki .asset
+      ├─ UI/             wszystko, co widać i co dotyka Unity
+      │  ├─ Views/       widoki
+      │  └─ Prefabs/     prefaby ekranów i elementów
+      ├─ Scenes/         scena Prototype.unity
+      ├─ Tests/          testy EditMode
+      ├─ Settings/       ustawienia URP (tworzy Unity)
+      └─ TextMesh Pro/   tworzy Unity, nie ruszać
 ```
 
 ### Co wchodzi do którego folderu
@@ -42,9 +50,12 @@ MazEscaper/
 | `Core/` (luzem) | Stan gry i model, raporty i wyniki obliczeń, konfiguracja, interfejsy usług i ich czyste implementacje | Wszystko, co dotyka Unity |
 | `Core/Enums/` | Enumy opisujące pojęcia z reguł gry | Logika |
 | `Core/Commands/` | Interfejs komendy i komendy. Jedna klasa = jedna akcja gracza | Liczenie (idzie do systemów) |
-| `Core/Systems/` | Statyczne klasy z regułami: systemy i klasy zasad | Zmienny stan własny |
+| `Core/Rules/` | Statyczne klasy zasad (`...Rules`): czyste funkcje na stanie, liczbach i configu | Zmiana stanu, zmienny stan własny |
+| `Core/Systems/` | Statyczne systemy (`...System`): obliczenie i zastosowanie fazy, zdarzenia, prognozy | Zmienny stan własny |
+| `Core/Config/`, `Core/Definitions/` | Konfiguracja; szablony treści i `GameContent` | Logika gry |
 | `Data/` | Skrypty ScriptableObject i pliki `.asset` z treścią i configiem | Logika gry |
-| `UI/` | Kontrolery, widoki, implementacje usług opartych o Unity, prefaby, sceny | Reguły gry, zmiana stanu |
+| `UI/` | Kontrolery, widoki (`Views/`), implementacje usług opartych o Unity, prefaby (`Prefabs/`) | Reguły gry, zmiana stanu |
+| `Scenes/` | Scena gry (na razie jedna: `Prototype.unity`) | Wiele scen bez potrzeby |
 | `Tests/` | Testy logiki z Core | Testy zależne od sceny |
 | `Docs/` | GDD, plany, ten plik | Pliki, które mają trafić do gry |
 
@@ -52,8 +63,8 @@ MazEscaper/
 
 Płasko, dopóki nie zrobi się ciasno (około 15-20 plików w jednym folderze). Wtedy dodaj podfolder o nazwie mówiącej, co w nim jest. Typowe kierunki:
 
-- `Core/` → `Model/` (stan i dane), `Definitions/` (szablony rzeczy), `Services/` (interfejsy usług), `Config/`.
-- `UI/` → `Controllers/`, `Views/`, `Prefabs/`, `Scenes/`, `Services/`.
+- `Core/` → `Model/` (stan i dane), `Services/` (interfejsy usług).
+- `UI/` → `Controllers/`, `Services/`.
 - `Data/` → `Content/` z podfolderem na każdy typ treści.
 - `Tests/` → lustro struktury Core.
 
@@ -97,7 +108,7 @@ Zasady:
 - Dane pochodne (prognozy, sumy do wyświetlenia) nie trafiają do stanu. Liczysz je na bieżąco.
 - Dane opisujące zdarzenie, które już się wydarzyło (np. raport dnia), mogą być zapisane w stanie.
 
-### Systemy (Core/Systems)
+### Systemy i zasady (Core/Systems, Core/Rules)
 
 - Klasy statyczne, bez zmiennego stanu własnego. Co trzeba zapamiętać, idzie do stanu.
 - Dostają stan jako argument. Config bierzesz ze stanu, nie osobnym parametrem.
@@ -119,6 +130,8 @@ Zasady:
 - Treść gry (cechy, statusy, wydarzenia, sektory, przedmioty): czysta definicja w Core + skrypt ScriptableObject w Data, który zwraca ją metodą `ToDefinition()`.
 - Core nigdy nie widzi ScriptableObjectów, tylko zwrócone przez nie czyste obiekty.
 - Asset konfiguracji zwraca kopię, żeby gra nie nadpisywała pliku.
+- Wartości domyślne w kodzie są takie same jak w GDD i w assecie. Kod, asset i GDD nie mogą się rozjechać: zmieniasz liczbę w jednym, zmieniasz we wszystkich.
+- Próg lub reguła z GDD jest jawnym polem configu, nie skutkiem ubocznym zaokrąglenia (np. „poniżej 20 jednostek nic się nie psuje” to `FoodSpoilageMinStock`, a nie efekt `floor(19 × 5%) = 0`).
 - Wartość z assetu wygrywa nad domyślną z kodu. Po zmianie wartości w kodzie zresetuj asset.
 - Nie twórz własnej konfiguracji w kodzie gry (wyjątek: testy).
 
@@ -189,12 +202,14 @@ Zasady:
 | Tylko wyświetla stan i zgłasza kliknięcia? | Widok w `UI/` |
 | Łączy Unity z logiką (tworzy stan, wykonuje komendy)? | Kontroler w `UI/` |
 | Jest akcją gracza? | Komenda w `Core/Commands/` + system, który ją realizuje |
-| Liczy albo zmienia stan wg reguł gry? | System lub klasa zasad w `Core/Systems/` |
+| Liczy wg reguł gry, nic nie zmieniając? | Klasa zasad w `Core/Rules/` |
+| Zmienia stan wg reguł gry (faza, zdarzenie)? | System w `Core/Systems/` |
 | Trzyma dane gry, które byłyby zapisane? | Stan lub model w `Core/` |
 | Jest wynikiem obliczenia do pokazania? | Klasa wyniku w `Core/` (tylko do odczytu) |
 | Jest liczbą balansu? | Pole w konfiguracji |
 | Jest treścią (cecha, status, wydarzenie)? | Definicja w `Core/` + SO i `.asset` w `Data/` |
 | Jest pojęciem z reguł (faza, typ zasobu)? | Enum w `Core/Enums/` |
+| Jest szablonem rzeczy (cecha, stanowisko)? | Definicja w `Core/Definitions/` |
 | Jest czymś, czego Core potrzebuje od Unity? | Interfejs w `Core/`, implementacja w `UI/` |
 | Sprawdza logikę? | Test w `Tests/` |
 
@@ -223,9 +238,8 @@ Zasady:
 
 ### Namespace'y
 
-- Assembly Core: `namespace Core`, enumy `namespace Core.Enums`.
-- UI, Data, Tests: bez namespace'a. Jeśli kiedyś je wprowadzisz, wprowadź we wszystkich trzech naraz.
-- Nie dodawaj podnamespace'ów odpowiadających folderom.
+- Jeden namespace na assembly, równy jego `rootNamespace`: `Core`, `Data`, `UI`, `Tests`. Każdy plik (także config, enumy i `TestHelpers`) jest w namespace swojego assembly.
+- Nie dodawaj podnamespace'ów odpowiadających folderom (enumy też są w `Core`).
 - Zapis blokowy (`namespace Core { ... }`). Zapis plikowy wymaga C# 10, a Unity obsługuje C# 9.
 
 ### Zakazy w Core
@@ -243,6 +257,7 @@ Brak wartości oznaczaj typem dopuszczającym `null` (np. `int?`), nie liczbą z
 ### Losowość
 
 - Cała logika losuje przez interfejs generatora ze stanu. Nigdy przez `UnityEngine.Random` ani `System.Random`.
+- Generator (`SeededRandom`) to własny algorytm (SplitMix64), bo `System.Random` nie gwarantuje tej samej sekwencji między wersjami .NET i platformami. Zmiana algorytmu unieważnia stare seedy z logów.
 - Jedyne miejsce, w którym wolno użyć losowości Unity, to wylosowanie seeda w kontrolerze.
 - Kolejność losowań wpływa na wynik. Dodanie losowania w środku istniejącej logiki zmienia przebieg dla starych seedów.
 
@@ -315,6 +330,7 @@ Nad metodą, gdy nie jest oczywista: `// Czysta: niczego nie zmienia.` albo `// 
 | Błąd kompilacji w Core o `UnityEngine` / `Mathf` | Zakazany `using` lub `Mathf`; zamień na `System.Math` |
 | Zmiana wartości w kodzie nie działa w grze | Asset konfiguracji ma starą wartość; zresetuj go w Inspectorze |
 | `NullReferenceException` zaraz po starcie | Puste pole z assetem lub widokiem w Inspectorze kontrolera |
+| Visual Studio / Rider dopisuje dziwny `using` (np. `PlasticPipe...`) | Autoimport z pakietu; w Core usuń, asmdef Core i tak go nie przepuści |
 | Przycisk nie reaguje | Brak EventSystem w scenie albo metoda nie jest `public` |
 | Widok się nie odświeża | Nie jest w tablicy kontrolera albo odświeżenie wołane przed komendą |
 | Test padający z mniejszą liczbą niż oczekiwano | Pojemność magazynu w stanie testowym jest za mała |
