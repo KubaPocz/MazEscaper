@@ -29,7 +29,7 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 |---|---|---|
 | 0 | Setup: projekt, assembly, config, generator losowości z seedem, scena z przyciskiem fazy | zrobiona |
 | 1 | Dzień i surowce: fazy, magazyn, zużycie, psucie, prognoza z kolorami, log zdarzeń | zrobiona |
-| 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | logika zrobiona, UI w trakcie |
+| 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | logika i ekran działają, poprawki UI w trakcie (sekcja 8) |
 | 3 | Statusy mieszkańców i wydarzenia w osadzie | do zrobienia |
 | 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | do zrobienia |
 | 5 | Zdarzenia w wyprawie, rany, śmierć | do zrobienia |
@@ -151,14 +151,60 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 8. Co zostało w Części 2 i dalej
+## 8. Plan dalszych prac (stan 2026-12-14)
 
-1. Dokończyć ekran przydziału: poprawki wg przeglądu (komórka: `minusButton` zamiast drugiego `plusButton`; wiersz: pola `TMP_Text` z `[SerializeField]`; panel: zawsze odświeżać wiersze, nagłówek tworzony raz i tylko aktualizowany, literówka `}}}`, etykieta "Odpoczynek"; usunąć bezskuteczne `OnDestroy` z odpisywaniem lambd; nazwy zdarzeń wiersza ujednolicić). Aktualny błąd: `NullReferenceException` w `AssignmentRowView.Setup` (puste pola tekstów w prefabie wiersza albo brak `[SerializeField]`).
-2. Testy do napisania przez użytkownika: `CommandHistoryTests` (CanUndo, cofanie w odwrotnej kolejności, pusty stos rzuca wyjątek, Clear, cofanie komendy usunięcia punktu) i `BalanceOverTenDaysTests` (dobry przydział: brak niedoboru przez 10 dni; brak przydziału: niedobór czwartego wieczoru; proporcja z GDD 4.6: minimum 5 punktów z 15).
-3. Test ręczny: poza fazą Dzień przyciski nieaktywne; plus dodaje punkt i zmienia prognozę; limit 3 PA na osobę i 6 punktów na stanowisko; "Cofnij" cofa po kolei i jest nieaktywny po zmianie fazy.
-4. Pokazać w UI premie cech (np. tekst przy mieszkańcu).
-5. Część 3: statusy (katalog GDD 5.8), wydarzenia w osadzie (4.9), decyzja o racjach przy niedoborze. Plan: statusy i wydarzenia jako ScriptableObjecty (przeniesienie `GameContent` do Data).
-6. ~~Zaktualizować `ARCHITECTURE.md`~~ (zrobione 2026-12-13, patrz sekcja 9a).
+Stan po sprawdzeniu w Play Mode: scena `Prototype` startuje bez błędów (seed w konsoli, `NullReferenceException` usunięty), w fazie Dzień jest 5 wierszy po 3 komórki. Testy `CommandHistoryTests` i `BalanceOverTenDaysTests` napisane i zielone (96/96).
+
+### Część 2: dokończenie (mieszkańcy i PA)
+
+1. Układ ekranu przydziału: nagłówek jako wiersz o tej samej budowie co wiersz mieszkańca (pusta kolumna na imię + etykieta nad każdą komórką), stałe szerokości przez Layout Element, odstępy między imieniem, cechą i PA, widoczny wiersz Żywności na pasku zasobów (teraz wystaje poza ekran), wszystkie teksty po polsku ("Change Phase", "Phase:", "Day:", "Undo", "No report from yesterday").
+2. Premia cechy przy mieszkańcu (np. "Rolnik (+25% zywn.)"); tekst składa widok z `TraitDefinition`.
+3. Usunąć `Debug.Log` z `AssignmentCellView`, `AssignmentRowView`, `GameController`.
+4. `EveningReportView` pokazuje cały raport (produkcja, przepadło, braki), po polsku.
+5. Test generatora: seed 42 daje zawsze te same pierwsze 5 wartości `NextInt(0, 1000)` (wartości odczytane raz i wpisane na sztywno). Blokuje przypadkową zmianę algorytmu.
+6. Test ręczny: poza fazą Dzień przyciski nieaktywne; plus dodaje punkt i zmienia prognozę; limit 3 PA na osobę i 6 punktów na stanowisko; "Cofnij" cofa po kolei i jest nieaktywny po zmianie fazy. Potem commit "Part 2 done".
+7. Pod Część 6: `SeededRandom` umie zwrócić i przywrócić swój stan (zapis gry musi odtworzyć losowanie).
+
+### Część 3: statusy i wydarzenia w osadzie
+
+1. Treść w ScriptableObjectach: `TraitAsset`, `PositionAsset`, `GameContentAsset` z `ToDefinition()`; kontroler buduje z nich `GameContent`. Najpierw, bo statusy i wydarzenia od razu powstaną jako assety.
+2. Model statusów: `StatusDefinition` (id, nazwa, negatywny, kara PA, czas trwania, blokowane cele), `ResidentStatus` (definicja + dni) w `Resident`, `StatusRules` (maks. 2 negatywne, bez nakładania tego samego, kara PA maks. −2 i min. 1 PA, okres ochronny). `AvailablePoints` odejmuje kary.
+3. Upływ czasu statusów: Poranek zmniejsza dni; statusy z wieczoru działają od następnego dnia, z poranka od razu (GDD 2.2).
+4. Racje przy niedoborze (GDD 4.5), propozycja do decyzji: w fazie Dzień przełącznik "je pierwszy" przy mieszkańcu, domyślnie kolejność z listy; wieczór karmi wg kolejności, reszta dostaje Głód/Pragnienie.
+5. Statusy z czynności (tylko sensowne przy uprawie, studni i odpoczynku): Oparzenie (5% za punkt na uprawie), Zmęczenie i Wyczerpanie (licznik dni bez odpoczynku), Wypoczęty, Wprawa. Uraz nogi dopiero z drewnem i budową.
+6. Wydarzenia (`EventDefinition` + `SettlementEventSystem`): rano zapowiedziane albo 30%, warunkowe tylko przy spełnionym warunku, dwa negatywne nie dzień po dniu. Zestaw prototypu: Mroźna noc (+ cel "Ognisko": 1 PA i 4 drewna), Susza, Szczury, Zatrucie, Dobre zbiory. Bez Pożaru, Burzy, Epidemii, Konfliktu i Wędrowca (wymagają budynków, namiotów lub morale).
+7. UI: pasek informacji (zapowiedzi i ryzyko), statusy przy mieszkańcu z liczbą dni, ostrzeżenie o szansie statusu przy przydziale, prognoza z uwzględnieniem zapowiedzianej pogody.
+
+### Część 4: ekspedycja
+
+1. Labirynt 5x5 jako dane: `Sector` (stan nieznany/zmapowany/zbadany, odległość, zagrożenie, surowce, połączenia), baza w środku, generator z seeda.
+2. Planowanie: ekipa 2–4, cel i typ misji (mapowanie, zbieranie), zapasy 4+4 na osobę i dzień z magazynu, budżet czasu 10 (dojście 1–3 w jedną stronę, przeszukanie 2), przekroczenie = nocleg.
+3. Rozgrywka: ekipa traci PA, nie je z magazynu; wynik z losowością; raport do wieczoru dnia powrotu.
+4. UI: widok siatki labiryntu, ekran planowania z szacowanym czasem i ryzykiem.
+
+### Część 5: zdarzenia w wyprawie, rany, śmierć
+
+1. Zdarzenia z wyborem: Rozwidlenie, Pułapka, Skrzynia + systemowe Zapada noc i Ranny członek ekipy; 1–3 losowe na wyprawę, bez powtórzeń.
+2. Szansa pokazywana jako niska/średnia/wysoka (progi w configu).
+3. Ranny i Ciężko ranny, śmierć po 3 dniach bez leczenia, wpis do dziennika, morale −1 (najprostsza wersja morale).
+
+### Część 6: zamknięcie pętli
+
+1. Licznik zamykania (25 dni) na pasku informacji.
+2. Wygrana: element ucieczki w Komorze mechanizmu, potem wyprawa do Wyjścia. Porażka: wszyscy martwi albo licznik 0.
+3. Zapis: stan do JSON przez osobne klasy zapisu (DTO), ze stanem generatora; autozapis na początku dnia i po raporcie.
+
+### Część 7: bot i symulacje
+
+1. Assembly `MazEscaper.Simulation` (widzi tylko Core).
+2. Prosty bot wykonujący te same komendy co gracz.
+3. Tysiące seedów bez edytora; statystyki do balansu (dzień porażki, braki, odsetek wygranych).
+
+### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
+
+- Sposób wyboru racji (Część 3, pkt 4).
+- Morale w Części 3 czy dopiero w Części 5.
+- Usunięcie nieużywanych pakietów (Visual Scripting: zmieniający się plik `UnitOptions.db` 35 MB; collab-proxy: podsuwa importy `PlasticPipe`).
 
 ## 9. Znane odstępstwa
 
