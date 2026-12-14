@@ -1,0 +1,89 @@
+using System;
+
+namespace Core
+{
+    /// <summary>
+    /// Rola: reguły statusów z GDD 5.8 (zabezpieczenie przed spiralą kar).
+    /// - najwyżej MaxNegativeStatuses negatywnych naraz, ten sam negatywny się nie nakłada;
+    /// - łączna kara PA najwyżej MaxTotalApPenalty, osoba zdolna do pracy ma co najmniej MinApForAbleResident;
+    /// - okres ochronny: po końcu statusu negatywnego brak nowych negatywnych z czynności.
+    /// Zmienia: nic (czyste funkcje). Używane przez: StatusSystem, AssignmentRules, widoki.
+    /// </summary>
+    public static class StatusRules
+    {
+        public static bool Has(Resident resident, string statusId)
+        {
+            return Find(resident, statusId) != null;
+        }
+
+        public static ResidentStatus Find(Resident resident, string statusId)
+        {
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                if (status.Definition.Id == statusId)
+                    return status;
+            }
+            return null;
+        }
+
+        public static int NegativeCount(Resident resident)
+        {
+            int count = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                if (status.Definition.IsNegative)
+                    count++;
+            }
+            return count;
+        }
+
+        // Łączna kara PA ze statusów, przycięta do limitu z configu.
+        public static int ApPenalty(GameConfig config, Resident resident)
+        {
+            int total = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+                total += status.Definition.ApPenalty;
+            return Math.Min(total, config.MaxTotalApPenalty);
+        }
+
+        // PA na dziś: bazowe minus kara, ale nie mniej niż minimum dla osoby zdolnej do pracy.
+        public static int AvailablePoints(GameConfig config, Resident resident)
+        {
+            int points = config.ActionPointsPerDay - ApPenalty(config, resident);
+            return Math.Max(config.MinApForAbleResident, points);
+        }
+
+        public static bool IsBlocked(Resident resident, string targetId)
+        {
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                foreach (string blocked in status.Definition.BlockedPositionIds)
+                {
+                    if (blocked == targetId)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        public static bool IsProtected(GameState state, Resident resident)
+        {
+            return state.CurrentDay <= resident.ProtectedUntilDay;
+        }
+
+        // Czy status może zostać nadany. fromActivity: status z czynności (podlega okresowi ochronnemu).
+        // Pozytywny status, który już jest, można nadać ponownie (odświeża czas trwania).
+        public static bool CanReceive(GameState state, Resident resident, StatusDefinition definition, bool fromActivity)
+        {
+            if (!definition.IsNegative)
+                return true;
+            if (Has(resident, definition.Id))
+                return false;
+            if (NegativeCount(resident) >= state.Config.MaxNegativeStatuses)
+                return false;
+            if (fromActivity && IsProtected(state, resident))
+                return false;
+            return true;
+        }
+    }
+}

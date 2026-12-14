@@ -24,6 +24,10 @@ namespace Tests
             config.ForecastHorizonDays = 10;
             config.ForecastYellowDays = 3;
             config.ForecastRedDays = 1;
+            config.MaxNegativeStatuses = 2;
+            config.MaxTotalApPenalty = 2;
+            config.MinApForAbleResident = 1;
+            config.ProtectionPeriodDays = 1;
 
             var state = new GameState(config, new SeededRandom(1));
 

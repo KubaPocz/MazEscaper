@@ -4,8 +4,9 @@ namespace Core
 {
     /// <summary>
     /// Rola: rozliczenie wieczoru: produkcja z planu dnia, zużycie, psucie, wpisy do logu.
-    /// Kolejność (GDD 2.1, 4.7): produkcja, potem zużycie, potem psucie pozostałej żywności.
-    /// Wejście: GameState. Zmienia: Storehouse, EveningReport, EventLog (tylko ApplyPhase).
+    /// Kolejność (GDD 2.1, 4.7): produkcja, potem zużycie, potem psucie pozostałej żywności,
+    /// na końcu upływ dnia dla statusów (przed nadaniem nowych statusów wieczoru).
+    /// Wejście: GameState. Zmienia: Storehouse, EveningReport, EventLog, statusy mieszkańców (tylko ApplyPhase).
     /// Używane przez: PhaseSystem.
     /// </summary>
     public static class EveningPhaseSystem
@@ -52,6 +53,7 @@ namespace Core
 
             state.EveningReport = report;
             WriteLog(state, report);
+            StatusSystem.EndOfDay(state);
         }
 
         private static void WriteLog(GameState state, EveningReport report)

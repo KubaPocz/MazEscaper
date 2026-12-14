@@ -19,11 +19,10 @@ namespace Core
             return null;
         }
 
-        //returns how many PA have this resident per day
-        //TODO: part 3 will substract PA here
+        // PA mieszkańca na dziś: bazowe minus kary ze statusów (z limitami GDD 5.8).
         public static int AvailablePoints(GameState state, Resident resident)
         {
-            return state.Config.ActionPointsPerDay;
+            return StatusRules.AvailablePoints(state.Config, resident);
         }
 
         //returns free points of resident with this id
@@ -40,7 +39,8 @@ namespace Core
         {
             if (state.Phase != Phase.Day)
                 return false;
-            if (FindResident(state, residentId) == null)
+            Resident resident = FindResident(state, residentId);
+            if (resident == null)
                 return false;
             if (FreePoints(state, residentId) <= 0)
                 return false;
@@ -48,6 +48,8 @@ namespace Core
                 return true;
             PositionDefinition position = state.Content.FindPosition(targetId);
             if (position == null)
+                return false;
+            if (StatusRules.IsBlocked(resident, targetId))
                 return false;
 
             return state.Assignments.PointsOn(targetId) < position.PointLimitPerDay;
