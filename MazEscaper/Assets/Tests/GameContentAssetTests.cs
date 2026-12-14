@@ -1,0 +1,71 @@
+using Core;
+using Data;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Tests
+{
+    // Treść gry ma dwa źródła: asset (gra w Unity) i GameContent.CreatePrototype (testy i symulacje bez edytora).
+    // Ten test pilnuje, żeby się nie rozjechały: zmiana w jednym wymaga zmiany w drugim.
+    public class GameContentAssetTests
+    {
+        private const string AssetPath = "Assets/Data/Content/GameContent.asset";
+
+        private static GameContent LoadAssetContent()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameContentAsset>(AssetPath);
+            Assert.IsNotNull(asset, "Brak assetu " + AssetPath);
+            return asset.ToContent();
+        }
+
+        [Test]
+        public void ToContent_AssetIsValid()
+        {
+            Assert.DoesNotThrow(() => LoadAssetContent());
+        }
+
+        [Test]
+        public void ToContent_TraitsMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Traits.Count, fromAsset.Traits.Count);
+            foreach (TraitDefinition expected in prototype.Traits)
+            {
+                TraitDefinition actual = fromAsset.FindTrait(expected.Id);
+                Assert.IsNotNull(actual, "Brak cechy " + expected.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Domain, actual.Domain, expected.Id);
+                Assert.AreEqual(expected.FoodProductionPercent, actual.FoodProductionPercent, expected.Id);
+                Assert.AreEqual(expected.WaterProductionPercent, actual.WaterProductionPercent, expected.Id);
+                Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
+            }
+        }
+
+        // Kolejność stanowisk ma znaczenie: w tej kolejności stoją kolumny ekranu przydziału.
+        [Test]
+        public void ToContent_PositionsMatchPrototypeInOrder()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Positions.Count, fromAsset.Positions.Count);
+            for (int i = 0; i < prototype.Positions.Count; i++)
+            {
+                PositionDefinition expected = prototype.Positions[i];
+                PositionDefinition actual = fromAsset.Positions[i];
+                Assert.AreEqual(expected.Id, actual.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Resource, actual.Resource, expected.Id);
+                Assert.AreEqual(expected.PointLimitPerDay, actual.PointLimitPerDay, expected.Id);
+            }
+        }
+
+        [Test]
+        public void ToContent_ResidentNamesMatchPrototype()
+        {
+            CollectionAssert.AreEqual(GameContent.CreatePrototype().ResidentNames, LoadAssetContent().ResidentNames);
+        }
+    }
+}

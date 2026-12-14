@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -13,13 +14,47 @@ namespace Core
         public IReadOnlyList<PositionDefinition> Positions { get;}
         public IReadOnlyList<string> ResidentNames { get;}
 
+        // Sprawdza treść od razu przy tworzeniu: błąd w assecie (puste pole, powtórzone id)
+        // ma wyjść na starcie gry, a nie jako dziwne zachowanie w środku rozgrywki.
         public GameContent(IReadOnlyList<TraitDefinition> traits,
             IReadOnlyList<PositionDefinition> positions,
             IReadOnlyList<string> residentNames)
         {
-            Traits = traits;
-            Positions = positions;
-            ResidentNames = residentNames;
+            Traits = traits ?? throw new ArgumentNullException(nameof(traits));
+            Positions = positions ?? throw new ArgumentNullException(nameof(positions));
+            ResidentNames = residentNames ?? throw new ArgumentNullException(nameof(residentNames));
+
+            var traitIds = new HashSet<string>();
+            foreach (TraitDefinition trait in traits)
+            {
+                if (trait == null)
+                    throw new ArgumentException("Pusta cecha w treści gry.", nameof(traits));
+                RequireUniqueId(traitIds, trait.Id, "cechy");
+            }
+
+            var positionIds = new HashSet<string>();
+            foreach (PositionDefinition position in positions)
+            {
+                if (position == null)
+                    throw new ArgumentException("Puste stanowisko w treści gry.", nameof(positions));
+                RequireUniqueId(positionIds, position.Id, "stanowiska");
+                if (position.Id == AssignmentPlan.RestId)
+                    throw new ArgumentException($"Id stanowiska '{position.Id}' jest zarezerwowane dla odpoczynku.");
+            }
+
+            foreach (string name in residentNames)
+            {
+                if (string.IsNullOrWhiteSpace(name))
+                    throw new ArgumentException("Puste imię w treści gry.", nameof(residentNames));
+            }
+        }
+
+        private static void RequireUniqueId(HashSet<string> ids, string id, string kind)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                throw new ArgumentException($"Puste id {kind}.");
+            if (!ids.Add(id))
+                throw new ArgumentException($"Powtórzone id {kind}: '{id}'.");
         }
 
         public PositionDefinition FindPosition(string id)

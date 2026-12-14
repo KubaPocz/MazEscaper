@@ -9,6 +9,7 @@ namespace UI
     public class GameController : MonoBehaviour
     {
         [SerializeField] private GameConfigAsset configAsset;
+        [SerializeField] private GameContentAsset contentAsset;
         [SerializeField] private int fixedSeed = 0;
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
@@ -26,7 +27,7 @@ namespace UI
                 : Random.Range(1, int.MaxValue);
 
             logger.Log($"Seed: {seed}");
-            state = new GameState(config, new SeededRandom(seed));
+            state = new GameState(config, new SeededRandom(seed), contentAsset.ToContent());
             RenderViews();
             
             assignmentPanelView.AssignRequested += OnAssignRequested;

@@ -30,7 +30,7 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 | 0 | Setup: projekt, assembly, config, generator losowości z seedem, scena z przyciskiem fazy | zrobiona |
 | 1 | Dzień i surowce: fazy, magazyn, zużycie, psucie, prognoza z kolorami, log zdarzeń | zrobiona |
 | 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | zrobiona |
-| 3 | Statusy mieszkańców i wydarzenia w osadzie | do zrobienia |
+| 3 | Statusy mieszkańców i wydarzenia w osadzie | w trakcie (sekcja 8) |
 | 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | do zrobienia |
 | 5 | Zdarzenia w wyprawie, rany, śmierć | do zrobienia |
 | 6 | Zamknięcie pętli (zapis, wygrana/porażka, licznik zamykania) | do zrobienia |
@@ -54,7 +54,8 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
       │  ├─ Enums/         Phase, ResourceType, ForecastLevel, TraitDomain
       │  ├─ Rules/         ConsumptionRules, ProductionRules, AssignmentRules
       │  └─ Systems/       PhaseSystem, EveningPhaseSystem, ResidentGeneratorSystem, ResourceForecastSystem
-      ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset (+ GameConfig.asset)
+      ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset, TraitAsset, PositionAsset, GameContentAsset;
+      │               GameConfig.asset, Content/ (GameContent.asset, Traits/, Positions/)
       ├─ UI/          asmdef MazEscaper.UI: GameController, UnityLogSink; Views/ (widoki), Prefabs/
       ├─ Scenes/      Prototype.unity
       └─ Tests/       asmdef MazEscaper.Tests (Editor, NUnit, UNITY_INCLUDE_TESTS)
@@ -142,7 +143,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 114 zielonych, stan 2026-12-14)
+## 7. Testy (EditMode, 128 zielonych, stan 2026-12-14)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction.
@@ -161,7 +162,7 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ### Część 3: statusy i wydarzenia w osadzie
 
-1. Treść w ScriptableObjectach: `TraitAsset`, `PositionAsset`, `GameContentAsset` z `ToDefinition()`; kontroler buduje z nich `GameContent`. Najpierw, bo statusy i wydarzenia od razu powstaną jako assety.
+1. ~~Treść w ScriptableObjectach~~ (zrobione 2026-12-14): `TraitAsset`, `PositionAsset`, `GameContentAsset.ToContent()`; assety w `Data/Content/`; `GameController.contentAsset`. Konstruktor `GameContent` odrzuca puste i powtórzone id oraz stanowisko z id `rest`. `GameContent.CreatePrototype()` zostaje dla testów i symulacji, a `GameContentAssetTests` pilnuje, że asset i prototyp są identyczne (zmiana w jednym = zmiana w drugim).
 2. Model statusów: `StatusDefinition` (id, nazwa, negatywny, kara PA, czas trwania, blokowane cele), `ResidentStatus` (definicja + dni) w `Resident`, `StatusRules` (maks. 2 negatywne, bez nakładania tego samego, kara PA maks. −2 i min. 1 PA, okres ochronny). `AvailablePoints` odejmuje kary.
 3. Upływ czasu statusów: Poranek zmniejsza dni; statusy z wieczoru działają od następnego dnia, z poranka od razu (GDD 2.2).
 4. Racje przy niedoborze (GDD 4.5), propozycja do decyzji: w fazie Dzień przełącznik "je pierwszy" przy mieszkańcu, domyślnie kolejność z listy; wieczór karmi wg kolejności, reszta dostaje Głód/Pragnienie.
@@ -202,7 +203,6 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ## 9. Znane odstępstwa
 
-- Treść gry (cechy, stanowiska) w kodzie (`GameContent`), nie w ScriptableObjectach (decyzja dla tempa, migracja w Części 3).
 - Teksty logu składane w Core (docelowo rodzaj zdarzenia + liczby, tekst w widoku).
 - Polskie znaki w TMP: teksty w UI bez ogonków do czasu dodania fontu z ogonkami.
 - Ekran przydziału: przycisk "Cofnij" pole panelu (czytelniej w kontrolerze).
