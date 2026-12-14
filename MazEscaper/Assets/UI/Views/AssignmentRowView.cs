@@ -32,7 +32,7 @@ namespace UI
             residentId = resident.Id;
             residentName.text = resident.Name;
             // Cecha bywa null (mieszkaniec bez cechy).
-            residentTrait.text = resident.Trait != null ? resident.Trait.Name : "-";
+            residentTrait.text = TraitText(resident.Trait);
 
             foreach (var position in state.Content.Positions)
             {
@@ -54,6 +54,15 @@ namespace UI
             }
         }
 
+        // Nazwa cechy, a pod nią mniejszym drukiem jej efekt (cecha bez efektu: sama nazwa).
+        private static string TraitText(TraitDefinition trait)
+        {
+            if (trait == null)
+                return "-";
+            string effects = UiText.TraitEffects(trait);
+            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size=16>{effects}</size>";
+        }
+
         private void AddCell(string targetId)
         {
             var cell = Instantiate(cellPrefab, container);
@@ -66,13 +75,11 @@ namespace UI
         private void OnCellPlusClicked(int residentId, string targetId)
         {
             AssignRequested?.Invoke(residentId, targetId);
-            Debug.Log($"Adding {residentId} to {targetId}");
         }
 
         private void OnCellMinusClicked(int residentId, string targetId)
         {
             RemoveRequested?.Invoke(residentId, targetId);
-            Debug.Log($"Removing {residentId} from {targetId}");
         }
     }
 }

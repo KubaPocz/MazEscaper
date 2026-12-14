@@ -61,7 +61,6 @@ namespace UI
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();
-            Debug.Log($"Assigned position: {positionId}");
         }
         private void OnRemoveRequested(int residentId, string positionId)
         {

@@ -46,13 +46,11 @@ namespace UI
         private void OnPlusButtonClicked()
         {
             PlusClicked?.Invoke(residentId, targetId);
-            Debug.Log("Plus button clicked");
         }
 
         private void OnMinusButtonClicked()
         {
             MinusClicked?.Invoke(residentId, targetId);
-            Debug.Log("Minus button clicked");
         }
     }
 }

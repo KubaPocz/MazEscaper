@@ -29,7 +29,7 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 |---|---|---|
 | 0 | Setup: projekt, assembly, config, generator losowości z seedem, scena z przyciskiem fazy | zrobiona |
 | 1 | Dzień i surowce: fazy, magazyn, zużycie, psucie, prognoza z kolorami, log zdarzeń | zrobiona |
-| 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | logika i ekran działają, poprawki UI w trakcie (sekcja 8) |
+| 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | zrobiona |
 | 3 | Statusy mieszkańców i wydarzenia w osadzie | do zrobienia |
 | 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | do zrobienia |
 | 5 | Zdarzenia w wyprawie, rany, śmierć | do zrobienia |
@@ -142,7 +142,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, wszystko zielone po logice Części 2)
+## 7. Testy (EditMode, 114 zielonych, stan 2026-12-14)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction.
@@ -155,15 +155,9 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 Stan po sprawdzeniu w Play Mode: scena `Prototype` startuje bez błędów (seed w konsoli, `NullReferenceException` usunięty), w fazie Dzień jest 5 wierszy po 3 komórki. Testy `CommandHistoryTests` i `BalanceOverTenDaysTests` napisane i zielone (96/96).
 
-### Część 2: dokończenie (mieszkańcy i PA)
+### Część 2: zrobiona (2026-12-14)
 
-1. Układ ekranu przydziału: nagłówek jako wiersz o tej samej budowie co wiersz mieszkańca (pusta kolumna na imię + etykieta nad każdą komórką), stałe szerokości przez Layout Element, odstępy między imieniem, cechą i PA, widoczny wiersz Żywności na pasku zasobów (teraz wystaje poza ekran), wszystkie teksty po polsku ("Change Phase", "Phase:", "Day:", "Undo", "No report from yesterday").
-2. Premia cechy przy mieszkańcu (np. "Rolnik (+25% zywn.)"); tekst składa widok z `TraitDefinition`.
-3. Usunąć `Debug.Log` z `AssignmentCellView`, `AssignmentRowView`, `GameController`.
-4. `EveningReportView` pokazuje cały raport (produkcja, przepadło, braki), po polsku.
-5. Test generatora: seed 42 daje zawsze te same pierwsze 5 wartości `NextInt(0, 1000)` (wartości odczytane raz i wpisane na sztywno). Blokuje przypadkową zmianę algorytmu.
-6. Test ręczny: poza fazą Dzień przyciski nieaktywne; plus dodaje punkt i zmienia prognozę; limit 3 PA na osobę i 6 punktów na stanowisko; "Cofnij" cofa po kolei i jest nieaktywny po zmianie fazy. Potem commit "Part 2 done".
-7. Pod Część 6: `SeededRandom` umie zwrócić i przywrócić swój stan (zapis gry musi odtworzyć losowanie).
+Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydział na środku, dziennik po prawej), polskie teksty przez `UiText`, efekt cechy pod jej nazwą, pełny raport wieczorny, bez `Debug.Log` w widokach, testy generatora i `SeededRandom.State`. Lista ręczna sprawdzona w Play Mode: poza fazą Dzień przyciski nieaktywne, limit 3 PA na osobę i 6 na stanowisko, "Cofnij" cofa po kolei i jest nieaktywne po zmianie fazy.
 
 ### Część 3: statusy i wydarzenia w osadzie
 

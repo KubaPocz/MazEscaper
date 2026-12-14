@@ -19,6 +19,7 @@ namespace Tests
             config.FoodWaterPerActionPoint = 8;
             config.WoodStonePerActionPoint = 4;
             config.FoodSpoilageRate = 0.05f;
+            config.FoodSpoilageMinStock = 20;
             config.FoodWaterStorageCapacity = 400;
             config.ForecastHorizonDays = 10;
             config.ForecastYellowDays = 3;

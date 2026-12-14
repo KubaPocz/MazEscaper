@@ -17,6 +17,14 @@ namespace Core
 
         public int Seed { get; }
 
+        // Pozycja w sekwencji. Zapis gry (Część 6) zapamiętuje ją, a wczytanie przywraca,
+        // żeby po wczytaniu losowanie szło dalej tak samo jak bez przerwy.
+        public ulong State
+        {
+            get { return state; }
+            set { state = value; }
+        }
+
         public SeededRandom(int seed)
         {
             Seed = seed;
