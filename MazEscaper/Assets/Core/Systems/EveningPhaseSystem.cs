@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
     /// <summary>
     /// Rola: rozliczenie wieczoru: produkcja z planu dnia, zużycie, psucie, wpisy do logu.
     /// Kolejność (GDD 2.1, 4.7): produkcja, potem zużycie, potem psucie pozostałej żywności,
-    /// na końcu upływ dnia dla statusów (przed nadaniem nowych statusów wieczoru).
+    /// potem upływ dnia dla statusów, na końcu Głód/Pragnienie wg racji (GDD 4.5).
     /// Wejście: GameState. Zmienia: Storehouse, EveningReport, EventLog, statusy mieszkańców (tylko ApplyPhase).
     /// Używane przez: PhaseSystem.
     /// </summary>
@@ -34,8 +35,11 @@ namespace Core
 
             int spoiledFood = ConsumptionRules.SpoiledFood(foodAfterProduction - usedFood, config);
 
+            List<int> hungry = RationRules.Unfed(state, foodAfterProduction, config.FoodPerResidentPerDay);
+            List<int> thirsty = RationRules.Unfed(state, waterAfterProduction, config.WaterPerResidentPerDay);
+
             return new EveningReport(neededFood, usedFood, spoiledFood, neededWater, usedWater,
-                producedFood, producedWater, lostFood, lostWater);
+                producedFood, producedWater, lostFood, lostWater, hungry, thirsty);
         }
 
         // Zmienia stan: dodaje produkcję, zdejmuje zużycie i psucie, zapisuje raport, dopisuje wpisy do logu.
@@ -54,6 +58,32 @@ namespace Core
             state.EveningReport = report;
             WriteLog(state, report);
             StatusSystem.EndOfDay(state);
+            ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
+            ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
+        }
+
+        // Najedzony traci status (GDD 5.8: znika po posiłku), niedożywiony go dostaje.
+        // To nie jest status z czynności, więc okres ochronny go nie blokuje; limit 2 negatywnych tak.
+        private static void ApplyRations(GameState state, string statusId, IReadOnlyList<int> unfedIds)
+        {
+            StatusDefinition status = state.Content.FindStatus(statusId);
+            if (status == null)
+                return;
+
+            foreach (Resident resident in state.Residents)
+            {
+                bool unfed = false;
+                foreach (int id in unfedIds)
+                {
+                    if (id == resident.Id)
+                        unfed = true;
+                }
+
+                if (unfed)
+                    StatusSystem.Grant(state, resident, status, false);
+                else
+                    StatusSystem.Remove(state, resident, statusId);
+            }
         }
 
         private static void WriteLog(GameState state, EveningReport report)

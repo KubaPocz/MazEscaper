@@ -54,8 +54,8 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
       │  ├─ Enums/         Phase, ResourceType, ForecastLevel, TraitDomain
       │  ├─ Rules/         ConsumptionRules, ProductionRules, AssignmentRules
       │  └─ Systems/       PhaseSystem, EveningPhaseSystem, ResidentGeneratorSystem, ResourceForecastSystem
-      ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset, TraitAsset, PositionAsset, GameContentAsset;
-      │               GameConfig.asset, Content/ (GameContent.asset, Traits/, Positions/)
+      ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset, TraitAsset, PositionAsset, StatusAsset, GameContentAsset;
+      │               GameConfig.asset, Content/ (GameContent.asset, Traits/, Positions/, Statuses/)
       ├─ UI/          asmdef MazEscaper.UI: GameController, UnityLogSink; Views/ (widoki), Prefabs/
       ├─ Scenes/      Prototype.unity
       └─ Tests/       asmdef MazEscaper.Tests (Editor, NUnit, UNITY_INCLUDE_TESTS)
@@ -143,7 +143,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 155 zielonych, stan 2026-12-14)
+## 7. Testy (EditMode, 175 zielonych, stan 2026-12-14)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction.
@@ -165,7 +165,7 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 1. ~~Treść w ScriptableObjectach~~ (zrobione 2026-12-14): `TraitAsset`, `PositionAsset`, `GameContentAsset.ToContent()`; assety w `Data/Content/`; `GameController.contentAsset`. Konstruktor `GameContent` odrzuca puste i powtórzone id oraz stanowisko z id `rest`. `GameContent.CreatePrototype()` zostaje dla testów i symulacji, a `GameContentAssetTests` pilnuje, że asset i prototyp są identyczne (zmiana w jednym = zmiana w drugim).
 2. ~~Model statusów~~ (zrobione 2026-12-14): `StatusDefinition` (kara PA, czas trwania albo null, czy daje ochronę, blokowane stanowiska), `ResidentStatus` (DaysLeft), `Resident.Statuses` i `ProtectedUntilDay`. `StatusRules`: najwyżej 2 negatywne, ten sam negatywny się nie nakłada, kara PA najwyżej −2, minimum 1 PA, okres ochronny tylko dla statusów z czynności. `StatusSystem`: Grant, Remove, EndOfDay. `AssignmentRules` liczy PA ze statusów i nie pozwala przydzielić na zablokowane stanowisko.
 3. ~~Upływ statusów~~ (zrobione razem z modelem): `StatusSystem.EndOfDay` na końcu wieczoru, przed nadaniem nowych statusów. Status na N dni nadany rano działa od razu przez N dni, a nadany wieczorem przez N kolejnych dni (GDD 2.2, testy w `StatusSystemTests`). Koniec Głodu/Pragnienia nie daje ochrony.
-4. Racje przy niedoborze (GDD 4.5), propozycja do decyzji: w fazie Dzień przełącznik "je pierwszy" przy mieszkańcu, domyślnie kolejność z listy; wieczór karmi wg kolejności, reszta dostaje Głód/Pragnienie.
+4. ~~Racje przy niedoborze~~ (zrobione 2026-12-14, decyzja: opcja "je pierwszy"): przycisk w wierszu mieszkańca (faza Dzień, `ToggleEatFirstCommand`, cofalny, ustawienie zostaje na kolejne dni). `RationRules`: najpierw "je pierwszy", potem reszta w kolejności listy; dawka cała albo żadna, dalszy z mniejszą dawką (Skromny) jeszcze może zjeść, resztka i tak schodzi do zera. Wieczór nadaje Głód/Pragnienie niedożywionym i zdejmuje je najedzonym (bez okresu ochronnego). Statusy w treści gry: `StatusAsset`, `Data/Content/Statuses/`, stałe id w `StatusIds`. UI: statusy pod imieniem, w raporcie lista głodnych. Na później: "po 2 dniach głodu Ranny" (GDD 5.8), gdy dojdzie status Ranny.
 5. Statusy z czynności (tylko sensowne przy uprawie, studni i odpoczynku): Oparzenie (5% za punkt na uprawie), Zmęczenie i Wyczerpanie (licznik dni bez odpoczynku), Wypoczęty, Wprawa. Uraz nogi dopiero z drewnem i budową.
 6. Wydarzenia (`EventDefinition` + `SettlementEventSystem`): rano zapowiedziane albo 30%, warunkowe tylko przy spełnionym warunku, dwa negatywne nie dzień po dniu. Zestaw prototypu: Mroźna noc (+ cel "Ognisko": 1 PA i 4 drewna), Susza, Szczury, Zatrucie, Dobre zbiory. Bez Pożaru, Burzy, Epidemii, Konfliktu i Wędrowca (wymagają budynków, namiotów lub morale).
 7. UI: pasek informacji (zapowiedzi i ryzyko), statusy przy mieszkańcu z liczbą dni, ostrzeżenie o szansie statusu przy przydziale, prognoza z uwzględnieniem zapowiedzianej pogody.

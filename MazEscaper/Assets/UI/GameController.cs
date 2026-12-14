@@ -32,6 +32,7 @@ namespace UI
             
             assignmentPanelView.AssignRequested += OnAssignRequested;
             assignmentPanelView.RemoveRequested += OnRemoveRequested;
+            assignmentPanelView.EatFirstToggled += OnEatFirstToggled;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
         }
 
@@ -39,6 +40,7 @@ namespace UI
         {
             assignmentPanelView.AssignRequested -= OnAssignRequested;
             assignmentPanelView.RemoveRequested -= OnRemoveRequested;
+            assignmentPanelView.EatFirstToggled -= OnEatFirstToggled;
         }
 
         private void RenderViews()
@@ -66,6 +68,14 @@ namespace UI
         private void OnRemoveRequested(int residentId, string positionId)
         {
             RemovePointCommand command = new RemovePointCommand(residentId, positionId);
+            command.Execute(state);
+            commandHistory.Add(command);
+            RenderViews();
+        }
+
+        private void OnEatFirstToggled(int residentId)
+        {
+            var command = new ToggleEatFirstCommand(residentId);
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();

@@ -18,6 +18,9 @@ namespace Core
         // Do tego dnia włącznie mieszkaniec nie dostaje negatywnych statusów z czynności (GDD 5.8). 0 = brak ochrony.
         public int ProtectedUntilDay { get; set; }
 
+        // Przy niedoborze dostaje dawkę przed innymi (GDD 4.5). Zmienia tylko ToggleEatFirstCommand.
+        public bool EatsFirst { get; set; }
+
         public Resident(int id, string name, TraitDefinition trait)
         {
             Id = id;

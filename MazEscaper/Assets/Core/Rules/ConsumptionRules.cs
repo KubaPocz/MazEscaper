@@ -18,15 +18,18 @@ namespace Core
             return SumNeeded(state, state.Config.WaterPerResidentPerDay);
         }
 
-        // Suma potrzeb mieszkańców; cecha (np. Skromny) zmienia potrzebę procentowo, wynik w dół.
+        // Dzienna dawka jednej osoby; cecha (np. Skromny) zmienia ją procentowo, wynik w dół.
+        public static int Need(Resident resident, int perResident)
+        {
+            int percent = resident.Trait != null ? resident.Trait.ConsumptionPercent : 0;
+            return Math.Max(0, perResident * (100 + percent) / 100);
+        }
+
         private static int SumNeeded(GameState state, int perResident)
         {
             int total = 0;
             foreach (Resident resident in state.Residents)
-            {
-                int percent = resident.Trait != null ? resident.Trait.ConsumptionPercent : 0;
-                total += Math.Max(0, perResident * (100 + percent) / 100);
-            }
+                total += Need(resident, perResident);
             return total;
         }
 

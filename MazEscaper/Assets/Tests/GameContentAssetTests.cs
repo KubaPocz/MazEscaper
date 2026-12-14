@@ -63,6 +63,34 @@ namespace Tests
         }
 
         [Test]
+        public void ToContent_StatusesMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Statuses.Count, fromAsset.Statuses.Count);
+            foreach (StatusDefinition expected in prototype.Statuses)
+            {
+                StatusDefinition actual = fromAsset.FindStatus(expected.Id);
+                Assert.IsNotNull(actual, "Brak statusu " + expected.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.IsNegative, actual.IsNegative, expected.Id);
+                Assert.AreEqual(expected.ApPenalty, actual.ApPenalty, expected.Id);
+                Assert.AreEqual(expected.DurationDays, actual.DurationDays, expected.Id);
+                Assert.AreEqual(expected.GrantsProtection, actual.GrantsProtection, expected.Id);
+                CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
+            }
+        }
+
+        // Systemy szukają tych statusów po id w kodzie; brak w assecie = cicho wyłączony Głód.
+        [TestCase(StatusIds.Hunger)]
+        [TestCase(StatusIds.Thirst)]
+        public void ToContent_HasStatusesUsedByCode(string id)
+        {
+            Assert.IsNotNull(LoadAssetContent().FindStatus(id));
+        }
+
+        [Test]
         public void ToContent_ResidentNamesMatchPrototype()
         {
             CollectionAssert.AreEqual(GameContent.CreatePrototype().ResidentNames, LoadAssetContent().ResidentNames);

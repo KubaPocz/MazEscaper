@@ -22,6 +22,9 @@ MonoBehaviour:
   positions:
   - {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}
   - {fileID: 11400000, guid: 08151670696aaa14c9f0c62cc9609d46, type: 2}
+  statuses:
+  - {fileID: 11400000, guid: 28829ee221d34c54485ca2e9741193fd, type: 2}
+  - {fileID: 11400000, guid: cf98f118705c08242a510bc4e642e486, type: 2}
   residentNames:
   - Anna
   - Marek

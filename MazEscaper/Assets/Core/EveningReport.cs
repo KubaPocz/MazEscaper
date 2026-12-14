@@ -1,8 +1,11 @@
-﻿namespace Core
+﻿using System.Collections.Generic;
+
+namespace Core
 {
     /// <summary>
     /// Rola: wynik rozliczenia wieczoru (tylko do odczytu).
     /// Brak = potrzeba minus zużycie. Lost = nadwyżka, która przepadła przez pojemność magazynu.
+    /// Hungry/ThirstyResidentIds: kto nie dostał pełnej dawki (dostaje Głód/Pragnienie, GDD 4.5).
     /// </summary>
     public class EveningReport
     {
@@ -15,6 +18,8 @@
         public int ProducedWater { get; }
         public int LostFood { get; }
         public int LostWater { get; }
+        public IReadOnlyList<int> HungryResidentIds { get; }
+        public IReadOnlyList<int> ThirstyResidentIds { get; }
 
         public int MissingFood
         {
@@ -27,12 +32,13 @@
         }
 
         public EveningReport(int neededFood, int usedFood, int spoiledFood, int neededWater, int usedWater)
-            : this(neededFood, usedFood, spoiledFood, neededWater, usedWater, 0, 0, 0, 0)
+            : this(neededFood, usedFood, spoiledFood, neededWater, usedWater, 0, 0, 0, 0, null, null)
         {
         }
 
         public EveningReport(int neededFood, int usedFood, int spoiledFood, int neededWater, int usedWater,
-            int producedFood, int producedWater, int lostFood, int lostWater)
+            int producedFood, int producedWater, int lostFood, int lostWater,
+            IReadOnlyList<int> hungryResidentIds = null, IReadOnlyList<int> thirstyResidentIds = null)
         {
             NeededFood = neededFood;
             UsedFood = usedFood;
@@ -43,6 +49,8 @@
             ProducedWater = producedWater;
             LostFood = lostFood;
             LostWater = lostWater;
+            HungryResidentIds = hungryResidentIds ?? new int[0];
+            ThirstyResidentIds = thirstyResidentIds ?? new int[0];
         }
     }
 }

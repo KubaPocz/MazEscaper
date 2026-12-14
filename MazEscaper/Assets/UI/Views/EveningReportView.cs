@@ -1,10 +1,11 @@
-﻿using System.Text;
+﻿using System.Collections.Generic;
+using System.Text;
 using Core;
 
 namespace UI
 {
     /// <summary>
-    /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki).
+    /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki, kto głodny).
     /// Wejście: state.EveningReport (null przed pierwszym wieczorem).
     /// Zmienia: tylko własny tekst. Linie z zerem są pomijane, jak we wpisach logu.
     /// Używane przez: GameController (lista widoków).
@@ -37,8 +38,24 @@ namespace UI
                 builder.AppendLine($"Brakuje: {report.MissingFood} zywnosci");
             if (report.MissingWater > 0)
                 builder.AppendLine($"Brakuje: {report.MissingWater} wody");
+            if (report.HungryResidentIds.Count > 0)
+                builder.AppendLine($"Bez jedzenia (Glod): {Names(state, report.HungryResidentIds)}");
+            if (report.ThirstyResidentIds.Count > 0)
+                builder.AppendLine($"Bez wody (Pragnienie): {Names(state, report.ThirstyResidentIds)}");
 
             text.text = builder.ToString();
+        }
+
+        private static string Names(GameState state, IReadOnlyList<int> residentIds)
+        {
+            var names = new List<string>();
+            foreach (int id in residentIds)
+            {
+                Resident resident = AssignmentRules.FindResident(state, id);
+                if (resident != null)
+                    names.Add(resident.Name);
+            }
+            return string.Join(", ", names);
         }
     }
 }

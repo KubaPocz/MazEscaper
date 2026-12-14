@@ -73,6 +73,26 @@ namespace Tests
         }
 
         [Test]
+        public void Constructor_DuplicateOrEmptyStatusId_Throws()
+        {
+            var status = new StatusDefinition("cold", "Przeziebienie", true);
+            Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
+                new[] { "Anna" }, new[] { status, status }));
+            Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
+                new[] { "Anna" }, new[] { new StatusDefinition("", "x", true) }));
+        }
+
+        [Test]
+        public void FindStatus_PrototypeHasHungerAndThirst()
+        {
+            var content = GameContent.CreatePrototype();
+
+            Assert.AreEqual(StatusIds.Hunger, content.FindStatus(StatusIds.Hunger).Id);
+            Assert.AreEqual(StatusIds.Thirst, content.FindStatus(StatusIds.Thirst).Id);
+            Assert.IsNull(content.FindStatus("x"));
+        }
+
+        [Test]
         public void Constructor_NullList_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>

@@ -16,6 +16,8 @@ namespace Data
         [SerializeField] private ResourceType resource;
         [SerializeField] private int pointLimitPerDay = 6;
 
+        public string Id => id;
+
         public PositionDefinition ToDefinition()
         {
             return new PositionDefinition(id, displayName, resource, pointLimitPerDay);

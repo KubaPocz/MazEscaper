@@ -28,6 +28,7 @@ namespace UI
 
         public event Action<int, string> AssignRequested;
         public event Action<int, string> RemoveRequested;
+        public event Action<int> EatFirstToggled;
 
         public override void Render(GameState state)
         {
@@ -61,6 +62,7 @@ namespace UI
                 var row = Instantiate(assignmentRowPrefab, rowContainer);
                 row.AssignRequested += OnRowAssignRequested;
                 row.RemoveRequested += OnRowRemoveRequested;
+                row.EatFirstToggled += OnRowEatFirstToggled;
                 row.Setup(state, resident);
                 assignmentRows.Add(row);
             }
@@ -106,6 +108,11 @@ namespace UI
         private void OnRowRemoveRequested(int residentId, string targetId)
         {
             RemoveRequested?.Invoke(residentId, targetId);
+        }
+
+        private void OnRowEatFirstToggled(int residentId)
+        {
+            EatFirstToggled?.Invoke(residentId);
         }
     }
 }
