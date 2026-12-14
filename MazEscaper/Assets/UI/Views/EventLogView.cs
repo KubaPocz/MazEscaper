@@ -18,25 +18,13 @@ namespace UI
         {
             builder.Clear();
             foreach (EventLogEntry entry in state.EventLog.Entries)
-                builder.AppendLine($"Dzien {entry.Day}, {PhaseName(entry.Phase)}: {entry.Text}");
+                builder.AppendLine($"Dzien {entry.Day}, {UiText.PhaseName(entry.Phase)}: {entry.Text}");
 
             logText.text = builder.ToString();
 
             // Przewiń na dół, żeby najnowsze wpisy były widoczne.
             Canvas.ForceUpdateCanvases();
             scrollRect.verticalNormalizedPosition = 0f;
-        }
-
-        // Bez polskich znaków, dopóki czcionka TMP nie ma ogonków.
-        private static string PhaseName(Phase phase)
-        {
-            switch (phase)
-            {
-                case Phase.Morning: return "Poranek";
-                case Phase.Day: return "Dzien";
-                case Phase.Evening: return "Wieczor";
-                default: return phase.ToString();
-            }
         }
     }
 }

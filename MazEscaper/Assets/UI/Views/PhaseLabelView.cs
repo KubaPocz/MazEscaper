@@ -1,5 +1,4 @@
 ﻿using Core;
-using TMPro;
 
 namespace UI
 {
@@ -7,7 +6,7 @@ namespace UI
     {
         public override void Render(GameState state)
         {
-            text.text = $"Phase: {state.Phase.ToString()}";
+            text.text = UiText.PhaseName(state.Phase);
         }
     }
 }

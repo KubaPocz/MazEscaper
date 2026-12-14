@@ -1,25 +1,44 @@
-﻿using Core;
-using TMPro;
-using UnityEngine;
+﻿using System.Text;
+using Core;
 
 namespace UI
 {
-    public class EveningReportView:LabelView
+    /// <summary>
+    /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki).
+    /// Wejście: state.EveningReport (null przed pierwszym wieczorem).
+    /// Zmienia: tylko własny tekst. Linie z zerem są pomijane, jak we wpisach logu.
+    /// Używane przez: GameController (lista widoków).
+    /// </summary>
+    public class EveningReportView : LabelView
     {
+        private readonly StringBuilder builder = new StringBuilder();
+
         public override void Render(GameState state)
         {
-            if (state.EveningReport is null)
+            EveningReport report = state.EveningReport;
+            if (report == null)
             {
-                text.text = $"No report from yesterday";
+                text.text = "Brak raportu: pierwszy wieczor jeszcze przed nami.";
+                return;
             }
-            else
-            {
-                text.text = $"Needed Food: {state.EveningReport.NeededFood.ToString()}\n" +
-                            $"Used Food: {state.EveningReport.UsedFood.ToString()}\n" +
-                            $"Spoiled Food: {state.EveningReport.SpoiledFood.ToString()}\n" +
-                            $"Needed Water: {state.EveningReport.NeededWater.ToString()}\n" +
-                            $"Used Water: {state.EveningReport.UsedWater.ToString()}";
-            }
+
+            builder.Clear();
+            if (report.ProducedFood > 0 || report.ProducedWater > 0)
+                builder.AppendLine($"Wyprodukowano: {report.ProducedFood} zywnosci, {report.ProducedWater} wody");
+            if (report.LostFood > 0 || report.LostWater > 0)
+                builder.AppendLine($"Przepadlo (pelny magazyn): {report.LostFood} zywnosci, {report.LostWater} wody");
+
+            builder.AppendLine($"Zywnosc: zjedzono {report.UsedFood} z {report.NeededFood}");
+            builder.AppendLine($"Woda: wypito {report.UsedWater} z {report.NeededWater}");
+
+            if (report.SpoiledFood > 0)
+                builder.AppendLine($"Zepsulo sie: {report.SpoiledFood} zywnosci");
+            if (report.MissingFood > 0)
+                builder.AppendLine($"Brakuje: {report.MissingFood} zywnosci");
+            if (report.MissingWater > 0)
+                builder.AppendLine($"Brakuje: {report.MissingWater} wody");
+
+            text.text = builder.ToString();
         }
     }
 }

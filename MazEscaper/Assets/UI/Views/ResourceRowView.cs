@@ -23,7 +23,7 @@ namespace UI
         {
             ResourceStore store = state.Storehouse.Get(resourceType);
 
-            nameText.text = GetName(resourceType);
+            nameText.text = UiText.ResourceName(resourceType);
             amountText.text = $"{store.CurrentAmount} / {store.Capacity}";
 
             ResourceForecast forecast = GetForecast(state);
@@ -69,21 +69,6 @@ namespace UI
                 case ForecastLevel.Green: return greenColor;
                 case ForecastLevel.Yellow: return yellowColor;
                 default: return redColor;
-            }
-        }
-
-        // Nazwy bez polskich znaków, dopóki czcionka TMP nie ma ogonków.
-        private static string GetName(ResourceType type)
-        {
-            switch (type)
-            {
-                case ResourceType.Food: return "Zywnosc";
-                case ResourceType.Water: return "Woda";
-                case ResourceType.Wood: return "Drewno";
-                case ResourceType.Stone: return "Kamien";
-                case ResourceType.Parts: return "Czesci";
-                case ResourceType.Medicine: return "Leki";
-                default: return type.ToString();
             }
         }
     }

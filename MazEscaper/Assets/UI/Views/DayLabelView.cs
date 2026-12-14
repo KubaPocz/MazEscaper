@@ -6,7 +6,7 @@ namespace UI
     {
         public override void Render(GameState state)
         {
-            text.text = $"Day: {state.CurrentDay.ToString()}";
+            text.text = $"Dzien {state.CurrentDay}";
         }
     }
 }

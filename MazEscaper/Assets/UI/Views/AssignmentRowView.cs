@@ -42,10 +42,12 @@ namespace UI
             AddCell(AssignmentPlan.RestId);
         }
 
-        // TODO: tekst "wolne PA" docelowo z pliku tekstów
+        // Wolne PA / dostępne PA dzisiaj (dostępne zmalają, gdy w Części 3 dojdą kary ze statusów).
         public void Refresh(GameState state)
         {
-            freePoints.text = $"wolne PA:{AssignmentRules.FreePoints(state, residentId)}";
+            Resident resident = AssignmentRules.FindResident(state, residentId);
+            int available = resident != null ? AssignmentRules.AvailablePoints(state, resident) : 0;
+            freePoints.text = $"PA: {AssignmentRules.FreePoints(state, residentId)}/{available}";
             foreach (var cell in cells)
             {
                 cell.Refresh(state);
