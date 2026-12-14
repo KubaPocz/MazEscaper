@@ -72,6 +72,14 @@ namespace Core
             entries.Clear();
         }
 
+        // Zastępuje zawartość kopią innego planu (np. zapamiętanie wczorajszego dnia dla Wprawy).
+        public void CopyFrom(AssignmentPlan other)
+        {
+            entries.Clear();
+            foreach (Assignment entry in other.entries)
+                entries.Add(new Assignment(entry.ResidentId, entry.TargetId, entry.Points));
+        }
+
         private Assignment Find(int residentId, string targetId)
         {
             foreach (Assignment entry in entries)

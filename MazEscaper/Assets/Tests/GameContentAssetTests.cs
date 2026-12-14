@@ -59,6 +59,7 @@ namespace Tests
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.Resource, actual.Resource, expected.Id);
                 Assert.AreEqual(expected.PointLimitPerDay, actual.PointLimitPerDay, expected.Id);
+                Assert.AreEqual(expected.RiskStatusId, actual.RiskStatusId, expected.Id);
             }
         }
 
@@ -77,17 +78,23 @@ namespace Tests
                 Assert.AreEqual(expected.IsNegative, actual.IsNegative, expected.Id);
                 Assert.AreEqual(expected.ApPenalty, actual.ApPenalty, expected.Id);
                 Assert.AreEqual(expected.DurationDays, actual.DurationDays, expected.Id);
+                Assert.AreEqual(expected.DurationMaxDays, actual.DurationMaxDays, expected.Id);
+                Assert.AreEqual(expected.RestDaysToRemove, actual.RestDaysToRemove, expected.Id);
+                Assert.AreEqual(expected.BlocksAllWork, actual.BlocksAllWork, expected.Id);
+                Assert.AreEqual(expected.ProductionBonusPercent, actual.ProductionBonusPercent, expected.Id);
+                Assert.AreEqual(expected.NegativeChancePercent, actual.NegativeChancePercent, expected.Id);
                 Assert.AreEqual(expected.GrantsProtection, actual.GrantsProtection, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
             }
         }
 
         // Systemy szukają tych statusów po id w kodzie; brak w assecie = cicho wyłączony Głód.
-        [TestCase(StatusIds.Hunger)]
-        [TestCase(StatusIds.Thirst)]
-        public void ToContent_HasStatusesUsedByCode(string id)
+        [Test]
+        public void ToContent_HasStatusesUsedByCode()
         {
-            Assert.IsNotNull(LoadAssetContent().FindStatus(id));
+            var content = LoadAssetContent();
+            foreach (string id in StatusIds.UsedByCode)
+                Assert.IsNotNull(content.FindStatus(id), "Brak statusu " + id);
         }
 
         [Test]

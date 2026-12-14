@@ -15,12 +15,15 @@ namespace Data
         [SerializeField] private string displayName = "";
         [SerializeField] private ResourceType resource;
         [SerializeField] private int pointLimitPerDay = 6;
+        [Tooltip("Status, ktory moze dostac pracujacy tu mieszkaniec (GDD 5.6). Puste = bez ryzyka.")]
+        [SerializeField] private StatusAsset riskStatus;
 
         public string Id => id;
 
         public PositionDefinition ToDefinition()
         {
-            return new PositionDefinition(id, displayName, resource, pointLimitPerDay);
+            return new PositionDefinition(id, displayName, resource, pointLimitPerDay,
+                riskStatus != null ? riskStatus.Id : null);
         }
     }
 }

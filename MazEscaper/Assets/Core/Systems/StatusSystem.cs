@@ -1,3 +1,5 @@
+using System;
+
 namespace Core
 {
     /// <summary>
@@ -5,26 +7,30 @@ namespace Core
     /// Czas płynie wieczorem (EndOfDay), zanim wieczór nada nowe statusy. Dzięki temu status na N dni
     /// nadany rano działa od razu przez N dni, a nadany wieczorem przez N kolejnych dni (GDD 2.2).
     /// Zmienia: Resident.Statuses, Resident.ProtectedUntilDay, EventLog.
-    /// Używane przez: EveningPhaseSystem, przyszłe systemy wydarzeń i czynności.
+    /// Używane przez: EveningPhaseSystem, ActivityStatusSystem, przyszłe wydarzenia.
     /// </summary>
     public static class StatusSystem
     {
         // Zmienia stan: nadaje status, jeśli reguły pozwalają. Zwraca, czy nadano (albo odświeżono pozytywny).
-        public static bool Grant(GameState state, Resident resident, StatusDefinition definition, bool fromActivity)
+        // targetId: stanowisko, którego status dotyczy (Wprawa). Czas z zakresem losuje state.Random.
+        public static bool Grant(GameState state, Resident resident, StatusDefinition definition, bool fromActivity,
+            string targetId = null)
         {
             if (!StatusRules.CanReceive(state, resident, definition, fromActivity))
                 return false;
 
+            int? duration = RollDuration(state, definition);
             ResidentStatus existing = StatusRules.Find(resident, definition.Id);
             if (existing != null)
             {
                 // Tylko pozytywny może tu trafić: odświeżenie, bez skracania dłuższego czasu.
-                if (existing.DaysLeft.HasValue && definition.DurationDays.HasValue)
-                    existing.DaysLeft = System.Math.Max(existing.DaysLeft.Value, definition.DurationDays.Value);
+                if (existing.DaysLeft.HasValue && duration.HasValue)
+                    existing.DaysLeft = Math.Max(existing.DaysLeft.Value, duration.Value);
+                existing.TargetId = targetId;
                 return true;
             }
 
-            resident.Statuses.Add(new ResidentStatus(definition, definition.DurationDays));
+            resident.Statuses.Add(new ResidentStatus(definition, duration, targetId));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name}.");
             return true;
         }
@@ -39,7 +45,22 @@ namespace Core
             return true;
         }
 
-        // Zmienia stan: koniec dnia, statusy z czasem trwania tracą 1 dzień, te z zerem znikają.
+        // Zmienia stan: status przechodzi w cięższy (Zmęczenie -> Wyczerpanie). Bez okresu ochronnego
+        // i bez sprawdzania limitu negatywnych: liczba statusów się nie zmienia. Zwraca, czy był stary.
+        public static bool Escalate(GameState state, Resident resident, string fromStatusId, StatusDefinition to)
+        {
+            ResidentStatus from = StatusRules.Find(resident, fromStatusId);
+            if (from == null || StatusRules.Has(resident, to.Id))
+                return false;
+
+            resident.Statuses.Remove(from);
+            resident.Statuses.Add(new ResidentStatus(to, RollDuration(state, to)));
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {from.Definition.Name} przechodzi w {to.Name}.");
+            return true;
+        }
+
+        // Zmienia stan: koniec dnia. Każdy status przetrwał kolejny dzień; te z czasem trwania tracą 1 dzień
+        // i przy zerze znikają.
         public static void EndOfDay(GameState state)
         {
             foreach (Resident resident in state.Residents)
@@ -47,6 +68,7 @@ namespace Core
                 for (int i = resident.Statuses.Count - 1; i >= 0; i--)
                 {
                     ResidentStatus status = resident.Statuses[i];
+                    status.DaysActive++;
                     if (!status.DaysLeft.HasValue)
                         continue;
                     status.DaysLeft--;
@@ -54,6 +76,30 @@ namespace Core
                         End(state, resident, status);
                 }
             }
+        }
+
+        // Zmienia stan: wieczór z odpoczynkiem przybliża zdjęcie statusów zdejmowanych odpoczynkiem.
+        public static void CountRestDay(GameState state, Resident resident)
+        {
+            for (int i = resident.Statuses.Count - 1; i >= 0; i--)
+            {
+                ResidentStatus status = resident.Statuses[i];
+                int? needed = status.Definition.RestDaysToRemove;
+                if (!needed.HasValue)
+                    continue;
+                status.RestDays++;
+                if (status.RestDays >= needed.Value)
+                    End(state, resident, status);
+            }
+        }
+
+        private static int? RollDuration(GameState state, StatusDefinition definition)
+        {
+            if (!definition.DurationDays.HasValue)
+                return null;
+            if (!definition.DurationMaxDays.HasValue)
+                return definition.DurationDays.Value;
+            return state.Random.NextInt(definition.DurationDays.Value, definition.DurationMaxDays.Value + 1);
         }
 
         private static void End(GameState state, Resident resident, ResidentStatus status)
@@ -66,7 +112,9 @@ namespace Core
                 if (until > resident.ProtectedUntilDay)
                     resident.ProtectedUntilDay = until;
             }
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: koniec statusu {definition.Name}.");
+            // Koniec pozytywnego (Wypoczęty, Wprawa) widać przy mieszkańcu; w dzienniku byłby codziennym szumem.
+            if (definition.IsNegative)
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: koniec statusu {definition.Name}.");
         }
     }
 }

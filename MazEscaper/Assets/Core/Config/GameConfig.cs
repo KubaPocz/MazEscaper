@@ -53,6 +53,7 @@ namespace Core
         public int ProtectionPeriodDays = 1; // GDD 5.8
         public int FatigueWorkDaysThreshold = 3; // GDD 5.8
         public int ExhaustionDaysThreshold = 2; // GDD 5.8
+        public int SkillMinPoints = 3; // GDD 5.8 (Wprawa: tyle punktów na tę samą czynność dwa dni z rzędu)
         public int HungerToInjuredDays = 2; // GDD 5.8
         public float DailyEventChance = 0.30f; // GDD 4.9
         public int MaxSettlementEventsPerDay = 1; // GDD 4.9

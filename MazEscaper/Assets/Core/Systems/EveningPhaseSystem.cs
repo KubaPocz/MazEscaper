@@ -6,7 +6,8 @@ namespace Core
     /// <summary>
     /// Rola: rozliczenie wieczoru: produkcja z planu dnia, zużycie, psucie, wpisy do logu.
     /// Kolejność (GDD 2.1, 4.7): produkcja, potem zużycie, potem psucie pozostałej żywności,
-    /// potem upływ dnia dla statusów, na końcu Głód/Pragnienie wg racji (GDD 4.5).
+    /// potem statusy (GDD 5.6): losowanie ryzyka z dzisiejszej pracy, upływ dnia, Głód/Pragnienie wg racji,
+    /// statusy z czynności; na końcu zapamiętanie planu dnia (Wprawa porównuje dwa kolejne dni).
     /// Wejście: GameState. Zmienia: Storehouse, EveningReport, EventLog, statusy mieszkańców (tylko ApplyPhase).
     /// Używane przez: PhaseSystem.
     /// </summary>
@@ -57,9 +58,15 @@ namespace Core
 
             state.EveningReport = report;
             WriteLog(state, report);
+
+            // Losowanie przed upływem czasu: dzisiejszy Wypoczęty jeszcze zmniejsza ryzyko.
+            List<ActivityOutcome> outcomes = ActivityStatusSystem.Roll(state, report);
             StatusSystem.EndOfDay(state);
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
+            ActivityStatusSystem.Apply(state, outcomes);
+
+            state.PreviousAssignments.CopyFrom(state.Assignments);
         }
 
         // Najedzony traci status (GDD 5.8: znika po posiłku), niedożywiony go dostaje.

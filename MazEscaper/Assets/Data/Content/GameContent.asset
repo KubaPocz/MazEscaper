@@ -25,6 +25,11 @@ MonoBehaviour:
   statuses:
   - {fileID: 11400000, guid: 28829ee221d34c54485ca2e9741193fd, type: 2}
   - {fileID: 11400000, guid: cf98f118705c08242a510bc4e642e486, type: 2}
+  - {fileID: 11400000, guid: cea7fa1470a033d44bbe68c75d567af4, type: 2}
+  - {fileID: 11400000, guid: e66dddfc535edc348ab4758d06f172d3, type: 2}
+  - {fileID: 11400000, guid: d21be023f34f52844889a7de9c3ef346, type: 2}
+  - {fileID: 11400000, guid: 831f8557d9e7f93498df598f48bf33d2, type: 2}
+  - {fileID: 11400000, guid: d2d628bbd496e484fb3e750919414ff4, type: 2}
   residentNames:
   - Anna
   - Marek

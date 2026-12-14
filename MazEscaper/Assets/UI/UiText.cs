@@ -4,7 +4,7 @@ using Core;
 namespace UI
 {
     /// <summary>
-    /// Rola: nazwy pojęć z Core do wyświetlenia graczowi (faza, zasób, efekty cechy).
+    /// Rola: nazwy pojęć z Core do wyświetlenia graczowi (faza, zasób, efekty cechy, status).
     /// Bez polskich znaków, dopóki czcionka TMP nie ma ogonków.
     /// Zmienia: nic (zamienia wartość enuma na tekst).
     /// Używane przez: widoki.
@@ -36,6 +36,23 @@ namespace UI
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
             return string.Join(", ", parts);
+        }
+
+        // Status z tym, co gracz musi wiedzieć: ile dni zostało, ile odpoczynku brakuje, którego stanowiska dotyczy.
+        public static string StatusLabel(GameState state, ResidentStatus status)
+        {
+            StatusDefinition definition = status.Definition;
+            string label = definition.Name;
+            if (status.TargetId != null)
+            {
+                PositionDefinition position = state.Content.FindPosition(status.TargetId);
+                label += ": " + (position != null ? position.Name : status.TargetId);
+            }
+            if (status.DaysLeft.HasValue)
+                label += $" {status.DaysLeft}d";
+            else if (definition.RestDaysToRemove.HasValue)
+                label += $" odp {status.RestDays}/{definition.RestDaysToRemove}";
+            return label;
         }
 
         private static string Percent(int value)

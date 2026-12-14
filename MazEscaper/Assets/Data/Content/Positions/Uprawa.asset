@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Uprawa
   resource: 0
   pointLimitPerDay: 6
+  riskStatus: {fileID: 11400000, guid: cea7fa1470a033d44bbe68c75d567af4, type: 2}

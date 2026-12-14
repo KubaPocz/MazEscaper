@@ -93,6 +93,30 @@ namespace Tests
         }
 
         [Test]
+        public void Constructor_UnknownRiskStatusOrBlockedPosition_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") },
+                new[] { new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, "burn") }, new[] { "Anna" }));
+            Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
+                new[] { "Anna" }, new[] { new StatusDefinition("burn", "Oparzenie", true, blockedPositionIds: new[] { "kitchen" }) }));
+        }
+
+        [TestCase(2, 1)]
+        [TestCase(null, 2)]
+        public void StatusDefinition_InvalidDurationRange_Throws(int? min, int? max)
+        {
+            Assert.Throws<ArgumentException>(() => new StatusDefinition("x", "x", true, durationDays: min, durationMaxDays: max));
+        }
+
+        [Test]
+        public void CreatePrototype_HasAllStatusesUsedByCode()
+        {
+            var content = GameContent.CreatePrototype();
+            foreach (string id in StatusIds.UsedByCode)
+                Assert.IsNotNull(content.FindStatus(id), id);
+        }
+
+        [Test]
         public void Constructor_NullList_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>

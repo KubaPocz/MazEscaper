@@ -3,6 +3,7 @@ using NUnit.Framework;
 
 namespace Tests
 {
+    // Czysta ekonomia (bez statusów z czynności), żeby liczby były dokładne przez 10 dni.
     public class BalanceOverTenDaysTests
     {
         private const string Farm = "farm";
@@ -46,7 +47,7 @@ namespace Tests
         [Test]
         public void GoodPlan_TenDays_NoShortageAndStableStock()
         {
-            GameState state = TestHelpers.MakeState(80, 80, null);
+            GameState state = TestHelpers.MakeState(80, 80, null, content: TestHelpers.EconomyContent());
 
             for (int day = 1; day <= 10; day++)
             {

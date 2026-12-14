@@ -21,6 +21,9 @@ namespace Core
         // Przy niedoborze dostaje dawkę przed innymi (GDD 4.5). Zmienia tylko ToggleEatFirstCommand.
         public bool EatsFirst { get; set; }
 
+        // Ile dni z rzędu wydał wszystkie PA na pracę (GDD 5.8: 3 dni = Zmęczenie). Zmienia ActivityStatusSystem.
+        public int ConsecutiveWorkDays { get; set; }
+
         public Resident(int id, string name, TraitDefinition trait)
         {
             Id = id;

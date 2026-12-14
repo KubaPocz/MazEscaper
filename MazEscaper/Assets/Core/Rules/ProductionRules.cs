@@ -1,8 +1,9 @@
 ﻿namespace Core
 {
     /// <summary>
-    /// Rola: ile surowca daje obecny plan dnia (punkty na stanowiskach, premie cech).
-    /// Wejście: GameState. Zmienia: nic (czysta, woła ją wieczór i prognoza).
+    /// Rola: produkcja z planu dnia (GDD 4.6): punkty x jednostki za punkt, plus premie procentowe
+    /// z cechy (Rolnik, Wodonosz) i ze statusów na tym stanowisku (Wprawa). Wynik w dół.
+    /// Zmienia: nic (czyste funkcje). Używane przez: EveningPhaseSystem, prognoza.
     /// </summary>
     public static class ProductionRules
     {
@@ -33,7 +34,8 @@
 
                 Resident resident = AssignmentRules.FindResident(state, entry.ResidentId);
                 int baseUnits = entry.Points * UnitsPerPoint(state.Config, resource);
-                int bonus = BonusPercent(resident, resource);
+                int bonus = BonusPercent(resident, resource)
+                    + (resident != null ? StatusRules.ProductionBonusPercent(resident, position.Id) : 0);
                 total += baseUnits * (100 + bonus) / 100;
             }
             return total;

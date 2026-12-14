@@ -23,11 +23,6 @@ namespace UI
         [SerializeField] private UnityEngine.UI.Button eatFirstButton;
         [SerializeField] private UnityEngine.UI.Image eatFirstImage;
 
-        private static readonly Color EatFirstOn = new Color32(0x4C, 0xAF, 0x50, 0xFF);
-        private static readonly Color EatFirstOff = new Color32(0x3A, 0x44, 0x50, 0xFF);
-        private static readonly string NegativeColor = "#E57373";
-        private static readonly string PositiveColor = "#81C784";
-
         private readonly List<AssignmentCellView> cells = new List<AssignmentCellView>();
         private int residentId;
 
@@ -60,8 +55,8 @@ namespace UI
             freePoints.text = $"PA: {AssignmentRules.FreePoints(state, residentId)}/{available}";
             if (resident != null)
             {
-                residentName.text = NameText(resident);
-                eatFirstImage.color = resident.EatsFirst ? EatFirstOn : EatFirstOff;
+                residentName.text = NameText(state, resident);
+                eatFirstImage.color = resident.EatsFirst ? UiColors.ToggleOn : UiColors.ToggleOff;
             }
             eatFirstButton.interactable = RationRules.CanToggleEatFirst(state, residentId);
             foreach (var cell in cells)
@@ -70,17 +65,16 @@ namespace UI
             }
         }
 
-        // Imię, a pod nim mniejszym drukiem statusy z liczbą dni (np. "Glod, Przeziebienie 2d").
-        private static string NameText(Resident resident)
+        // Imię, a pod nim mniejszym drukiem statusy (np. "Glod, Oparzenie 2d, Wprawa: Uprawa").
+        private static string NameText(GameState state, Resident resident)
         {
             if (resident.Statuses.Count == 0)
                 return resident.Name;
             var parts = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)
             {
-                string color = status.Definition.IsNegative ? NegativeColor : PositiveColor;
-                string days = status.DaysLeft.HasValue ? $" {status.DaysLeft}d" : "";
-                parts.Add($"<color={color}>{status.Definition.Name}{days}</color>");
+                string color = status.Definition.IsNegative ? UiColors.NegativeStatusHex : UiColors.PositiveStatusHex;
+                parts.Add($"<color={color}>{UiText.StatusLabel(state, status)}</color>");
             }
             return $"{resident.Name}\n<size=15>{string.Join(", ", parts)}</size>";
         }

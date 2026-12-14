@@ -53,6 +53,21 @@ namespace Core
                 RequireUniqueId(statusIds, status.Id, "statusu");
             }
 
+            // Odwołania między stanowiskami i statusami muszą trafiać w istniejące id.
+            foreach (PositionDefinition position in positions)
+            {
+                if (position.RiskStatusId != null && !statusIds.Contains(position.RiskStatusId))
+                    throw new ArgumentException($"Stanowisko '{position.Id}' ma nieznany status ryzyka '{position.RiskStatusId}'.");
+            }
+            foreach (StatusDefinition status in Statuses)
+            {
+                foreach (string blocked in status.BlockedPositionIds)
+                {
+                    if (!positionIds.Contains(blocked))
+                        throw new ArgumentException($"Status '{status.Id}' blokuje nieznane stanowisko '{blocked}'.");
+                }
+            }
+
             foreach (string name in residentNames)
             {
                 if (string.IsNullOrWhiteSpace(name))
@@ -113,7 +128,7 @@ namespace Core
             
             var positions = new PositionDefinition[]
             {
-                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6),
+                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, riskStatusId: "burn"),
                 new PositionDefinition("well", "Studnia", ResourceType.Water, 6)
             };
             
@@ -127,7 +142,13 @@ namespace Core
             var statuses = new StatusDefinition[]
             {
                 new StatusDefinition(StatusIds.Hunger, "Glod", true, apPenalty: 1, durationDays: null, grantsProtection: false),
-                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false)
+                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false),
+                // Ryzyko uprawy (praca przy ogniu): 1-2 dni bez uprawy.
+                new StatusDefinition("burn", "Oparzenie", true, durationDays: 1, durationMaxDays: 2, blockedPositionIds: new[] { "farm" }),
+                new StatusDefinition(StatusIds.Fatigue, "Zmeczenie", true, apPenalty: 1, restDaysToRemove: 1),
+                new StatusDefinition(StatusIds.Exhaustion, "Wyczerpanie", true, restDaysToRemove: 2, blocksAllWork: true),
+                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50),
+                new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, productionBonusPercent: 25)
             };
 
             return new GameContent(traits, positions, names, statuses);

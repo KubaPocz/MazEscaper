@@ -53,10 +53,15 @@ namespace Core
             return Math.Max(config.MinApForAbleResident, points);
         }
 
+        // Odpoczynek nigdy nie jest zablokowany; stanowisko blokuje status z listą albo "bez pracy".
         public static bool IsBlocked(Resident resident, string targetId)
         {
+            if (targetId == AssignmentPlan.RestId)
+                return false;
             foreach (ResidentStatus status in resident.Statuses)
             {
+                if (status.Definition.BlocksAllWork)
+                    return true;
                 foreach (string blocked in status.Definition.BlockedPositionIds)
                 {
                     if (blocked == targetId)
@@ -64,6 +69,27 @@ namespace Core
                 }
             }
             return false;
+        }
+
+        // Premia do produkcji ze statusów dotyczących tego stanowiska (Wprawa).
+        public static int ProductionBonusPercent(Resident resident, string positionId)
+        {
+            int total = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                if (status.TargetId == positionId)
+                    total += status.Definition.ProductionBonusPercent;
+            }
+            return total;
+        }
+
+        // Zmiana szansy na statusy negatywne z czynności (Wypoczęty -50%), nie mniej niż -100%.
+        public static int NegativeChancePercent(Resident resident)
+        {
+            int total = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+                total += status.Definition.NegativeChancePercent;
+            return Math.Max(-100, total);
         }
 
         public static bool IsProtected(GameState state, Resident resident)

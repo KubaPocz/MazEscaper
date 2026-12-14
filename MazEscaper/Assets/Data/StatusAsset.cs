@@ -7,6 +7,8 @@ namespace Data
     /// <summary>
     /// Rola: status mieszkańca jako asset (katalog GDD 5.8). Grze daje czystą StatusDefinition.
     /// hasDuration wyłączone = status bez czasu trwania (znika przez warunek, np. Głód po posiłku).
+    /// hasDurationRange: czas losowany od durationDays do durationMaxDays (Oparzenie 1-2).
+    /// removedByRest: znika po restDaysToRemove wieczorach z odpoczynkiem (Zmęczenie, Wyczerpanie).
     /// Używane przez: GameContentAsset.
     /// </summary>
     [CreateAssetMenu(fileName = "Status", menuName = "MazEscaper/Status")]
@@ -18,8 +20,19 @@ namespace Data
         [SerializeField] private int apPenalty;
         [SerializeField] private bool hasDuration;
         [SerializeField] private int durationDays = 1;
+        [SerializeField] private bool hasDurationRange;
+        [SerializeField] private int durationMaxDays = 2;
+        [SerializeField] private bool removedByRest;
+        [SerializeField] private int restDaysToRemove = 1;
         [SerializeField] private bool grantsProtection = true;
         [SerializeField] private List<PositionAsset> blockedPositions = new List<PositionAsset>();
+        [SerializeField] private bool blocksAllWork;
+        [Tooltip("Premia do produkcji na stanowisku, ktorego dotyczy status (Wprawa).")]
+        [SerializeField] private int productionBonusPercent;
+        [Tooltip("Zmiana szansy na statusy negatywne z czynnosci (Wypoczety: -50).")]
+        [SerializeField] private int negativeChancePercent;
+
+        public string Id => id;
 
         public StatusDefinition ToDefinition()
         {
@@ -30,7 +43,10 @@ namespace Data
                     blocked.Add(position.Id);
             }
             int? duration = hasDuration ? durationDays : (int?)null;
-            return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked);
+            int? durationMax = hasDuration && hasDurationRange ? durationMaxDays : (int?)null;
+            int? restDays = removedByRest ? restDaysToRemove : (int?)null;
+            return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
+                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent);
         }
     }
 }

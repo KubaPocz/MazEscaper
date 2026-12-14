@@ -48,6 +48,7 @@ MonoBehaviour:
     ProtectionPeriodDays: 1
     FatigueWorkDaysThreshold: 3
     ExhaustionDaysThreshold: 2
+    SkillMinPoints: 3
     HungerToInjuredDays: 2
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
