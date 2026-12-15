@@ -1,0 +1,30 @@
+using Core;
+using UnityEngine;
+
+namespace Data
+{
+    /// <summary>
+    /// Rola: czynność pomocnicza w osadzie (np. Ognisko) do edycji w Inspectorze.
+    /// ToDefinition daje ActionDefinition dla Core.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Action", menuName = "MazEscaper/Action")]
+    public class ActionAsset : ScriptableObject
+    {
+        [SerializeField] private string id = "";
+        [SerializeField] private string displayName = "";
+        [Tooltip("Ile punktow dziennie na cala osade.")]
+        [SerializeField] private int pointLimitPerDay = 1;
+        [SerializeField] private ResourceType costResource = ResourceType.Wood;
+        [SerializeField] private int costPerPoint;
+        [Tooltip("Czynnosc dostepna tylko w dniu tego wydarzenia. Puste = zawsze.")]
+        [SerializeField] private SettlementEventAsset availableDuringEvent;
+
+        public string Id => id;
+
+        public ActionDefinition ToDefinition()
+        {
+            return new ActionDefinition(id, displayName, pointLimitPerDay, costResource, costPerPoint,
+                availableDuringEvent != null ? availableDuringEvent.Id : null);
+        }
+    }
+}

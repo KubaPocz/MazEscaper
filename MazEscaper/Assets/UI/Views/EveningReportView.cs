@@ -5,7 +5,8 @@ using Core;
 namespace UI
 {
     /// <summary>
-    /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki, kto głodny).
+    /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki, kto głodny)
+    /// i zmiany statusów z tego wieczoru (state.RecentStatusChanges).
     /// Wejście: state.EveningReport (null przed pierwszym wieczorem).
     /// Zmienia: tylko własny tekst. Linie z zerem są pomijane, jak we wpisach logu.
     /// Używane przez: GameController (lista widoków).
@@ -24,26 +25,58 @@ namespace UI
             }
 
             builder.Clear();
+            string food = UiText.Resource(ResourceType.Food, "zywnosci");
+            string water = UiText.Resource(ResourceType.Water, "wody");
             if (report.ProducedFood > 0 || report.ProducedWater > 0)
-                builder.AppendLine($"Wyprodukowano: {report.ProducedFood} zywnosci, {report.ProducedWater} wody");
+                builder.AppendLine($"Wyprodukowano: {report.ProducedFood} {food}, {report.ProducedWater} {water}");
             if (report.LostFood > 0 || report.LostWater > 0)
-                builder.AppendLine($"Przepadlo (pelny magazyn): {report.LostFood} zywnosci, {report.LostWater} wody");
+                builder.AppendLine($"Przepadlo (pelny magazyn): {report.LostFood} {food}, {report.LostWater} {water}");
 
-            builder.AppendLine($"Zywnosc: zjedzono {report.UsedFood} z {report.NeededFood}");
-            builder.AppendLine($"Woda: wypito {report.UsedWater} z {report.NeededWater}");
+            builder.AppendLine($"{UiText.Resource(ResourceType.Food, "Zywnosc")}: zjedzono {report.UsedFood} z {report.NeededFood}");
+            builder.AppendLine($"{UiText.Resource(ResourceType.Water, "Woda")}: wypito {report.UsedWater} z {report.NeededWater}");
 
             if (report.SpoiledFood > 0)
-                builder.AppendLine($"Zepsulo sie: {report.SpoiledFood} zywnosci");
+                builder.AppendLine($"Zepsulo sie: {report.SpoiledFood} {food}");
             if (report.MissingFood > 0)
-                builder.AppendLine($"Brakuje: {report.MissingFood} zywnosci");
+                builder.AppendLine($"Brakuje: {report.MissingFood} {food}");
             if (report.MissingWater > 0)
-                builder.AppendLine($"Brakuje: {report.MissingWater} wody");
+                builder.AppendLine($"Brakuje: {report.MissingWater} {water}");
             if (report.HungryResidentIds.Count > 0)
-                builder.AppendLine($"Bez jedzenia (Glod): {Names(state, report.HungryResidentIds)}");
+                builder.AppendLine($"Bez {UiText.Resource(ResourceType.Food, "jedzenia")} ({UiText.Status(state.Content, StatusIds.Hunger)}): {Names(state, report.HungryResidentIds)}");
             if (report.ThirstyResidentIds.Count > 0)
-                builder.AppendLine($"Bez wody (Pragnienie): {Names(state, report.ThirstyResidentIds)}");
+                builder.AppendLine($"Bez {water} ({UiText.Status(state.Content, StatusIds.Thirst)}): {Names(state, report.ThirstyResidentIds)}");
 
+            AppendStatusChanges(state);
             text.text = builder.ToString();
+        }
+
+        // Nowe, zakończone i pogorszone statusy, po jednej linii na zmianę.
+        private void AppendStatusChanges(GameState state)
+        {
+            if (state.RecentStatusChanges.Count == 0)
+                return;
+            builder.AppendLine();
+            builder.AppendLine("<b>Statusy</b>");
+            foreach (StatusChange change in state.RecentStatusChanges)
+            {
+                Resident resident = AssignmentRules.FindResident(state, change.ResidentId);
+                string name = resident != null ? resident.Name : "?";
+                builder.AppendLine($"{name}: {ChangeText(change)}");
+            }
+        }
+
+        private static string ChangeText(StatusChange change)
+        {
+            string days = change.DaysLeft.HasValue ? $" ({change.DaysLeft} d)" : "";
+            switch (change.Kind)
+            {
+                case StatusChangeKind.Granted:
+                    return UiText.Status(change.Status) + days;
+                case StatusChangeKind.Escalated:
+                    return $"{UiText.Status(change.PreviousStatus)} przechodzi w {UiText.Status(change.Status)}{days}";
+                default:
+                    return $"{UiText.Colored(UiColors.MutedHex, "koniec:")} {UiText.Status(change.Status)}";
+            }
         }
 
         private static string Names(GameState state, IReadOnlyList<int> residentIds)

@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace UI
 {
     /// <summary>
-    /// Rola: wiersz jednego mieszkańca: imię ze statusami, cecha, wolne PA, przycisk "je pierwszy"
+    /// Rola: wiersz jednego mieszkańca: imię ze statusami, cecha, wolne PA, przycisk racji "Je"
     /// i komórki (po jednej na stanowisko + odpoczynek).
     /// Wejście: stan gry i mieszkaniec (Setup), stan gry (Refresh).
     /// Zmienia: tylko własne UI, stanu gry nie.
@@ -20,31 +21,46 @@ namespace UI
         [SerializeField] private TMP_Text residentName;
         [SerializeField] private TMP_Text residentTrait;
         [SerializeField] private TMP_Text freePoints;
-        [SerializeField] private UnityEngine.UI.Button eatFirstButton;
-        [SerializeField] private UnityEngine.UI.Image eatFirstImage;
+        [SerializeField] private TooltipTrigger nameTooltip;
+        [SerializeField] private TooltipTrigger pointsTooltip;
+        [SerializeField] private TooltipTrigger rationTooltip;
+        [FormerlySerializedAs("eatFirstButton")]
+        [SerializeField] private UnityEngine.UI.Button rationButton;
+        [FormerlySerializedAs("eatFirstImage")]
+        [SerializeField] private UnityEngine.UI.Image rationImage;
 
         private readonly List<AssignmentCellView> cells = new List<AssignmentCellView>();
         private int residentId;
 
         public event Action<int, string> AssignRequested;
         public event Action<int, string> RemoveRequested;
-        public event Action<int> EatFirstToggled;
+        public event Action<int> RationToggled;
 
-        // Tworzy komórki raz. Odświeżenie wartości robi Refresh (woła je panel).
-        public void Setup(GameState state, Resident resident)
+        // Ustawia osobę raz. Komórki ustawia SetTargets (lista celów może się zmienić z dnia na dzień),
+        // odświeżenie wartości robi Refresh (woła je panel).
+        public void Setup(Resident resident)
         {
             residentId = resident.Id;
             residentName.text = resident.Name;
             // Cecha bywa null (mieszkaniec bez cechy).
             residentTrait.text = TraitText(resident.Trait);
+            rationButton.onClick.AddListener(OnRationClicked);
+        }
 
-            foreach (var position in state.Content.Positions)
-            {
-                AddCell(position.Id);
-            }
-            // TODO: id odpoczynku z danych, nie z kodu
-            AddCell(AssignmentPlan.RestId);
-            eatFirstButton.onClick.AddListener(OnEatFirstClicked);
+        // Jedna komórka na cel (AssignmentRules.TargetsToday). Szerokość kontenera rośnie z liczbą kolumn.
+        public void SetTargets(IReadOnlyList<string> targetIds, float cellWidth, float spacing)
+        {
+            foreach (var cell in cells)
+                Destroy(cell.gameObject);
+            cells.Clear();
+
+            foreach (string targetId in targetIds)
+                AddCell(targetId);
+
+            var layout = container.GetComponent<UnityEngine.UI.LayoutElement>();
+            float width = targetIds.Count * cellWidth + Math.Max(0, targetIds.Count - 1) * spacing;
+            layout.preferredWidth = width;
+            layout.minWidth = width;
         }
 
         // Wolne PA / dostępne PA dzisiaj (dostępne zmalają, gdy w Części 3 dojdą kary ze statusów).
@@ -55,28 +71,37 @@ namespace UI
             freePoints.text = $"PA: {AssignmentRules.FreePoints(state, residentId)}/{available}";
             if (resident != null)
             {
+                string penalty = UiTooltips.PenaltyShort(state, resident);
+                if (penalty.Length > 0)
+                    freePoints.text += $"\n<size=15>{penalty}</size>";
                 residentName.text = NameText(state, resident);
-                eatFirstImage.color = resident.EatsFirst ? UiColors.ToggleOn : UiColors.ToggleOff;
+                nameTooltip.Text = UiTooltips.Resident(state, resident);
+                pointsTooltip.Text = UiTooltips.Points(state, resident);
+                rationTooltip.Text = UiTooltips.Ration(state, resident);
             }
-            eatFirstButton.interactable = RationRules.CanToggleEatFirst(state, residentId);
+            RefreshRation(state, resident);
             foreach (var cell in cells)
             {
                 cell.Refresh(state);
             }
         }
 
-        // Imię, a pod nim mniejszym drukiem statusy (np. "Glod, Oparzenie 2d, Wprawa: Uprawa").
+        // Imię, a pod nim mniejszym drukiem statusy (np. "Glod, Oparzenie 2d") i w osobnej linii po ">" to,
+        // co pewnie dojdzie albo zniknie dziś wieczorem przy obecnym planie. Szczegóły są w podpowiedzi.
         private static string NameText(GameState state, Resident resident)
         {
-            if (resident.Statuses.Count == 0)
-                return resident.Name;
             var parts = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)
             {
-                string color = status.Definition.IsNegative ? UiColors.NegativeStatusHex : UiColors.PositiveStatusHex;
-                parts.Add($"<color={color}>{UiText.StatusLabel(state, status)}</color>");
+                parts.Add(UiText.StatusShort(status));
             }
-            return $"{resident.Name}\n<size=15>{string.Join(", ", parts)}</size>";
+            var lines = new List<string> { resident.Name };
+            if (parts.Count > 0)
+                lines.Add($"<size=16>{string.Join(", ", parts)}</size>");
+            string tonight = UiTooltips.TonightText(state, resident);
+            if (tonight.Length > 0)
+                lines.Add($"<size=16>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");
+            return string.Join("\n", lines);
         }
 
         // Nazwa cechy, a pod nią mniejszym drukiem jej efekt (cecha bez efektu: sama nazwa).
@@ -85,7 +110,7 @@ namespace UI
             if (trait == null)
                 return "-";
             string effects = UiText.TraitEffects(trait);
-            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size=16>{effects}</size>";
+            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size=16>{UiText.Bonus(effects)}</size>";
         }
 
         private void AddCell(string targetId)
@@ -97,9 +122,19 @@ namespace UI
             cells.Add(cell);
         }
 
-        private void OnEatFirstClicked()
+        // Bez niedoboru jedzą wszyscy: przycisk zapalony i nieaktywny. Przy niedoborze zapalony = zaznaczony,
+        // a dodać można tylko w limicie jedzenia i wody.
+        private void RefreshRation(GameState state, Resident resident)
         {
-            EatFirstToggled?.Invoke(residentId);
+            bool shortage = RationRules.IsShortage(state);
+            bool eats = !shortage || (resident != null && resident.RationReserved);
+            rationImage.color = eats ? UiColors.ToggleOn : UiColors.ToggleOff;
+            rationButton.interactable = shortage && RationRules.CanToggleRation(state, residentId);
+        }
+
+        private void OnRationClicked()
+        {
+            RationToggled?.Invoke(residentId);
         }
 
         private void OnCellPlusClicked(int residentId, string targetId)

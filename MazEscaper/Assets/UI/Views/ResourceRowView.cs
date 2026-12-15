@@ -23,7 +23,7 @@ namespace UI
         {
             ResourceStore store = state.Storehouse.Get(resourceType);
 
-            nameText.text = UiText.ResourceName(resourceType);
+            nameText.text = UiText.Resource(resourceType, UiText.ResourceName(resourceType));
             amountText.text = $"{store.CurrentAmount} / {store.Capacity}";
 
             ResourceForecast forecast = GetForecast(state);
@@ -39,7 +39,7 @@ namespace UI
                 return;
             }
 
-            tomorrowText.text = $"jutro: {forecast.TomorrowAmount}";
+            tomorrowText.text = forecast.TomorrowAmount.ToString();
             balanceText.text = forecast.DailyBalance.ToString("+0;-0;0");
             daysText.text = FormatDays(forecast.DaysToEmpty, state.Config.ForecastHorizonDays);
             amountText.color = GetColor(forecast.Level);

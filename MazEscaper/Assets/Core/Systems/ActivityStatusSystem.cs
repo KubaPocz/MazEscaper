@@ -66,10 +66,10 @@ namespace Core
         // Zmęczenie bez odpoczynku przez ExhaustionDaysThreshold dni przechodzi w Wyczerpanie.
         private static void ApplyFatigue(GameState state, Resident resident, ActivityOutcome outcome)
         {
-            resident.ConsecutiveWorkDays = outcome.FullWorkDay ? resident.ConsecutiveWorkDays + 1 : 0;
+            resident.ConsecutiveWorkDays = ActivityRules.WorkStreakAfterToday(resident, outcome.FullWorkDay);
 
             ResidentStatus fatigue = StatusRules.Find(resident, StatusIds.Fatigue);
-            if (fatigue != null && outcome.RestPoints == 0 && fatigue.DaysActive >= state.Config.ExhaustionDaysThreshold)
+            if (fatigue != null && ActivityRules.ExhaustionDue(state.Config, fatigue.DaysActive, outcome.RestPoints))
             {
                 StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
                 if (exhaustion != null)

@@ -35,6 +35,11 @@ namespace Tests
             config.FatigueWorkDaysThreshold = 3;
             config.ExhaustionDaysThreshold = 2;
             config.SkillMinPoints = 3;
+            config.RestPointsPerResident = 1;
+            config.StartingWood = 40;
+            config.DailyEventChance = 0.30f;
+            config.RatsFoodFillPercent = 75;
+            config.PoisoningSpoiledFoodThreshold = 15;
 
             var state = new GameState(config, random ?? new SeededRandom(1), content);
 

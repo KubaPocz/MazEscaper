@@ -31,6 +31,8 @@ namespace Data
         [SerializeField] private int productionBonusPercent;
         [Tooltip("Zmiana szansy na statusy negatywne z czynnosci (Wypoczety: -50).")]
         [SerializeField] private int negativeChancePercent;
+        [Tooltip("O ile dni skraca status kazdy dzien z odpoczynkiem (Przeziebienie: 1). Wymaga czasu trwania.")]
+        [SerializeField] private int restShortensDays;
 
         public string Id => id;
 
@@ -46,7 +48,7 @@ namespace Data
             int? durationMax = hasDuration && hasDurationRange ? durationMaxDays : (int?)null;
             int? restDays = removedByRest ? restDaysToRemove : (int?)null;
             return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
-                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent);
+                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays);
         }
     }
 }

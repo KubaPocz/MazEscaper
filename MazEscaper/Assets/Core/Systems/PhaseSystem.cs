@@ -18,6 +18,8 @@ namespace Core
             {
                 case Phase.Morning:
                     state.Assignments.Clear();
+                    RationRules.ClearReservations(state);
+                    SettlementEventSystem.Morning(state);
                     break;
                 case Phase.Day:
                     //TODO

@@ -65,7 +65,8 @@ namespace Tests
 
             NextDay(state);
 
-            CollectionAssert.AreEqual(new[] { 0.10f }, random.ChanceRequests);
+            // Pierwszy rzut to ryzyko wieczorem (2 pkt x 5%); kolejny to poranny rzut na wydarzenie w osadzie.
+            Assert.AreEqual(0.10f, random.ChanceRequests[0], 0.0001f);
             Assert.IsTrue(Has(state, 0, "burn"));
             Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
             Assert.IsTrue(AssignmentRules.CanAssign(state, 0, "well"));

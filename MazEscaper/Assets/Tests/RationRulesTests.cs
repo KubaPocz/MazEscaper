@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using NUnit.Framework;
 using Core;
@@ -21,8 +21,8 @@ namespace Tests
         public void FeedingOrder_EatFirstAtFront_RestInListOrder()
         {
             var state = TestHelpers.MakeState();
-            state.Residents[3].EatsFirst = true;
-            state.Residents[1].EatsFirst = true;
+            state.Residents[3].RationReserved = true;
+            state.Residents[1].RationReserved = true;
 
             CollectionAssert.AreEqual(new[] { 1, 3, 0, 2, 4 }, RationRules.FeedingOrder(state).Select(r => r.Id));
         }
@@ -35,16 +35,16 @@ namespace Tests
         {
             var state = TestHelpers.MakeState();
 
-            CollectionAssert.AreEqual(expected, RationRules.Unfed(state, available, 4));
+            CollectionAssert.AreEqual(expected, RationRules.Unfed(state, available, ResourceType.Food));
         }
 
         [Test]
         public void Unfed_EatFirst_IsFedBeforeOthers()
         {
             var state = TestHelpers.MakeState();
-            state.Residents[4].EatsFirst = true;
+            state.Residents[4].RationReserved = true;
 
-            CollectionAssert.AreEqual(new[] { 2, 3 }, RationRules.Unfed(state, 12, 4));
+            CollectionAssert.AreEqual(new[] { 2, 3 }, RationRules.Unfed(state, 12, ResourceType.Food));
         }
 
         // Kto się nie mieści, odpada, ale dalszy z mniejszą dawką (Skromny: 3) jeszcze zje.
@@ -54,46 +54,121 @@ namespace Tests
             var state = TestHelpers.MakeState();
             state.Residents[4] = new Resident(4, "Skromny", Frugal);
 
-            CollectionAssert.AreEqual(new[] { 2, 3 }, RationRules.Unfed(state, 11, 4));
+            CollectionAssert.AreEqual(new[] { 2, 3 }, RationRules.Unfed(state, 11, ResourceType.Food));
+        }
+
+        private static GameState DayState(int food, int water)
+        {
+            var state = TestHelpers.MakeState(food: food, water: water);
+            state.Phase = Phase.Day;
+            return state;
         }
 
         [Test]
-        public void CanToggleEatFirst_OnlyInDayPhaseAndForExistingResident()
+        public void IsShortage_CountsTodaysProduction()
         {
-            var state = TestHelpers.MakeState();
-            Assert.IsFalse(RationRules.CanToggleEatFirst(state, 0));
+            var state = DayState(food: 12, water: 80);
+            Assert.IsTrue(RationRules.IsShortage(state));
 
-            state.Phase = Phase.Day;
-            Assert.IsTrue(RationRules.CanToggleEatFirst(state, 0));
-            Assert.IsFalse(RationRules.CanToggleEatFirst(state, 99));
+            state.Assignments.Add(0, "farm"); // +8 -> 20, tyle ile trzeba
+            Assert.IsFalse(RationRules.IsShortage(state));
         }
 
         [Test]
-        public void ToggleEatFirstCommand_ExecuteAndUndo()
+        public void CanReserve_NoShortage_IsFalse()
         {
-            var state = TestHelpers.MakeState();
-            state.Phase = Phase.Day;
-            var command = new ToggleEatFirstCommand(2);
+            var state = DayState(food: 80, water: 80);
+
+            Assert.IsFalse(RationRules.CanReserve(state, 0));
+            Assert.IsFalse(RationRules.CanToggleRation(state, 0));
+        }
+
+        // 12 żywności = 3 pełne dawki: zaznaczyć można trzy osoby, czwartej już nie.
+        [Test]
+        public void CanReserve_OnlyAsManyAsFoodAllows()
+        {
+            var state = DayState(food: 12, water: 80);
+            for (int id = 0; id < 3; id++)
+            {
+                Assert.IsTrue(RationRules.CanReserve(state, id), "osoba " + id);
+                new ToggleRationCommand(id).Execute(state);
+            }
+
+            Assert.IsFalse(RationRules.CanReserve(state, 3));
+            Assert.AreEqual(3, RationRules.ReservedCount(state));
+        }
+
+        [Test]
+        public void CanReserve_WaterLimitsToo()
+        {
+            var state = DayState(food: 400, water: 8);
+            new ToggleRationCommand(0).Execute(state);
+            new ToggleRationCommand(1).Execute(state);
+
+            Assert.IsFalse(RationRules.CanReserve(state, 2));
+        }
+
+        // Skromny je 3: przy 7 jednostkach zmieści się zwykła osoba (4) i Skromny (3).
+        [Test]
+        public void CanReserve_UsesEachPersonsRation()
+        {
+            var state = DayState(food: 7, water: 80);
+            state.Residents[1] = new Resident(1, "Skromny", Frugal);
+            new ToggleRationCommand(0).Execute(state);
+
+            Assert.IsFalse(RationRules.CanReserve(state, 2));
+            Assert.IsTrue(RationRules.CanReserve(state, 1));
+        }
+
+        [Test]
+        public void CanToggleRation_UnreserveAlwaysAllowedInDay_NeverOutsideDay()
+        {
+            var state = DayState(food: 12, water: 80);
+            new ToggleRationCommand(0).Execute(state);
+            state.Storehouse.Food.AddResource(100); // niedobór znika
+
+            Assert.IsTrue(RationRules.CanToggleRation(state, 0));
+            Assert.IsFalse(RationRules.CanToggleRation(state, 99));
+            state.Phase = Phase.Evening;
+            Assert.IsFalse(RationRules.CanToggleRation(state, 0));
+        }
+
+        [Test]
+        public void ToggleRationCommand_ExecuteAndUndo()
+        {
+            var state = DayState(food: 12, water: 80);
+            var command = new ToggleRationCommand(2);
 
             command.Execute(state);
-            Assert.IsTrue(state.Residents[2].EatsFirst);
+            Assert.IsTrue(state.Residents[2].RationReserved);
             command.Undo(state);
-            Assert.IsFalse(state.Residents[2].EatsFirst);
+            Assert.IsFalse(state.Residents[2].RationReserved);
         }
 
         [Test]
-        public void ToggleEatFirstCommand_OutsideDay_Throws()
+        public void ToggleRationCommand_NoShortageOrOutsideDay_Throws()
         {
-            var state = TestHelpers.MakeState();
+            Assert.Throws<InvalidOperationException>(() => new ToggleRationCommand(0).Execute(DayState(80, 80)));
+            Assert.Throws<InvalidOperationException>(() => new ToggleRationCommand(0).Execute(TestHelpers.MakeState(food: 12)));
+        }
 
-            Assert.Throws<InvalidOperationException>(() => new ToggleEatFirstCommand(0).Execute(state));
+        [Test]
+        public void Morning_ClearsReservations()
+        {
+            var state = DayState(food: 12, water: 80);
+            new ToggleRationCommand(0).Execute(state);
+
+            PhaseSystem.NextPhase(state); // Wieczór
+            PhaseSystem.NextPhase(state); // Poranek
+
+            Assert.AreEqual(0, RationRules.ReservedCount(state));
         }
 
         [Test]
         public void Evening_FoodShortage_UnfedGetHungerAndLoseOnePoint()
         {
             var state = TestHelpers.MakeState(food: 12);
-            state.Residents[4].EatsFirst = true;
+            state.Residents[4].RationReserved = true;
             ToEvening(state);
 
             CollectionAssert.AreEqual(new[] { 2, 3 }, state.EveningReport.HungryResidentIds);

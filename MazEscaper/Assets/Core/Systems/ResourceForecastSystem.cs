@@ -11,28 +11,28 @@ namespace Core
     {
         public static ResourceForecast ForecastFood(GameState state)
         {
-            int needed = ConsumptionRules.NeededFood(state);
-            int produced = ProductionRules.Produced(state, ResourceType.Food);
             int capacity = state.Storehouse.Food.Capacity;
             return Forecast(state, state.Storehouse.Food.CurrentAmount,
-                amount => ConsumptionRules.FoodAfterDay(amount, produced, needed, capacity, state.Config));
+                (amount, day) => ConsumptionRules.FoodAfterDay(amount, ProductionRules.Produced(state, ResourceType.Food, day),
+                    ConsumptionRules.NeededFood(state, day), capacity, state.Config));
         }
 
         public static ResourceForecast ForecastWater(GameState state)
         {
-            int needed = ConsumptionRules.NeededWater(state);
-            int produced = ProductionRules.Produced(state, ResourceType.Water);
             int capacity = state.Storehouse.Water.Capacity;
             return Forecast(state, state.Storehouse.Water.CurrentAmount,
-                amount => ConsumptionRules.WaterAfterDay(amount, produced, needed, capacity));
+                (amount, day) => ConsumptionRules.WaterAfterDay(amount, ProductionRules.Produced(state, ResourceType.Water, day),
+                    ConsumptionRules.NeededWater(state, day), capacity));
         }
 
-        // Wspólna część: nextDay to funkcja "zapas dziś -> zapas jutro" dla danego zasobu.
-        private static ResourceForecast Forecast(GameState state, int current, Func<int, int> nextDay)
+        // Wspólna część: nextDay to funkcja "(zapas, dzień od dziś) -> zapas po tym dniu" dla danego zasobu.
+        // Dzień 0 to dzisiejszy wieczór; kolejne dni powtarzają dzisiejszy plan, ale z wydarzeniami
+        // tych dni (trwająca i zapowiedziana pogoda, GDD 4.9).
+        private static ResourceForecast Forecast(GameState state, int current, Func<int, int, int> nextDay)
         {
             GameConfig config = state.Config;
 
-            int tomorrow = nextDay(current);
+            int tomorrow = nextDay(current, 0);
             int dailyBalance = tomorrow - current;
             int? daysToEmpty = DaysToEmpty(current, nextDay, config.ForecastHorizonDays);
             ForecastLevel level = GetLevel(daysToEmpty, config);
@@ -41,15 +41,15 @@ namespace Core
         }
 
         // Liczba dni do zera (0..horizon) albo null, gdy zapas starcza dłużej niż horyzont.
-        private static int? DaysToEmpty(int current, Func<int, int> nextDay, int horizon)
+        private static int? DaysToEmpty(int current, Func<int, int, int> nextDay, int horizon)
         {
             // Zapas pusty dziś i pusty jutro: wyczerpany już teraz.
-            if (current <= 0 && nextDay(current) <= 0)
+            if (current <= 0 && nextDay(current, 0) <= 0)
                 return 0;
 
             for (int day = 1; day <= horizon; day++)
             {
-                current = nextDay(current);
+                current = nextDay(current, day - 1);
                 if (current <= 0)
                     return day;
             }

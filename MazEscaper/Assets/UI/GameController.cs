@@ -32,7 +32,7 @@ namespace UI
             
             assignmentPanelView.AssignRequested += OnAssignRequested;
             assignmentPanelView.RemoveRequested += OnRemoveRequested;
-            assignmentPanelView.EatFirstToggled += OnEatFirstToggled;
+            assignmentPanelView.RationToggled += OnRationToggled;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
         }
 
@@ -40,7 +40,7 @@ namespace UI
         {
             assignmentPanelView.AssignRequested -= OnAssignRequested;
             assignmentPanelView.RemoveRequested -= OnRemoveRequested;
-            assignmentPanelView.EatFirstToggled -= OnEatFirstToggled;
+            assignmentPanelView.RationToggled -= OnRationToggled;
         }
 
         private void RenderViews()
@@ -73,9 +73,9 @@ namespace UI
             RenderViews();
         }
 
-        private void OnEatFirstToggled(int residentId)
+        private void OnRationToggled(int residentId)
         {
-            var command = new ToggleEatFirstCommand(residentId);
+            var command = new ToggleRationCommand(residentId);
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();

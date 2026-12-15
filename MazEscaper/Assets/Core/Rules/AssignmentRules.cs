@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -35,24 +36,63 @@ namespace Core
             return Math.Max(0, free);
         }
 
+        // Cele przydziału na dziś w kolejności kolumn: stanowiska, dostępne dziś czynności (np. Ognisko
+        // przy Mroźnej nocy), na końcu odpoczynek.
+        public static List<string> TargetsToday(GameState state)
+        {
+            var targets = new List<string>();
+            foreach (PositionDefinition position in state.Content.Positions)
+                targets.Add(position.Id);
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                if (ActionRules.IsAvailable(state, action))
+                    targets.Add(action.Id);
+            }
+            targets.Add(AssignmentPlan.RestId);
+            return targets;
+        }
+
         public static bool CanAssign(GameState state, int residentId, string targetId)
         {
+            return BlockReason(state, residentId, targetId) == AssignBlockReason.None;
+        }
+
+        // Dlaczego nie można dodać punktu (None = można). Status sprawdzany przed wolnymi PA,
+        // żeby gracz widział trwałą przyczynę (Oparzenie), a nie chwilową (brak punktów).
+        public static AssignBlockReason BlockReason(GameState state, int residentId, string targetId)
+        {
             if (state.Phase != Phase.Day)
-                return false;
+                return AssignBlockReason.NotDayPhase;
             Resident resident = FindResident(state, residentId);
             if (resident == null)
-                return false;
-            if (FreePoints(state, residentId) <= 0)
-                return false;
-            if (targetId == AssignmentPlan.RestId)
-                return true;
-            PositionDefinition position = state.Content.FindPosition(targetId);
-            if (position == null)
-                return false;
-            if (StatusRules.IsBlocked(resident, targetId))
-                return false;
+                return AssignBlockReason.UnknownResident;
 
-            return state.Assignments.PointsOn(targetId) < position.PointLimitPerDay;
+            if (targetId == AssignmentPlan.RestId)
+            {
+                if (FreePoints(state, residentId) <= 0)
+                    return AssignBlockReason.NoFreePoints;
+                if (state.Assignments.GetPoints(residentId, targetId) >= state.Config.RestPointsPerResident)
+                    return AssignBlockReason.RestLimitReached;
+                return AssignBlockReason.None;
+            }
+
+            PositionDefinition position = state.Content.FindPosition(targetId);
+            ActionDefinition action = position == null ? state.Content.FindAction(targetId) : null;
+            if (position == null && action == null)
+                return AssignBlockReason.UnknownTarget;
+            if (action != null && !ActionRules.IsAvailable(state, action))
+                return AssignBlockReason.ActionUnavailable;
+            if (StatusRules.IsBlocked(resident, targetId))
+                return AssignBlockReason.BlockedByStatus;
+            if (FreePoints(state, residentId) <= 0)
+                return AssignBlockReason.NoFreePoints;
+
+            int limit = position != null ? position.PointLimitPerDay : action.PointLimitPerDay;
+            if (state.Assignments.PointsOn(targetId) >= limit)
+                return AssignBlockReason.PositionFull;
+            if (action != null && !ActionRules.CanAffordOneMore(state, action))
+                return AssignBlockReason.NotEnoughResources;
+            return AssignBlockReason.None;
         }
 
         public static bool CanRemove(GameState state, int residentId, string targetId)

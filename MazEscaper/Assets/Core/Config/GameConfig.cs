@@ -54,6 +54,9 @@ namespace Core
         public int FatigueWorkDaysThreshold = 3; // GDD 5.8
         public int ExhaustionDaysThreshold = 2; // GDD 5.8
         public int SkillMinPoints = 3; // GDD 5.8 (Wprawa: tyle punktów na tę samą czynność dwa dni z rzędu)
+        public int RestPointsPerResident = 1; // GDD 4.3 (Odpoczynek: 1 punkt; więcej nic by nie dało)
+        public int RatsFoodFillPercent = 75; // GDD 4.9 (Szczury: "pełny magazyn żywności"), ROBOCZE
+        public int PoisoningSpoiledFoodThreshold = 15; // GDD 4.9 (Zatrucie: tyle zepsutej żywności jednego wieczoru)
         public int HungerToInjuredDays = 2; // GDD 5.8
         public float DailyEventChance = 0.30f; // GDD 4.9
         public int MaxSettlementEventsPerDay = 1; // GDD 4.9

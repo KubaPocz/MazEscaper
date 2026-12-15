@@ -27,16 +27,20 @@ namespace Core
         public bool BlocksAllWork { get; }
         public int ProductionBonusPercent { get; }
         public int NegativeChancePercent { get; }
+        // Każdy dzień z odpoczynkiem skraca czasowy status o tyle dni (Przeziębienie: 1, GDD 5.8).
+        public int RestShortensDays { get; }
 
         public StatusDefinition(string id, string name, bool isNegative, int apPenalty = 0, int? durationDays = null,
             bool grantsProtection = true, IReadOnlyList<string> blockedPositionIds = null,
             int? durationMaxDays = null, int? restDaysToRemove = null, bool blocksAllWork = false,
-            int productionBonusPercent = 0, int negativeChancePercent = 0)
+            int productionBonusPercent = 0, int negativeChancePercent = 0, int restShortensDays = 0)
         {
             if (durationMaxDays.HasValue && (!durationDays.HasValue || durationMaxDays.Value < durationDays.Value))
                 throw new ArgumentException($"Status '{id}': maksymalny czas trwania wymaga minimalnego i nie może być od niego krótszy.");
             if (durationDays.HasValue && durationDays.Value < 1)
                 throw new ArgumentException($"Status '{id}': czas trwania musi wynosić co najmniej 1 dzień.");
+            if (restShortensDays < 0 || (restShortensDays > 0 && !durationDays.HasValue))
+                throw new ArgumentException($"Status '{id}': skracanie odpoczynkiem wymaga czasu trwania i nie moze byc ujemne.");
             if (restDaysToRemove.HasValue && restDaysToRemove.Value < 1)
                 throw new ArgumentException($"Status '{id}': liczba dni odpoczynku musi wynosić co najmniej 1.");
 
@@ -52,6 +56,7 @@ namespace Core
             BlocksAllWork = blocksAllWork;
             ProductionBonusPercent = productionBonusPercent;
             NegativeChancePercent = negativeChancePercent;
+            RestShortensDays = restShortensDays;
         }
     }
 }

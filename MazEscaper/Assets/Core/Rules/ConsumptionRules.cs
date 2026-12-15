@@ -8,28 +8,30 @@ namespace Core
     /// </summary>
     public static class ConsumptionRules
     {
-        public static int NeededFood(GameState state)
+        public static int NeededFood(GameState state, int dayOffset = 0)
         {
-            return SumNeeded(state, state.Config.FoodPerResidentPerDay);
+            return SumNeeded(state, ResourceType.Food, dayOffset);
         }
 
-        public static int NeededWater(GameState state)
+        public static int NeededWater(GameState state, int dayOffset = 0)
         {
-            return SumNeeded(state, state.Config.WaterPerResidentPerDay);
+            return SumNeeded(state, ResourceType.Water, dayOffset);
         }
 
-        // Dzienna dawka jednej osoby; cecha (np. Skromny) zmienia ją procentowo, wynik w dół.
-        public static int Need(Resident resident, int perResident)
+        // Dawka osoby w danym dniu: cecha i wydarzenia (np. Susza +50% wody) razem, wynik w dół.
+        public static int Need(GameState state, Resident resident, ResourceType resource, int dayOffset = 0)
         {
-            int percent = resident.Trait != null ? resident.Trait.ConsumptionPercent : 0;
+            int perResident = resource == ResourceType.Food ? state.Config.FoodPerResidentPerDay : state.Config.WaterPerResidentPerDay;
+            int percent = (resident.Trait != null ? resident.Trait.ConsumptionPercent : 0)
+                + SettlementEventRules.ConsumptionPercent(state, resource, dayOffset);
             return Math.Max(0, perResident * (100 + percent) / 100);
         }
 
-        private static int SumNeeded(GameState state, int perResident)
+        private static int SumNeeded(GameState state, ResourceType resource, int dayOffset)
         {
             int total = 0;
             foreach (Resident resident in state.Residents)
-                total += Need(resident, perResident);
+                total += Need(state, resident, resource, dayOffset);
             return total;
         }
 

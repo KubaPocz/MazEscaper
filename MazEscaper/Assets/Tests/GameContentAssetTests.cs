@@ -84,7 +84,57 @@ namespace Tests
                 Assert.AreEqual(expected.ProductionBonusPercent, actual.ProductionBonusPercent, expected.Id);
                 Assert.AreEqual(expected.NegativeChancePercent, actual.NegativeChancePercent, expected.Id);
                 Assert.AreEqual(expected.GrantsProtection, actual.GrantsProtection, expected.Id);
+                Assert.AreEqual(expected.RestShortensDays, actual.RestShortensDays, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
+            }
+        }
+
+        [Test]
+        public void ToContent_ActionsMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Actions.Count, fromAsset.Actions.Count);
+            foreach (ActionDefinition expected in prototype.Actions)
+            {
+                ActionDefinition actual = fromAsset.FindAction(expected.Id);
+                Assert.IsNotNull(actual, "Brak czynnosci " + expected.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.PointLimitPerDay, actual.PointLimitPerDay, expected.Id);
+                Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);
+                Assert.AreEqual(expected.CostPerPoint, actual.CostPerPoint, expected.Id);
+                Assert.AreEqual(expected.AvailableDuringEventId, actual.AvailableDuringEventId, expected.Id);
+            }
+        }
+
+        [Test]
+        public void ToContent_EventsMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Events.Count, fromAsset.Events.Count);
+            foreach (SettlementEventDefinition expected in prototype.Events)
+            {
+                SettlementEventDefinition actual = fromAsset.FindEvent(expected.Id);
+                Assert.IsNotNull(actual, "Brak wydarzenia " + expected.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.IsNegative, actual.IsNegative, expected.Id);
+                Assert.AreEqual(expected.Timing, actual.Timing, expected.Id);
+                Assert.AreEqual(expected.Condition, actual.Condition, expected.Id);
+                Assert.AreEqual(expected.Weight, actual.Weight, expected.Id);
+                Assert.AreEqual(expected.DurationDays, actual.DurationDays, expected.Id);
+                Assert.AreEqual(expected.DurationMaxDays, actual.DurationMaxDays, expected.Id);
+                Assert.AreEqual(expected.FoodProductionPercent, actual.FoodProductionPercent, expected.Id);
+                Assert.AreEqual(expected.WaterProductionPercent, actual.WaterProductionPercent, expected.Id);
+                Assert.AreEqual(expected.WaterConsumptionPercent, actual.WaterConsumptionPercent, expected.Id);
+                Assert.AreEqual(expected.FoodLossPercent, actual.FoodLossPercent, expected.Id);
+                Assert.AreEqual(expected.StartStatusId, actual.StartStatusId, expected.Id);
+                Assert.AreEqual(expected.StartStatusCount, actual.StartStatusCount, expected.Id);
+                Assert.AreEqual(expected.NightStatusId, actual.NightStatusId, expected.Id);
+                Assert.AreEqual(expected.NightStatusChancePercent, actual.NightStatusChancePercent, expected.Id);
+                Assert.AreEqual(expected.CounterActionId, actual.CounterActionId, expected.Id);
             }
         }
 

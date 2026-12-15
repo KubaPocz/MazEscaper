@@ -5,6 +5,8 @@ namespace UI
 {
     /// <summary>
     /// Rola: nazwy pojęć z Core do wyświetlenia graczowi (faza, zasób, efekty cechy, status).
+    /// Jedno miejsce wyróżniania: status zawsze pogrubiony w kolorze (czerwony zły, zielony dobry),
+    /// zasób zawsze z ikonką (sprite z TMP Sprite Asset "ResourceIcons"; na razie kwadraty-placeholdery).
     /// Bez polskich znaków, dopóki czcionka TMP nie ma ogonków.
     /// Zmienia: nic (zamienia wartość enuma na tekst).
     /// Używane przez: widoki.
@@ -30,12 +32,62 @@ namespace UI
 
             var parts = new List<string>();
             if (trait.FoodProductionPercent != 0)
-                parts.Add($"{Percent(trait.FoodProductionPercent)} zywnosci");
+                parts.Add($"{Percent(trait.FoodProductionPercent)} {Resource(ResourceType.Food, "zywnosci")}");
             if (trait.WaterProductionPercent != 0)
-                parts.Add($"{Percent(trait.WaterProductionPercent)} wody");
+                parts.Add($"{Percent(trait.WaterProductionPercent)} {Resource(ResourceType.Water, "wody")}");
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
             return string.Join(", ", parts);
+        }
+
+        // Krótko do wiersza: nazwa i dni (bez stanowiska i postępu odpoczynku, te są w podpowiedzi).
+        public static string StatusShort(ResidentStatus status)
+        {
+            string days = status.DaysLeft.HasValue ? $" {status.DaysLeft}d" : "";
+            return Status(status.Definition) + days;
+        }
+
+        // Nazwa statusu wyróżniona pogrubieniem; dobry status dodatkowo na zielono.
+        // Zły bez koloru, bo czerwień oznacza zagrożenie (UiColors). label: inny tekst w tym samym stylu.
+        public static string Status(StatusDefinition definition, string label = null)
+        {
+            string text = label ?? definition.Name;
+            return definition.IsNegative ? $"<b>{text}</b>" : $"<b><color={UiColors.PositiveStatusHex}>{text}</color></b>";
+        }
+
+        // Status po id z treści (np. Głód w opisie racji); brak w treści = samo id.
+        public static string Status(GameContent content, string statusId)
+        {
+            StatusDefinition definition = content.FindStatus(statusId);
+            return definition != null ? Status(definition) : statusId;
+        }
+
+        // ---------- Zasoby ----------
+
+        public const string IconSpriteAsset = "ResourceIcons";
+
+        // Ikonka zasobu (tag TMP <sprite>). Zasoby bez ikonki: pusty tekst.
+        public static string ResourceIcon(ResourceType type)
+        {
+            string name = IconName(type);
+            return name != null ? $"<sprite=\"{IconSpriteAsset}\" name=\"{name}\">" : "";
+        }
+
+        // Słowo o zasobie (w dowolnej odmianie) z ikonką przed nim, np. ikonka + "zywnosci".
+        public static string Resource(ResourceType type, string word)
+        {
+            string icon = ResourceIcon(type);
+            return icon.Length > 0 ? $"{icon}<space=0.15em>{word}" : word;
+        }
+
+        private static string IconName(ResourceType type)
+        {
+            switch (type)
+            {
+                case ResourceType.Food: return "food";
+                case ResourceType.Water: return "water";
+                default: return null;
+            }
         }
 
         // Status z tym, co gracz musi wiedzieć: ile dni zostało, ile odpoczynku brakuje, którego stanowiska dotyczy.
@@ -55,9 +107,64 @@ namespace UI
             return label;
         }
 
+        // Produkcja osoby na stanowisku: "24" bez premii, "24 +6" z premią (premia w kolorze premii cechy).
+        // Zero punktów: pusty tekst.
+        public static string ProductionText(ProductionBreakdown breakdown)
+        {
+            if (breakdown.Base == 0)
+                return "";
+            if (breakdown.Bonus == 0)
+                return breakdown.Base.ToString();
+            string sign = breakdown.Bonus > 0 ? "+" : "";
+            return $"{breakdown.Base} {Bonus(sign + breakdown.Bonus)}";
+        }
+
+        // Liczba z jednostką i ikonką, np. "30 [ikonka]zyw".
+        public static string Amount(int amount, ResourceType type)
+        {
+            return $"{amount} {Resource(type, ResourceShort(type))}";
+        }
+
+        public static string Bonus(string text)
+        {
+            return $"<color={UiColors.BonusHex}>{text}</color>";
+        }
+
+        public static string Colored(string hex, string text)
+        {
+            return $"<color={hex}>{text}</color>";
+        }
+
+        // Jednostki zasobu w skrócie do nagłówków (np. "30 zyw").
+        public static string ResourceShort(ResourceType type)
+        {
+            switch (type)
+            {
+                case ResourceType.Food: return "zyw";
+                case ResourceType.Water: return "wody";
+                case ResourceType.Wood: return "drewna";
+                case ResourceType.Stone: return "kamienia";
+                case ResourceType.Parts: return "czesci";
+                case ResourceType.Medicine: return "lekow";
+                default: return type.ToString();
+            }
+        }
+
         private static string Percent(int value)
         {
             return value.ToString("+0;-0;0") + "%";
+        }
+
+        // Co zrobi przycisk zmiany fazy w danej fazie.
+        public static string NextPhaseAction(Phase phase)
+        {
+            switch (phase)
+            {
+                case Phase.Morning: return "Rozpocznij dzien";
+                case Phase.Day: return "Zakoncz dzien";
+                case Phase.Evening: return "Nastepny ranek";
+                default: return "Dalej";
+            }
         }
 
         public static string ResourceName(ResourceType type)

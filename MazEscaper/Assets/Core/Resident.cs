@@ -18,8 +18,9 @@ namespace Core
         // Do tego dnia włącznie mieszkaniec nie dostaje negatywnych statusów z czynności (GDD 5.8). 0 = brak ochrony.
         public int ProtectedUntilDay { get; set; }
 
-        // Przy niedoborze dostaje dawkę przed innymi (GDD 4.5). Zmienia tylko ToggleEatFirstCommand.
-        public bool EatsFirst { get; set; }
+        // Przy niedoborze zaznaczony do jedzenia ("Je", GDD 4.5): dostaje dawkę przed innymi.
+        // Zmienia ToggleRationCommand, czyści Poranek.
+        public bool RationReserved { get; set; }
 
         // Ile dni z rzędu wydał wszystkie PA na pracę (GDD 5.8: 3 dni = Zmęczenie). Zmienia ActivityStatusSystem.
         public int ConsecutiveWorkDays { get; set; }

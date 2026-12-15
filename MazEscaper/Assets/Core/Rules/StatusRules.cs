@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -53,22 +54,40 @@ namespace Core
             return Math.Max(config.MinApForAbleResident, points);
         }
 
-        // Odpoczynek nigdy nie jest zablokowany; stanowisko blokuje status z listą albo "bez pracy".
         public static bool IsBlocked(Resident resident, string targetId)
         {
+            return BlockingStatus(resident, targetId) != null;
+        }
+
+        // Status, który blokuje to stanowisko (pierwszy znaleziony), albo null.
+        // Odpoczynek nigdy nie jest zablokowany; stanowisko blokuje status z listą albo "bez pracy".
+        public static StatusDefinition BlockingStatus(Resident resident, string targetId)
+        {
             if (targetId == AssignmentPlan.RestId)
-                return false;
+                return null;
             foreach (ResidentStatus status in resident.Statuses)
             {
                 if (status.Definition.BlocksAllWork)
-                    return true;
+                    return status.Definition;
                 foreach (string blocked in status.Definition.BlockedPositionIds)
                 {
                     if (blocked == targetId)
-                        return true;
+                        return status.Definition;
                 }
             }
-            return false;
+            return null;
+        }
+
+        // Statusy, które zabierają PA (do pokazania, skąd kara).
+        public static List<StatusDefinition> ApPenaltySources(Resident resident)
+        {
+            var sources = new List<StatusDefinition>();
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                if (status.Definition.ApPenalty > 0)
+                    sources.Add(status.Definition);
+            }
+            return sources;
         }
 
         // Premia do produkcji ze statusów dotyczących tego stanowiska (Wprawa).

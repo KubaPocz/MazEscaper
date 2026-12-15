@@ -6,7 +6,7 @@ namespace Core
     /// Rola: nadawanie, upływ czasu i zdejmowanie statusów mieszkańców.
     /// Czas płynie wieczorem (EndOfDay), zanim wieczór nada nowe statusy. Dzięki temu status na N dni
     /// nadany rano działa od razu przez N dni, a nadany wieczorem przez N kolejnych dni (GDD 2.2).
-    /// Zmienia: Resident.Statuses, Resident.ProtectedUntilDay, EventLog.
+    /// Zmienia: Resident.Statuses, Resident.ProtectedUntilDay, GameState.RecentStatusChanges, EventLog.
     /// Używane przez: EveningPhaseSystem, ActivityStatusSystem, przyszłe wydarzenia.
     /// </summary>
     public static class StatusSystem
@@ -31,6 +31,7 @@ namespace Core
             }
 
             resident.Statuses.Add(new ResidentStatus(definition, duration, targetId));
+            state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, definition, duration));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name}.");
             return true;
         }
@@ -54,7 +55,9 @@ namespace Core
                 return false;
 
             resident.Statuses.Remove(from);
-            resident.Statuses.Add(new ResidentStatus(to, RollDuration(state, to)));
+            int? duration = RollDuration(state, to);
+            resident.Statuses.Add(new ResidentStatus(to, duration));
+            state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Escalated, to, duration, from.Definition));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {from.Definition.Name} przechodzi w {to.Name}.");
             return true;
         }
@@ -78,12 +81,24 @@ namespace Core
             }
         }
 
-        // Zmienia stan: wieczór z odpoczynkiem przybliża zdjęcie statusów zdejmowanych odpoczynkiem.
+        // Zmienia stan: wieczór z odpoczynkiem przybliża zdjęcie statusów zdejmowanych odpoczynkiem
+        // i skraca statusy czasowe, które odpoczynek skraca (Przeziębienie).
         public static void CountRestDay(GameState state, Resident resident)
         {
             for (int i = resident.Statuses.Count - 1; i >= 0; i--)
             {
                 ResidentStatus status = resident.Statuses[i];
+                int shortens = status.Definition.RestShortensDays;
+                if (shortens > 0 && status.DaysLeft.HasValue)
+                {
+                    status.DaysLeft -= shortens;
+                    if (status.DaysLeft <= 0)
+                    {
+                        End(state, resident, status);
+                        continue;
+                    }
+                }
+
                 int? needed = status.Definition.RestDaysToRemove;
                 if (!needed.HasValue)
                     continue;
@@ -106,6 +121,7 @@ namespace Core
         {
             resident.Statuses.Remove(status);
             StatusDefinition definition = status.Definition;
+            state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Ended, definition));
             if (definition.IsNegative && definition.GrantsProtection)
             {
                 int until = state.CurrentDay + state.Config.ProtectionPeriodDays;

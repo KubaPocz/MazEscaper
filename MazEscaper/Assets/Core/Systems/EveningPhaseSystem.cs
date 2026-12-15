@@ -36,8 +36,8 @@ namespace Core
 
             int spoiledFood = ConsumptionRules.SpoiledFood(foodAfterProduction - usedFood, config);
 
-            List<int> hungry = RationRules.Unfed(state, foodAfterProduction, config.FoodPerResidentPerDay);
-            List<int> thirsty = RationRules.Unfed(state, waterAfterProduction, config.WaterPerResidentPerDay);
+            List<int> hungry = RationRules.Unfed(state, foodAfterProduction, ResourceType.Food);
+            List<int> thirsty = RationRules.Unfed(state, waterAfterProduction, ResourceType.Water);
 
             return new EveningReport(neededFood, usedFood, spoiledFood, neededWater, usedWater,
                 producedFood, producedWater, lostFood, lostWater, hungry, thirsty);
@@ -48,6 +48,7 @@ namespace Core
         public static void ApplyPhase(GameState state)
         {
             EveningReport report = CalculateReport(state);
+            state.RecentStatusChanges.Clear();
 
             state.Storehouse.Food.AddResource(report.ProducedFood);
             state.Storehouse.Water.AddResource(report.ProducedWater);
@@ -58,6 +59,7 @@ namespace Core
 
             state.EveningReport = report;
             WriteLog(state, report);
+            PayActionCosts(state);
 
             // Losowanie przed upływem czasu: dzisiejszy Wypoczęty jeszcze zmniejsza ryzyko.
             List<ActivityOutcome> outcomes = ActivityStatusSystem.Roll(state, report);
@@ -65,8 +67,38 @@ namespace Core
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
             ActivityStatusSystem.Apply(state, outcomes);
+            SettlementEventSystem.Evening(state);
 
             state.PreviousAssignments.CopyFrom(state.Assignments);
+        }
+
+        // Czynności (np. Ognisko) zużywają surowiec za każdy przydzielony punkt.
+        // Przydział sprawdza zapas (ActionRules.CanAffordOneMore), więc tu zawsze starcza.
+        private static void PayActionCosts(GameState state)
+        {
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                int points = state.Assignments.PointsOn(action.Id);
+                int cost = points * action.CostPerPoint;
+                if (cost <= 0)
+                    continue;
+                int paid = state.Storehouse.Get(action.CostResource).RemoveResource(cost);
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zuzyto {paid} {ResourceWord(action.CostResource)}.");
+            }
+        }
+
+        private static string ResourceWord(ResourceType resource)
+        {
+            switch (resource)
+            {
+                case ResourceType.Food: return "zywnosci";
+                case ResourceType.Water: return "wody";
+                case ResourceType.Wood: return "drewna";
+                case ResourceType.Stone: return "kamienia";
+                case ResourceType.Parts: return "czesci";
+                case ResourceType.Medicine: return "lekow";
+                default: return resource.ToString();
+            }
         }
 
         // Najedzony traci status (GDD 5.8: znika po posiłku), niedożywiony go dostaje.

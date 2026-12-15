@@ -16,6 +16,10 @@ namespace Core
         public AssignmentPlan Assignments { get; } = new AssignmentPlan();
         // Plan poprzedniego dnia (zapisywany na koniec wieczoru), potrzebny do Wprawy (GDD 5.8).
         public AssignmentPlan PreviousAssignments { get; } = new AssignmentPlan();
+        // Zmiany statusów od początku ostatniego wieczoru (raport). Dopisuje StatusSystem, czyści wieczór.
+        public List<StatusChange> RecentStatusChanges { get; } = new List<StatusChange>();
+        // Wydarzenia w osadzie: trwające, zapowiedziane (start w przyszłości) i wczorajsze (do reguły "nie dzień po dniu").
+        public List<SettlementEvent> SettlementEvents { get; } = new List<SettlementEvent>();
         public int ResidentCount { get { return Residents.Count; } }
 
         public GameState(GameConfig config, IRandom random, GameContent content =null)

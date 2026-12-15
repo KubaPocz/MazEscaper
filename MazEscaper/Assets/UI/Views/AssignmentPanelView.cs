@@ -16,24 +16,29 @@ namespace UI
     public class AssignmentPanelView : GameView
     {
         private const string RestLabel = "Odpoczynek";
+        // Szerokość kolumny i odstęp: te same w komórkach wiersza i w nagłówkach, żeby kolumny się zgadzały.
+        private const float ColumnWidth = 112f;
+        private const float ColumnSpacing = 8f;
 
         [SerializeField] private Transform rowContainer;
         [SerializeField] private AssignmentRowView assignmentRowPrefab;
         [SerializeField] private Transform labelContainer;
         [SerializeField] private TMP_Text labelPrefab;
         [SerializeField] public Button undoButton;
+        [SerializeField] private TMP_Text rationInfo;
 
         private readonly List<AssignmentRowView> assignmentRows = new List<AssignmentRowView>();
         private readonly List<TMP_Text> labelTexts = new List<TMP_Text>();
+        private readonly List<string> targets = new List<string>();
 
         public event Action<int, string> AssignRequested;
         public event Action<int, string> RemoveRequested;
-        public event Action<int> EatFirstToggled;
+        public event Action<int> RationToggled;
 
         public override void Render(GameState state)
         {
-            EnsureRows(state);
-            EnsureLabels(state);
+            bool rowsRebuilt = EnsureRows(state);
+            EnsureColumns(state, rowsRebuilt);
 
             // Zawsze odświeżamy wiersze i nagłówki, nie tylko przy tworzeniu.
             foreach (var row in assignmentRows)
@@ -41,14 +46,30 @@ namespace UI
                 row.Refresh(state);
             }
             UpdateLabels(state);
+            rationInfo.text = RationText(state);
         }
 
-        // Wiersze powstają raz (albo od nowa, gdy zmieni się liczba mieszkańców).
-        private void EnsureRows(GameState state)
+        // Podsumowanie racji: przy niedoborze dla ilu starczy i ilu zaznaczono, inaczej krótka informacja.
+        private static string RationText(GameState state)
+        {
+            if (!RationRules.IsShortage(state))
+                return "Racje: wszyscy dostana pelna dawke.";
+
+            int count = state.ResidentCount;
+            int fedFood = count - RationRules.Unfed(state, RationRules.AvailableFood(state), ResourceType.Food).Count;
+            int fedWater = count - RationRules.Unfed(state, RationRules.AvailableWater(state), ResourceType.Water).Count;
+            return $"<color={UiColors.DangerHex}>Niedobor:</color> {UiText.Resource(ResourceType.Food, "jedzenia")} starczy dla {fedFood} z {count}, "
+                + $"{UiText.Resource(ResourceType.Water, "wody")} dla {fedWater} z {count}. "
+                + $"Zaznacz \"Je\" przy tych, ktorzy maja dostac pelna dawke (zaznaczono {RationRules.ReservedCount(state)}). "
+                + "Reszta je wg kolejnosci listy.";
+        }
+
+        // Wiersze powstają raz (albo od nowa, gdy zmieni się liczba mieszkańców). Zwraca, czy powstały od nowa.
+        private bool EnsureRows(GameState state)
         {
             if (assignmentRows.Count == state.ResidentCount)
             {
-                return;
+                return false;
             }
 
             foreach (var row in assignmentRows)
@@ -62,42 +83,91 @@ namespace UI
                 var row = Instantiate(assignmentRowPrefab, rowContainer);
                 row.AssignRequested += OnRowAssignRequested;
                 row.RemoveRequested += OnRowRemoveRequested;
-                row.EatFirstToggled += OnRowEatFirstToggled;
-                row.Setup(state, resident);
+                row.RationToggled += OnRowRationToggled;
+                row.Setup(resident);
                 assignmentRows.Add(row);
+            }
+            return true;
+        }
+
+        // Kolumny (komórki w wierszach i nagłówki) odpowiadają celom na dziś; przebudowa tylko przy zmianie listy,
+        // np. gdy przy Mroźnej nocy dochodzi Ognisko.
+        private void EnsureColumns(GameState state, bool force)
+        {
+            List<string> today = AssignmentRules.TargetsToday(state);
+            if (!force && SameTargets(today))
+                return;
+            targets.Clear();
+            targets.AddRange(today);
+
+            foreach (var row in assignmentRows)
+                row.SetTargets(targets, ColumnWidth, ColumnSpacing);
+
+            foreach (var label in labelTexts)
+                Destroy(label.gameObject);
+            labelTexts.Clear();
+            foreach (string unused in targets)
+            {
+                TMP_Text label = Instantiate(labelPrefab, labelContainer);
+                LayoutElement layout = label.GetComponent<LayoutElement>();
+                if (layout != null)
+                    layout.preferredWidth = ColumnWidth;
+                labelTexts.Add(label);
             }
         }
 
-        // Nagłówki: po jednym na stanowisko + jeden na odpoczynek (kolejność jak komórki w wierszu).
-        private void EnsureLabels(GameState state)
+        private bool SameTargets(List<string> today)
         {
-            int expected = state.Content.Positions.Count + 1;
-            if (labelTexts.Count == expected)
+            if (today.Count != targets.Count)
+                return false;
+            for (int i = 0; i < today.Count; i++)
             {
-                return;
+                if (today[i] != targets[i])
+                    return false;
             }
-
-            foreach (var label in labelTexts)
-            {
-                Destroy(label.gameObject);
-            }
-            labelTexts.Clear();
-
-            for (int i = 0; i < expected; i++)
-            {
-                labelTexts.Add(Instantiate(labelPrefab, labelContainer));
-            }
+            return true;
         }
 
         private void UpdateLabels(GameState state)
         {
-            var positions = state.Content.Positions;
-            for (int i = 0; i < positions.Count; i++)
+            for (int i = 0; i < targets.Count; i++)
             {
-                var position = positions[i];
-                labelTexts[i].text = $"{position.Name} {state.Assignments.PointsOn(position.Id)}/{position.PointLimitPerDay}";
+                string targetId = targets[i];
+                PositionDefinition position = state.Content.FindPosition(targetId);
+                ActionDefinition action = position == null ? state.Content.FindAction(targetId) : null;
+                if (position != null)
+                {
+                    int produced = ProductionRules.ProducedOn(state, position.Id);
+                    labelTexts[i].text = $"{position.Name} {state.Assignments.PointsOn(position.Id)}/{position.PointLimitPerDay}"
+                        + $"\n<size=15>{UiText.Amount(produced, position.Resource)}</size>{RiskLine(state, position)}";
+                    SetTooltip(labelTexts[i], UiTooltips.PositionHeader(state, position));
+                }
+                else if (action != null)
+                {
+                    labelTexts[i].text = $"{action.Name} {state.Assignments.PointsOn(action.Id)}/{action.PointLimitPerDay}"
+                        + $"\n<size=15>-{UiText.Amount(action.CostPerPoint, action.CostResource)}</size>";
+                    SetTooltip(labelTexts[i], UiTooltips.ActionHeader(state, action));
+                }
+                else
+                {
+                    labelTexts[i].text = RestLabel;
+                    SetTooltip(labelTexts[i], UiTooltips.RestHeader(state));
+                }
             }
-            labelTexts[positions.Count].text = RestLabel;
+        }
+
+        // Ryzyko w osobnej, trzeciej linii nagłówka (w jednej linii z produkcją nie mieściło się w kolumnie).
+        private static string RiskLine(GameState state, PositionDefinition position)
+        {
+            string risk = UiTooltips.PositionRiskShort(state, position);
+            return risk.Length > 0 ? $"\n<size=14>{risk}</size>" : "";
+        }
+
+        private static void SetTooltip(TMP_Text label, string text)
+        {
+            TooltipTrigger trigger = label.GetComponent<TooltipTrigger>();
+            if (trigger != null)
+                trigger.Text = text;
         }
 
         private void OnRowAssignRequested(int residentId, string targetId)
@@ -110,9 +180,9 @@ namespace UI
             RemoveRequested?.Invoke(residentId, targetId);
         }
 
-        private void OnRowEatFirstToggled(int residentId)
+        private void OnRowRationToggled(int residentId)
         {
-            EatFirstToggled?.Invoke(residentId);
+            RationToggled?.Invoke(residentId);
         }
     }
 }
