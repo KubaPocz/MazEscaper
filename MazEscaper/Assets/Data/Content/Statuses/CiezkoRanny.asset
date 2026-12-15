@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b56b6294755bb9f4fb16180797b11a68, type: 3}
+  m_Name: CiezkoRanny
+  m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
+  id: severe_wound
+  displayName: Ciezko ranny
+  isNegative: 1
+  apPenalty: 2
+  hasDuration: 1
+  durationDays: 3
+  hasDurationRange: 0
+  durationMaxDays: 2
+  removedByRest: 0
+  restDaysToRemove: 1
+  grantsProtection: 1
+  blockedPositions: []
+  blocksAllWork: 0
+  productionBonusPercent: 0
+  negativeChancePercent: 0
+  restShortensDays: 0
+  blocksExpedition: 1
+  careShortensDays: 0
+  requiresCare: 1

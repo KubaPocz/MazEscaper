@@ -68,12 +68,15 @@ namespace UI
         {
             Resident resident = AssignmentRules.FindResident(state, residentId);
             int available = resident != null ? AssignmentRules.AvailablePoints(state, resident) : 0;
-            freePoints.text = $"PA: {AssignmentRules.FreePoints(state, residentId)}/{available}";
+            // Wolne PA to najważniejsza liczba wiersza (ile jeszcze można rozdać); zero wyciszone.
+            int free = AssignmentRules.FreePoints(state, residentId);
+            string freeText = $"{UiStyle.Key(free.ToString())}<size={UiStyle.SecondarySize}>/{available} PA</size>";
+            freePoints.text = free == 0 ? UiText.Colored(UiColors.MutedHex, freeText) : freeText;
             if (resident != null)
             {
                 string penalty = UiTooltips.PenaltyShort(state, resident);
                 if (penalty.Length > 0)
-                    freePoints.text += $"\n<size=15>{penalty}</size>";
+                    freePoints.text += $"\n<size={UiStyle.SecondarySize}>{penalty}</size>";
                 residentName.text = NameText(state, resident);
                 nameTooltip.Text = UiTooltips.Resident(state, resident);
                 pointsTooltip.Text = UiTooltips.Points(state, resident);
@@ -98,12 +101,12 @@ namespace UI
             var lines = new List<string> { resident.Name };
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
-                lines.Add($"<size=16>{UiText.Colored(UiColors.MutedHex, UiExpeditionText.AwayLine(away))}</size>");
+                lines.Add(UiStyle.Secondary(UiExpeditionText.AwayLine(away)));
             if (parts.Count > 0)
-                lines.Add($"<size=16>{string.Join(", ", parts)}</size>");
+                lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(", ", parts)}</size>");
             string tonight = UiTooltips.TonightText(state, resident);
             if (tonight.Length > 0)
-                lines.Add($"<size=16>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");
+                lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");
             return string.Join("\n", lines);
         }
 
@@ -113,7 +116,7 @@ namespace UI
             if (trait == null)
                 return "-";
             string effects = UiText.TraitEffects(trait);
-            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size=16>{UiText.Bonus(effects)}</size>";
+            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size={UiStyle.SecondarySize}>{UiText.Bonus(effects)}</size>";
         }
 
         private void AddCell(string targetId)
@@ -133,8 +136,12 @@ namespace UI
             // Ekipa na wyprawie je własne zapasy: z magazynu nie je (szare "Je").
             bool away = ExpeditionRules.IsAwayToday(state, residentId);
             bool eats = !away && (!shortage || (resident != null && resident.RationReserved));
-            rationImage.color = eats ? UiColors.ToggleOn : UiColors.ToggleOff;
+            // Bez niedoboru to nie decyzja (jedzą wszyscy): "Je" ledwo widoczne. Przy niedoborze wyraźne przełączniki.
+            rationImage.color = !shortage ? Color.clear : eats ? UiColors.ToggleOn : UiColors.ToggleOff;
             rationButton.interactable = shortage && RationRules.CanToggleRation(state, residentId);
+            TMP_Text rationLabel = rationButton.GetComponentInChildren<TMP_Text>(true);
+            if (rationLabel != null)
+                rationLabel.alpha = shortage && !away ? 1f : 0.35f;
         }
 
         private void OnRationClicked()

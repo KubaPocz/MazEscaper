@@ -23,6 +23,9 @@ namespace Core
         // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
         public Labyrinth Labyrinth { get; }
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
+        // Morale osady (GDD 5.9, wersja najprostsza: spada po śmierci towarzysza) i polegli.
+        public int Morale { get; set; }
+        public List<FallenResident> Fallen { get; } = new List<FallenResident>();
         public int ResidentCount { get { return Residents.Count; } }
 
         // Układ labiryntu ma własny strumień losowości z seeda gry: mapa nie zależy od tego, ile razy
@@ -38,6 +41,7 @@ namespace Core
             Storehouse = new Storehouse(config);
             EveningReport = null;
             EventLog = new EventLog();
+            Morale = config.StartingMorale;
             Content = content ?? GameContent.CreatePrototype();
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));

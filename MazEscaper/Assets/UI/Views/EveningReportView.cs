@@ -47,6 +47,7 @@ namespace UI
                 builder.AppendLine($"Bez {water} ({UiText.Status(state.Content, StatusIds.Thirst)}): {Names(state, report.ThirstyResidentIds)}");
 
             AppendExpeditions(state);
+            AppendDeaths(state);
             AppendStatusChanges(state);
             text.text = builder.ToString();
         }
@@ -59,6 +60,23 @@ namespace UI
                 builder.AppendLine();
                 builder.AppendLine(UiExpeditionText.Result(state, expedition));
             }
+        }
+
+        // Śmierci z dzisiejszego wieczoru i spadek morale (GDD 5.9).
+        private void AppendDeaths(GameState state)
+        {
+            int deaths = 0;
+            foreach (FallenResident fallen in state.Fallen)
+            {
+                if (fallen.Day != state.CurrentDay)
+                    continue;
+                if (deaths == 0)
+                    builder.AppendLine();
+                builder.AppendLine(UiText.Colored(UiColors.DangerHex, $"<b>Nie zyje {fallen.Name}</b>") + $" ({fallen.Cause})");
+                deaths++;
+            }
+            if (deaths > 0)
+                builder.AppendLine($"Morale osady: <b>{state.Morale}/{state.Config.MaxMorale}</b>");
         }
 
         // Nowe, zakończone i pogorszone statusy, po jednej linii na zmianę.

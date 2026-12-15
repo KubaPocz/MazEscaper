@@ -5,9 +5,10 @@ namespace Core
 {
     /// <summary>
     /// Rola: przebieg wysłanej wyprawy (GDD 2.2, 3.4-3.7).
-    /// Rano: wymarsz (wpis do dziennika). Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie).
-    /// Wieczór dnia powrotu: raz losowany wypadek (zgubienie drogi) zabiera czas; jeśli przekroczy budżet
-    /// zaplanowanych dni, ekipa nocuje i wraca dzień później. Noc w labiryncie daje Zmęczenie.
+    /// Rano w dniu wymarszu: wpis do dziennika i zdarzenia losowe (ExpeditionEventSystem). Rano w dniu powrotu:
+    /// raz losowany wypadek (zgubienie drogi) zabiera czas; po decyzjach gracza "Zapada noc" sprawdza, czy ekipa
+    /// zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie).
+    /// Noc w labiryncie daje Zmęczenie.
     /// Powrót: mapowanie odkrywa sektor, zbieranie przynosi surowiec, niezjedzone zapasy wracają do magazynu,
     /// każdy członek ekipy dostaje XP (GDD 5.2).
     /// Zmienia: Expedition, sektory labiryntu, Storehouse, statusy i XP członków, EventLog.
@@ -19,10 +20,17 @@ namespace Core
         {
             foreach (Expedition expedition in state.Expeditions)
             {
-                if (expedition.IsFinished || expedition.DepartureDay != state.CurrentDay)
+                if (expedition.IsFinished || !expedition.IsAwayOn(state.CurrentDay))
                     continue;
-                state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Wyprawa do {expedition.Target.Label} wyruszyla: {MemberNames(state, expedition)}.");
+                if (expedition.DepartureDay == state.CurrentDay)
+                {
+                    state.EventLog.Add(state.CurrentDay, state.Phase,
+                        $"Wyprawa do {expedition.Target.Label} wyruszyla: {MemberNames(state, expedition)}.");
+                    ExpeditionEventSystem.RollRandomEvents(state, expedition);
+                }
+                if (state.CurrentDay == expedition.ReturnDay && !expedition.AccidentRolled)
+                    RollAccident(state, expedition);
+                ExpeditionEventSystem.CheckNightfall(state, expedition);
             }
         }
 
@@ -34,8 +42,6 @@ namespace Core
                     continue;
 
                 EatSupplies(state, expedition);
-                if (state.CurrentDay == expedition.ReturnDay && !expedition.AccidentRolled)
-                    RollAccident(state, expedition);
 
                 if (state.CurrentDay == expedition.ReturnDay)
                     Resolve(state, expedition);
@@ -74,18 +80,8 @@ namespace Core
 
             expedition.HadAccident = true;
             expedition.TimeSpent += state.Config.AccidentTimeCost;
-            int plannedDays = expedition.ReturnDay - expedition.DepartureDay + 1;
-            if (expedition.TimeSpent > plannedDays * state.Config.MissionTimeBudget)
-            {
-                expedition.ReturnDay++;
-                state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Wyprawa do {expedition.Target.Label}: ekipa zabladzila i nie wroci na noc.");
-            }
-            else
-            {
-                state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Wyprawa do {expedition.Target.Label}: ekipa zabladzila, ale zdazyla przed noca.");
-            }
+            state.EventLog.Add(state.CurrentDay, state.Phase,
+                $"Wyprawa do {expedition.Target.Label}: ekipa zabladzila (+{state.Config.AccidentTimeCost} czasu).");
         }
 
         private static void SpendNight(GameState state, Expedition expedition)
@@ -104,9 +100,24 @@ namespace Core
             Sector target = state.Labyrinth.Get(expedition.Target);
             bool mapped = false;
             int found = 0;
+            int bonus = 0;
             int stored = 0;
+            List<Resident> survivors = Members(state, expedition);
 
-            if (expedition.Mission == MissionType.Mapping)
+            if (survivors.Count == 0)
+            {
+                // Nikt nie wrócił: zapasy i łup zostają w labiryncie.
+                expedition.Result = new ExpeditionResult(false, target.LootResource, 0, 0, expedition.HadAccident,
+                    expedition.ReturnDay - expedition.DepartureDay, 0, 0, 0, expedition.TurnedBack, true);
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label} nie wrocila.");
+                return;
+            }
+
+            if (expedition.TurnedBack)
+            {
+                // Misja przerwana: bez mapy i łupu.
+            }
+            else if (expedition.Mission == MissionType.Mapping)
             {
                 if (target.State == SectorState.Unknown)
                     target.State = SectorState.Mapped;
@@ -119,17 +130,20 @@ namespace Core
                 found = Math.Min(found, target.LootRemaining);
                 target.LootRemaining -= found;
                 target.State = SectorState.Explored;
+                // Dodatek ze zdarzeń (skrzynia) jest ponad zasób sektora.
+                bonus = found * expedition.BonusLootPercent / 100;
+                found += bonus;
                 stored = state.Storehouse.Get(target.LootResource).AddResource(found);
             }
 
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
             int waterReturned = state.Storehouse.Water.AddResource(expedition.WaterLeft);
-            foreach (Resident member in Members(state, expedition))
+            foreach (Resident member in survivors)
                 member.Experience += config.ExpeditionExperience;
 
             int nights = expedition.ReturnDay - expedition.DepartureDay;
             expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored, expedition.HadAccident,
-                nights, foodReturned, waterReturned);
+                nights, foodReturned, waterReturned, bonus, expedition.TurnedBack);
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
         }
 
@@ -137,6 +151,8 @@ namespace Core
         {
             ExpeditionResult result = expedition.Result;
             string head = $"Wyprawa do {expedition.Target.Label} wrocila";
+            if (result.TurnedBack)
+                return head + ": misja przerwana.";
             if (result.Mapped)
                 return head + ": sektor zmapowany.";
             string text = $"{head}: przyniesiono {result.LootFound} {ResourceWords.Genitive(result.LootResource)}";

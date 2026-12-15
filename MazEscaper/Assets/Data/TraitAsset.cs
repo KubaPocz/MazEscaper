@@ -19,6 +19,8 @@ namespace Data
         [SerializeField] private int consumptionPercent;
         [SerializeField] private int expeditionAccidentPercent;
 
+        public string Id => id;
+
         public TraitDefinition ToDefinition()
         {
             return new TraitDefinition(id, displayName, domain, foodProductionPercent, waterProductionPercent, consumptionPercent,

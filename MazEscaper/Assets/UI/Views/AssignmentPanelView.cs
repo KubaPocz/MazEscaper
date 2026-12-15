@@ -17,8 +17,9 @@ namespace UI
     {
         private const string RestLabel = "Odpoczynek";
         // Szerokość kolumny i odstęp: te same w komórkach wiersza i w nagłówkach, żeby kolumny się zgadzały.
-        private const float ColumnWidth = 112f;
-        private const float ColumnSpacing = 8f;
+        // Wąsko, żeby zmieściło się 5 kolumn (2 stanowiska, Ognisko, Opieka, odpoczynek) w panelu.
+        private const float ColumnWidth = 88f;
+        private const float ColumnSpacing = 6f;
 
         [SerializeField] private Transform rowContainer;
         [SerializeField] private AssignmentRowView assignmentRowPrefab;
@@ -111,7 +112,7 @@ namespace UI
                 TMP_Text label = Instantiate(labelPrefab, labelContainer);
                 LayoutElement layout = label.GetComponent<LayoutElement>();
                 if (layout != null)
-                    layout.preferredWidth = ColumnWidth;
+                    layout.preferredWidth = layout.minWidth = ColumnWidth;
                 labelTexts.Add(label);
             }
         }
@@ -144,8 +145,11 @@ namespace UI
                 }
                 else if (action != null)
                 {
-                    labelTexts[i].text = $"{action.Name} {state.Assignments.PointsOn(action.Id)}/{action.PointLimitPerDay}"
-                        + $"\n<size=15>-{UiText.Amount(action.CostPerPoint, action.CostResource)}</size>";
+                    string cost = action.Kind == ActionKind.Care
+                        ? $"{CareRules.Patients(state).Count} rannych"
+                        : $"-{UiText.Amount(action.CostPerPoint, action.CostResource)}";
+                    labelTexts[i].text = $"{action.Name} {state.Assignments.PointsOn(action.Id)}/{ActionRules.PointLimit(state, action)}"
+                        + $"\n<size=15>{cost}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.ActionHeader(state, action));
                 }
                 else

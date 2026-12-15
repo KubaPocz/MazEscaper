@@ -21,6 +21,12 @@ namespace UI
                 parts.Add($"-{definition.ApPenalty} PA");
             if (definition.BlocksAllWork)
                 parts.Add("nie moze pracowac (odpoczynek wolno)");
+            if (definition.BlocksExpedition && !definition.BlocksAllWork)
+                parts.Add("nie moze isc na wyprawe");
+            if (definition.RequiresCare)
+                parts.Add($"goi sie tylko pod opieka; {state.Config.UntreatedDeathDays} dni bez opieki = smierc");
+            else if (definition.CareShortensDays > 0)
+                parts.Add($"opieka skraca o {definition.CareShortensDays} dzien");
             foreach (string positionId in definition.BlockedPositionIds)
                 parts.Add("nie moze pracowac: " + PositionName(state, positionId));
             if (definition.ProductionBonusPercent != 0)
@@ -34,6 +40,13 @@ namespace UI
         public static string StatusEnds(ResidentStatus status)
         {
             StatusDefinition definition = status.Definition;
+            if (definition.RequiresCare && status.DaysLeft.HasValue)
+            {
+                string untreated = status.UntreatedDays > 0
+                    ? UiText.Colored(UiColors.DangerHex, $", bez opieki juz {status.UntreatedDays} dni z rzedu")
+                    : "";
+                return $"jeszcze {status.DaysLeft} dni z opieka{untreated}";
+            }
             if (status.DaysLeft.HasValue)
                 return status.DaysLeft == 1 ? "jeszcze 1 dzien" : $"jeszcze {status.DaysLeft} dni";
             if (definition.RestDaysToRemove.HasValue)
@@ -134,7 +147,9 @@ namespace UI
             if (action != null)
             {
                 int points = state.Assignments.GetPoints(residentId, targetId);
-                return points > 0 ? $"-{UiText.Amount(points * action.CostPerPoint, action.CostResource)}" : "";
+                return points > 0 && action.CostPerPoint > 0
+                    ? $"-{UiText.Amount(points * action.CostPerPoint, action.CostResource)}"
+                    : "";
             }
 
             return UiText.ProductionText(ProductionRules.Breakdown(state, residentId, targetId));
@@ -288,6 +303,8 @@ namespace UI
         private static string ActionDescription(GameState state, ActionDefinition action)
         {
             var b = new StringBuilder();
+            if (action.Kind == ActionKind.Care)
+                return CareDescription(state, action);
             foreach (SettlementEventDefinition settlementEvent in state.Content.Events)
             {
                 if (settlementEvent.CounterActionId == action.Id)
@@ -296,6 +313,25 @@ namespace UI
             int stock = state.Storehouse.Get(action.CostResource).CurrentAmount;
             b.AppendLine($"Koszt: 1 PA i {UiText.Amount(action.CostPerPoint, action.CostResource)} (w magazynie {stock}).");
             b.Append($"Najwyzej {action.PointLimitPerDay} pkt dziennie na cala osade.");
+            return b.ToString();
+        }
+
+        // Opieka: kto ją dostanie w kolejności i co daje (GDD 4.6).
+        private static string CareDescription(GameState state, ActionDefinition care)
+        {
+            var b = new StringBuilder();
+            b.AppendLine($"{state.Config.CareCostPoints} PA = opieka nad 1 rannym na dzis. Najpierw ci, ktorym grozi smierc.");
+            List<Resident> patients = CareRules.Patients(state);
+            int cared = CareRules.CaredCount(state, care);
+            for (int i = 0; i < patients.Count; i++)
+            {
+                ResidentStatus wound = CareRules.CareableStatus(patients[i]);
+                string mark = i < cared ? UiText.Colored(UiColors.PositiveStatusHex, "opieka") : UiText.Colored(UiColors.MutedHex, "bez opieki");
+                b.AppendLine($"{patients[i].Name}: {UiText.Status(wound.Definition)}, {StatusEnds(wound)} ({mark})");
+            }
+            int medicine = state.Storehouse.Get(ResourceType.Medicine).CurrentAmount;
+            b.Append(UiText.Colored(UiColors.MutedHex,
+                $"Ciezko ranny pod opieka zuzywa 1 lek dziennie, jesli jest (w magazynie {medicine}), i goi sie dzien szybciej."));
             return b.ToString();
         }
 

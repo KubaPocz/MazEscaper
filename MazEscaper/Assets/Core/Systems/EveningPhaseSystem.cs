@@ -63,7 +63,10 @@ namespace Core
 
             // Losowanie przed upływem czasu: dzisiejszy Wypoczęty jeszcze zmniejsza ryzyko.
             List<ActivityOutcome> outcomes = ActivityStatusSystem.Roll(state, report);
+            // Opieka przed końcem dnia: oznacza, czyje rany dziś się goją; potem śmierć nieleczonych.
+            CareSystem.Evening(state);
             StatusSystem.EndOfDay(state);
+            MortalitySystem.Evening(state);
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
             ActivityStatusSystem.Apply(state, outcomes);

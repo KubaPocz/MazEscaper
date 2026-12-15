@@ -23,6 +23,9 @@ namespace UI
             List<SettlementEventDefinition> risks = SettlementEventRules.Risks(state);
 
             var parts = new List<string>();
+            Expedition waiting = ExpeditionEventRules.PendingDecision(state);
+            if (waiting != null)
+                parts.Add($"<b>Decyzja: wyprawa {waiting.Target.Label} ({waiting.PendingEvent.Definition.Name})</b>");
             foreach (SettlementEvent settlementEvent in today)
                 parts.Add($"Dzis: {UiTooltips.EventName(settlementEvent.Definition)}{DaysLeft(state, settlementEvent)}");
             foreach (SettlementEvent settlementEvent in announced)

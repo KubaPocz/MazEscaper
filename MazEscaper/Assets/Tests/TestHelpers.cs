@@ -58,6 +58,16 @@ namespace Tests
             config.AccidentChanceMediumThreat = 0.20f;
             config.AccidentChanceHighThreat = 0.35f;
             config.AccidentTimeCost = 3;
+            config.MinRandomEventsPerExpedition = 1;
+            config.MaxRandomEventsPerExpedition = 3;
+            config.ChanceLevelLowMax = 0.35f;
+            config.ChanceLevelHighMin = 0.65f;
+            config.CareCostPoints = 1;
+            config.UntreatedDeathDays = 3;
+            config.StartingMorale = 3;
+            config.MinMorale = 0;
+            config.MoraleLossOnCompanionDeath = 1;
+            config.StartingMedicine = 0;
             config.ExpeditionExperience = 3;
 
             var state = new GameState(config, random ?? new SeededRandom(1), content, labyrinth);
@@ -93,6 +103,14 @@ namespace Tests
             GameContent prototype = GameContent.CreatePrototype();
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
                 new ActionDefinition[0], new SettlementEventDefinition[0]);
+        }
+
+        // Jak NoEventsContent, ale z opieką i zdarzeniami wypraw prototypu: testy ran, śmierci i decyzji w labiryncie.
+        public static GameContent WoundContent()
+        {
+            GameContent prototype = GameContent.CreatePrototype();
+            return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
+                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], prototype.ExpeditionEvents);
         }
 
         // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.

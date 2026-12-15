@@ -16,6 +16,7 @@ namespace Core
         public IReadOnlyList<StatusDefinition> Statuses { get; }
         public IReadOnlyList<ActionDefinition> Actions { get; }
         public IReadOnlyList<SettlementEventDefinition> Events { get; }
+        public IReadOnlyList<ExpeditionEventDefinition> ExpeditionEvents { get; }
 
         // Sprawdza treść od razu przy tworzeniu: błąd w assecie (puste pole, powtórzone id)
         // ma wyjść na starcie gry, a nie jako dziwne zachowanie w środku rozgrywki.
@@ -24,7 +25,8 @@ namespace Core
             IReadOnlyList<string> residentNames,
             IReadOnlyList<StatusDefinition> statuses = null,
             IReadOnlyList<ActionDefinition> actions = null,
-            IReadOnlyList<SettlementEventDefinition> events = null)
+            IReadOnlyList<SettlementEventDefinition> events = null,
+            IReadOnlyList<ExpeditionEventDefinition> expeditionEvents = null)
         {
             Traits = traits ?? throw new ArgumentNullException(nameof(traits));
             Positions = positions ?? throw new ArgumentNullException(nameof(positions));
@@ -32,6 +34,7 @@ namespace Core
             Statuses = statuses ?? new StatusDefinition[0];
             Actions = actions ?? new ActionDefinition[0];
             Events = events ?? new SettlementEventDefinition[0];
+            ExpeditionEvents = expeditionEvents ?? new ExpeditionEventDefinition[0];
 
             var traitIds = new HashSet<string>();
             foreach (TraitDefinition trait in traits)
@@ -100,6 +103,21 @@ namespace Core
             foreach (ActionDefinition action in Actions)
                 RequireReference(eventIds, action.AvailableDuringEventId, action.Id, "wydarzenie");
 
+            var traitIdsForEvents = traitIds;
+            var expeditionEventIds = new HashSet<string>();
+            var systemKinds = new HashSet<ExpeditionEventKind>();
+            foreach (ExpeditionEventDefinition expeditionEvent in ExpeditionEvents)
+            {
+                if (expeditionEvent == null)
+                    throw new ArgumentException("Puste zdarzenie wyprawy w tresci gry.", nameof(expeditionEvents));
+                RequireUniqueId(expeditionEventIds, expeditionEvent.Id, "zdarzenia wyprawy");
+                RequireName(expeditionEvent.Id, expeditionEvent.Name);
+                if (expeditionEvent.Kind != ExpeditionEventKind.Random && !systemKinds.Add(expeditionEvent.Kind))
+                    throw new ArgumentException($"Drugie zdarzenie systemowe rodzaju {expeditionEvent.Kind}: '{expeditionEvent.Id}'.");
+                foreach (ExpeditionOptionDefinition option in expeditionEvent.Options)
+                    RequireReference(traitIdsForEvents, option.BonusTraitId, $"{expeditionEvent.Id}/{option.Id}", "cecha premii");
+            }
+
             foreach (string name in residentNames)
             {
                 if (string.IsNullOrWhiteSpace(name))
@@ -125,6 +143,17 @@ namespace Core
             {
                 if (action.Id == id)
                     return action;
+            }
+            return null;
+        }
+
+        // Zdarzenie systemowe danego rodzaju (Zapada noc, Ranny członek ekipy) albo null.
+        public ExpeditionEventDefinition FindSystemEvent(ExpeditionEventKind kind)
+        {
+            foreach (ExpeditionEventDefinition expeditionEvent in ExpeditionEvents)
+            {
+                if (expeditionEvent.Kind == kind)
+                    return expeditionEvent;
             }
             return null;
         }
@@ -215,13 +244,21 @@ namespace Core
                 new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, productionBonusPercent: 25),
                 // Z wydarzeń (GDD 5.8): Przeziębienie po Mroźnej nocy, Choroba po Zatruciu.
                 new StatusDefinition("cold", "Przeziebienie", true, apPenalty: 1, durationDays: 2, restShortensDays: 1),
-                new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3)
+                new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3),
+                // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień; Ciężko ranny goi się tylko pod opieką,
+                // 3 dni bez opieki = śmierć. Obaj nie mogą iść na wyprawę.
+                new StatusDefinition(StatusIds.Wounded, "Ranny", true, apPenalty: 1, durationDays: 3,
+                    blocksExpedition: true, careShortensDays: 1),
+                new StatusDefinition(StatusIds.SevereWound, "Ciezko ranny", true, apPenalty: 2, durationDays: 3,
+                    blocksExpedition: true, requiresCare: true)
             };
 
             // GDD 4.3: Ognisko to czynność dostępna przy Mroźnej nocy (1 PA, 4 drewna), jedna na osadę.
             var actions = new ActionDefinition[]
             {
-                new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, availableDuringEventId: "frost")
+                new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, availableDuringEventId: "frost"),
+                // GDD 4.6: 1 PA opieki na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
+                new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care)
             };
 
             // GDD 4.9, zestaw prototypu (bez Pożaru, Burzy, Epidemii, Konfliktu i Wędrowca: wymagają budynków lub morale).
@@ -240,7 +277,81 @@ namespace Core
                     foodProductionPercent: 25)
             };
 
-            return new GameContent(traits, positions, names, statuses, actions, events);
+            return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents());
+        }
+
+        // GDD 7.4, zestaw prototypu: trzy losowe (Rozwidlenie, Pułapka, Skrzynia) i dwa systemowe.
+        // Szanse ROBOCZE: przy progach 0.35/0.65 cecha w ekipie zwykle podnosi poziom o jeden.
+        public static ExpeditionEventDefinition[] CreatePrototypeExpeditionEvents()
+        {
+            return new[]
+            {
+                new ExpeditionEventDefinition("fork", "Rozwidlenie korytarza",
+                    "Korytarz sie rozgalezia. Znane przejscie jest dluzsze, nieznane moze byc skrotem.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("long", "Dluzsza droga", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Ekipa poszla dluzsza droga (+1 czasu).", timeCost: 1)),
+                        new ExpeditionOptionDefinition("shortcut", "Ryzykowny skrot", "Tropiciel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Skrot sie oplacil (-1 czasu).", timeCost: -1), 0.5f,
+                            new ExpeditionEffect("Skrot okazal sie pulapka: {name} z rana (+1 czasu).", timeCost: 1, woundsMember: true),
+                            bonusTraitId: "tracker", bonusChance: 0.25f),
+                        new ExpeditionOptionDefinition("back", "Zawrocic", "Bez ryzyka, ale sektor zostanie niezmapowany.",
+                            new ExpeditionEffect("Ekipa zawrocila.", turnBack: true))
+                    }, ExpeditionEventCondition.MappingMission, weight: 3),
+                new ExpeditionEventDefinition("trap", "Pulapka",
+                    "Na drodze naciagnieta linka i luzne kamienie nad glowa.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("disarm", "Rozbroic", "Majsterkowicz w ekipie zwieksza szanse. Czasem cos sie znajdzie.",
+                            new ExpeditionEffect("Pulapka rozbrojona, w skrytce byl zapas (+10% lupu, +1 czasu).", timeCost: 1, bonusLootPercent: 10),
+                            0.5f, new ExpeditionEffect("Pulapka zadzialala: {name} z rana.", timeCost: 1, woundsMember: true),
+                            bonusTraitId: "handyman", bonusChance: 0.3f),
+                        new ExpeditionOptionDefinition("run", "Przebiec", "Szybko. Twardziel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Ekipa przebiegla bez szwanku."), 0.5f,
+                            new ExpeditionEffect("Kamienie spadly: {name} z rana.", woundsMember: true),
+                            bonusTraitId: "tough", bonusChance: 0.2f),
+                        new ExpeditionOptionDefinition("around", "Obejsc", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Obejscie zajelo czas (+2).", timeCost: 2))
+                    }, weight: 2, weightPerThreat: 2),
+                new ExpeditionEventDefinition("chest", "Skrzynia",
+                    "W bocznej niszy stoi zamknieta skrzynia.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("careful", "Otworzyc ostroznie", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Skrzynia otwarta (+25% lupu, +2 czasu).", timeCost: 2, bonusLootPercent: 25)),
+                        new ExpeditionOptionDefinition("force", "Wywazyc", "Szybko, ale ryzykownie. Twardziel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Zamek puscil (+25% lupu).", bonusLootPercent: 25), 0.3f,
+                            new ExpeditionEffect("Wieko przytrzasnelo reke: {name} z rana.", woundsMember: true),
+                            bonusTraitId: "tough", bonusChance: 0.35f),
+                        new ExpeditionOptionDefinition("skip", "Zostawic", "Bez straty czasu i bez lupu.",
+                            new ExpeditionEffect("Ekipa zostawila skrzynie."))
+                    }, ExpeditionEventCondition.GatheringMission, weight: 3),
+                new ExpeditionEventDefinition("wounded", "Ranny czlonek ekipy",
+                    "{name} jest ranny. Ciezka rana bez opieki w osadzie zabija po 3 dniach.",
+                    ExpeditionEventKind.WoundedMember, new[]
+                    {
+                        new ExpeditionOptionDefinition("continue", "Isc dalej", "Misja trwa, ale rana moze sie pogorszyc. Twardziel w ekipie pomaga.",
+                            new ExpeditionEffect("{name} wytrzymuje."), 0.6f,
+                            new ExpeditionEffect("Rana sie pogorszyla: {name} ciezko ranny.", worsensWound: true),
+                            bonusTraitId: "tough", bonusChance: 0.2f),
+                        new ExpeditionOptionDefinition("dress", "Opatrzyc i isc dalej", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Rana opatrzona (+2 czasu).", timeCost: 2)),
+                        new ExpeditionOptionDefinition("back", "Zawrocic", "Bezpiecznie, ale misja przerwana: bez mapy i lupu.",
+                            new ExpeditionEffect("Ekipa zawrocila z rannym.", turnBack: true))
+                    }),
+                new ExpeditionEventDefinition("nightfall", "Zapada noc",
+                    "Czas misji sie skonczyl, a ekipa jest jeszcze w labiryncie.",
+                    ExpeditionEventKind.Nightfall, new[]
+                    {
+                        new ExpeditionOptionDefinition("camp", "Nocowac", "Powrot jutro wieczorem. Noc daje Zmeczenie i zjada zapasy.",
+                            new ExpeditionEffect("Ekipa rozbila oboz, wroci jutro.", staysNight: true)),
+                        new ExpeditionOptionDefinition("dark", "Wracac po ciemku", "Powrot dzis. Tropiciel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Ekipa wrocila po ciemku."), 0.5f,
+                            new ExpeditionEffect("Potkniecie w ciemnosci: {name} z rana.", woundsMember: true),
+                            bonusTraitId: "tracker", bonusChance: 0.3f)
+                    })
+            };
         }
     }
 }

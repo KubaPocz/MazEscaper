@@ -9,6 +9,8 @@ namespace Core
     {
         public static bool IsAvailable(GameState state, ActionDefinition action)
         {
+            if (action.Kind == ActionKind.Care)
+                return CareRules.Patients(state).Count > 0;
             if (action.AvailableDuringEventId == null)
                 return true;
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
@@ -17,6 +19,14 @@ namespace Core
                     return true;
             }
             return false;
+        }
+
+        // Ile punktów dziennie przyjmie czynność: opieka po CareCostPoints na każdego rannego w osadzie.
+        public static int PointLimit(GameState state, ActionDefinition action)
+        {
+            if (action.Kind == ActionKind.Care)
+                return CareRules.Patients(state).Count * state.Config.CareCostPoints;
+            return action.PointLimitPerDay;
         }
 
         // Ile surowca pochłoną dziś wieczorem wszystkie przydzielone czynności.

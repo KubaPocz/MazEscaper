@@ -28,6 +28,31 @@ namespace Core
         public bool AccidentRolled { get; set; }
         public bool HadAccident { get; set; }
         public ExpeditionResult Result { get; set; }
+        // Zdarzenia w trakcie wyprawy (GDD 7): rozstrzygnięte i czekające na decyzję, w kolejności.
+        public List<ExpeditionEventInstance> Events { get; } = new List<ExpeditionEventInstance>();
+        // Skutki decyzji: misja przerwana (bez mapy i łupu), dodatkowy łup ze skrzyni.
+        public bool TurnedBack { get; set; }
+        public int BonusLootPercent { get; set; }
+
+        // Pierwsze zdarzenie czekające na decyzję gracza albo null.
+        public ExpeditionEventInstance PendingEvent
+        {
+            get
+            {
+                foreach (ExpeditionEventInstance instance in Events)
+                {
+                    if (!instance.IsResolved)
+                        return instance;
+                }
+                return null;
+            }
+        }
+
+        // Ile czasu mieści się w dniach do obecnego dnia powrotu.
+        public int TimeBudgetDays
+        {
+            get { return ReturnDay - DepartureDay + 1; }
+        }
 
         public bool IsFinished
         {

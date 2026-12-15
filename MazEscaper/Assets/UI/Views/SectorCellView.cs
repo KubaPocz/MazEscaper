@@ -15,7 +15,8 @@ namespace UI
     public class SectorCellView : MonoBehaviour
     {
         // Ciemniej = mniej wiadomo. Baza w stonowanej zieleni (swoje, bezpieczne).
-        private static readonly Color HiddenColor = new Color32(0x1B, 0x1F, 0x24, 0xFF);
+        // Nieznane i niedostępne prawie znikają: wzrok ma iść do tego, co wiadomo, i do granicy (?).
+        private static readonly Color HiddenColor = new Color32(0x1B, 0x1F, 0x24, 0x40);
         private static readonly Color FrontierColor = new Color32(0x29, 0x30, 0x39, 0xFF);
         private static readonly Color MappedColor = new Color32(0x34, 0x41, 0x51, 0xFF);
         private static readonly Color ExploredColor = new Color32(0x40, 0x4E, 0x60, 0xFF);

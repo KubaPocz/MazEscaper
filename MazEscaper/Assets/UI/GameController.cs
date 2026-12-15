@@ -37,6 +37,7 @@ namespace UI
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
+            expeditionPanelView.OptionChosen += OnExpeditionOptionChosen;
         }
 
         void OnDestroy()
@@ -46,6 +47,7 @@ namespace UI
             assignmentPanelView.RationToggled -= OnRationToggled;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
+            expeditionPanelView.OptionChosen -= OnExpeditionOptionChosen;
         }
 
         private void RenderViews()
@@ -57,6 +59,8 @@ namespace UI
 
         public void OnNextPhaseClicked()
         {
+            if (!PhaseRules.CanAdvance(state))
+                return;
             var advancePhaseCommand = new AdvancePhaseCommand();
             advancePhaseCommand.Execute(state);
             commandHistory.Clear();
@@ -99,6 +103,13 @@ namespace UI
             var command = new CancelExpeditionCommand(expeditionId);
             command.Execute(state);
             commandHistory.Add(command);
+            RenderViews();
+        }
+
+        // Decyzja w labiryncie nie trafia do historii: wynik to rzut, cofnięcie pozwalałoby losować do skutku.
+        private void OnExpeditionOptionChosen(int expeditionId, string optionId)
+        {
+            new ResolveExpeditionEventCommand(expeditionId, optionId).Execute(state);
             RenderViews();
         }
 

@@ -1,0 +1,145 @@
+using Core;
+using NUnit.Framework;
+
+namespace Tests
+{
+    // Rany, opieka i śmierć (GDD 4.6, 5.8, 5.9). Stan startuje rano dnia 1, treść z opieką bez wydarzeń w osadzie.
+    public class CareTests
+    {
+        private const string Care = "care";
+
+        private static GameState MakeState(int medicine = 0)
+        {
+            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent());
+            state.Storehouse.Get(ResourceType.Medicine).AddResource(medicine);
+            return state;
+        }
+
+        private static ResidentStatus Wound(GameState state, int residentId, string statusId)
+        {
+            Resident resident = state.Residents[residentId];
+            StatusSystem.Grant(state, resident, state.Content.FindStatus(statusId), false);
+            return StatusRules.Find(resident, statusId);
+        }
+
+        // Poranek -> Dzień (opcjonalnie opieka) -> Wieczór -> Poranek następnego dnia.
+        private static void LiveDay(GameState state, params int[] caregivers)
+        {
+            PhaseSystem.NextPhase(state);
+            foreach (int id in caregivers)
+                new AssignPointCommand(id, Care).Execute(state);
+            PhaseSystem.NextPhase(state);
+            PhaseSystem.NextPhase(state);
+        }
+
+        [Test]
+        public void CareAvailableOnlyWithPatientsAtHome_LimitPerPatient()
+        {
+            GameState state = MakeState();
+            ActionDefinition care = state.Content.FindAction(Care);
+            Assert.IsFalse(ActionRules.IsAvailable(state, care));
+
+            Wound(state, 0, StatusIds.Wounded);
+            Wound(state, 1, StatusIds.SevereWound);
+
+            Assert.IsTrue(ActionRules.IsAvailable(state, care));
+            Assert.AreEqual(2, ActionRules.PointLimit(state, care));
+            Assert.AreEqual(state.Residents[1], CareRules.Patients(state)[0], "najpierw ciezko ranny");
+        }
+
+        [Test]
+        public void Wounded_HealsInThreeDays_CareMakesItTwo()
+        {
+            GameState alone = MakeState();
+            Wound(alone, 0, StatusIds.Wounded);
+            LiveDay(alone);
+            LiveDay(alone);
+            Assert.IsTrue(StatusRules.Has(alone.Residents[0], StatusIds.Wounded));
+            LiveDay(alone);
+            Assert.IsFalse(StatusRules.Has(alone.Residents[0], StatusIds.Wounded));
+
+            GameState cared = MakeState();
+            Wound(cared, 0, StatusIds.Wounded);
+            LiveDay(cared, 1);
+            LiveDay(cared, 1);
+            Assert.IsFalse(StatusRules.Has(cared.Residents[0], StatusIds.Wounded));
+        }
+
+        [Test]
+        public void SevereWound_WithoutCare_DiesAfterThreeDays_MoraleDrops()
+        {
+            GameState state = MakeState();
+            Resident patient = state.Residents[0];
+            ResidentStatus wound = Wound(state, 0, StatusIds.SevereWound);
+
+            LiveDay(state);
+            LiveDay(state);
+            Assert.AreEqual(2, wound.UntreatedDays);
+            Assert.AreEqual(3, wound.DaysLeft, "bez opieki rana sie nie goi");
+            Assert.AreEqual(5, state.Residents.Count);
+
+            LiveDay(state);
+
+            Assert.AreEqual(4, state.Residents.Count);
+            Assert.IsFalse(state.Residents.Contains(patient));
+            Assert.AreEqual(1, state.Fallen.Count);
+            Assert.AreEqual(patient.Name, state.Fallen[0].Name);
+            Assert.AreEqual(2, state.Morale, "3 - 1");
+        }
+
+        [Test]
+        public void SevereWound_CareResetsCountdown_AndHeals()
+        {
+            GameState state = MakeState();
+            ResidentStatus wound = Wound(state, 0, StatusIds.SevereWound);
+
+            LiveDay(state);
+            LiveDay(state);
+            LiveDay(state, 1);
+            Assert.AreEqual(0, wound.UntreatedDays, "dzien z opieka zeruje licznik");
+            Assert.AreEqual(5, state.Residents.Count);
+
+            LiveDay(state, 1);
+            LiveDay(state, 1);
+            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.SevereWound));
+        }
+
+        [Test]
+        public void SevereWound_MedicineUsedWithCare_HealsFaster()
+        {
+            GameState state = MakeState(medicine: 5);
+            Wound(state, 0, StatusIds.SevereWound);
+
+            LiveDay(state, 1);
+            LiveDay(state, 1);
+
+            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.SevereWound));
+            Assert.AreEqual(3, state.Storehouse.Get(ResourceType.Medicine).CurrentAmount);
+        }
+
+        [Test]
+        public void OnePointOfCare_GoesToTheMostEndangered()
+        {
+            GameState state = MakeState();
+            ResidentStatus light = Wound(state, 0, StatusIds.Wounded);
+            ResidentStatus severe = Wound(state, 1, StatusIds.SevereWound);
+
+            LiveDay(state, 2);
+
+            Assert.AreEqual(0, severe.UntreatedDays);
+            Assert.AreEqual(2, severe.DaysLeft);
+            Assert.AreEqual(2, light.DaysLeft, "bez opieki tylko zwykly uplyw");
+        }
+
+        [Test]
+        public void Wounded_CannotJoinExpedition()
+        {
+            GameState state = MakeState();
+            Wound(state, 0, StatusIds.Wounded);
+            state.Phase = Phase.Evening;
+
+            Assert.IsFalse(ExpeditionRules.CanJoin(state, state.Residents[0].Id, 2, 2));
+            Assert.IsTrue(ExpeditionRules.CanJoin(state, state.Residents[1].Id, 2, 2));
+        }
+    }
+}

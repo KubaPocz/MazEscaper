@@ -17,6 +17,7 @@ namespace UI
         [SerializeField] private GameObject labyrinthPanel;
 
         private Phase? lastPhase;
+        private bool lastPending;
 
         private void Awake()
         {
@@ -26,10 +27,17 @@ namespace UI
 
         public override void Render(GameState state)
         {
-            if (lastPhase == state.Phase)
-                return;
-            lastPhase = state.Phase;
-            Select(state.Phase == Phase.Evening);
+            if (lastPhase != state.Phase)
+            {
+                lastPhase = state.Phase;
+                Select(state.Phase == Phase.Evening);
+            }
+
+            // Nowa decyzja w labiryncie: pokaż ją od razu, bo bez niej dzień się nie skończy.
+            bool pending = ExpeditionEventRules.PendingDecision(state) != null;
+            if (pending && !lastPending)
+                Select(true);
+            lastPending = pending;
         }
 
         private void Select(bool labyrinth)

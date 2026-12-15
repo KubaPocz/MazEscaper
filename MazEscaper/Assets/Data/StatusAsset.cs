@@ -33,6 +33,12 @@ namespace Data
         [SerializeField] private int negativeChancePercent;
         [Tooltip("O ile dni skraca status kazdy dzien z odpoczynkiem (Przeziebienie: 1). Wymaga czasu trwania.")]
         [SerializeField] private int restShortensDays;
+        [Tooltip("Nie moze isc na wyprawe (Ranny, Ciezko ranny).")]
+        [SerializeField] private bool blocksExpedition;
+        [Tooltip("O ile dni dodatkowo skraca status kazdy dzien z opieka (Ranny: 1). Wymaga czasu trwania.")]
+        [SerializeField] private int careShortensDays;
+        [Tooltip("Czas plynie tylko w dni z opieka; dni bez opieki z rzedu zabijaja (Ciezko ranny).")]
+        [SerializeField] private bool requiresCare;
 
         public string Id => id;
 
@@ -48,7 +54,8 @@ namespace Data
             int? durationMax = hasDuration && hasDurationRange ? durationMaxDays : (int?)null;
             int? restDays = removedByRest ? restDaysToRemove : (int?)null;
             return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
-                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays);
+                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays,
+                blocksExpedition, careShortensDays, requiresCare);
         }
     }
 }

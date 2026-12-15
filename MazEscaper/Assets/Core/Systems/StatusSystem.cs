@@ -63,7 +63,8 @@ namespace Core
         }
 
         // Zmienia stan: koniec dnia. Każdy status przetrwał kolejny dzień; te z czasem trwania tracą 1 dzień
-        // i przy zerze znikają.
+        // i przy zerze znikają. Opieka (CaredToday) skraca rany szybciej; status wymagający opieki
+        // bez niej stoi w miejscu i liczy dni bez opieki (próg śmierci sprawdza MortalitySystem).
         public static void EndOfDay(GameState state)
         {
             foreach (Resident resident in state.Residents)
@@ -72,9 +73,24 @@ namespace Core
                 {
                     ResidentStatus status = resident.Statuses[i];
                     status.DaysActive++;
+                    bool cared = status.CaredToday;
+                    status.CaredToday = false;
                     if (!status.DaysLeft.HasValue)
                         continue;
+
+                    if (status.Definition.RequiresCare)
+                    {
+                        if (!cared)
+                        {
+                            status.UntreatedDays++;
+                            continue;
+                        }
+                        status.UntreatedDays = 0;
+                    }
+
                     status.DaysLeft--;
+                    if (cared)
+                        status.DaysLeft -= status.Definition.CareShortensDays;
                     if (status.DaysLeft <= 0)
                         End(state, resident, status);
                 }

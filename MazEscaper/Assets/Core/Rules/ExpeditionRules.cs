@@ -117,7 +117,7 @@ namespace Core
         {
             foreach (ResidentStatus status in resident.Statuses)
             {
-                if (status.Definition.BlocksAllWork)
+                if (status.Definition.BlocksAllWork || status.Definition.BlocksExpedition)
                     return status.Definition;
             }
             return null;

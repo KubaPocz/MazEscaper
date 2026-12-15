@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: RannyCzlonekEkipy
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: wounded
+  displayName: Ranny czlonek ekipy
+  description: '{name} jest ranny. Ciezka rana bez opieki w osadzie zabija po 3 dniach.'
+  kind: 2
+  condition: 0
+  weight: 1
+  weightPerThreat: 0
+  options:
+  - id: continue
+    label: Isc dalej
+    hint: Misja trwa, ale rana moze sie pogorszyc. Twardziel w ekipie pomaga.
+    hasChance: 1
+    successChance: 0.6
+    bonusTrait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
+    bonusChance: 0.2
+    success:
+      text: '{name} wytrzymuje.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+    failure:
+      text: 'Rana sie pogorszyla: {name} ciezko ranny.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 1
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+  - id: dress
+    label: Opatrzyc i isc dalej
+    hint: Pewne, ale kosztuje czas.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Rana opatrzona (+2 czasu).
+      timeCost: 2
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+  - id: back
+    label: Zawrocic
+    hint: 'Bezpiecznie, ale misja przerwana: bez mapy i lupu.'
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa zawrocila z rannym.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 1
+      staysNight: 0
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0

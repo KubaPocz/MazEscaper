@@ -29,11 +29,23 @@ namespace Core
         public int NegativeChancePercent { get; }
         // Każdy dzień z odpoczynkiem skraca czasowy status o tyle dni (Przeziębienie: 1, GDD 5.8).
         public int RestShortensDays { get; }
+        // Nie może iść na wyprawę (Ranny, Ciężko ranny), choć może pracować w osadzie.
+        public bool BlocksExpedition { get; }
+        // Każdy dzień z opieką skraca status o tyle dni ponad zwykły upływ (Ranny: 1, GDD 5.8).
+        public int CareShortensDays { get; }
+        // Czas płynie tylko w dni z opieką; dni bez opieki z rzędu prowadzą do śmierci (Ciężko ranny, GDD 5.8).
+        public bool RequiresCare { get; }
+
+        public bool IsCareable
+        {
+            get { return CareShortensDays > 0 || RequiresCare; }
+        }
 
         public StatusDefinition(string id, string name, bool isNegative, int apPenalty = 0, int? durationDays = null,
             bool grantsProtection = true, IReadOnlyList<string> blockedPositionIds = null,
             int? durationMaxDays = null, int? restDaysToRemove = null, bool blocksAllWork = false,
-            int productionBonusPercent = 0, int negativeChancePercent = 0, int restShortensDays = 0)
+            int productionBonusPercent = 0, int negativeChancePercent = 0, int restShortensDays = 0,
+            bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false)
         {
             if (durationMaxDays.HasValue && (!durationDays.HasValue || durationMaxDays.Value < durationDays.Value))
                 throw new ArgumentException($"Status '{id}': maksymalny czas trwania wymaga minimalnego i nie może być od niego krótszy.");
@@ -41,6 +53,8 @@ namespace Core
                 throw new ArgumentException($"Status '{id}': czas trwania musi wynosić co najmniej 1 dzień.");
             if (restShortensDays < 0 || (restShortensDays > 0 && !durationDays.HasValue))
                 throw new ArgumentException($"Status '{id}': skracanie odpoczynkiem wymaga czasu trwania i nie moze byc ujemne.");
+            if (careShortensDays < 0 || ((careShortensDays > 0 || requiresCare) && !durationDays.HasValue))
+                throw new ArgumentException($"Status '{id}': leczenie opieka wymaga czasu trwania i nie moze byc ujemne.");
             if (restDaysToRemove.HasValue && restDaysToRemove.Value < 1)
                 throw new ArgumentException($"Status '{id}': liczba dni odpoczynku musi wynosić co najmniej 1.");
 
@@ -57,6 +71,9 @@ namespace Core
             ProductionBonusPercent = productionBonusPercent;
             NegativeChancePercent = negativeChancePercent;
             RestShortensDays = restShortensDays;
+            BlocksExpedition = blocksExpedition;
+            CareShortensDays = careShortensDays;
+            RequiresCare = requiresCare;
         }
     }
 }

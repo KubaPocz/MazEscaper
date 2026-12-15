@@ -144,7 +144,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 301 zielonych, stan 2026-12-15)
+## 7. Testy (EditMode, 325 zielonych, stan 2026-12-15)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -220,9 +220,24 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ### Część 5: zdarzenia w wyprawie, rany, śmierć
 
-1. Zdarzenia z wyborem: Rozwidlenie, Pułapka, Skrzynia + systemowe Zapada noc i Ranny członek ekipy; 1–3 losowe na wyprawę, bez powtórzeń.
-2. Szansa pokazywana jako niska/średnia/wysoka (progi w configu).
-3. Ranny i Ciężko ranny, śmierć po 3 dniach bez leczenia, wpis do dziennika, morale −1 (najprostsza wersja morale).
+**Zrobione 2026-12-15.**
+
+0. ~~Czytelność ekranów~~ (przed Częścią 5, na prośbę użytkownika): `UiStyle` (skala tekstu: Title 26, Key 24, Body 18, Secondary 15 wyciszony, Caption 14 WIELKIMI wyciszony; `Row` z kolumną wartości). Labirynt: nagłówek celu dużo + szczegóły drobno, podpisy MISJA / EKIPA n/4 / OCENA WYPRAWY, ocena jako wiersze CZAS / POWROT / RYZYKO / LUP / ZAPASY z rozbiciem czasu drobnym drukiem, nieznane sektory prawie przezroczyste. Przydział: wolne PA dużą liczbą ("3/3 PA"), zera i niedostępne +/- wyciszone, "Je" ledwo widoczne bez niedoboru, ciemne przyciski +/-, węższe kolumny (5 kolumn mieści się w panelu), "Cofnij" jako przycisk drugorzędny.
+1. ~~Zdarzenia z wyborem~~ (`ExpeditionEventDefinition` / `ExpeditionOptionDefinition` / `ExpeditionEffect` jako dane, `ExpeditionEventInstance`, `ExpeditionEventRules`, `ExpeditionEventSystem`, `ResolveExpeditionEventCommand`):
+   - rano w dniu wymarszu 1-3 losowe pasujące do misji (Rozwidlenie tylko mapowanie, Skrzynia tylko zbieranie, Pułapka zawsze, waga rośnie z zagrożeniem), bez powtórzeń;
+   - decyzja w ciągu dnia (Poranek/Dzień): `PhaseRules` blokuje koniec dnia, dopóki ekipa czeka (`AdvancePhaseCommand` rzuca, przycisk "Decyzja w labiryncie"); decyzji nie da się cofnąć (rzut);
+   - skutki: czas misji (+/-), rana losowego członka, pogorszenie rany, +% łupu ponad zasób sektora, zawrócenie (misja przerwana, bez mapy i łupu), nocleg;
+   - systemowe: rana ze zdarzenia losowego wywołuje "Ranny członek ekipy" (iść dalej z ryzykiem pogorszenia / opatrzyć za czas / zawrócić); wypadek (zgubienie drogi) losowany rano dnia powrotu, po decyzjach "Zapada noc", gdy czas przekracza budżet (nocować / wracać po ciemku z ryzykiem rany). Bez definicji w treści nocleg jest automatyczny (testy Części 4).
+   - Decyzja: zamiast "użyć leków" przy rannym jest "opatrzyć" za czas: leki są w osadzie, ekipa ich nie nosi (wyposażenie później).
+2. ~~Szansa~~: niska/średnia/wysoka wg `ChanceLevelLowMax`/`ChanceLevelHighMin`; cecha w ekipie podnosi szansę (Tropiciel: skrót i powrót po ciemku, Majsterkowicz: rozbrojenie, Twardziel: przebiegnięcie, wyważenie, dalszy marsz z raną). Podpowiedź opcji pokazuje skutek udany i nieudany.
+3. ~~Rany, opieka, śmierć, morale~~:
+   - Ranny (-1 PA, 3 dni, opieka skraca o 1), Ciężko ranny (-2 PA, goi się tylko w dni z opieką, `UntreatedDeathDays` dni bez opieki z rzędu = śmierć); oba blokują wyprawę (`StatusDefinition.BlocksExpedition`, `CareShortensDays`, `RequiresCare`; `ResidentStatus.CaredToday`, `UntreatedDays`);
+   - Opieka jako czynność (`ActionKind.Care`): kolumna w przydziale, gdy ktoś w osadzie jest ranny, limit = ranni x `CareCostPoints`; `CareRules` (kolejka: najpierw zagrożeni śmiercią), `CareSystem` wieczorem przed końcem dnia statusów; ciężko ranny pod opieką zużywa 1 lek, jeśli jest (dzień szybciej);
+   - `MortalitySystem`: mieszkaniec znika z osady, trafia do `GameState.Fallen`, morale -1 (`GameState.Morale`, start 3/5, na górnym pasku); wpis w dzienniku i raporcie. Wyprawa bez żywych członków nie wraca (zapasy i łup przepadają).
+4. Dane: `ExpeditionEventAsset` (opcje i skutki zagnieżdżone), statusy Ranny/CiezkoRanny, czynność Opieka; `GameContentAssetTests` pilnuje zgodności z prototypem.
+5. Na później: efekty morale (Część 6+), Strach i Blizna, inne zdarzenia z GDD 7.4 (Zawalony korytarz, Stworzenie, Ocalały...), leki i wyposażenie zabierane na wyprawę, procent szansy dla Zwiadowcy/Tropiciela (GDD 7.3).
+
+**Część 5 skończona (2026-12-15).**
 
 ### Część 6: zamknięcie pętli
 

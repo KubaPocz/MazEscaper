@@ -18,13 +18,15 @@ namespace Data
         [SerializeField] private int costPerPoint;
         [Tooltip("Czynnosc dostepna tylko w dniu tego wydarzenia. Puste = zawsze.")]
         [SerializeField] private SettlementEventAsset availableDuringEvent;
+        [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki).")]
+        [SerializeField] private ActionKind kind = ActionKind.EventResponse;
 
         public string Id => id;
 
         public ActionDefinition ToDefinition()
         {
             return new ActionDefinition(id, displayName, pointLimitPerDay, costResource, costPerPoint,
-                availableDuringEvent != null ? availableDuringEvent.Id : null);
+                availableDuringEvent != null ? availableDuringEvent.Id : null, kind);
         }
     }
 }

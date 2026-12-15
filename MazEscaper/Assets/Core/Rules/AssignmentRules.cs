@@ -91,7 +91,7 @@ namespace Core
             if (FreePoints(state, residentId) <= 0)
                 return AssignBlockReason.NoFreePoints;
 
-            int limit = position != null ? position.PointLimitPerDay : action.PointLimitPerDay;
+            int limit = position != null ? position.PointLimitPerDay : ActionRules.PointLimit(state, action);
             if (state.Assignments.PointsOn(targetId) >= limit)
                 return AssignBlockReason.PositionFull;
             if (action != null && !ActionRules.CanAffordOneMore(state, action))

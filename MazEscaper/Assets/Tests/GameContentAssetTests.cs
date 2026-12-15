@@ -86,6 +86,9 @@ namespace Tests
                 Assert.AreEqual(expected.NegativeChancePercent, actual.NegativeChancePercent, expected.Id);
                 Assert.AreEqual(expected.GrantsProtection, actual.GrantsProtection, expected.Id);
                 Assert.AreEqual(expected.RestShortensDays, actual.RestShortensDays, expected.Id);
+                Assert.AreEqual(expected.BlocksExpedition, actual.BlocksExpedition, expected.Id);
+                Assert.AreEqual(expected.CareShortensDays, actual.CareShortensDays, expected.Id);
+                Assert.AreEqual(expected.RequiresCare, actual.RequiresCare, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
             }
         }
@@ -106,7 +109,58 @@ namespace Tests
                 Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);
                 Assert.AreEqual(expected.CostPerPoint, actual.CostPerPoint, expected.Id);
                 Assert.AreEqual(expected.AvailableDuringEventId, actual.AvailableDuringEventId, expected.Id);
+                Assert.AreEqual(expected.Kind, actual.Kind, expected.Id);
             }
+        }
+
+        [Test]
+        public void ToContent_ExpeditionEventsMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.ExpeditionEvents.Count, fromAsset.ExpeditionEvents.Count);
+            for (int i = 0; i < prototype.ExpeditionEvents.Count; i++)
+            {
+                ExpeditionEventDefinition expected = prototype.ExpeditionEvents[i];
+                ExpeditionEventDefinition actual = fromAsset.ExpeditionEvents[i];
+                Assert.AreEqual(expected.Id, actual.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Description, actual.Description, expected.Id);
+                Assert.AreEqual(expected.Kind, actual.Kind, expected.Id);
+                Assert.AreEqual(expected.Condition, actual.Condition, expected.Id);
+                Assert.AreEqual(expected.Weight, actual.Weight, expected.Id);
+                Assert.AreEqual(expected.WeightPerThreat, actual.WeightPerThreat, expected.Id);
+                Assert.AreEqual(expected.Options.Count, actual.Options.Count, expected.Id);
+                for (int j = 0; j < expected.Options.Count; j++)
+                {
+                    ExpeditionOptionDefinition e = expected.Options[j];
+                    ExpeditionOptionDefinition a = actual.Options[j];
+                    string where = $"{expected.Id}/{e.Id}";
+                    Assert.AreEqual(e.Id, a.Id, where);
+                    Assert.AreEqual(e.Label, a.Label, where);
+                    Assert.AreEqual(e.Hint, a.Hint, where);
+                    Assert.AreEqual(e.SuccessChance, a.SuccessChance, where);
+                    Assert.AreEqual(e.BonusTraitId, a.BonusTraitId, where);
+                    Assert.AreEqual(e.BonusChance, a.BonusChance, 1e-6f, where);
+                    AssertEffect(e.Success, a.Success, where + "/sukces");
+                    if (e.Failure == null)
+                        Assert.IsNull(a.Failure, where);
+                    else
+                        AssertEffect(e.Failure, a.Failure, where + "/porazka");
+                }
+            }
+        }
+
+        private static void AssertEffect(ExpeditionEffect expected, ExpeditionEffect actual, string where)
+        {
+            Assert.AreEqual(expected.Text, actual.Text, where);
+            Assert.AreEqual(expected.TimeCost, actual.TimeCost, where);
+            Assert.AreEqual(expected.WoundsMember, actual.WoundsMember, where);
+            Assert.AreEqual(expected.WorsensWound, actual.WorsensWound, where);
+            Assert.AreEqual(expected.BonusLootPercent, actual.BonusLootPercent, where);
+            Assert.AreEqual(expected.TurnBack, actual.TurnBack, where);
+            Assert.AreEqual(expected.StaysNight, actual.StaysNight, where);
         }
 
         [Test]

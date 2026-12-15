@@ -16,10 +16,13 @@ namespace Core
         public ResourceType CostResource { get; }
         public int CostPerPoint { get; }
         public string AvailableDuringEventId { get; }
+        public ActionKind Kind { get; }
 
         public ActionDefinition(string id, string name, int pointLimitPerDay, ResourceType costResource = ResourceType.Wood,
-            int costPerPoint = 0, string availableDuringEventId = null)
+            int costPerPoint = 0, string availableDuringEventId = null, ActionKind kind = ActionKind.EventResponse)
         {
+            if (kind == ActionKind.Care && availableDuringEventId != null)
+                throw new ArgumentException($"Czynnosc '{id}': opieka jest dostepna wtedy, gdy sa ranni, nie w dniu wydarzenia.");
             if (pointLimitPerDay < 1)
                 throw new ArgumentException($"Czynnosc '{id}': limit punktow musi wynosic co najmniej 1.");
             if (costPerPoint < 0)
@@ -31,6 +34,7 @@ namespace Core
             CostResource = costResource;
             CostPerPoint = costPerPoint;
             AvailableDuringEventId = availableDuringEventId;
+            Kind = kind;
         }
     }
 }

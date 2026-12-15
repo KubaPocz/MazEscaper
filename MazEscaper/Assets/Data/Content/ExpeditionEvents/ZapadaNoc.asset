@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: ZapadaNoc
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: nightfall
+  displayName: Zapada noc
+  description: Czas misji sie skonczyl, a ekipa jest jeszcze w labiryncie.
+  kind: 1
+  condition: 0
+  weight: 1
+  weightPerThreat: 0
+  options:
+  - id: camp
+    label: Nocowac
+    hint: Powrot jutro wieczorem. Noc daje Zmeczenie i zjada zapasy.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa rozbila oboz, wroci jutro.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 1
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+  - id: dark
+    label: Wracac po ciemku
+    hint: Powrot dzis. Tropiciel w ekipie zwieksza szanse.
+    hasChance: 1
+    successChance: 0.5
+    bonusTrait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
+    bonusChance: 0.3
+    success:
+      text: Ekipa wrocila po ciemku.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+    failure:
+      text: 'Potkniecie w ciemnosci: {name} z rana.'
+      timeCost: 0
+      woundsMember: 1
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0

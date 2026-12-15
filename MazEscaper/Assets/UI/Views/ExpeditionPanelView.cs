@@ -26,20 +26,25 @@ namespace UI
         [SerializeField] private TMP_Text targetText;
         [SerializeField] private Button mappingButton;
         [SerializeField] private Button gatheringButton;
-        [SerializeField] private GameObject membersTitle;
+        [SerializeField] private GameObject planningControls;
+        [SerializeField] private TMP_Text membersTitle;
         [SerializeField] private RectTransform membersContainer;
         [SerializeField] private Button memberPrefab;
         [SerializeField] private Button reserveButton;
+        [SerializeField] private TMP_Text summaryCaption;
         [SerializeField] private TMP_Text summaryText;
+        [SerializeField] private RectTransform optionsContainer;
         [SerializeField] private TMP_Text reasonText;
         [SerializeField] private Button sendButton;
 
         public event Action<ExpeditionPlan> PlanRequested;
         public event Action<int> CancelRequested;
+        public event Action<int, string> OptionChosen;
 
         private readonly Dictionary<GridPosition, SectorCellView> cells = new Dictionary<GridPosition, SectorCellView>();
         private readonly List<(Sector sector, Direction direction, GameObject view)> passages = new List<(Sector, Direction, GameObject)>();
         private readonly List<(int residentId, Button button)> memberButtons = new List<(int, Button)>();
+        private readonly List<Button> optionButtons = new List<Button>();
 
         private GameState state;
         private GridPosition? selected;
@@ -125,6 +130,7 @@ namespace UI
             foreach ((int _, Button button) in memberButtons)
                 Destroy(button.gameObject);
             memberButtons.Clear();
+            members.RemoveAll(id => AssignmentRules.FindResident(state, id) == null);
             foreach (Resident resident in state.Residents)
             {
                 Button button = Instantiate(memberPrefab, membersContainer);
@@ -153,6 +159,8 @@ namespace UI
             }
 
             SetPlanningControlsVisible(true);
+            ShowOptions(null, null);
+            summaryCaption.text = UiStyle.Caption("Ocena wyprawy");
             ExpeditionPlan plan = selected.HasValue ? new ExpeditionPlan(mission, selected.Value, members, reserve) : null;
             ExpeditionEstimate estimate = plan != null ? ExpeditionRules.Estimate(state, plan) : null;
             int departure = state.CurrentDay + 1;
@@ -163,22 +171,25 @@ namespace UI
             reserveButton.interactable = state.Phase == Phase.Evening;
             SetSendButton("Wyslij wyprawe", estimate != null && estimate.CanSend);
 
+            membersTitle.text = UiStyle.Caption($"Ekipa {members.Count}/{state.Config.MaxCrewSize}")
+                + "  " + UiStyle.Secondary($"(co najmniej {state.Config.MinCrewSize})");
+
             if (plan == null)
             {
-                targetText.text = "<b>Cel:</b> wybierz sektor na mapie";
+                targetText.text = UiStyle.Key("Wybierz cel") + "\n"
+                    + UiStyle.Secondary("Kliknij sektor na mapie: ? mozna zmapowac, znany mozna przeszukac.");
                 mappingButton.interactable = gatheringButton.interactable = false;
                 SetLabel(mappingButton, "Mapowanie", false);
                 SetLabel(gatheringButton, "Zbieranie", false);
-                summaryText.text = UiText.Colored(UiColors.MutedHex,
-                    "Nieznane sektory obok znanych (?) mozna zmapowac. Zmapowane mozna przeszukac i przyniesc surowiec.");
+                summaryText.text = "";
                 reasonText.text = state.Phase == Phase.Evening
                     ? ""
-                    : UiText.Colored(UiColors.MutedHex, UiExpeditionText.BlockReasonText(state, ExpeditionBlockReason.NotEveningPhase));
+                    : UiStyle.Secondary(UiExpeditionText.BlockReasonText(state, ExpeditionBlockReason.NotEveningPhase));
                 return;
             }
 
             Sector target = labyrinth.Get(plan.Target);
-            targetText.text = $"<b>Cel: sektor {target.Label}</b> ({UiExpeditionText.StateName(target.State)})";
+            targetText.text = UiExpeditionText.TargetHeader(state, target);
             mappingButton.interactable = !target.IsKnown;
             gatheringButton.interactable = target.IsKnown && target.LootRemaining > 0;
             SetLabel(mappingButton, "Mapowanie", mission == MissionType.Mapping);
@@ -196,22 +207,36 @@ namespace UI
         private void ShowActive(Expedition active)
         {
             SetPlanningControlsVisible(false);
-            targetText.text = $"<b>Cel: sektor {active.Target.Label}</b>";
-            summaryText.text = UiExpeditionText.ActiveExpedition(state, active);
+            targetText.text = UiExpeditionText.TargetHeader(state, state.Labyrinth.Get(active.Target));
+            string history = UiExpeditionText.History(active);
+            string historyBlock = history.Length > 0 ? $"\n\n<size={UiStyle.SecondarySize}>{history}</size>" : "";
+
+            // Decyzja w trakcie dnia (GDD 7.1): opcje zamiast przycisku wyprawy, dzień czeka na wybór.
+            ExpeditionEventInstance pending = state.Phase != Phase.Evening && active.IsAwayOn(state.CurrentDay)
+                ? active.PendingEvent : null;
+            if (pending != null)
+            {
+                summaryCaption.text = UiStyle.Caption("Decyzja") + "  " + UiStyle.Secondary("ekipa czeka na rozkaz");
+                summaryText.text = UiExpeditionText.Decision(state, pending) + historyBlock;
+                ShowOptions(active, pending);
+                reasonText.text = UiStyle.Secondary("Dzien skonczysz po decyzji. Najedz na opcje, zeby zobaczyc skutki.");
+                sendButton.gameObject.SetActive(false);
+                return;
+            }
+
+            ShowOptions(null, null);
+            summaryCaption.text = UiStyle.Caption("Wyprawa");
+            summaryText.text = UiExpeditionText.ActiveExpedition(state, active) + historyBlock;
             bool canCancel = state.Phase == Phase.Evening && CancelExpeditionCommand.CanCancel(state, active);
-            reasonText.text = canCancel
-                ? UiText.Colored(UiColors.MutedHex, "Odwolanie oddaje zapasy do magazynu.")
-                : UiText.Colored(UiColors.MutedHex, "Kolejna wyprawa po powrocie ekipy.");
+            reasonText.text = UiStyle.Secondary(canCancel
+                ? "Odwolanie oddaje zapasy do magazynu."
+                : "Kolejna wyprawa po powrocie ekipy.");
             SetSendButton(canCancel ? "Odwolaj wyprawe" : "Wyprawa w toku", canCancel);
         }
 
         private void SetPlanningControlsVisible(bool visible)
         {
-            mappingButton.gameObject.SetActive(visible);
-            gatheringButton.gameObject.SetActive(visible);
-            membersTitle.SetActive(visible);
-            membersContainer.gameObject.SetActive(visible);
-            reserveButton.gameObject.SetActive(visible);
+            planningControls.SetActive(visible);
         }
 
         private void RefreshMembers(int departure, int lastDay)
@@ -232,19 +257,18 @@ namespace UI
 
         private string MemberText(Resident resident, bool canJoin)
         {
-            string text = resident.Name;
+            string text = $"<b>{resident.Name}</b>";
             if (resident.Trait != null)
-                text += "  " + UiText.Colored(UiColors.MutedHex, $"<size=85%>{resident.Trait.Name}</size>");
+                text += "  " + UiStyle.Secondary(resident.Trait.Name);
             var statuses = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)
                 statuses.Add(UiText.StatusShort(status));
             if (statuses.Count > 0)
-                text += $"  <size=85%>{string.Join(", ", statuses)}</size>";
+                text += $"  <size={UiStyle.SecondarySize}>{string.Join(", ", statuses)}</size>";
             if (!canJoin)
             {
                 StatusDefinition blocking = ExpeditionRules.BlockingStatus(resident);
-                text += "  " + UiText.Colored(UiColors.MutedHex,
-                    blocking != null ? $"<size=85%>(nie moze: {blocking.Name})</size>" : "<size=85%>(na wyprawie)</size>");
+                text += "  " + UiStyle.Secondary(blocking != null ? $"(nie moze: {blocking.Name})" : "(na wyprawie)");
             }
             return text;
         }
@@ -258,8 +282,47 @@ namespace UI
                 button.targetGraphic.color = on ? UiColors.ToggleOn : UiColors.ToggleOff;
         }
 
+        // Przyciski opcji zdarzenia (pula z prefabu członka ekipy); null = brak decyzji.
+        private void ShowOptions(Expedition expedition, ExpeditionEventInstance pending)
+        {
+            int count = pending != null ? pending.Definition.Options.Count : 0;
+            optionsContainer.gameObject.SetActive(count > 0);
+            while (optionButtons.Count < count)
+            {
+                Button button = Instantiate(memberPrefab, optionsContainer);
+                int index = optionButtons.Count;
+                button.onClick.AddListener(() => OnOptionClicked(index));
+                optionButtons.Add(button);
+            }
+            for (int i = 0; i < optionButtons.Count; i++)
+            {
+                Button button = optionButtons[i];
+                button.gameObject.SetActive(i < count);
+                if (i >= count)
+                    continue;
+                ExpeditionOptionDefinition option = pending.Definition.Options[i];
+                SetLabel(button, UiExpeditionText.OptionLabel(state, expedition, option), false);
+                button.interactable = true;
+                TooltipTrigger tooltip = button.GetComponent<TooltipTrigger>();
+                if (tooltip != null)
+                    tooltip.Text = UiExpeditionText.OptionTooltip(state, pending, option);
+            }
+        }
+
+        private void OnOptionClicked(int index)
+        {
+            Expedition active = ExpeditionRules.FindActive(state);
+            ExpeditionEventInstance pending = active != null ? active.PendingEvent : null;
+            if (pending == null || index >= pending.Definition.Options.Count)
+                return;
+            string optionId = pending.Definition.Options[index].Id;
+            if (ExpeditionEventRules.BlockReason(state, active.Id, optionId) == ExpeditionChoiceBlockReason.None)
+                OptionChosen?.Invoke(active.Id, optionId);
+        }
+
         private void SetSendButton(string text, bool interactable)
         {
+            sendButton.gameObject.SetActive(true);
             TMP_Text label = sendButton.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
                 label.text = text;
