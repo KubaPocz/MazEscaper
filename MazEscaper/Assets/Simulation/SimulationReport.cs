@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace Simulation
+{
+    /// <summary>
+    /// Rola: tekst raportu z symulacji (konsola, plik) i CSV z wynikiem każdej gry do dalszej analizy.
+    /// Liczby w kulturze niezmiennej (kropka dziesiętna), żeby CSV czytał się wszędzie tak samo.
+    /// </summary>
+    public static class SimulationReport
+    {
+        private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+        public static string Text(SimulationSummary summary, string botName, int firstSeed)
+        {
+            var b = new StringBuilder();
+            b.AppendLine($"Symulacja: {summary.Games} gier, bot {botName}, seedy {firstSeed}..{firstSeed + summary.Games - 1}");
+            b.AppendLine();
+            b.AppendLine("Wynik");
+            Line(b, "Wygrane (ucieczka)", Share(summary.Escaped, summary.Games));
+            Line(b, "Porazka: labirynt zamkniety", Share(summary.LabyrinthClosed, summary.Games));
+            Line(b, "Porazka: wszyscy martwi", Share(summary.AllDead, summary.Games));
+            if (summary.TimedOut > 0)
+                Line(b, "Przerwane (limit dni)", Share(summary.TimedOut, summary.Games));
+            Line(b, "Dzien konca: srednio / mediana", $"{Number(summary.AverageLastDay)} / {summary.MedianLastDay}");
+            Line(b, "Dzien porazki (srednio)", Number(summary.AverageLossDay));
+            b.AppendLine();
+            b.AppendLine("Przetrwanie");
+            Line(b, "Gry z brakiem jedzenia lub wody", Percent(summary.ShortageGamesShare));
+            Line(b, "Pierwszy brak (sredni dzien)", Number(summary.AverageFirstShortageDay));
+            Line(b, "Wieczory z glodem / pragnieniem", $"{Number(summary.AverageHungerDays)} / {Number(summary.AverageThirstDays)}");
+            Line(b, "Polegli na gre", Number(summary.AverageFallen));
+            Line(b, "Ocaleni przy wygranej", Number(summary.AverageSurvivorsOnWin));
+            b.AppendLine();
+            b.AppendLine("Labirynt");
+            Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
+            Line(b, "Dzien zdobycia (srednio)", Number(summary.AverageElementDay));
+            Line(b, "Wyprawy na gre", Number(summary.AverageExpeditions));
+            Line(b, "Znane sektory na gre", Number(summary.AverageSectorsKnown));
+            return b.ToString();
+        }
+
+        public const string CsvHeader =
+            "seed,outcome,timed_out,last_day,survivors,fallen,expeditions,expeditions_lost,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,commands";
+
+        public static string Csv(IEnumerable<GameRecord> records)
+        {
+            var b = new StringBuilder();
+            b.AppendLine(CsvHeader);
+            foreach (GameRecord r in records)
+            {
+                b.Append(string.Join(",", new[]
+                {
+                    r.Seed.ToString(Invariant), r.Outcome.ToString(), r.TimedOut ? "1" : "0", r.LastDay.ToString(Invariant),
+                    r.Survivors.ToString(Invariant), r.Fallen.ToString(Invariant), r.Expeditions.ToString(Invariant),
+                    r.ExpeditionsLost.ToString(Invariant), r.SectorsKnown.ToString(Invariant), r.ElementDay.ToString(Invariant),
+                    r.HungerDays.ToString(Invariant), r.ThirstDays.ToString(Invariant), r.FirstShortageDay.ToString(Invariant),
+                    r.Commands.ToString(Invariant)
+                }));
+                b.AppendLine();
+            }
+            return b.ToString();
+        }
+
+        private static void Line(StringBuilder b, string label, string value)
+        {
+            b.AppendLine($"  {label,-34}{value}");
+        }
+
+        private static string Share(int count, int total)
+        {
+            return $"{Percent(total == 0 ? 0 : (double)count / total)} ({count})";
+        }
+
+        private static string Percent(double share)
+        {
+            return (share * 100).ToString("0.0", Invariant) + "%";
+        }
+
+        private static string Number(double value)
+        {
+            return value.ToString("0.0", Invariant);
+        }
+    }
+}

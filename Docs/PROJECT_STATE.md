@@ -35,7 +35,7 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 | 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | zrobiona |
 | 5 | Zdarzenia w wyprawie, rany, śmierć | zrobiona |
 | 6 | Zamknięcie pętli (zapis, wygrana/porażka, licznik zamykania) | zrobiona |
-| 7 | Bot i symulacje bez edytora | do zrobienia |
+| 7 | Bot i symulacje bez edytora | zrobiona |
 
 ---
 
@@ -44,6 +44,7 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 ```
 <root repo>/
 ├─ Docs/              MazEscaper_GDD.docx, ARCHITECTURE.md, PROJECT_STATE.md
+├─ Tools/SimulationCli/  konsolowy symulator .NET 9 (kompiluje Core i Simulation z Assets, bez Unity)
 └─ MazEscaper/        projekt Unity (6000.3, URP, uGUI + TMP)
    └─ Assets/
       ├─ Core/        asmdef MazEscaper.Core (No Engine References = ON), czysty C#
@@ -57,12 +58,13 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
       │  └─ Systems/       PhaseSystem, EveningPhaseSystem, ResidentGeneratorSystem, ResourceForecastSystem
       ├─ Data/        asmdef MazEscaper.Data: GameConfigAsset, TraitAsset, PositionAsset, StatusAsset, GameContentAsset;
       │               GameConfig.asset, Content/ (GameContent.asset, Traits/, Positions/, Statuses/)
+      ├─ Simulation/  asmdef MazEscaper.Simulation (tylko Core, bez Unity): IBot, SimpleBot, GameRunner, statystyki
       ├─ UI/          asmdef MazEscaper.UI: GameController, UnityLogSink; Views/ (widoki), Prefabs/
       ├─ Scenes/      Prototype.unity
       └─ Tests/       asmdef MazEscaper.Tests (Editor, NUnit, UNITY_INCLUDE_TESTS)
 ```
 
-Zależności: UI → Data → Core, UI → Core, Tests → Core + Data. Core nie zna nikogo.
+Zależności: UI → Data → Core, UI → Core, Simulation → Core, Tests → Core + Data + Simulation. Core nie zna nikogo.
 
 Namespace'y: jeden na assembly: `Core`, `Data`, `UI`, `Tests` (także GameConfig, enumy i TestHelpers). Nazwy assembly mają prefiks `MazEscaper.`. C# 9 (bez zapisu plikowego namespace'a, bez `record` z `init`). W Core zakaz: `UnityEngine`, `Mathf`, `Debug`, `Time`, `Input`, zmiennych pól statycznych, magicznych liczb.
 
@@ -144,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 335 zielonych, stan 2026-12-15)
+## 7. Testy (EditMode, 342 zielone, stan 2026-12-16)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -260,9 +262,20 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ### Część 7: bot i symulacje
 
-1. Assembly `MazEscaper.Simulation` (widzi tylko Core).
-2. Prosty bot wykonujący te same komendy co gracz.
-3. Tysiące seedów bez edytora; statystyki do balansu (dzień porażki, braki, odsetek wygranych).
+**Zrobione 2026-12-16.**
+
+1. ~~Assembly `MazEscaper.Simulation`~~ (tylko Core, `noEngineReferences`): `IBot` (komendy zwracane leniwie, runner wykonuje każdą przed pobraniem następnej), `GameRunner` (komendy bota, potem `AdvancePhaseCommand` jak przycisk w grze; `BotStuckException`, gdy fazy nie da się zakończyć), `GameRecord`, `SimulationSummary`, `SimulationReport` (tekst i CSV).
+2. ~~`SimpleBot`~~: opieka, ognisko, odpoczynek przed zmęczeniem, reszta punktów na surowiec, który według prognozy skończy się najszybciej; wieczorem wyprawa minimalną ekipą (Tropiciel, Twardziel najpierw), jeśli zostaje zapas na 3 dni: otwarte Wyjście, Komora z elementem, najdalszy sektor do zmapowania w jeden dzień, zbieranie brakującego surowca; decyzje w labiryncie wg wartości oczekiwanej (`OptionValue`). Racji nie wybiera.
+3. ~~Symulator bez edytora~~ `Tools/SimulationCli` (.NET 9, linkuje pliki Core i Simulation):
+   ```
+   dotnet run -c Release --project Tools/SimulationCli -- --games 2000
+   ```
+   Opcje: `--seed`, `--max-days`, `--csv plik`, `--report plik`, `--dump-config plik.json` (domyślny config do edycji), `--config plik.json` (balans bez ruszania gry). 2000 gier ok. 3,5 s. Wyniki w `Tools/SimulationCli/results/` (poza gitem).
+   Test `GameConfigAsset_MatchesCodeDefaults` pilnuje, że asset configu gry = domyślne wartości z kodu (na nich gra symulator).
+4. Testy `SimulationTests`: bot kończy każdą grę bez utknięcia, mapuje i wysyła wyprawy, czasem ucieka; ten sam seed = ta sama gra; runner nie zmienia configu; liczenie statystyk; zgodność configu.
+5. Pierwsze wyniki (2000 gier, config z prototypu): wygrane 1,9%, porażka przez zamknięcie labiryntu 98,2%, nikt nie ginie; element ucieczki zdobyty w 4,8% gier (średnio dzień 19); 13,6 wypraw i 13,5 znanych sektorów na grę; brak jedzenia lub wody w 35% gier, ale późno (średnio dzień 22). Przy `ClosingCounterDays` = 40 wygrane 13,7%. Wniosek do decyzji: w prototypie czas, a nie przetrwanie, jest jedynym ograniczeniem (jedna wyprawa naraz, jeden sektor na mapowanie, Komora w najdalszym sektorze).
+
+**Część 7 skończona (2026-12-16).**
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

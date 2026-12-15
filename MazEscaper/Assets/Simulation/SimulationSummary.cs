@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using Core;
+
+namespace Simulation
+{
+    /// <summary>
+    /// Rola: statystyki z wielu gier do balansu (Część 7): odsetek wygranych, przyczyny porażek,
+    /// dzień końca, braki jedzenia i wody, straty, postęp w labiryncie.
+    /// </summary>
+    public class SimulationSummary
+    {
+        public int Games { get; }
+        public int Escaped { get; }
+        public int AllDead { get; }
+        public int LabyrinthClosed { get; }
+        public int TimedOut { get; }
+        public double AverageLastDay { get; }
+        public int MedianLastDay { get; }
+        public double AverageLossDay { get; }
+        public double AverageFallen { get; }
+        public double AverageSurvivorsOnWin { get; }
+        public double ShortageGamesShare { get; }
+        public double AverageFirstShortageDay { get; }
+        public double AverageHungerDays { get; }
+        public double AverageThirstDays { get; }
+        public double ElementShare { get; }
+        public double AverageElementDay { get; }
+        public double AverageExpeditions { get; }
+        public double AverageSectorsKnown { get; }
+
+        public double WinRate
+        {
+            get { return Games == 0 ? 0 : (double)Escaped / Games; }
+        }
+
+        public SimulationSummary(IReadOnlyList<GameRecord> records)
+        {
+            if (records == null)
+                throw new ArgumentNullException(nameof(records));
+            Games = records.Count;
+            if (Games == 0)
+                return;
+
+            var lastDays = new List<int>();
+            int lossDays = 0, losses = 0, winSurvivors = 0, shortageGames = 0, firstShortage = 0, elements = 0, elementDays = 0;
+            double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, sectors = 0, lastDaySum = 0;
+            foreach (GameRecord record in records)
+            {
+                switch (record.Outcome)
+                {
+                    case GameOutcome.Escaped:
+                        Escaped++;
+                        winSurvivors += record.Survivors;
+                        break;
+                    case GameOutcome.AllDead:
+                        AllDead++;
+                        break;
+                    case GameOutcome.LabyrinthClosed:
+                        LabyrinthClosed++;
+                        break;
+                }
+                if (record.TimedOut)
+                    TimedOut++;
+                if (record.Outcome == GameOutcome.AllDead || record.Outcome == GameOutcome.LabyrinthClosed)
+                {
+                    losses++;
+                    lossDays += record.LastDay;
+                }
+                lastDays.Add(record.LastDay);
+                lastDaySum += record.LastDay;
+                fallen += record.Fallen;
+                hunger += record.HungerDays;
+                thirst += record.ThirstDays;
+                expeditions += record.Expeditions;
+                sectors += record.SectorsKnown;
+                if (record.FirstShortageDay > 0)
+                {
+                    shortageGames++;
+                    firstShortage += record.FirstShortageDay;
+                }
+                if (record.ElementDay > 0)
+                {
+                    elements++;
+                    elementDays += record.ElementDay;
+                }
+            }
+
+            lastDays.Sort();
+            AverageLastDay = lastDaySum / Games;
+            MedianLastDay = lastDays[(Games - 1) / 2];
+            AverageLossDay = losses == 0 ? 0 : (double)lossDays / losses;
+            AverageFallen = fallen / Games;
+            AverageSurvivorsOnWin = Escaped == 0 ? 0 : (double)winSurvivors / Escaped;
+            ShortageGamesShare = (double)shortageGames / Games;
+            AverageFirstShortageDay = shortageGames == 0 ? 0 : (double)firstShortage / shortageGames;
+            AverageHungerDays = hunger / Games;
+            AverageThirstDays = thirst / Games;
+            ElementShare = (double)elements / Games;
+            AverageElementDay = elements == 0 ? 0 : (double)elementDays / elements;
+            AverageExpeditions = expeditions / Games;
+            AverageSectorsKnown = sectors / Games;
+        }
+    }
+}

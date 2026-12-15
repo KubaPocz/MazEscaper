@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using Core;
+using Data;
+using NUnit.Framework;
+using Simulation;
+using UnityEditor;
+using UnityEngine;
+
+namespace Tests
+{
+    // Część 7: bot gra przez te same komendy co gracz, runner rozgrywa całe gry bez Unity.
+    public class SimulationTests
+    {
+        private const int Seeds = 30;
+
+        private static GameRunner Runner()
+        {
+            return new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot());
+        }
+
+        [Test]
+        public void SimpleBot_FinishesEveryGame_WithoutGettingStuck()
+        {
+            GameRunner runner = Runner();
+            for (int seed = 1; seed <= Seeds; seed++)
+            {
+                GameRecord record = runner.Run(seed);
+                Assert.AreNotEqual(GameOutcome.InProgress, record.Outcome, $"seed {seed}");
+                Assert.IsFalse(record.TimedOut, $"seed {seed}");
+                Assert.LessOrEqual(record.LastDay, new GameConfig().ClosingCounterDays, $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void SimpleBot_PlaysTheWholeGame_MapsAndSendsExpeditions()
+        {
+            var records = new List<GameRecord>();
+            GameRunner runner = Runner();
+            for (int seed = 1; seed <= Seeds; seed++)
+                records.Add(runner.Run(seed));
+            var summary = new SimulationSummary(records);
+
+            Assert.Greater(summary.AverageExpeditions, 3, "bot wysyla wyprawy");
+            Assert.Greater(summary.AverageSectorsKnown, 5, "bot mapuje labirynt");
+            Assert.Greater(summary.Escaped, 0, "bot czasem ucieka: petla gry jest do przejscia");
+        }
+
+        [Test]
+        public void Runner_SameSeed_SameGame()
+        {
+            GameRecord first = Runner().Run(17);
+            GameRecord second = Runner().Run(17);
+
+            Assert.AreEqual(SimulationReport.Csv(new[] { first }), SimulationReport.Csv(new[] { second }));
+        }
+
+        [Test]
+        public void Runner_DoesNotChangeGivenConfig()
+        {
+            var config = new GameConfig();
+            string before = JsonUtility.ToJson(config);
+            new GameRunner(config, GameContent.CreatePrototype(), () => new SimpleBot()).Run(3);
+            Assert.AreEqual(before, JsonUtility.ToJson(config));
+        }
+
+        [Test]
+        public void Summary_CountsOutcomesAndAverages()
+        {
+            var records = new[]
+            {
+                new GameRecord { Outcome = GameOutcome.Escaped, LastDay = 20, Survivors = 4, Fallen = 1, ElementDay = 12 },
+                new GameRecord { Outcome = GameOutcome.LabyrinthClosed, LastDay = 25, Fallen = 0, FirstShortageDay = 6, HungerDays = 3 },
+                new GameRecord { Outcome = GameOutcome.AllDead, LastDay = 15, Fallen = 5, FirstShortageDay = 4, ThirstDays = 2 }
+            };
+
+            var summary = new SimulationSummary(records);
+
+            Assert.AreEqual(3, summary.Games);
+            Assert.AreEqual(1, summary.Escaped);
+            Assert.AreEqual(1, summary.LabyrinthClosed);
+            Assert.AreEqual(1, summary.AllDead);
+            Assert.AreEqual(1.0 / 3, summary.WinRate, 1e-9);
+            Assert.AreEqual(20, summary.MedianLastDay);
+            Assert.AreEqual(20, summary.AverageLossDay, 1e-9);
+            Assert.AreEqual(2, summary.AverageFallen, 1e-9);
+            Assert.AreEqual(4, summary.AverageSurvivorsOnWin, 1e-9);
+            Assert.AreEqual(2.0 / 3, summary.ShortageGamesShare, 1e-9);
+            Assert.AreEqual(5, summary.AverageFirstShortageDay, 1e-9);
+            Assert.AreEqual(1.0 / 3, summary.ElementShare, 1e-9);
+            Assert.AreEqual(12, summary.AverageElementDay, 1e-9);
+        }
+
+        [Test]
+        public void OptionValue_PrefersSafeOverLikelyWound()
+        {
+            var safe = new ExpeditionEffect("bezpiecznie", timeCost: 2);
+            var wound = new ExpeditionEffect("rana", woundsMember: true);
+            Assert.Greater(OptionValue.Of(safe), OptionValue.Of(wound));
+        }
+
+        // Symulacja poza Unity gra na configu z kodu (new GameConfig()), więc asset gry musi mieć te same wartości.
+        // Zmiana balansu: w GameConfig.cs (domyślne) i w assecie razem, albo plik --config w symulatorze.
+        [Test]
+        public void GameConfigAsset_MatchesCodeDefaults()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameConfigAsset>("Assets/Data/GameConfig.asset");
+            Assert.IsNotNull(asset);
+            Assert.AreEqual(JsonUtility.ToJson(new GameConfig(), true), JsonUtility.ToJson(asset.ToConfig(), true));
+        }
+    }
+}

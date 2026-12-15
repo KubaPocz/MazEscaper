@@ -1,0 +1,249 @@
+using System;
+using System.Collections.Generic;
+using Core;
+
+namespace Simulation
+{
+    /// <summary>
+    /// Rola: prosty bot do balansu (Część 7). Gra rozsądnie, ale bez przewidywania:
+    /// - Dzień: najpierw opieka nad rannymi, ognisko gdy dostępne, odpoczynek przed zmęczeniem, reszta punktów
+    ///   na stanowisko surowca, który skończy się najszybciej (prognoza po każdym punkcie).
+    /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej MinReserveDays dni. Kolejność celów:
+    ///   otwarte Wyjście, Komora z elementem, najdalszy osiągalny sektor do zmapowania (w jeden dzień, jeśli się da),
+    ///   na końcu zbieranie surowca, którego brakuje.
+    /// - Decyzje w labiryncie: opcja o najlepszej wartości oczekiwanej (OptionValue).
+    /// Racji nie wybiera (domyślna kolejność jedzenia z RationRules).
+    /// </summary>
+    public class SimpleBot : IBot
+    {
+        public const int MinReserveDays = 3;
+
+        public string Name
+        {
+            get { return "SimpleBot"; }
+        }
+
+        public IEnumerable<ICommand> Commands(GameState state)
+        {
+            // Decyzje w labiryncie blokują fazę, więc są pierwsze w każdej fazie.
+            Expedition waiting;
+            while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
+                yield return new ResolveExpeditionEventCommand(waiting.Id, BestOption(state, waiting).Id);
+
+            if (state.Phase == Phase.Day)
+            {
+                foreach (ICommand command in Assign(state))
+                    yield return command;
+            }
+            else if (state.Phase == Phase.Evening)
+            {
+                ExpeditionPlan plan = ChooseExpedition(state);
+                if (plan != null)
+                    yield return new PlanExpeditionCommand(plan);
+            }
+        }
+
+        // ---------- przydział punktów ----------
+
+        private static IEnumerable<ICommand> Assign(GameState state)
+        {
+            ActionDefinition care = CareRules.CareAction(state.Content);
+            foreach (Resident resident in ExpeditionRules.AtHome(state))
+            {
+                if (care != null && AssignmentRules.CanAssign(state, resident.Id, care.Id))
+                    yield return new AssignPointCommand(resident.Id, care.Id);
+            }
+
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                if (action.Kind == ActionKind.Care || !ActionRules.IsAvailable(state, action))
+                    continue;
+                foreach (Resident resident in ExpeditionRules.AtHome(state))
+                {
+                    if (AssignmentRules.CanAssign(state, resident.Id, action.Id))
+                        yield return new AssignPointCommand(resident.Id, action.Id);
+                }
+            }
+
+            foreach (Resident resident in ExpeditionRules.AtHome(state))
+            {
+                if (NeedsRest(state, resident) && AssignmentRules.CanAssign(state, resident.Id, AssignmentPlan.RestId))
+                    yield return new AssignPointCommand(resident.Id, AssignmentPlan.RestId);
+
+                while (AssignmentRules.FreePoints(state, resident.Id) > 0)
+                {
+                    string target = BestPosition(state, resident);
+                    if (target == null)
+                        break;
+                    yield return new AssignPointCommand(resident.Id, target);
+                }
+            }
+        }
+
+        // Odpoczynek dzień przed progiem zmęczenia (pełny dzień pracy podtrzymuje serię) albo gdy już zmęczony.
+        private static bool NeedsRest(GameState state, Resident resident)
+        {
+            return resident.ConsecutiveWorkDays >= state.Config.FatigueWorkDaysThreshold - 1
+                || StatusRules.Has(resident, StatusIds.Fatigue);
+        }
+
+        // Stanowisko surowca, który według prognozy skończy się najszybciej.
+        private static string BestPosition(GameState state, Resident resident)
+        {
+            string best = null;
+            double bestUrgency = double.MaxValue;
+            foreach (PositionDefinition position in state.Content.Positions)
+            {
+                if (!AssignmentRules.CanAssign(state, resident.Id, position.Id))
+                    continue;
+                double urgency = Urgency(state, position.Resource);
+                if (urgency < bestUrgency)
+                {
+                    bestUrgency = urgency;
+                    best = position.Id;
+                }
+            }
+            return best;
+        }
+
+        // Mniej = pilniej: dni do końca zapasu, a gdy zapas nie maleje, zapas w dniach zużycia (dalej od zera).
+        private static double Urgency(GameState state, ResourceType resource)
+        {
+            ResourceForecast forecast = resource == ResourceType.Food
+                ? ResourceForecastSystem.ForecastFood(state)
+                : ResourceForecastSystem.ForecastWater(state);
+            if (forecast.DaysToEmpty.HasValue)
+                return forecast.DaysToEmpty.Value;
+            int need = Math.Max(1, resource == ResourceType.Food ? ConsumptionRules.NeededFood(state) : ConsumptionRules.NeededWater(state));
+            return 1000.0 + (double)forecast.TomorrowAmount / need;
+        }
+
+        // ---------- wyprawy ----------
+
+        private static ExpeditionPlan ChooseExpedition(GameState state)
+        {
+            if (state.IsOver || ExpeditionRules.ActiveCount(state) >= state.Config.MaxActiveExpeditions)
+                return null;
+
+            List<int> crew = Crew(state);
+            if (crew == null)
+                return null;
+
+            foreach (ExpeditionPlan plan in Candidates(state, crew))
+            {
+                ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, plan);
+                if (estimate.CanSend && LeavesReserve(state, estimate))
+                    return plan;
+            }
+            return null;
+        }
+
+        private static IEnumerable<ExpeditionPlan> Candidates(GameState state, List<int> crew)
+        {
+            Labyrinth labyrinth = state.Labyrinth;
+            Sector exit = EscapeRules.Find(labyrinth, SectorLocation.Exit);
+            if (exit != null && EscapeRules.IsExitOpen(state))
+                yield return new ExpeditionPlan(MissionType.Escape, exit.Position, crew);
+
+            Sector chamber = EscapeRules.Find(labyrinth, SectorLocation.MechanismChamber);
+            if (chamber != null && chamber.IsKnown && chamber.HasEscapeElement)
+                yield return new ExpeditionPlan(MissionType.Gathering, chamber.Position, crew);
+
+            foreach (Sector sector in MappingTargets(state, crew))
+                yield return new ExpeditionPlan(MissionType.Mapping, sector.Position, crew);
+
+            ResourceType needed = Urgency(state, ResourceType.Food) <= Urgency(state, ResourceType.Water)
+                ? ResourceType.Food : ResourceType.Water;
+            foreach (Sector sector in labyrinth.All)
+            {
+                if (sector.IsKnown && !sector.IsBase && sector.LootRemaining > 0 && sector.LootResource == needed)
+                    yield return new ExpeditionPlan(MissionType.Gathering, sector.Position, crew);
+            }
+        }
+
+        // Granica mapy: najpierw cele osiągalne w jeden dzień, w nich najdalsze (Komora jest najdalej od bazy).
+        private static List<Sector> MappingTargets(GameState state, List<int> crew)
+        {
+            var targets = new List<(Sector sector, int days, int path)>();
+            foreach (Sector sector in state.Labyrinth.All)
+            {
+                if (!LabyrinthRules.IsFrontier(state.Labyrinth, sector))
+                    continue;
+                int? path = LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Position);
+                if (!path.HasValue)
+                    continue;
+                ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Mapping, sector.Position, crew));
+                targets.Add((sector, estimate.Days, path.Value));
+            }
+            targets.Sort((a, b) => a.days != b.days ? a.days.CompareTo(b.days)
+                : a.path != b.path ? b.path.CompareTo(a.path)
+                : a.sector.Position.Y != b.sector.Position.Y ? a.sector.Position.Y.CompareTo(b.sector.Position.Y)
+                : a.sector.Position.X.CompareTo(b.sector.Position.X));
+            return targets.ConvertAll(t => t.sector);
+        }
+
+        // Po spakowaniu zapasów magazyn wytrzyma MinReserveDays dni zużycia osady.
+        private static bool LeavesReserve(GameState state, ExpeditionEstimate estimate)
+        {
+            int food = state.Storehouse.Food.CurrentAmount - estimate.Food;
+            int water = state.Storehouse.Water.CurrentAmount - estimate.Water;
+            return food >= ConsumptionRules.NeededFood(state) * MinReserveDays
+                && water >= ConsumptionRules.NeededWater(state) * MinReserveDays;
+        }
+
+        // Ekipa minimalna: najpierw cechy przydatne w labiryncie, potem ci, których praca w osadzie mniej znaczy.
+        private static List<int> Crew(GameState state)
+        {
+            int departure = state.CurrentDay + 1;
+            int lastDay = departure + state.Config.ExpeditionDurationWithNightDays - 1;
+            var candidates = new List<Resident>();
+            foreach (Resident resident in state.Residents)
+            {
+                if (ExpeditionRules.CanJoin(state, resident.Id, departure, lastDay))
+                    candidates.Add(resident);
+            }
+            if (candidates.Count < state.Config.MinCrewSize)
+                return null;
+
+            candidates.Sort((a, b) => CrewScore(b).CompareTo(CrewScore(a)) != 0
+                ? CrewScore(b).CompareTo(CrewScore(a))
+                : a.Id.CompareTo(b.Id));
+            var crew = new List<int>();
+            for (int i = 0; i < state.Config.MinCrewSize; i++)
+                crew.Add(candidates[i].Id);
+            return crew;
+        }
+
+        private static int CrewScore(Resident resident)
+        {
+            TraitDefinition trait = resident.Trait;
+            if (trait == null)
+                return 0;
+            if (trait.ExpeditionAccidentPercent < 0)
+                return 3;
+            if (trait.Id == "tough")
+                return 2;
+            if (trait.FoodProductionPercent > 0 || trait.WaterProductionPercent > 0)
+                return -1;
+            return 0;
+        }
+
+        // ---------- decyzje w labiryncie ----------
+
+        private static ExpeditionOptionDefinition BestOption(GameState state, Expedition expedition)
+        {
+            ExpeditionOptionDefinition best = null;
+            double bestValue = double.MinValue;
+            foreach (ExpeditionOptionDefinition option in expedition.PendingEvent.Definition.Options)
+            {
+                double value = OptionValue.Expected(state, expedition, option);
+                if (value > bestValue)
+                {
+                    bestValue = value;
+                    best = option;
+                }
+            }
+            return best;
+        }
+    }
+}

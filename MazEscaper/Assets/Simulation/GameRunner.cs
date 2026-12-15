@@ -1,0 +1,91 @@
+using System;
+using Core;
+
+namespace Simulation
+{
+    /// <summary>
+    /// Rola: rozgrywa jedną grę botem od dnia 1 do końca, bez Unity (Część 7).
+    /// W każdej fazie: komendy bota (każda wykonana przed pobraniem następnej), potem przejście fazy
+    /// tą samą komendą, której używa przycisk w grze. Zbiera GameRecord.
+    /// Ten sam seed, config i treść = ta sama gra (cała losowość przez SeededRandom).
+    /// </summary>
+    public class GameRunner
+    {
+        public const int DefaultMaxDays = 200;
+
+        private readonly GameConfig config;
+        private readonly GameContent content;
+        private readonly Func<IBot> botFactory;
+        private readonly int maxDays;
+
+        public GameRunner(GameConfig config, GameContent content, Func<IBot> botFactory, int maxDays = DefaultMaxDays)
+        {
+            this.config = config ?? throw new ArgumentNullException(nameof(config));
+            this.content = content ?? throw new ArgumentNullException(nameof(content));
+            this.botFactory = botFactory ?? throw new ArgumentNullException(nameof(botFactory));
+            this.maxDays = maxDays;
+        }
+
+        public GameRecord Run(int seed)
+        {
+            var state = new GameState(config.Clone(), new SeededRandom(seed), content);
+            IBot bot = botFactory();
+            var record = new GameRecord { Seed = seed };
+
+            while (!state.IsOver && state.CurrentDay <= maxDays)
+            {
+                foreach (ICommand command in bot.Commands(state))
+                {
+                    command.Execute(state);
+                    record.Commands++;
+                }
+
+                PhaseBlockReason reason = PhaseRules.BlockReason(state);
+                if (reason != PhaseBlockReason.None)
+                    throw new BotStuckException($"{bot.Name}, seed {seed}, dzien {state.CurrentDay} {state.Phase}: {reason}");
+
+                bool intoEvening = state.Phase == Phase.Day;
+                new AdvancePhaseCommand().Execute(state);
+                if (intoEvening)
+                    RecordEvening(state, record);
+            }
+
+            Finish(state, record);
+            return record;
+        }
+
+        private static void RecordEvening(GameState state, GameRecord record)
+        {
+            EveningReport report = state.EveningReport;
+            bool hungry = report != null && report.HungryResidentIds.Count > 0;
+            bool thirsty = report != null && report.ThirstyResidentIds.Count > 0;
+            if (hungry)
+                record.HungerDays++;
+            if (thirsty)
+                record.ThirstDays++;
+            if ((hungry || thirsty) && record.FirstShortageDay == 0)
+                record.FirstShortageDay = state.CurrentDay;
+            if (state.EscapeElementsFound > 0 && record.ElementDay == 0)
+                record.ElementDay = state.CurrentDay;
+        }
+
+        private static void Finish(GameState state, GameRecord record)
+        {
+            record.Outcome = state.Outcome;
+            record.TimedOut = !state.IsOver;
+            record.LastDay = Math.Min(state.CurrentDay, int.MaxValue);
+            record.Survivors = state.Residents.Count;
+            record.Fallen = state.Fallen.Count;
+            foreach (Expedition expedition in state.Expeditions)
+            {
+                if (!expedition.IsFinished)
+                    continue;
+                record.Expeditions++;
+                if (expedition.Result != null && expedition.Result.Lost)
+                    record.ExpeditionsLost++;
+            }
+            record.SectorsKnown = LabyrinthRules.CountInState(state.Labyrinth, SectorState.Mapped)
+                + LabyrinthRules.CountInState(state.Labyrinth, SectorState.Explored) - 1;
+        }
+    }
+}
