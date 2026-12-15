@@ -79,14 +79,22 @@ namespace Core
         }
 
         // Domyślna misja dla wybranego sektora: nieznany mapujemy, znany przeszukujemy.
-        public static MissionType DefaultMission(Sector sector)
+        public static MissionType DefaultMission(GameState state, Sector sector)
         {
+            if (sector.Location == SectorLocation.Exit && EscapeRules.IsExitOpen(state))
+                return MissionType.Escape;
             return sector.IsKnown ? MissionType.Gathering : MissionType.Mapping;
         }
 
+        // Ucieczka: dotarcie do Wyjścia, bez czynności na miejscu.
         public static int ActionTime(GameConfig config, MissionType mission)
         {
-            return mission == MissionType.Mapping ? config.MappingTimeCost : config.SearchLocationTimeCost;
+            switch (mission)
+            {
+                case MissionType.Mapping: return config.MappingTimeCost;
+                case MissionType.Escape: return 0;
+                default: return config.SearchLocationTimeCost;
+            }
         }
 
         // Szansa wypadku (zgubienie drogi, GDD 6.2) wg zagrożenia celu; najlepsza cecha w ekipie ją zmienia
@@ -176,6 +184,8 @@ namespace Core
             int total, int days, int food, int water, int departureDay)
         {
             GameConfig config = state.Config;
+            if (state.IsOver)
+                return ExpeditionBlockReason.GameOver;
             if (state.Phase != Phase.Evening)
                 return ExpeditionBlockReason.NotEveningPhase;
             if (ActiveCount(state) >= config.MaxActiveExpeditions)
@@ -186,6 +196,10 @@ namespace Core
                 return ExpeditionBlockReason.TargetIsBase;
             if (!path.HasValue)
                 return ExpeditionBlockReason.TargetUnreachable;
+            if (plan.Mission == MissionType.Escape && target.Location != SectorLocation.Exit)
+                return ExpeditionBlockReason.NotAnExit;
+            if (plan.Mission == MissionType.Escape && !EscapeRules.IsExitOpen(state))
+                return ExpeditionBlockReason.ExitClosed;
             if (plan.Mission == MissionType.Mapping && target.IsKnown)
                 return ExpeditionBlockReason.AlreadyMapped;
             if (plan.Mission == MissionType.Gathering && !target.IsKnown)

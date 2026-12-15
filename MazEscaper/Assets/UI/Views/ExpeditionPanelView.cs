@@ -192,8 +192,11 @@ namespace UI
             targetText.text = UiExpeditionText.TargetHeader(state, target);
             mappingButton.interactable = !target.IsKnown;
             gatheringButton.interactable = target.IsKnown && target.LootRemaining > 0;
-            SetLabel(mappingButton, "Mapowanie", mission == MissionType.Mapping);
+            bool escape = mission == MissionType.Escape;
+            SetLabel(mappingButton, escape ? "Ucieczka" : "Mapowanie", mission == MissionType.Mapping || escape);
             SetLabel(gatheringButton, "Zbieranie", mission == MissionType.Gathering);
+            if (escape)
+                mappingButton.interactable = false;
 
             bool routeKnown = estimate.BlockReason != ExpeditionBlockReason.TargetUnreachable
                 && estimate.BlockReason != ExpeditionBlockReason.UnknownTarget
@@ -339,7 +342,7 @@ namespace UI
             else
             {
                 selected = position;
-                mission = ExpeditionRules.DefaultMission(sector);
+                mission = ExpeditionRules.DefaultMission(state, sector);
             }
             Refresh();
         }

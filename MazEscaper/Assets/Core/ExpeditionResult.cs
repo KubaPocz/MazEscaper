@@ -19,9 +19,12 @@ namespace Core
         public int LootBonus { get; }
         public bool TurnedBack { get; }
         public bool Lost { get; }
+        public bool FoundEscapeElement { get; }
+        public bool Escaped { get; }
 
         public ExpeditionResult(bool mapped, ResourceType lootResource, int lootFound, int lootStored, bool accident,
-            int nights, int foodReturned, int waterReturned, int lootBonus = 0, bool turnedBack = false, bool lost = false)
+            int nights, int foodReturned, int waterReturned, int lootBonus = 0, bool turnedBack = false, bool lost = false,
+            bool foundEscapeElement = false, bool escaped = false)
         {
             Mapped = mapped;
             LootResource = lootResource;
@@ -34,6 +37,8 @@ namespace Core
             LootBonus = lootBonus;
             TurnedBack = turnedBack;
             Lost = lost;
+            FoundEscapeElement = foundEscapeElement;
+            Escaped = escaped;
         }
     }
 }

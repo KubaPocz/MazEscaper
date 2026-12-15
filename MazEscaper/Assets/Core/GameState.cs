@@ -26,6 +26,16 @@ namespace Core
         // Morale osady (GDD 5.9, wersja najprostsza: spada po śmierci towarzysza) i polegli.
         public int Morale { get; set; }
         public List<FallenResident> Fallen { get; } = new List<FallenResident>();
+        // Zamknięcie pętli (GDD 1.6, 6.4, 8.1): dni do zamknięcia labiryntu (łącznie z dzisiejszym),
+        // zebrane elementy ucieczki i wynik gry.
+        public int ClosingDaysLeft { get; set; }
+        public int EscapeElementsFound { get; set; }
+        public GameOutcome Outcome { get; set; }
+
+        public bool IsOver
+        {
+            get { return Outcome != GameOutcome.InProgress; }
+        }
         public int ResidentCount { get { return Residents.Count; } }
 
         // Układ labiryntu ma własny strumień losowości z seeda gry: mapa nie zależy od tego, ile razy
@@ -42,9 +52,22 @@ namespace Core
             EveningReport = null;
             EventLog = new EventLog();
             Morale = config.StartingMorale;
+            ClosingDaysLeft = config.ClosingCounterDays;
             Content = content ?? GameContent.CreatePrototype();
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
+        }
+
+        // Odtworzenie z zapisu (SaveMapper): mieszkańcy i labirynt są już gotowe, nic nie jest losowane.
+        internal GameState(GameConfig config, IRandom random, GameContent content, Labyrinth labyrinth, List<Resident> residents)
+        {
+            Config = config;
+            Random = random;
+            Storehouse = new Storehouse(config);
+            EventLog = new EventLog();
+            Content = content;
+            Residents = residents;
+            Labyrinth = labyrinth;
         }
     }
 }

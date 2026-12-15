@@ -27,6 +27,12 @@ namespace Core
             get { return currentAmount; }
         }
 
+        // Odtworzenie z zapisu: stan magazynu bez logiki dodawania (pojemność nadal obowiązuje).
+        internal void SetAmount(int amount)
+        {
+            currentAmount = Math.Max(0, Math.Min(capacity, amount));
+        }
+
         public int AddResource(int amount)
         {
             if (amount < 0)

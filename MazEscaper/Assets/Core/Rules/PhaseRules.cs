@@ -9,6 +9,8 @@ namespace Core
     {
         public static PhaseBlockReason BlockReason(GameState state)
         {
+            if (state.IsOver)
+                return PhaseBlockReason.GameOver;
             if (state.Phase != Phase.Evening && ExpeditionEventRules.PendingDecision(state) != null)
                 return PhaseBlockReason.ExpeditionDecisionPending;
             return PhaseBlockReason.None;

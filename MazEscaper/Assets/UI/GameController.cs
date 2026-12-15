@@ -2,7 +2,9 @@
 using UnityEngine;
 using Core;
 using Data;
+using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
+using Exception = System.Exception;
 
 namespace UI
 {
@@ -14,21 +16,20 @@ namespace UI
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
+        [SerializeField] private GameOverView gameOverView;
+        [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
+        [SerializeField] private bool useSave = true;
 
         private CommandHistory commandHistory;
         private GameState state;
+        private ISaveStore saveStore;
 
         private void Start()
         {
             commandHistory = new CommandHistory();
-            ILogSink logger = new UnityLogSink();
-            GameConfig config = configAsset.ToConfig();
-            int seed = fixedSeed != 0
-                ? fixedSeed
-                : Random.Range(1, int.MaxValue);
-
-            logger.Log($"Seed: {seed}");
-            state = new GameState(config, new SeededRandom(seed), contentAsset.ToContent());
+            saveStore = new JsonFileSaveStore();
+            GameContent content = contentAsset.ToContent();
+            state = (useSave ? TryLoad(content) : null) ?? NewGame(content);
             RenderViews();
             
             assignmentPanelView.AssignRequested += OnAssignRequested;
@@ -38,6 +39,49 @@ namespace UI
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
             expeditionPanelView.OptionChosen += OnExpeditionOptionChosen;
+            gameOverView.NewGameRequested += OnNewGameRequested;
+        }
+
+        private GameState NewGame(GameContent content)
+        {
+            int seed = fixedSeed != 0 ? fixedSeed : Random.Range(1, int.MaxValue);
+            new UnityLogSink().Log($"Seed: {seed}");
+            return new GameState(configAsset.ToConfig(), new SeededRandom(seed), content);
+        }
+
+        // Zapis z innej wersji gry albo uszkodzony: ostrzeżenie i nowa gra zamiast błędu na starcie.
+        private GameState TryLoad(GameContent content)
+        {
+            if (!saveStore.HasSave)
+                return null;
+            try
+            {
+                GameState loaded = SaveMapper.ToState(saveStore.Load(), content);
+                Debug.Log($"Wczytano zapis: dzien {loaded.CurrentDay}.");
+                return loaded;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Nie udalo sie wczytac zapisu ({exception.Message}). Nowa gra.");
+                return null;
+            }
+        }
+
+        // GDD 10.4: autozapis; po końcu gry zapis znika (nie ma czego kontynuować).
+        private void AutoSave()
+        {
+            if (!useSave)
+                return;
+            if (state.IsOver)
+                saveStore.Delete();
+            else
+                saveStore.Save(SaveMapper.ToData(state));
+        }
+
+        private void OnNewGameRequested()
+        {
+            saveStore.Delete();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         void OnDestroy()
@@ -48,6 +92,7 @@ namespace UI
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionPanelView.OptionChosen -= OnExpeditionOptionChosen;
+            gameOverView.NewGameRequested -= OnNewGameRequested;
         }
 
         private void RenderViews()
@@ -64,6 +109,8 @@ namespace UI
             var advancePhaseCommand = new AdvancePhaseCommand();
             advancePhaseCommand.Execute(state);
             commandHistory.Clear();
+            if (state.Phase != Phase.Day || state.IsOver)
+                AutoSave();
             RenderViews();
         }
 
@@ -110,6 +157,7 @@ namespace UI
         private void OnExpeditionOptionChosen(int expeditionId, string optionId)
         {
             new ResolveExpeditionEventCommand(expeditionId, optionId).Execute(state);
+            AutoSave();
             RenderViews();
         }
 

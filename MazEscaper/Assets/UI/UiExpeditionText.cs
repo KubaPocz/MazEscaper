@@ -29,7 +29,29 @@ namespace UI
 
         public static string MissionName(MissionType mission)
         {
-            return mission == MissionType.Mapping ? "Mapowanie" : "Zbieranie";
+            switch (mission)
+            {
+                case MissionType.Mapping: return "Mapowanie";
+                case MissionType.Escape: return "Ucieczka";
+                default: return "Zbieranie";
+            }
+        }
+
+        // Nazwa lokacji fabularnej (GDD 11.4) albo null, gdy gracz o niej nie wie.
+        public static string LocationName(GameState state, Sector sector)
+        {
+            if (!EscapeRules.IsLocationVisible(state, sector))
+                return null;
+            if (sector.Location == SectorLocation.MechanismChamber)
+                return sector.HasEscapeElement ? "Komora mechanizmu" : "Komora (pusta)";
+            return EscapeRules.IsExitOpen(state) ? "Wyjscie" : "Wyjscie (zamkniete)";
+        }
+
+        public static string LocationShort(GameState state, Sector sector)
+        {
+            if (!EscapeRules.IsLocationVisible(state, sector))
+                return null;
+            return sector.Location == SectorLocation.MechanismChamber ? "KOMORA" : "WYJSCIE";
         }
 
         public static string StateName(SectorState state)
@@ -49,6 +71,9 @@ namespace UI
             if (sector.IsBase)
                 return "<b>Baza</b>" + marker;
             string label = UiText.Colored(UiColors.MutedHex, $"<size=80%>{sector.Label}</size>");
+            string location = LocationShort(state, sector);
+            if (location != null)
+                return $"{label}\n<b>{location}</b>{marker}";
             if (!sector.IsKnown)
             {
                 bool frontier = LabyrinthRules.IsFrontier(state.Labyrinth, sector);
@@ -71,6 +96,9 @@ namespace UI
             }
 
             b.AppendLine($"<b>Sektor {sector.Label}</b> ({StateName(sector.State)})");
+            string locationName = LocationName(state, sector);
+            if (locationName != null)
+                b.AppendLine($"<b>{locationName}</b>: {LocationDescription(state, sector)}");
             int? path = LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Position);
             if (!sector.IsKnown)
             {
@@ -94,11 +122,25 @@ namespace UI
             return b.ToString();
         }
 
+        private static string LocationDescription(GameState state, Sector sector)
+        {
+            if (sector.Location == SectorLocation.MechanismChamber)
+                return sector.HasEscapeElement
+                    ? "przeszukanie (zbieranie) zdobedzie element ucieczki."
+                    : "element ucieczki juz zabrany.";
+            return EscapeRules.IsExitOpen(state)
+                ? "wyslij tu wyprawe (ucieczka): dotarcie konczy gre wygrana."
+                : $"otworzy sie po zebraniu elementow ucieczki ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired}).";
+        }
+
         public static string BlockReasonText(GameState state, ExpeditionBlockReason reason)
         {
             GameConfig config = state.Config;
             switch (reason)
             {
+                case ExpeditionBlockReason.GameOver: return "Gra skonczona.";
+                case ExpeditionBlockReason.NotAnExit: return "Ucieczka prowadzi tylko do Wyjscia.";
+                case ExpeditionBlockReason.ExitClosed: return "Wyjscie jest zamkniete: najpierw element ucieczki z Komory mechanizmu.";
                 case ExpeditionBlockReason.NotEveningPhase: return "Wyprawy planuje sie wieczorem (ekipa wyrusza rano).";
                 case ExpeditionBlockReason.TooManyExpeditions: return "Jedna wyprawa naraz: poczekaj na powrot ekipy.";
                 case ExpeditionBlockReason.UnknownTarget: return "Wybierz sektor na mapie.";
@@ -146,6 +188,10 @@ namespace UI
                 string range = estimate.LootMin == estimate.LootMax ? $"{estimate.LootMax}" : $"{estimate.LootMin}-{estimate.LootMax}";
                 b.AppendLine(UiStyle.Row("Lup", $"{UiStyle.Key(range)} {UiText.Resource(target.LootResource, UiText.ResourceShort(target.LootResource))}"));
             }
+            else if (plan.Mission == MissionType.Escape)
+            {
+                b.AppendLine(UiStyle.Row("Cel", "<b>ucieczka</b> " + UiStyle.Secondary("dotarcie do Wyjscia konczy gre wygrana")));
+            }
             else if (plan.Mission == MissionType.Mapping)
             {
                 b.AppendLine(UiStyle.Row("Lup", UiStyle.Secondary("mapa: zagrozenie, surowiec, przejscia")));
@@ -164,7 +210,8 @@ namespace UI
         // Nagłówek planu: sektor dużo, pod nim drobno to, co o nim wiadomo.
         public static string TargetHeader(GameState state, Sector sector)
         {
-            string title = UiStyle.Key($"Sektor {sector.Label}");
+            string locationName = LocationName(state, sector);
+            string title = UiStyle.Key(locationName != null ? $"{locationName} {sector.Label}" : $"Sektor {sector.Label}");
             string details = StateName(sector.State);
             if (sector.IsKnown)
                 details += $", zagrozenie {ThreatName(sector.Threat)}, do zebrania {sector.LootRemaining} {UiText.ResourceShort(sector.LootResource)}";
@@ -264,7 +311,9 @@ namespace UI
                 lines.Add(head + UiText.Colored(UiColors.DangerHex, "nikt nie wrocil"));
                 return string.Join("\n", lines);
             }
-            if (result.TurnedBack)
+            if (result.Escaped)
+                lines.Add(head + "<b>dotarla do Wyjscia. Ucieczka!</b>");
+            else if (result.TurnedBack)
                 lines.Add(head + "misja przerwana, ekipa zawrocila");
             else if (result.Mapped)
             {
@@ -284,6 +333,9 @@ namespace UI
             if (result.Accident)
                 lines.Add(UiText.Colored(UiColors.DangerHex, "Ekipa zabladzila") + (result.Nights > 0 && expedition.ReturnDay > expedition.PlannedReturnDay
                     ? ": nieplanowany nocleg" : ", ale zdazyla wrocic"));
+            if (result.FoundEscapeElement)
+                lines.Add($"<b>Zdobyto element ucieczki</b> ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired})"
+                    + (EscapeRules.IsExitOpen(state) ? ": otworzylo sie Wyjscie." : "."));
             string history = History(expedition);
             if (history.Length > 0)
                 lines.Add($"<size={UiStyle.SecondarySize}>{history}</size>");

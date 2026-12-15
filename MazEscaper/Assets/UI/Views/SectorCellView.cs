@@ -21,6 +21,8 @@ namespace UI
         private static readonly Color MappedColor = new Color32(0x34, 0x41, 0x51, 0xFF);
         private static readonly Color ExploredColor = new Color32(0x40, 0x4E, 0x60, 0xFF);
         private static readonly Color BaseColor = new Color32(0x2F, 0x4A, 0x3B, 0xFF);
+        // Lokacja fabularna (Komora, Wyjście): cel gry, wyróżniony ciepłym tłem, żeby był widoczny na mapie.
+        private static readonly Color LocationColor = new Color32(0x4E, 0x46, 0x2E, 0xFF);
 
         [SerializeField] private Image background;
         [SerializeField] private Outline selection;
@@ -46,6 +48,7 @@ namespace UI
         {
             bool frontier = !sector.IsKnown && LabyrinthRules.IsFrontier(state.Labyrinth, sector);
             background.color = sector.IsBase ? BaseColor
+                : EscapeRules.IsLocationVisible(state, sector) ? LocationColor
                 : sector.State == SectorState.Explored ? ExploredColor
                 : sector.State == SectorState.Mapped ? MappedColor
                 : frontier ? FrontierColor : HiddenColor;

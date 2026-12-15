@@ -6,6 +6,7 @@ namespace Core
     public enum PhaseBlockReason
     {
         None,
+        GameOver,
         ExpeditionDecisionPending
     }
 }

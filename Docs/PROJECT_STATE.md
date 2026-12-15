@@ -31,10 +31,10 @@ Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6
 | 0 | Setup: projekt, assembly, config, generator losowości z seedem, scena z przyciskiem fazy | zrobiona |
 | 1 | Dzień i surowce: fazy, magazyn, zużycie, psucie, prognoza z kolorami, log zdarzeń | zrobiona |
 | 2 | Mieszkańcy i punkty akcji: cechy, przydział PA, produkcja | zrobiona |
-| 3 | Statusy mieszkańców i wydarzenia w osadzie | w trakcie (sekcja 8) |
-| 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | do zrobienia |
-| 5 | Zdarzenia w wyprawie, rany, śmierć | do zrobienia |
-| 6 | Zamknięcie pętli (zapis, wygrana/porażka, licznik zamykania) | do zrobienia |
+| 3 | Statusy mieszkańców i wydarzenia w osadzie | zrobiona |
+| 4 | Ekspedycja (ekipa, labirynt 5x5, czas misji) | zrobiona |
+| 5 | Zdarzenia w wyprawie, rany, śmierć | zrobiona |
+| 6 | Zamknięcie pętli (zapis, wygrana/porażka, licznik zamykania) | zrobiona |
 | 7 | Bot i symulacje bez edytora | do zrobienia |
 
 ---
@@ -144,7 +144,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 325 zielonych, stan 2026-12-15)
+## 7. Testy (EditMode, 335 zielonych, stan 2026-12-15)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -241,9 +241,22 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ### Część 6: zamknięcie pętli
 
-1. Licznik zamykania (25 dni) na pasku informacji.
-2. Wygrana: element ucieczki w Komorze mechanizmu, potem wyprawa do Wyjścia. Porażka: wszyscy martwi albo licznik 0.
-3. Zapis: stan do JSON przez osobne klasy zapisu (DTO), ze stanem generatora; autozapis na początku dnia i po raporcie.
+**Zrobione 2026-12-15.**
+
+1. ~~Licznik zamykania~~: `GameState.ClosingDaysLeft` (start `ClosingCounterDays` = 25), `GameEndSystem` na końcu wieczoru odejmuje dzień; 0 = porażka `LabyrinthClosed`. Na górnym pasku `ClosingLabelView` ("ZAMKNIECIE ZA n dni", ostatnie 5 dni na czerwono, "ELEMENT x/1").
+2. ~~Wygrana i porażka~~:
+   - `Sector.Location` (`SectorLocation`: MechanismChamber / Exit) i `HasEscapeElement`; generator stawia Komorę w najdalszym sektorze, Wyjście w najdalszym sektorze na brzegu (bez łupu), losowaniem labiryntu.
+   - Komora widoczna po zmapowaniu; zbieranie w niej (nieprzerwane) daje element (`EscapeElementsFound`). Po `EscapeElementsRequired` elementach Wyjście się otwiera i jest widoczne na mapie nawet niezmapowane (`EscapeRules`).
+   - Misja `MissionType.Escape` (czas akcji 0) tylko do otwartego Wyjścia (`NotAnExit`, `ExitClosed`); dotarcie = `GameOutcome.Escaped`, także ostatniego dnia (ucieczka liczy się przed licznikiem).
+   - Wszyscy martwi = `AllDead`. Po końcu gry `PhaseRules` i `ExpeditionRules` blokują dalszą grę (`GameOver`); `GameOverView` (zasłona z wynikiem, przeżyli/polegli/sektory/wyprawy, "Nowa gra" przeładowuje scenę).
+3. ~~Zapis~~:
+   - `Core/Save`: `SaveData` i klasy DTO (pola publiczne, listy, `NoValue` zamiast null, treść po id, config w całości, stan `SeededRandom` jako tekst), `SaveMapper` (w obie strony, `SaveFormatException` dla złej wersji / nieznanych id), interfejs `ISaveStore`.
+   - UI: `JsonFileSaveStore` (JsonUtility, `persistentDataPath/save.json`, zapis przez plik tymczasowy). `GameController`: wczytanie przy starcie (błąd = ostrzeżenie i nowa gra), autozapis po przejściu do poranka i wieczoru (GDD 10.4) oraz po decyzji w labiryncie; po końcu gry zapis jest usuwany. Pole `useSave` w inspektorze wyłącza zapis.
+   - Historia cofania nie jest zapisywana (autozapis na granicy faz, gdzie jest pusta).
+4. Testy: `EscapeTests` (generator dla 100 seedów, element, otwarcie Wyjścia, blokady ucieczki, wygrana ostatniego dnia, licznik, wszyscy martwi), `SaveTests` (zapis -> JSON -> stan daje ten sam zapis; wczytana gra po 15 fazach identyczna z oryginałem; zła wersja i nieznane id).
+5. Na później: efekty morale, kilka etapów (GDD 8.1: 3-4 elementy, zmiana układu labiryntu po etapie), menu główne z "Kontynuuj".
+
+**Część 6 skończona (2026-12-15).**
 
 ### Część 7: bot i symulacje
 

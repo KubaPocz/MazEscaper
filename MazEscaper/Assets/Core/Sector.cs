@@ -18,6 +18,9 @@ namespace Core
         public ResourceType LootResource { get; }
         public int LootRemaining { get; set; }
         public SectorState State { get; set; }
+        // Lokacja fabularna (ustawia generator) i czy Komora ma jeszcze element ucieczki.
+        public SectorLocation Location { get; set; }
+        public bool HasEscapeElement { get; set; }
 
         public string Label
         {

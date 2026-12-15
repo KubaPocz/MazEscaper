@@ -65,6 +65,9 @@ namespace Tests
             config.CareCostPoints = 1;
             config.UntreatedDeathDays = 3;
             config.StartingMorale = 3;
+            config.MaxMorale = 5;
+            config.ClosingCounterDays = 25;
+            config.EscapeElementsRequired = 1;
             config.MinMorale = 0;
             config.MoraleLossOnCompanionDeath = 1;
             config.StartingMedicine = 0;

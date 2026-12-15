@@ -7,6 +7,7 @@ namespace Core
     public enum ExpeditionBlockReason
     {
         None,
+        GameOver,
         NotEveningPhase,
         TooManyExpeditions,
         UnknownTarget,
@@ -15,6 +16,8 @@ namespace Core
         AlreadyMapped,
         NotMappedYet,
         NoLootLeft,
+        NotAnExit,
+        ExitClosed,
         TooFewMembers,
         TooManyMembers,
         MemberUnavailable,

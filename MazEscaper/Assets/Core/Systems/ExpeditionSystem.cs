@@ -113,9 +113,18 @@ namespace Core
                 return;
             }
 
+            bool foundElement = false;
+            bool escaped = false;
             if (expedition.TurnedBack)
             {
                 // Misja przerwana: bez mapy i łupu.
+            }
+            else if (expedition.Mission == MissionType.Escape)
+            {
+                // GDD 8.1: dotarcie do otwartego Wyjścia kończy grę wygraną.
+                target.State = SectorState.Explored;
+                escaped = true;
+                state.Outcome = GameOutcome.Escaped;
             }
             else if (expedition.Mission == MissionType.Mapping)
             {
@@ -134,6 +143,7 @@ namespace Core
                 bonus = found * expedition.BonusLootPercent / 100;
                 found += bonus;
                 stored = state.Storehouse.Get(target.LootResource).AddResource(found);
+                foundElement = TakeEscapeElement(state, target);
             }
 
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
@@ -143,8 +153,30 @@ namespace Core
 
             int nights = expedition.ReturnDay - expedition.DepartureDay;
             expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored, expedition.HadAccident,
-                nights, foodReturned, waterReturned, bonus, expedition.TurnedBack);
+                nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped);
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
+            if (foundElement)
+                LogEscapeElement(state);
+        }
+
+        // Przeszukanie Komory mechanizmu zabiera element ucieczki (GDD 8.1).
+        private static bool TakeEscapeElement(GameState state, Sector target)
+        {
+            if (!target.HasEscapeElement)
+                return false;
+            target.HasEscapeElement = false;
+            state.EscapeElementsFound++;
+            return true;
+        }
+
+        private static void LogEscapeElement(GameState state)
+        {
+            state.EventLog.Add(state.CurrentDay, state.Phase,
+                $"Element ucieczki zdobyty ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired}).");
+            if (!EscapeRules.IsExitOpen(state))
+                return;
+            Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Otworzylo sie Wyjscie: sektor {exit.Label}. Wyslij tam wyprawe.");
         }
 
         private static string ResultText(Expedition expedition)
@@ -153,6 +185,8 @@ namespace Core
             string head = $"Wyprawa do {expedition.Target.Label} wrocila";
             if (result.TurnedBack)
                 return head + ": misja przerwana.";
+            if (result.Escaped)
+                return $"Wyprawa dotarla do Wyjscia w {expedition.Target.Label}. Ucieczka!";
             if (result.Mapped)
                 return head + ": sektor zmapowany.";
             string text = $"{head}: przyniesiono {result.LootFound} {ResourceWords.Genitive(result.LootResource)}";

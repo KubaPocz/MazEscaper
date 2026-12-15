@@ -53,7 +53,44 @@ namespace Core
             var labyrinth = new Labyrinth(size, sectors);
             foreach ((GridPosition from, Direction direction) in passages)
                 labyrinth.Connect(from, direction);
+            PlaceLocations(labyrinth, distances, random);
             return labyrinth;
+        }
+
+        // GDD 8.1: Komora mechanizmu w najdalszym sektorze (jeden element = jeden etap w prototypie),
+        // Wyjście w najdalszym sektorze na brzegu mapy, innym niż Komora. Wyjście nie ma łupu.
+        private static void PlaceLocations(Labyrinth labyrinth, Dictionary<GridPosition, int> distances, IRandom random)
+        {
+            Sector chamber = PickFarthest(labyrinth, distances, random, s => !s.IsBase);
+            chamber.Location = SectorLocation.MechanismChamber;
+            chamber.HasEscapeElement = true;
+
+            int last = labyrinth.Size - 1;
+            Sector exit = PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber
+                && (s.Position.X == 0 || s.Position.Y == 0 || s.Position.X == last || s.Position.Y == last));
+            exit.Location = SectorLocation.Exit;
+            exit.LootRemaining = 0;
+        }
+
+        private static Sector PickFarthest(Labyrinth labyrinth, Dictionary<GridPosition, int> distances, IRandom random,
+            Func<Sector, bool> allowed)
+        {
+            var best = new List<Sector>();
+            int bestDistance = -1;
+            foreach (Sector sector in labyrinth.All)
+            {
+                if (!allowed(sector))
+                    continue;
+                int distance = distances[sector.Position];
+                if (distance > bestDistance)
+                {
+                    bestDistance = distance;
+                    best.Clear();
+                }
+                if (distance == bestDistance)
+                    best.Add(sector);
+            }
+            return best[random.NextInt(0, best.Count)];
         }
 
         // Zagrożenie: +1 poziom co ThreatDistancePerLevel kroków od bazy, czasem o poziom wyżej.

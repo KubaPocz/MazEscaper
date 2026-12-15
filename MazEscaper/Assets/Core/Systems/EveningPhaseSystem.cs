@@ -73,6 +73,7 @@ namespace Core
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
             ExpeditionSystem.Evening(state);
             SettlementEventSystem.Evening(state);
+            GameEndSystem.Evening(state);
 
             state.PreviousAssignments.CopyFrom(state.Assignments);
         }

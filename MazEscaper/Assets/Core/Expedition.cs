@@ -76,6 +76,23 @@ namespace Core
             WaterLeft = estimate.Water;
         }
 
+        // Odtworzenie z zapisu (SaveMapper): pola stałe wprost, zmienne ustawia mapper.
+        internal Expedition(int id, MissionType mission, GridPosition target, IEnumerable<int> memberIds, int departureDay,
+            int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked)
+        {
+            Id = id;
+            Mission = mission;
+            Target = target;
+            MemberIds = new List<int>(memberIds);
+            DepartureDay = departureDay;
+            PlannedReturnDay = plannedReturnDay;
+            ReturnDay = plannedReturnDay;
+            PlannedTime = plannedTime;
+            TimeSpent = plannedTime;
+            FoodPacked = foodPacked;
+            WaterPacked = waterPacked;
+        }
+
         public bool Includes(int residentId)
         {
             foreach (int id in MemberIds)
