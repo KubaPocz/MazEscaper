@@ -67,6 +67,8 @@ namespace Core
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
             ActivityStatusSystem.Apply(state, outcomes);
+            // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
+            ExpeditionSystem.Evening(state);
             SettlementEventSystem.Evening(state);
 
             state.PreviousAssignments.CopyFrom(state.Assignments);
@@ -83,21 +85,7 @@ namespace Core
                 if (cost <= 0)
                     continue;
                 int paid = state.Storehouse.Get(action.CostResource).RemoveResource(cost);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zuzyto {paid} {ResourceWord(action.CostResource)}.");
-            }
-        }
-
-        private static string ResourceWord(ResourceType resource)
-        {
-            switch (resource)
-            {
-                case ResourceType.Food: return "zywnosci";
-                case ResourceType.Water: return "wody";
-                case ResourceType.Wood: return "drewna";
-                case ResourceType.Stone: return "kamienia";
-                case ResourceType.Parts: return "czesci";
-                case ResourceType.Medicine: return "lekow";
-                default: return resource.ToString();
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zuzyto {paid} {ResourceWords.Genitive(action.CostResource)}.");
             }
         }
 
@@ -111,6 +99,7 @@ namespace Core
 
             foreach (Resident resident in state.Residents)
             {
+                // Ekipa poza osadą: tu tylko zdjęcie statusu (zjadła zapasy wyprawy); brak zapasów rozlicza wyprawa.
                 bool unfed = false;
                 foreach (int id in unfedIds)
                 {

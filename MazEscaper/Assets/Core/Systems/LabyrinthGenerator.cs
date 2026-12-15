@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+
+namespace Core
+{
+    /// <summary>
+    /// Rola: nowy układ labiryntu na każdą rozgrywkę (GDD 6.1), odtwarzalny z seeda.
+    /// Kroki: drzewo przejść losowym DFS z bazy (każdy sektor osiągalny), dodatkowe przejścia (pętle i skróty),
+    /// odległość od bazy po przejściach, z niej zagrożenie i surowiec (dalej groźniej i bogaciej,
+    /// części i leki tylko daleko od bazy, GDD 4.1).
+    /// Zmienia: tylko podany generator losowy. Używane przez: GameState.
+    /// </summary>
+    public static class LabyrinthGenerator
+    {
+        private static readonly ResourceType[] CommonLoot = { ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone };
+        private static readonly ResourceType[] RareLoot = { ResourceType.Parts, ResourceType.Medicine };
+
+        public static Labyrinth Generate(GameConfig config, IRandom random)
+        {
+            int size = config.MazeSize;
+            var basePosition = new GridPosition(size / 2, size / 2);
+
+            var passages = new List<(GridPosition from, Direction direction)>();
+            var connected = new HashSet<(GridPosition, Direction)>();
+            void Open(GridPosition from, Direction direction)
+            {
+                passages.Add((from, direction));
+                connected.Add((from, direction));
+                connected.Add((from.Step(direction), Directions.Opposite(direction)));
+            }
+
+            CarveSpanningTree(size, basePosition, random, Open);
+            AddExtraPassages(size, config, random, connected, Open);
+
+            Dictionary<GridPosition, int> distances = Distances(size, basePosition, connected);
+            var sectors = new List<Sector>();
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var position = new GridPosition(x, y);
+                    if (position == basePosition)
+                    {
+                        sectors.Add(new Sector(position, true, ThreatLevel.Low, ResourceType.Food, 0));
+                        continue;
+                    }
+                    int distance = distances[position];
+                    sectors.Add(new Sector(position, false, RollThreat(config, random, distance),
+                        RollLootResource(config, random, distance), RollLootAmount(config, random, distance)));
+                }
+            }
+
+            var labyrinth = new Labyrinth(size, sectors);
+            foreach ((GridPosition from, Direction direction) in passages)
+                labyrinth.Connect(from, direction);
+            return labyrinth;
+        }
+
+        // Zagrożenie: +1 poziom co ThreatDistancePerLevel kroków od bazy, czasem o poziom wyżej.
+        public static ThreatLevel ThreatForDistance(GameConfig config, int distance)
+        {
+            int level = 1 + Math.Max(0, distance - 1) / Math.Max(1, config.ThreatDistancePerLevel);
+            return (ThreatLevel)Math.Min((int)ThreatLevel.High, level);
+        }
+
+        private static ThreatLevel RollThreat(GameConfig config, IRandom random, int distance)
+        {
+            int level = (int)ThreatForDistance(config, distance);
+            if (random.Chance(config.ThreatBumpChance))
+                level++;
+            return (ThreatLevel)Math.Min((int)ThreatLevel.High, level);
+        }
+
+        private static ResourceType RollLootResource(GameConfig config, IRandom random, int distance)
+        {
+            bool rareAllowed = distance >= config.RareLootMinDistance;
+            int count = CommonLoot.Length + (rareAllowed ? RareLoot.Length : 0);
+            int index = random.NextInt(0, count);
+            return index < CommonLoot.Length ? CommonLoot[index] : RareLoot[index - CommonLoot.Length];
+        }
+
+        private static int RollLootAmount(GameConfig config, IRandom random, int distance)
+        {
+            return random.NextInt(config.SectorLootMin, config.SectorLootMax + 1) + config.LootPerDistance * distance;
+        }
+
+        private static void CarveSpanningTree(int size, GridPosition start, IRandom random, Action<GridPosition, Direction> open)
+        {
+            var visited = new HashSet<GridPosition> { start };
+            var stack = new Stack<GridPosition>();
+            stack.Push(start);
+            var options = new List<Direction>();
+
+            while (stack.Count > 0)
+            {
+                GridPosition current = stack.Peek();
+                options.Clear();
+                foreach (Direction direction in Directions.All)
+                {
+                    GridPosition next = current.Step(direction);
+                    if (InGrid(size, next) && !visited.Contains(next))
+                        options.Add(direction);
+                }
+
+                if (options.Count == 0)
+                {
+                    stack.Pop();
+                    continue;
+                }
+
+                Direction chosen = options[random.NextInt(0, options.Count)];
+                GridPosition target = current.Step(chosen);
+                open(current, chosen);
+                visited.Add(target);
+                stack.Push(target);
+            }
+        }
+
+        // Każda para sąsiadów bez przejścia dostaje je z szansą MazeExtraPassageChance (sprawdzana raz: na wschód i na południe).
+        private static void AddExtraPassages(int size, GameConfig config, IRandom random,
+            HashSet<(GridPosition, Direction)> connected, Action<GridPosition, Direction> open)
+        {
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var position = new GridPosition(x, y);
+                    foreach (Direction direction in new[] { Direction.East, Direction.South })
+                    {
+                        if (!InGrid(size, position.Step(direction)) || connected.Contains((position, direction)))
+                            continue;
+                        if (random.Chance(config.MazeExtraPassageChance))
+                            open(position, direction);
+                    }
+                }
+            }
+        }
+
+        private static Dictionary<GridPosition, int> Distances(int size, GridPosition start, HashSet<(GridPosition, Direction)> connected)
+        {
+            var distances = new Dictionary<GridPosition, int> { [start] = 0 };
+            var queue = new Queue<GridPosition>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                GridPosition current = queue.Dequeue();
+                foreach (Direction direction in Directions.All)
+                {
+                    GridPosition next = current.Step(direction);
+                    if (!connected.Contains((current, direction)) || distances.ContainsKey(next))
+                        continue;
+                    distances[next] = distances[current] + 1;
+                    queue.Enqueue(next);
+                }
+            }
+            return distances;
+        }
+
+        private static bool InGrid(int size, GridPosition position)
+        {
+            return position.X >= 0 && position.Y >= 0 && position.X < size && position.Y < size;
+        }
+    }
+}

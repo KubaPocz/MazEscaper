@@ -13,6 +13,7 @@ namespace UI
         [SerializeField] private int fixedSeed = 0;
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
+        [SerializeField] private ExpeditionPanelView expeditionPanelView;
 
         private CommandHistory commandHistory;
         private GameState state;
@@ -34,6 +35,8 @@ namespace UI
             assignmentPanelView.RemoveRequested += OnRemoveRequested;
             assignmentPanelView.RationToggled += OnRationToggled;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
+            expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
+            expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
         }
 
         void OnDestroy()
@@ -41,6 +44,8 @@ namespace UI
             assignmentPanelView.AssignRequested -= OnAssignRequested;
             assignmentPanelView.RemoveRequested -= OnRemoveRequested;
             assignmentPanelView.RationToggled -= OnRationToggled;
+            expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
+            expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
         }
 
         private void RenderViews()
@@ -76,6 +81,22 @@ namespace UI
         private void OnRationToggled(int residentId)
         {
             var command = new ToggleRationCommand(residentId);
+            command.Execute(state);
+            commandHistory.Add(command);
+            RenderViews();
+        }
+
+        private void OnPlanExpeditionRequested(ExpeditionPlan plan)
+        {
+            var command = new PlanExpeditionCommand(plan);
+            command.Execute(state);
+            commandHistory.Add(command);
+            RenderViews();
+        }
+
+        private void OnCancelExpeditionRequested(int expeditionId)
+        {
+            var command = new CancelExpeditionCommand(expeditionId);
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();

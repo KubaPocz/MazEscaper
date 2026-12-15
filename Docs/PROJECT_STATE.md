@@ -144,10 +144,10 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 257 zielonych, stan 2026-12-15)
+## 7. Testy (EditMode, 301 zielonych, stan 2026-12-15)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
-- Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction.
+- Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
 - Konwencja nazw: `Metoda_Warunek_Wynik`; przypadki liczbowe przez `[TestCase]`.
 - Typowa pułapka: komunikat `Expected / But was` z liczbą mniejszą od oczekiwanej to zwykle ucięcie przez pojemność magazynu.
 
@@ -197,10 +197,26 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 ### Część 4: ekspedycja
 
-1. Labirynt 5x5 jako dane: `Sector` (stan nieznany/zmapowany/zbadany, odległość, zagrożenie, surowce, połączenia), baza w środku, generator z seeda.
-2. Planowanie: ekipa 2–4, cel i typ misji (mapowanie, zbieranie), zapasy 4+4 na osobę i dzień z magazynu, budżet czasu 10 (dojście 1–3 w jedną stronę, przeszukanie 2), przekroczenie = nocleg.
-3. Rozgrywka: ekipa traci PA, nie je z magazynu; wynik z losowością; raport do wieczoru dnia powrotu.
-4. UI: widok siatki labiryntu, ekran planowania z szacowanym czasem i ryzykiem.
+**Zrobione 2026-12-15.**
+
+1. ~~Labirynt~~: `Labyrinth` (siatka `Sector`, przejścia dwustronne `Connect`), `GridPosition` (etykieta "B3"), `SectorState` (Unknown/Mapped/Explored), `ThreatLevel` 1-3.
+   - `LabyrinthGenerator`: drzewo przejść losowym DFS z bazy (wszystko osiągalne) + dodatkowe przejścia (`MazeExtraPassageChance`), zagrożenie i łup rosną z odległością, części i leki od `RareLootMinDistance`. Własny strumień losowości z seeda gry (`GameState`), więc mapa nie zmienia losowań rozgrywki.
+   - `LabyrinthRules`: znana droga (BFS tylko przez znane sektory; cel może być nieznany = granica mapy), widoczność przejść. Mapowanie odkrywa przejścia, więc może skrócić drogę.
+2. ~~Planowanie~~ (`ExpeditionPlan` → `ExpeditionRules.Estimate` → `ExpeditionEstimate` z `ExpeditionBlockReason`):
+   - wieczorem, wymarsz następnego ranka (GDD 2.2); jedna wyprawa naraz (`MaxActiveExpeditions`);
+   - czas: dojście = przejścia znanej drogi x `TravelTimePerSector` (1), tam i z powrotem, plus mapowanie 1 albo przeszukanie 2; ponad 10 = nocleg (2 dni), ponad 20 = za daleko. Decyzja: koszt dojścia liczony w przejściach, nie stałe 1-3 z GDD (w 5x5 róg to 4 przejścia), żeby układ labiryntu miał znaczenie;
+   - zapasy 4+4 na osobę i dzień schodzą z magazynu od razu (`PlanExpeditionCommand`, cofalne; `CancelExpeditionCommand` przed wymarszem); opcja "zapas na dodatkowy dzień" jako asekuracja;
+   - ryzyko: zgubienie drogi wg zagrożenia celu (10/20/35%), Tropiciel w ekipie o połowę mniej (`TraitDefinition.ExpeditionAccidentPercent`); dla nieznanego sektora "nieznane".
+3. ~~Przebieg~~ (`ExpeditionSystem`, `Expedition`, `ExpeditionResult`):
+   - ekipa poza osadą od wymarszu do wieczoru powrotu: 0 PA (`AssignBlockReason.OnExpedition`), nie je z magazynu (`ExpeditionRules.AtHome` w zużyciu, racjach, prognozie i produkcji prognozy), nie dostaje statusów z wydarzeń osady;
+   - każdy wieczór poza osadą: ekipa je zapasy wyprawy (brak = Głód/Pragnienie), noc w labiryncie = Zmęczenie;
+   - wieczór dnia powrotu: raz losowany wypadek (+3 czasu); ponad budżet zaplanowanych dni = nieplanowany nocleg i powrót dzień później;
+   - powrót: mapowanie odkrywa sektor, zbieranie przynosi 6-10 na osobę (do wyczerpania sektora, nadwyżka ponad magazyn przepada), niezjedzone zapasy wracają, +3 XP (GDD 5.2); raport w raporcie wieczornym i dzienniku.
+   - Prognoza magazynu wieczorem zaczyna się od jutra (wcześniej liczyła dzień już rozliczony).
+4. ~~UI~~: zakładki środkowego panelu (`CenterTabsView`: Przydział w dzień, Labirynt wieczorem), `ExpeditionPanelView` (mapa 5x5 z przejściami, `SectorCellView`: kolor wg wiedzy, "?" na granicy, "!" zagrożenie, łup; plan: misja, ekipa, zapas, ocena z marginesem czasu i ryzykiem, powód blokady; stan zaplanowanej i trwającej wyprawy, odwołanie), w przydziale "na wyprawie B3, wraca dnia N" i szare "Je".
+5. Na później (Część 5 i dalej): zdarzenia z wyborem w trakcie wyprawy, rany i śmierć, wyposażenie (latarka, plecak, narzędzia), Silny/Szczęściarz/Nocny marek, zablokowane przejścia, lokacje i nagrody fabularne, kilka wypraw naraz.
+
+**Część 4 skończona (2026-12-15).**
 
 ### Część 5: zdarzenia w wyprawie, rany, śmierć
 

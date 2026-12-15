@@ -16,10 +16,10 @@ MonoBehaviour:
     ActionPointsPerDay: 3
     MazeSize: 5
     MissionTimeBudget: 10
-    FoodSpoilageRate: 0.05
-    FoodSpoilageMinStock: 20
     FoodPerResidentPerDay: 4
     WaterPerResidentPerDay: 4
+    FoodSpoilageRate: 0.05
+    FoodSpoilageMinStock: 20
     FoodWaterStorageCapacity: 400
     WoodStoneStorageCapacity: 100
     PartsStorageCapacity: 100
@@ -30,9 +30,9 @@ MonoBehaviour:
     StartingStone: 20
     StartingParts: 0
     StartingMedicine: 0
-    ForecastYellowDays: 3
-    ForecastRedDays: 1
     ForecastHorizonDays: 10
+    ForecastRedDays: 1
+    ForecastYellowDays: 3
     StartingResidentCount: 5
     FoodWaterPerActionPoint: 8
     WoodStonePerActionPoint: 4
@@ -50,6 +50,8 @@ MonoBehaviour:
     ExhaustionDaysThreshold: 2
     SkillMinPoints: 3
     RestPointsPerResident: 1
+    RatsFoodFillPercent: 75
+    PoisoningSpoiledFoodThreshold: 15
     HungerToInjuredDays: 2
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
@@ -62,6 +64,23 @@ MonoBehaviour:
     ExpeditionWaterPerPersonPerDay: 4
     SearchLocationTimeCost: 2
     ExpeditionDurationWithNightDays: 2
+    MaxActiveExpeditions: 1
+    TravelTimePerSector: 1
+    MappingTimeCost: 1
+    MazeExtraPassageChance: 0.35
+    ThreatDistancePerLevel: 2
+    ThreatBumpChance: 0.3
+    SectorLootMin: 20
+    SectorLootMax: 40
+    LootPerDistance: 10
+    RareLootMinDistance: 3
+    GatherPerMemberMin: 6
+    GatherPerMemberMax: 10
+    AccidentChanceLowThreat: 0.1
+    AccidentChanceMediumThreat: 0.2
+    AccidentChanceHighThreat: 0.35
+    AccidentTimeCost: 3
+    ExpeditionExperience: 3
     MinRandomEventsPerExpedition: 1
     MaxRandomEventsPerExpedition: 3
     CareCostPoints: 1

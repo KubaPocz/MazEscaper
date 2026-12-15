@@ -20,9 +20,11 @@ namespace Core
             return null;
         }
 
-        // PA mieszkańca na dziś: bazowe minus kary ze statusów (z limitami GDD 5.8).
+        // PA mieszkańca na dziś: bazowe minus kary ze statusów (z limitami GDD 5.8); na wyprawie 0 (GDD 2.2).
         public static int AvailablePoints(GameState state, Resident resident)
         {
+            if (ExpeditionRules.IsAwayToday(state, resident.Id))
+                return 0;
             return StatusRules.AvailablePoints(state.Config, resident);
         }
 
@@ -66,6 +68,8 @@ namespace Core
             Resident resident = FindResident(state, residentId);
             if (resident == null)
                 return AssignBlockReason.UnknownResident;
+            if (ExpeditionRules.IsAwayToday(state, residentId))
+                return AssignBlockReason.OnExpedition;
 
             if (targetId == AssignmentPlan.RestId)
             {

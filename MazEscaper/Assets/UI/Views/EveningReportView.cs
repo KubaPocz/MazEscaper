@@ -46,8 +46,19 @@ namespace UI
             if (report.ThirstyResidentIds.Count > 0)
                 builder.AppendLine($"Bez {water} ({UiText.Status(state.Content, StatusIds.Thirst)}): {Names(state, report.ThirstyResidentIds)}");
 
+            AppendExpeditions(state);
             AppendStatusChanges(state);
             text.text = builder.ToString();
+        }
+
+        // Raport ekspedycji, które wróciły dziś wieczorem (GDD 3.7).
+        private void AppendExpeditions(GameState state)
+        {
+            foreach (Expedition expedition in ExpeditionRules.ReturnedToday(state))
+            {
+                builder.AppendLine();
+                builder.AppendLine(UiExpeditionText.Result(state, expedition));
+            }
         }
 
         // Nowe, zakończone i pogorszone statusy, po jednej linii na zmianę.

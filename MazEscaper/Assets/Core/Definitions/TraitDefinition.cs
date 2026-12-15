@@ -13,9 +13,11 @@
         public int FoodProductionPercent { get; }
         public int WaterProductionPercent { get; }
         public int ConsumptionPercent { get; }
+        // Zmiana szansy wypadku na wyprawie (Tropiciel: -50, GDD 5.7). Liczy się najlepsza cecha w ekipie.
+        public int ExpeditionAccidentPercent { get; }
 
         public TraitDefinition(string id, string name, TraitDomain domain, int foodProductionPercent = 0, int waterProductionPercent = 0,
-            int consumptionPercent = 0)
+            int consumptionPercent = 0, int expeditionAccidentPercent = 0)
         {
             Id = id;
             Name = name;
@@ -23,6 +25,7 @@
             FoodProductionPercent = foodProductionPercent;
             WaterProductionPercent = waterProductionPercent;
             ConsumptionPercent = consumptionPercent;
+            ExpeditionAccidentPercent = expeditionAccidentPercent;
         }
         
     }

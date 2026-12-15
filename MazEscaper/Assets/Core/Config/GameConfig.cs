@@ -71,6 +71,23 @@ namespace Core
         public int ExpeditionWaterPerPersonPerDay = 4; // GDD 3.4
         public int SearchLocationTimeCost = 2; // GDD 3.5
         public int ExpeditionDurationWithNightDays = 2; // GDD 2.2
+        public int MaxActiveExpeditions = 1; // ROBOCZE: jedna wyprawa naraz (prostsze planowanie w prototypie)
+        public int TravelTimePerSector = 1; // GDD 3.5 (dojście 1-3), ROBOCZE: 1 za każde przejście znanej drogi
+        public int MappingTimeCost = 1; // ROBOCZE: mapowanie szybsze niż przeszukanie
+        public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
+        public int ThreatDistancePerLevel = 2; // ROBOCZE: +1 poziom zagrożenia co 2 przejścia od bazy
+        public float ThreatBumpChance = 0.30f; // ROBOCZE: szansa na sektor o poziom groźniejszy
+        public int SectorLootMin = 20; // ROBOCZE
+        public int SectorLootMax = 40; // ROBOCZE
+        public int LootPerDistance = 10; // ROBOCZE: dalej bogaciej
+        public int RareLootMinDistance = 3; // GDD 4.1: części i leki tylko z labiryntu, ROBOCZE: od 3 przejść
+        public int GatherPerMemberMin = 6; // ROBOCZE: łup z przeszukania na osobę
+        public int GatherPerMemberMax = 10; // ROBOCZE
+        public float AccidentChanceLowThreat = 0.10f; // GDD 6.2 (zgubienie drogi), ROBOCZE
+        public float AccidentChanceMediumThreat = 0.20f; // ROBOCZE
+        public float AccidentChanceHighThreat = 0.35f; // ROBOCZE
+        public int AccidentTimeCost = 3; // GDD 3.5 (czynności nieprzewidziane), ROBOCZE
+        public int ExpeditionExperience = 3; // GDD 5.2
 
         // ---------- Część 5: zdarzenia w wyprawie i śmierć ----------
         public int MinRandomEventsPerExpedition = 1; // GDD 7.4

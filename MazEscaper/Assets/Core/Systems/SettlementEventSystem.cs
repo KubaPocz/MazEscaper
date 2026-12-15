@@ -68,7 +68,7 @@ namespace Core
                 if (status == null)
                     continue;
                 float chance = definition.NightStatusChancePercent / 100f;
-                foreach (Resident resident in state.Residents)
+                foreach (Resident resident in ExpeditionRules.AtHome(state))
                 {
                     if (state.Random.Chance(chance))
                         StatusSystem.Grant(state, resident, status, true);
@@ -98,7 +98,7 @@ namespace Core
         private static void GrantToRandomResidents(GameState state, StatusDefinition status, int count)
         {
             var candidates = new List<Resident>();
-            foreach (Resident resident in state.Residents)
+            foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
                 if (StatusRules.CanReceive(state, resident, status, true))
                     candidates.Add(resident);

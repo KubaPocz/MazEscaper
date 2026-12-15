@@ -32,9 +32,13 @@ namespace Core
         {
             GameConfig config = state.Config;
 
-            int tomorrow = nextDay(current, 0);
+            // Wieczorem dzisiejszy dzień jest już rozliczony: prognoza zaczyna się od jutra.
+            int first = state.Phase == Phase.Evening ? 1 : 0;
+            Func<int, int, int> fromFirst = (amount, day) => nextDay(amount, day + first);
+
+            int tomorrow = fromFirst(current, 0);
             int dailyBalance = tomorrow - current;
-            int? daysToEmpty = DaysToEmpty(current, nextDay, config.ForecastHorizonDays);
+            int? daysToEmpty = DaysToEmpty(current, fromFirst, config.ForecastHorizonDays);
             ForecastLevel level = GetLevel(daysToEmpty, config);
 
             return new ResourceForecast(tomorrow, dailyBalance, daysToEmpty, level);

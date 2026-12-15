@@ -187,7 +187,7 @@ namespace Core
                 new TraitDefinition("handyman", "Majsterkowicz", TraitDomain.Construction),
                 new TraitDefinition("frugal", "Skromny", TraitDomain.Survival, consumptionPercent: -25),
                 new TraitDefinition("tough", "Twardziel", TraitDomain.Survival),
-                new TraitDefinition("tracker", "Tropiciel", TraitDomain.Survival)
+                new TraitDefinition("tracker", "Tropiciel", TraitDomain.Survival, expeditionAccidentPercent: -50)
             };
             
             var positions = new PositionDefinition[]

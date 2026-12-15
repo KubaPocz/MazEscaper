@@ -17,10 +17,12 @@ namespace Data
         [SerializeField] private int foodProductionPercent;
         [SerializeField] private int waterProductionPercent;
         [SerializeField] private int consumptionPercent;
+        [SerializeField] private int expeditionAccidentPercent;
 
         public TraitDefinition ToDefinition()
         {
-            return new TraitDefinition(id, displayName, domain, foodProductionPercent, waterProductionPercent, consumptionPercent);
+            return new TraitDefinition(id, displayName, domain, foodProductionPercent, waterProductionPercent, consumptionPercent,
+                expeditionAccidentPercent);
         }
     }
 }

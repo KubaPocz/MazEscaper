@@ -9,8 +9,9 @@ namespace Tests
         // więc wynik nie zależy od losowania cech.
         // random: domyślnie SeededRandom(1); FakeRandom, gdy test steruje losowaniem (ryzyko statusów).
         // content: domyślnie prototyp; EconomyContent(), gdy test liczy samą ekonomię.
+        // labyrinth: domyślnie wygenerowany z seeda; OpenLabyrinth(), gdy test liczy drogę i czas wyprawy.
         public static GameState MakeState(int food = 80, int water = 80, TraitDefinition trait = null, IRandom random = null,
-            GameContent content = null)
+            GameContent content = null, Labyrinth labyrinth = null)
         {
             var config = new GameConfig();
             config.StartingFood = food;
@@ -40,8 +41,26 @@ namespace Tests
             config.DailyEventChance = 0.30f;
             config.RatsFoodFillPercent = 75;
             config.PoisoningSpoiledFoodThreshold = 15;
+            config.MazeSize = 5;
+            config.MissionTimeBudget = 10;
+            config.MinCrewSize = 2;
+            config.MaxCrewSize = 4;
+            config.ExpeditionFoodPerPersonPerDay = 4;
+            config.ExpeditionWaterPerPersonPerDay = 4;
+            config.ExpeditionDurationWithNightDays = 2;
+            config.MaxActiveExpeditions = 1;
+            config.TravelTimePerSector = 1;
+            config.MappingTimeCost = 1;
+            config.SearchLocationTimeCost = 2;
+            config.GatherPerMemberMin = 6;
+            config.GatherPerMemberMax = 10;
+            config.AccidentChanceLowThreat = 0.10f;
+            config.AccidentChanceMediumThreat = 0.20f;
+            config.AccidentChanceHighThreat = 0.35f;
+            config.AccidentTimeCost = 3;
+            config.ExpeditionExperience = 3;
 
-            var state = new GameState(config, random ?? new SeededRandom(1), content);
+            var state = new GameState(config, random ?? new SeededRandom(1), content, labyrinth);
 
             state.Residents.Clear();
             for (int i = 0; i < 5; i++)
@@ -65,6 +84,45 @@ namespace Tests
             foreach (PositionDefinition p in prototype.Positions)
                 positions.Add(new PositionDefinition(p.Id, p.Name, p.Resource, p.PointLimitPerDay));
             return new GameContent(prototype.Traits, positions, prototype.ResidentNames);
+        }
+
+        // Treść prototypu bez wydarzeń w osadzie i czynności: test steruje FakeRandom (ChanceResult)
+        // i nie chce, żeby poranny rzut wydarzenia albo jego skutki mieszały się z tym, co sprawdza.
+        public static GameContent NoEventsContent()
+        {
+            GameContent prototype = GameContent.CreatePrototype();
+            return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
+                new ActionDefinition[0], new SettlementEventDefinition[0]);
+        }
+
+        // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.
+        // Wszystkie sektory poza bazą nieznane, z tym samym zagrożeniem i surowcem.
+        public static Labyrinth OpenLabyrinth(int size = 5, ThreatLevel threat = ThreatLevel.Low,
+            ResourceType loot = ResourceType.Stone, int lootAmount = 40)
+        {
+            var basePosition = new GridPosition(size / 2, size / 2);
+            var sectors = new System.Collections.Generic.List<Sector>();
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var position = new GridPosition(x, y);
+                    sectors.Add(new Sector(position, position == basePosition, threat, loot, lootAmount));
+                }
+            }
+
+            var labyrinth = new Labyrinth(size, sectors);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    if (x + 1 < size)
+                        labyrinth.Connect(new GridPosition(x, y), Direction.East);
+                    if (y + 1 < size)
+                        labyrinth.Connect(new GridPosition(x, y), Direction.South);
+                }
+            }
+            return labyrinth;
         }
 
         // Podmienia jednego mieszkańca na osobę z podaną cechą.

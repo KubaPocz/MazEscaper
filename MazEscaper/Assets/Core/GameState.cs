@@ -20,9 +20,16 @@ namespace Core
         public List<StatusChange> RecentStatusChanges { get; } = new List<StatusChange>();
         // Wydarzenia w osadzie: trwające, zapowiedziane (start w przyszłości) i wczorajsze (do reguły "nie dzień po dniu").
         public List<SettlementEvent> SettlementEvents { get; } = new List<SettlementEvent>();
+        // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
+        public Labyrinth Labyrinth { get; }
+        public List<Expedition> Expeditions { get; } = new List<Expedition>();
         public int ResidentCount { get { return Residents.Count; } }
 
-        public GameState(GameConfig config, IRandom random, GameContent content =null)
+        // Układ labiryntu ma własny strumień losowości z seeda gry: mapa nie zależy od tego, ile razy
+        // losowano wcześniej, a losowania rozgrywki nie zależą od wielkości mapy.
+        private const int LabyrinthSeedSalt = 0x4D415A45;
+
+        public GameState(GameConfig config, IRandom random, GameContent content = null, Labyrinth labyrinth = null)
         {
             Config = config;
             Random = random;
@@ -33,6 +40,7 @@ namespace Core
             EventLog = new EventLog();
             Content = content ?? GameContent.CreatePrototype();
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);
+            Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
         }
     }
 }

@@ -99,6 +99,9 @@ namespace UI
             int available = AssignmentRules.AvailablePoints(state, resident);
             var b = new StringBuilder();
             b.AppendLine($"Punkty akcji na dzis: {available}");
+            Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
+            if (away != null)
+                b.AppendLine($"Caly dzien {UiExpeditionText.AwayLine(away)}.");
             b.AppendLine($"Bazowo: {config.ActionPointsPerDay}");
             foreach (StatusDefinition status in StatusRules.ApPenaltySources(resident))
                 b.AppendLine($"{UiText.Status(status)}: -{status.ApPenalty}");
@@ -192,6 +195,8 @@ namespace UI
             switch (reason)
             {
                 case AssignBlockReason.NotDayPhase: return "Przydzial tylko w fazie Dzien.";
+                case AssignBlockReason.OnExpedition:
+                    return "Na wyprawie: " + UiExpeditionText.AwayLine(ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay)) + ".";
                 case AssignBlockReason.BlockedByStatus:
                     return $"Zablokowane przez status {UiText.Status(StatusRules.BlockingStatus(resident, targetId))}.";
                 case AssignBlockReason.NoFreePoints: return "Brak wolnych punktow akcji.";
@@ -354,6 +359,8 @@ namespace UI
 
         public static string Ration(GameState state, Resident resident)
         {
+            if (ExpeditionRules.IsAwayToday(state, resident.Id))
+                return $"<b>Racje</b>\n{resident.Name} jest na wyprawie: je zapasy wyprawy, nie z magazynu.";
             if (!RationRules.IsShortage(state))
                 return $"<b>Racje</b>\n{UiText.Resource(ResourceType.Food, "Jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")} starczy dla wszystkich: kazdy dostanie pelna dawke.";
             string state0 = resident.RationReserved ? "zaznaczony: dostanie pelna dawke przed innymi" : "niezaznaczony: je, jesli zostanie po zaznaczonych";

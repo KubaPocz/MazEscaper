@@ -96,6 +96,9 @@ namespace UI
                 parts.Add(UiText.StatusShort(status));
             }
             var lines = new List<string> { resident.Name };
+            Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
+            if (away != null)
+                lines.Add($"<size=16>{UiText.Colored(UiColors.MutedHex, UiExpeditionText.AwayLine(away))}</size>");
             if (parts.Count > 0)
                 lines.Add($"<size=16>{string.Join(", ", parts)}</size>");
             string tonight = UiTooltips.TonightText(state, resident);
@@ -127,7 +130,9 @@ namespace UI
         private void RefreshRation(GameState state, Resident resident)
         {
             bool shortage = RationRules.IsShortage(state);
-            bool eats = !shortage || (resident != null && resident.RationReserved);
+            // Ekipa na wyprawie je własne zapasy: z magazynu nie je (szare "Je").
+            bool away = ExpeditionRules.IsAwayToday(state, residentId);
+            bool eats = !away && (!shortage || (resident != null && resident.RationReserved));
             rationImage.color = eats ? UiColors.ToggleOn : UiColors.ToggleOff;
             rationButton.interactable = shortage && RationRules.CanToggleRation(state, residentId);
         }

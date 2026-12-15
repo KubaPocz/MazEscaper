@@ -18,3 +18,4 @@ MonoBehaviour:
   foodProductionPercent: 0
   waterProductionPercent: 0
   consumptionPercent: 0
+  expeditionAccidentPercent: -50

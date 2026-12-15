@@ -20,6 +20,7 @@ namespace Core
                     state.Assignments.Clear();
                     RationRules.ClearReservations(state);
                     SettlementEventSystem.Morning(state);
+                    ExpeditionSystem.Morning(state);
                     break;
                 case Phase.Day:
                     //TODO

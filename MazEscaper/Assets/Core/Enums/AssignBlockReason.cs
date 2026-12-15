@@ -9,6 +9,7 @@ namespace Core
         None,
         NotDayPhase,
         UnknownResident,
+        OnExpedition,
         UnknownTarget,
         BlockedByStatus,
         NoFreePoints,

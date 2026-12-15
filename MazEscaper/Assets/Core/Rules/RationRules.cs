@@ -37,13 +37,15 @@ namespace Core
 
         public static List<Resident> FeedingOrder(GameState state)
         {
+            // Tylko obecni w osadzie: ekipa na wyprawie je własne zapasy.
+            List<Resident> atHome = ExpeditionRules.AtHome(state);
             var order = new List<Resident>();
-            foreach (Resident resident in state.Residents)
+            foreach (Resident resident in atHome)
             {
                 if (resident.RationReserved)
                     order.Add(resident);
             }
-            foreach (Resident resident in state.Residents)
+            foreach (Resident resident in atHome)
             {
                 if (!resident.RationReserved)
                     order.Add(resident);
@@ -104,7 +106,7 @@ namespace Core
         public static bool CanToggleRation(GameState state, int residentId)
         {
             Resident resident = AssignmentRules.FindResident(state, residentId);
-            if (resident == null || state.Phase != Phase.Day)
+            if (resident == null || state.Phase != Phase.Day || ExpeditionRules.IsAwayToday(state, residentId))
                 return false;
             return resident.RationReserved || CanReserve(state, residentId);
         }

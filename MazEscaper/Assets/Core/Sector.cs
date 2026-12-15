@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+
+namespace Core
+{
+    /// <summary>
+    /// Rola: jeden sektor labiryntu (GDD 6.1): stan wiedzy, zagrożenie, surowiec do zebrania, przejścia.
+    /// Zagrożenie i rodzaj surowca są stałe od wygenerowania; gracz poznaje je po zmapowaniu.
+    /// Zmienia: State i LootRemaining tylko ExpeditionSystem; przejścia tylko Labyrinth.Connect.
+    /// </summary>
+    public class Sector
+    {
+        private readonly HashSet<Direction> passages = new HashSet<Direction>();
+
+        public GridPosition Position { get; }
+        public bool IsBase { get; }
+        public ThreatLevel Threat { get; }
+        public ResourceType LootResource { get; }
+        public int LootRemaining { get; set; }
+        public SectorState State { get; set; }
+
+        public string Label
+        {
+            get { return Position.Label; }
+        }
+
+        public bool IsKnown
+        {
+            get { return State != SectorState.Unknown; }
+        }
+
+        public IReadOnlyCollection<Direction> Passages
+        {
+            get { return passages; }
+        }
+
+        public Sector(GridPosition position, bool isBase, ThreatLevel threat, ResourceType lootResource, int lootRemaining,
+            SectorState state = SectorState.Unknown)
+        {
+            if (lootRemaining < 0)
+                throw new ArgumentOutOfRangeException(nameof(lootRemaining), "Loot cannot be negative");
+            Position = position;
+            IsBase = isBase;
+            Threat = threat;
+            LootResource = lootResource;
+            LootRemaining = isBase ? 0 : lootRemaining;
+            State = isBase ? SectorState.Explored : state;
+        }
+
+        public bool HasPassage(Direction direction)
+        {
+            return passages.Contains(direction);
+        }
+
+        internal void AddPassage(Direction direction)
+        {
+            passages.Add(direction);
+        }
+    }
+}

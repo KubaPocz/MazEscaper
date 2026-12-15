@@ -40,6 +40,7 @@ namespace Tests
                 Assert.AreEqual(expected.FoodProductionPercent, actual.FoodProductionPercent, expected.Id);
                 Assert.AreEqual(expected.WaterProductionPercent, actual.WaterProductionPercent, expected.Id);
                 Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
+                Assert.AreEqual(expected.ExpeditionAccidentPercent, actual.ExpeditionAccidentPercent, expected.Id);
             }
         }
 

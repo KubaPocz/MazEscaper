@@ -55,6 +55,9 @@ namespace Core
                 PositionDefinition position = state.Content.FindPosition(entry.TargetId);
                 if (position == null || position.Resource != resource)
                     continue;
+                // Prognoza powtarza dzisiejszy plan; kto w tym dniu będzie na wyprawie, nie pracuje.
+                if (ExpeditionRules.IsAway(state, entry.ResidentId, state.CurrentDay + dayOffset))
+                    continue;
                 total += Breakdown(state, entry.ResidentId, entry.TargetId, dayOffset).Total;
             }
             return total;

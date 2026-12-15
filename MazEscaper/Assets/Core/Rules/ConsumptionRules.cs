@@ -30,7 +30,8 @@ namespace Core
         private static int SumNeeded(GameState state, ResourceType resource, int dayOffset)
         {
             int total = 0;
-            foreach (Resident resident in state.Residents)
+            // Ekipa na wyprawie je własne zapasy (GDD 3.4), nie z magazynu.
+            foreach (Resident resident in ExpeditionRules.AtHome(state, dayOffset))
                 total += Need(state, resident, resource, dayOffset);
             return total;
         }
