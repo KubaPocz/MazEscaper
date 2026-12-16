@@ -61,7 +61,33 @@ namespace Tests
                 int last = labyrinth.Size - 1;
                 Assert.IsTrue(exit.X == 0 || exit.Y == 0 || exit.X == last || exit.Y == last, $"seed {seed}: wyjscie na brzegu");
                 Assert.AreEqual(0, exits[0].LootRemaining);
+                Assert.LessOrEqual(Distance(labyrinth, chambers[0].Position), ExpeditionRules.MaxReachDistance(config, MissionType.Gathering),
+                    $"seed {seed}: Komora w zasiegu wyprawy");
+                Assert.LessOrEqual(Distance(labyrinth, exit), ExpeditionRules.MaxReachDistance(config, MissionType.Escape),
+                    $"seed {seed}: Wyjscie w zasiegu wyprawy");
             }
+        }
+
+        // Odległość po prawdziwych przejściach (BFS od bazy).
+        private static int Distance(Labyrinth labyrinth, GridPosition target)
+        {
+            var distances = new Dictionary<GridPosition, int> { [labyrinth.BasePosition] = 0 };
+            var queue = new Queue<GridPosition>();
+            queue.Enqueue(labyrinth.BasePosition);
+            while (queue.Count > 0)
+            {
+                GridPosition current = queue.Dequeue();
+                foreach (Direction direction in labyrinth.Get(current).Passages)
+                {
+                    GridPosition next = current.Step(direction);
+                    if (labyrinth.Contains(next) && !distances.ContainsKey(next))
+                    {
+                        distances[next] = distances[current] + 1;
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+            return distances[target];
         }
 
         [Test]

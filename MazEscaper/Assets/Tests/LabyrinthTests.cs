@@ -86,16 +86,20 @@ namespace Tests
             {
                 Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
                 Dictionary<GridPosition, int> distances = Distances(labyrinth);
+                int reach = ExpeditionRules.MaxReachDistance(config, MissionType.Gathering);
                 int farthest = 0;
                 foreach (int d in distances.Values)
-                    farthest = System.Math.Max(farthest, d);
+                {
+                    if (d <= reach)
+                        farthest = System.Math.Max(farthest, d);
+                }
                 foreach (Sector sector in labyrinth.All)
                 {
                     if (sector.IsBase)
                         continue;
                     int distance = distances[sector.Position];
                     if (sector.Location == SectorLocation.MechanismChamber)
-                        Assert.AreEqual(farthest, distance, $"seed {seed}: Komora w najdalszym sektorze");
+                        Assert.AreEqual(farthest, distance, $"seed {seed}: Komora w najdalszym sektorze w zasiegu wyprawy");
                     // Wyjście nie ma łupu (cel podróży, nie miejsce zbierania).
                     if (sector.Location == SectorLocation.Exit)
                         continue;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using Core;
 using Simulation;
@@ -12,6 +13,7 @@ namespace SimulationCli
     /// Rola: punkt wejścia symulatora (Część 7): rozgrywa wiele gier botem bez Unity i wypisuje statystyki balansu.
     /// Config: domyślny z kodu (test GameConfigAsset_MatchesCodeDefaults pilnuje zgodności z assetem gry)
     /// albo z pliku JSON (pola GameConfig), żeby sprawdzać zmiany balansu bez ruszania gry.
+    /// Boty: blind (wiedza gracza), oracle (zna położenie Komory i Wyjścia: górna granica), all (oba, te same seedy).
     /// Kody wyjścia: 0 ok, 1 złe argumenty lub plik, 2 bot utknął.
     /// </summary>
     public static class Program
@@ -48,29 +50,45 @@ namespace SimulationCli
                 return 1;
             }
 
-            var runner = new GameRunner(config, GameContent.CreatePrototype(), () => new SimpleBot(), options.MaxDays);
-            var records = new List<GameRecord>(options.Games);
-            Stopwatch watch = Stopwatch.StartNew();
-            try
+            var report = new StringBuilder();
+            var csv = new StringBuilder();
+            foreach (IExplorationPolicy policy in Policies(options.Bot))
             {
-                for (int i = 0; i < options.Games; i++)
-                    records.Add(runner.Run(options.FirstSeed + i));
-            }
-            catch (BotStuckException exception)
-            {
-                Console.Error.WriteLine($"Bot utknal: {exception.Message}");
-                return 2;
-            }
-            watch.Stop();
+                var runner = new GameRunner(config, GameContent.CreatePrototype(), () => new SimpleBot(policy), options.MaxDays);
+                var records = new List<GameRecord>(options.Games);
+                Stopwatch watch = Stopwatch.StartNew();
+                try
+                {
+                    for (int i = 0; i < options.Games; i++)
+                        records.Add(runner.Run(options.FirstSeed + i));
+                }
+                catch (BotStuckException exception)
+                {
+                    Console.Error.WriteLine($"Bot utknal: {exception.Message}");
+                    return 2;
+                }
+                watch.Stop();
 
-            string report = SimulationReport.Text(new SimulationSummary(records), new SimpleBot().Name, options.FirstSeed)
-                + $"\nCzas: {watch.Elapsed.TotalSeconds:0.0} s" + (options.ConfigPath != null ? $", config: {options.ConfigPath}" : "");
-            Console.WriteLine(report);
+                report.AppendLine(SimulationReport.Text(new SimulationSummary(records), new SimpleBot(policy).Name, options.FirstSeed)
+                    + $"\nCzas: {watch.Elapsed.TotalSeconds:0.0} s" + (options.ConfigPath != null ? $", config: {options.ConfigPath}" : ""));
+                report.AppendLine();
+                csv.Append(SimulationReport.Csv(records, policy.Name, csv.Length == 0));
+            }
+
+            Console.Write(report);
             if (options.ReportPath != null)
-                WriteFile(options.ReportPath, report);
+                WriteFile(options.ReportPath, report.ToString());
             if (options.CsvPath != null)
-                WriteFile(options.CsvPath, SimulationReport.Csv(records));
+                WriteFile(options.CsvPath, csv.ToString());
             return 0;
+        }
+
+        private static IEnumerable<IExplorationPolicy> Policies(string bot)
+        {
+            if (bot != "oracle")
+                yield return new BlindExploration();
+            if (bot != "blind")
+                yield return new OracleExploration();
         }
 
         private static void WriteFile(string path, string text)

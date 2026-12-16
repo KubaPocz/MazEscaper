@@ -97,6 +97,13 @@ namespace Core
             }
         }
 
+        // Najdalszy sektor (w przejściach od bazy), do którego wyprawa zdąży z noclegiem: tam i z powrotem plus czynność.
+        public static int MaxReachDistance(GameConfig config, MissionType mission)
+        {
+            int budget = config.MissionTimeBudget * config.ExpeditionDurationWithNightDays - ActionTime(config, mission);
+            return Math.Max(1, budget / (2 * Math.Max(1, config.TravelTimePerSector)));
+        }
+
         // Szansa wypadku (zgubienie drogi, GDD 6.2) wg zagrożenia celu; najlepsza cecha w ekipie ją zmienia
         // (Tropiciel: o połowę mniej, GDD 5.7).
         public static float AccidentChance(GameState state, ThreatLevel threat, IEnumerable<int> memberIds)

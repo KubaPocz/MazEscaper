@@ -53,21 +53,27 @@ namespace Core
             var labyrinth = new Labyrinth(size, sectors);
             foreach ((GridPosition from, Direction direction) in passages)
                 labyrinth.Connect(from, direction);
-            PlaceLocations(labyrinth, distances, random);
+            PlaceLocations(config, labyrinth, distances, random);
             return labyrinth;
         }
 
         // GDD 8.1: Komora mechanizmu w najdalszym sektorze (jeden element = jeden etap w prototypie),
         // Wyjście w najdalszym sektorze na brzegu mapy, innym niż Komora. Wyjście nie ma łupu.
-        private static void PlaceLocations(Labyrinth labyrinth, Dictionary<GridPosition, int> distances, IRandom random)
+        // Oba tylko w zasięgu wyprawy z noclegiem (ExpeditionRules.MaxReachDistance): inaczej gry nie da się wygrać.
+        private static void PlaceLocations(GameConfig config, Labyrinth labyrinth, Dictionary<GridPosition, int> distances,
+            IRandom random)
         {
-            Sector chamber = PickFarthest(labyrinth, distances, random, s => !s.IsBase);
+            int chamberReach = ExpeditionRules.MaxReachDistance(config, MissionType.Gathering);
+            int exitReach = ExpeditionRules.MaxReachDistance(config, MissionType.Escape);
+            Sector chamber = PickFarthest(labyrinth, distances, random, s => !s.IsBase && distances[s.Position] <= chamberReach);
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
 
             int last = labyrinth.Size - 1;
-            Sector exit = PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber
-                && (s.Position.X == 0 || s.Position.Y == 0 || s.Position.X == last || s.Position.Y == last));
+            bool OnBorder(Sector s) => s.Position.X == 0 || s.Position.Y == 0 || s.Position.X == last || s.Position.Y == last;
+            Sector exit = PickFarthest(labyrinth, distances, random,
+                s => !s.IsBase && s != chamber && OnBorder(s) && distances[s.Position] <= exitReach)
+                ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitReach);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
         }
@@ -90,7 +96,7 @@ namespace Core
                 if (distance == bestDistance)
                     best.Add(sector);
             }
-            return best[random.NextInt(0, best.Count)];
+            return best.Count == 0 ? null : best[random.NextInt(0, best.Count)];
         }
 
         // Zagrożenie: +1 poziom co ThreatDistancePerLevel kroków od bazy, czasem o poziom wyżej.

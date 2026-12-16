@@ -46,6 +46,56 @@ namespace Tests
         }
 
         [Test]
+        public void OracleExploration_PrefersFrontierCloserToChamber()
+        {
+            // Labirynt otwarty 5x5, baza C3; Komora na zachodnim brzegu (A3).
+            GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
+            Sector chamber = state.Labyrinth.Get(new GridPosition(0, 2));
+            chamber.Location = SectorLocation.MechanismChamber;
+            chamber.HasEscapeElement = true;
+            var oracle = new OracleExploration();
+
+            double west = oracle.Priority(state, state.Labyrinth.Get(new GridPosition(1, 2)));
+            double east = oracle.Priority(state, state.Labyrinth.Get(new GridPosition(3, 2)));
+
+            Assert.Less(west, east);
+        }
+
+        [Test]
+        public void BlindExploration_HeadsForOpenExit()
+        {
+            GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
+            Sector exit = state.Labyrinth.Get(new GridPosition(4, 2));
+            exit.Location = SectorLocation.Exit;
+            state.EscapeElementsFound = state.Config.EscapeElementsRequired;
+            var blind = new BlindExploration();
+
+            Assert.Less(blind.Priority(state, state.Labyrinth.Get(new GridPosition(3, 2))),
+                blind.Priority(state, state.Labyrinth.Get(new GridPosition(1, 2))));
+        }
+
+        // Bot ze ściągą to górna granica: na tych samych seedach wygrywa co najmniej tyle co bot z wiedzą gracza.
+        [Test]
+        public void OracleBot_WinsAtLeastAsOftenAsBlindBot()
+        {
+            var blind = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot(new BlindExploration()));
+            var oracle = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot(new OracleExploration()));
+            int blindWins = 0, oracleWins = 0;
+            for (int seed = 1; seed <= Seeds; seed++)
+            {
+                if (blind.Run(seed).Outcome == GameOutcome.Escaped)
+                    blindWins++;
+                GameRecord record = oracle.Run(seed);
+                Assert.IsFalse(record.TimedOut, $"seed {seed}");
+                if (record.Outcome == GameOutcome.Escaped)
+                    oracleWins++;
+            }
+
+            Assert.GreaterOrEqual(oracleWins, blindWins);
+            Assert.Greater(oracleWins, 0);
+        }
+
+        [Test]
         public void Runner_SameSeed_SameGame()
         {
             GameRecord first = Runner().Run(17);

@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 342 zielone, stan 2026-12-16)
+## 7. Testy (EditMode, 345 zielonych, stan 2026-12-16)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -270,10 +270,13 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
    ```
    dotnet run -c Release --project Tools/SimulationCli -- --games 2000
    ```
-   Opcje: `--seed`, `--max-days`, `--csv plik`, `--report plik`, `--dump-config plik.json` (domyślny config do edycji), `--config plik.json` (balans bez ruszania gry). 2000 gier ok. 3,5 s. Wyniki w `Tools/SimulationCli/results/` (poza gitem).
+   Opcje: `--bot blind|oracle|all`, `--seed`, `--max-days`, `--csv plik`, `--report plik`, `--dump-config plik.json` (domyślny config do edycji), `--config plik.json` (balans bez ruszania gry). 2000 gier ok. 3,5 s. Wyniki w `Tools/SimulationCli/results/` (poza gitem).
    Test `GameConfigAsset_MatchesCodeDefaults` pilnuje, że asset configu gry = domyślne wartości z kodu (na nich gra symulator).
 4. Testy `SimulationTests`: bot kończy każdą grę bez utknięcia, mapuje i wysyła wyprawy, czasem ucieka; ten sam seed = ta sama gra; runner nie zmienia configu; liczenie statystyk; zgodność configu.
-5. Pierwsze wyniki (2000 gier, config z prototypu): wygrane 1,9%, porażka przez zamknięcie labiryntu 98,2%, nikt nie ginie; element ucieczki zdobyty w 4,8% gier (średnio dzień 19); 13,6 wypraw i 13,5 znanych sektorów na grę; brak jedzenia lub wody w 35% gier, ale późno (średnio dzień 22). Przy `ClosingCounterDays` = 40 wygrane 13,7%. Wniosek do decyzji: w prototypie czas, a nie przetrwanie, jest jedynym ograniczeniem (jedna wyprawa naraz, jeden sektor na mapowanie, Komora w najdalszym sektorze).
+5. Dwa boty do porównania (strategia eksploracji `IExplorationPolicy`, reszta decyzji wspólna): `BlindExploration` (wiedza gracza: w głąb, wyprawy jednodniowe najpierw; do otwartego Wyjścia w linii prostej) i `OracleExploration` (zna cały labirynt, mapuje sektor najbliżej celu po prawdziwych przejściach: górna granica, nie dla gracza).
+6. Poprawka generatora (znaleziona symulacją): Komora i Wyjście tylko w zasięgu wyprawy z noclegiem (`ExpeditionRules.MaxReachDistance`, dziś 9 przejść). Wcześniej w 22% gier Komora, a w 11% Wyjście leżały poza zasięgiem każdej wyprawy (gra nie do wygrania).
+7. Wyniki (2000 gier, config z prototypu, 25 dni): bot ślepy wygrywa 1,8% (element w 4,4% gier), bot ze ściągą 22% (element w 49%, średnio dzień 11). Nikt nie ginie; braki jedzenia/wody późno (dzień ~22). Wygrane bota ze ściągą wg odległości Komory od bazy: 4 przejścia 93%, 5: 61%, 6: 41%, 7: 10%, 8-9: 0%; a 46% gier ma Komorę 8-9 przejść od bazy (najdalszy sektor drzewa korytarzy). Bot ślepy zdobywa element prawie tylko przy odległości 4 (68%): mapuje najpierw wszystkie cele jednodniowe.
+   Wniosek do decyzji (balans): nawet idealny gracz zwykle nie zdąży. Dźwignie: liczba dni (`ClosingCounterDays`, przy 40 dniach bot ślepy 13,7%), położenie Komory (nie najdalszy sektor, tylko np. 5-7 przejść), więcej przejść w labiryncie (`MazeExtraPassageChance`), mapowanie odkrywające więcej niż jeden sektor, kilka wypraw naraz.
 
 **Część 7 skończona (2026-12-16).**
 

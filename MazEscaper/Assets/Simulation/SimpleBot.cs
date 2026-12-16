@@ -13,14 +13,22 @@ namespace Simulation
     ///   na końcu zbieranie surowca, którego brakuje.
     /// - Decyzje w labiryncie: opcja o najlepszej wartości oczekiwanej (OptionValue).
     /// Racji nie wybiera (domyślna kolejność jedzenia z RationRules).
+    /// Wybór sektora do zmapowania daje strategia eksploracji (domyślnie BlindExploration, czyli wiedza gracza).
     /// </summary>
     public class SimpleBot : IBot
     {
         public const int MinReserveDays = 3;
 
+        private readonly IExplorationPolicy exploration;
+
+        public SimpleBot(IExplorationPolicy exploration = null)
+        {
+            this.exploration = exploration ?? new BlindExploration();
+        }
+
         public string Name
         {
-            get { return "SimpleBot"; }
+            get { return $"SimpleBot ({exploration.Name})"; }
         }
 
         public IEnumerable<ICommand> Commands(GameState state)
@@ -120,7 +128,7 @@ namespace Simulation
 
         // ---------- wyprawy ----------
 
-        private static ExpeditionPlan ChooseExpedition(GameState state)
+        private ExpeditionPlan ChooseExpedition(GameState state)
         {
             if (state.IsOver || ExpeditionRules.ActiveCount(state) >= state.Config.MaxActiveExpeditions)
                 return null;
@@ -138,7 +146,7 @@ namespace Simulation
             return null;
         }
 
-        private static IEnumerable<ExpeditionPlan> Candidates(GameState state, List<int> crew)
+        private IEnumerable<ExpeditionPlan> Candidates(GameState state, List<int> crew)
         {
             Labyrinth labyrinth = state.Labyrinth;
             Sector exit = EscapeRules.Find(labyrinth, SectorLocation.Exit);
@@ -161,10 +169,10 @@ namespace Simulation
             }
         }
 
-        // Granica mapy: najpierw cele osiągalne w jeden dzień, w nich najdalsze (Komora jest najdalej od bazy).
-        private static List<Sector> MappingTargets(GameState state, List<int> crew)
+        // Granica mapy: najpierw cele osiągalne w jeden dzień, w nich wg strategii eksploracji.
+        private List<Sector> MappingTargets(GameState state, List<int> crew)
         {
-            var targets = new List<(Sector sector, int days, int path)>();
+            var targets = new List<(Sector sector, int days, double priority)>();
             foreach (Sector sector in state.Labyrinth.All)
             {
                 if (!LabyrinthRules.IsFrontier(state.Labyrinth, sector))
@@ -173,10 +181,12 @@ namespace Simulation
                 if (!path.HasValue)
                     continue;
                 ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Mapping, sector.Position, crew));
-                targets.Add((sector, estimate.Days, path.Value));
+                targets.Add((sector, estimate.Days, exploration.Priority(state, sector)));
             }
-            targets.Sort((a, b) => a.days != b.days ? a.days.CompareTo(b.days)
-                : a.path != b.path ? b.path.CompareTo(a.path)
+            bool daysFirst = exploration.PreferOneDayTrips;
+            targets.Sort((a, b) => daysFirst && a.days != b.days ? a.days.CompareTo(b.days)
+                : a.priority != b.priority ? a.priority.CompareTo(b.priority)
+                : a.days != b.days ? a.days.CompareTo(b.days)
                 : a.sector.Position.Y != b.sector.Position.Y ? a.sector.Position.Y.CompareTo(b.sector.Position.Y)
                 : a.sector.Position.X.CompareTo(b.sector.Position.X));
             return targets.ConvertAll(t => t.sector);
