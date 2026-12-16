@@ -88,11 +88,21 @@ namespace Simulation
             }
         }
 
-        // Odpoczynek dzień przed progiem zmęczenia (pełny dzień pracy podtrzymuje serię) albo gdy już zmęczony.
+        // Odpoczynek dzień przed progiem zmęczenia (pełny dzień pracy podtrzymuje serię) albo gdy ma status,
+        // który odpoczynek usuwa lub skraca (Zmęczenie, Wyczerpanie, przeziębienie...).
         private static bool NeedsRest(GameState state, Resident resident)
         {
-            return resident.ConsecutiveWorkDays >= state.Config.FatigueWorkDaysThreshold - 1
-                || StatusRules.Has(resident, StatusIds.Fatigue);
+            return resident.ConsecutiveWorkDays >= state.Config.FatigueWorkDaysThreshold - 1 || HealsByRest(resident);
+        }
+
+        private static bool HealsByRest(Resident resident)
+        {
+            foreach (ResidentStatus status in resident.Statuses)
+            {
+                if (status.Definition.RestDaysToRemove.HasValue || status.Definition.RestShortensDays > 0)
+                    return true;
+            }
+            return false;
         }
 
         // Stanowisko surowca, który według prognozy skończy się najszybciej.
@@ -215,8 +225,8 @@ namespace Simulation
             if (candidates.Count < state.Config.MinCrewSize)
                 return null;
 
-            candidates.Sort((a, b) => CrewScore(b).CompareTo(CrewScore(a)) != 0
-                ? CrewScore(b).CompareTo(CrewScore(a))
+            candidates.Sort((a, b) => CrewScore(state, b).CompareTo(CrewScore(state, a)) != 0
+                ? CrewScore(state, b).CompareTo(CrewScore(state, a))
                 : a.Id.CompareTo(b.Id));
             var crew = new List<int>();
             for (int i = 0; i < state.Config.MinCrewSize; i++)
@@ -224,7 +234,14 @@ namespace Simulation
             return crew;
         }
 
-        private static int CrewScore(Resident resident)
+        // Zmęczony w labiryncie nie odpoczywa, więc wraca wyczerpany: idzie tylko, gdy nie ma innych.
+        private static int CrewScore(GameState state, Resident resident)
+        {
+            int fresh = NeedsRest(state, resident) ? -10 : 0;
+            return fresh + TraitScore(resident);
+        }
+
+        private static int TraitScore(Resident resident)
         {
             TraitDefinition trait = resident.Trait;
             if (trait == null)

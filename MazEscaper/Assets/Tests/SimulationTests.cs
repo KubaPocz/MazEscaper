@@ -95,6 +95,22 @@ namespace Tests
             Assert.Greater(oracleWins, 0);
         }
 
+        // Wyczerpanie znika tylko odpoczynkiem; bez niego mieszkaniec nie pracuje ani nie idzie na wyprawę do końca gry.
+        [Test]
+        public void SimpleBot_RestsExhaustedResident()
+        {
+            GameContent content = GameContent.CreatePrototype();
+            GameState state = TestHelpers.MakeState(content: content);
+            state.Phase = Phase.Day;
+            Resident resident = state.Residents[0];
+            resident.Statuses.Add(new ResidentStatus(content.FindStatus(StatusIds.Exhaustion), null));
+
+            foreach (ICommand command in new SimpleBot().Commands(state))
+                command.Execute(state);
+
+            Assert.AreEqual(1, state.Assignments.GetPoints(resident.Id, AssignmentPlan.RestId));
+        }
+
         [Test]
         public void Runner_SameSeed_SameGame()
         {
