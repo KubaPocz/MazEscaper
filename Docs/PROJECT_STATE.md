@@ -277,6 +277,16 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 6. Poprawka generatora (znaleziona symulacją): Komora i Wyjście tylko w zasięgu wyprawy z noclegiem (`ExpeditionRules.MaxReachDistance`, dziś 9 przejść). Wcześniej w 22% gier Komora, a w 11% Wyjście leżały poza zasięgiem każdej wyprawy (gra nie do wygrania).
 7. Wyniki (2000 gier, config z prototypu, 25 dni): bot ślepy wygrywa 1,8% (element w 4,4% gier), bot ze ściągą 22% (element w 49%, średnio dzień 11). Nikt nie ginie; braki jedzenia/wody późno (dzień ~22). Wygrane bota ze ściągą wg odległości Komory od bazy: 4 przejścia 93%, 5: 61%, 6: 41%, 7: 10%, 8-9: 0%; a 46% gier ma Komorę 8-9 przejść od bazy (najdalszy sektor drzewa korytarzy). Bot ślepy zdobywa element prawie tylko przy odległości 4 (68%): mapuje najpierw wszystkie cele jednodniowe.
    Wniosek do decyzji (balans): nawet idealny gracz zwykle nie zdąży. Dźwignie: liczba dni (`ClosingCounterDays`, przy 40 dniach bot ślepy 13,7%), położenie Komory (nie najdalszy sektor, tylko np. 5-7 przejść), więcej przejść w labiryncie (`MazeExtraPassageChance`), mapowanie odkrywające więcej niż jeden sektor, kilka wypraw naraz.
+8. Decyzja (2026-12-16): Komora bliżej. `ChamberDistanceMin`/`ChamberDistanceMax` = 5-7 przejść od bazy (losowo w zakresie, w zasięgu wyprawy). Symulacja zakresów (2000 gier, bot ślepy / ze ściągą, wygrane; element):
+   | Zakres | Ślepy | Ze ściągą |
+   |---|---|---|
+   | 4-5 | 15,0%; 55,5% | 42,2%; 99,6% |
+   | 4-6 | 13,8%; 48,9% | 40,5%; 97,7% |
+   | 5-6 | 2,6%; 19,2% | 32,3%; 95,6% |
+   | **5-7** | **2,4%; 17,0%** | **31,1%; 89,6%** (element średnio dzień 10,5) |
+   | 6-7 | 2,3%; 14,3% | 28,2%; 84,1% |
+   | 9 (najdalszy, jak wcześniej) | 1,8%; 4,4% | 22,0%; 49,1% |
+   Wnioski: dobry gracz dochodzi do Komory; teraz ogranicza droga do Wyjścia (najdalszy sektor na brzegu, do 9 przejść, mapowana dopiero po zdobyciu elementu). Bot ślepy spada przy 5+ przez swoją heurystykę (najpierw wszystkie wyprawy jednodniowe, a te sięgają 4 przejść). Następne dźwignie: odległość Wyjścia, lepszy bot ślepy (w głąb zamiast wszerz).
 
 **Część 7 skończona (2026-12-16).**
 

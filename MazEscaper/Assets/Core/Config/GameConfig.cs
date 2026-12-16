@@ -74,6 +74,10 @@ namespace Core
         public int MaxActiveExpeditions = 1; // ROBOCZE: jedna wyprawa naraz (prostsze planowanie w prototypie)
         public int TravelTimePerSector = 1; // GDD 3.5 (dojście 1-3), ROBOCZE: 1 za każde przejście znanej drogi
         public int MappingTimeCost = 1; // ROBOCZE: mapowanie szybsze niż przeszukanie
+        // ROBOCZE (balans z symulacji, Część 7): Komora losowo w tym zakresie przejść od bazy (najdalszy sektor bywał
+        // 8-9 przejść i nawet bot znający labirynt nie zdążał). Ograniczone zasięgiem wyprawy z noclegiem.
+        public int ChamberDistanceMin = 5;
+        public int ChamberDistanceMax = 7;
         public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
         public int ThreatDistancePerLevel = 2; // ROBOCZE: +1 poziom zagrożenia co 2 przejścia od bazy
         public float ThreatBumpChance = 0.30f; // ROBOCZE: szansa na sektor o poziom groźniejszy

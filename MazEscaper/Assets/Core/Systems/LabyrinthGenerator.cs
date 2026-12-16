@@ -57,7 +57,8 @@ namespace Core
             return labyrinth;
         }
 
-        // GDD 8.1: Komora mechanizmu w najdalszym sektorze (jeden element = jeden etap w prototypie),
+        // GDD 8.1: Komora mechanizmu losowo w zakresie ChamberDistanceMin..Max przejść od bazy (jeden element =
+        // jeden etap w prototypie; gdy w zakresie nie ma sektora, najdalszy poniżej zakresu),
         // Wyjście w najdalszym sektorze na brzegu mapy, innym niż Komora. Wyjście nie ma łupu.
         // Oba tylko w zasięgu wyprawy z noclegiem (ExpeditionRules.MaxReachDistance): inaczej gry nie da się wygrać.
         private static void PlaceLocations(GameConfig config, Labyrinth labyrinth, Dictionary<GridPosition, int> distances,
@@ -65,7 +66,11 @@ namespace Core
         {
             int chamberReach = ExpeditionRules.MaxReachDistance(config, MissionType.Gathering);
             int exitReach = ExpeditionRules.MaxReachDistance(config, MissionType.Escape);
-            Sector chamber = PickFarthest(labyrinth, distances, random, s => !s.IsBase && distances[s.Position] <= chamberReach);
+            int maxDistance = Math.Min(chamberReach, config.ChamberDistanceMax);
+            int minDistance = Math.Min(config.ChamberDistanceMin, maxDistance);
+            Sector chamber = PickAny(labyrinth, random, s => !s.IsBase
+                    && distances[s.Position] >= minDistance && distances[s.Position] <= maxDistance)
+                ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && distances[s.Position] <= maxDistance);
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
 
@@ -76,6 +81,17 @@ namespace Core
                 ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitReach);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
+        }
+
+        private static Sector PickAny(Labyrinth labyrinth, IRandom random, Func<Sector, bool> allowed)
+        {
+            var options = new List<Sector>();
+            foreach (Sector sector in labyrinth.All)
+            {
+                if (allowed(sector))
+                    options.Add(sector);
+            }
+            return options.Count == 0 ? null : options[random.NextInt(0, options.Count)];
         }
 
         private static Sector PickFarthest(Labyrinth labyrinth, Dictionary<GridPosition, int> distances, IRandom random,

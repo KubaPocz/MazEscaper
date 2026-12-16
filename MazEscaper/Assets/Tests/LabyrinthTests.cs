@@ -12,6 +12,8 @@ namespace Tests
             var config = new GameConfig();
             config.MazeSize = 5;
             config.MazeExtraPassageChance = 0.35f;
+            config.ChamberDistanceMin = 5;
+            config.ChamberDistanceMax = 7;
             config.ThreatDistancePerLevel = 2;
             config.ThreatBumpChance = 0.30f;
             config.SectorLootMin = 20;
@@ -86,20 +88,24 @@ namespace Tests
             {
                 Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
                 Dictionary<GridPosition, int> distances = Distances(labyrinth);
-                int reach = ExpeditionRules.MaxReachDistance(config, MissionType.Gathering);
+                int maxDistance = System.Math.Min(ExpeditionRules.MaxReachDistance(config, MissionType.Gathering), config.ChamberDistanceMax);
                 int farthest = 0;
                 foreach (int d in distances.Values)
                 {
-                    if (d <= reach)
+                    if (d <= maxDistance)
                         farthest = System.Math.Max(farthest, d);
                 }
+                int minDistance = System.Math.Min(config.ChamberDistanceMin, farthest);
                 foreach (Sector sector in labyrinth.All)
                 {
                     if (sector.IsBase)
                         continue;
                     int distance = distances[sector.Position];
                     if (sector.Location == SectorLocation.MechanismChamber)
-                        Assert.AreEqual(farthest, distance, $"seed {seed}: Komora w najdalszym sektorze w zasiegu wyprawy");
+                    {
+                        Assert.GreaterOrEqual(distance, minDistance, $"seed {seed}: Komora nie blizej niz zakres");
+                        Assert.LessOrEqual(distance, maxDistance, $"seed {seed}: Komora nie dalej niz zakres i zasieg wyprawy");
+                    }
                     // Wyjście nie ma łupu (cel podróży, nie miejsce zbierania).
                     if (sector.Location == SectorLocation.Exit)
                         continue;
