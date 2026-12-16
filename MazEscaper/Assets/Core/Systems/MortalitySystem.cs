@@ -35,6 +35,7 @@ namespace Core
             state.Morale = Math.Max(state.Config.MinMorale, state.Morale - state.Config.MoraleLossOnCompanionDeath);
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Nie zyje {resident.Name} ({cause}). Morale {before} -> {state.Morale}.");
+            FearSystem.Roll(state, state.Residents, state.Config.FearOnCompanionDeathPercent);
         }
     }
 }

@@ -18,5 +18,23 @@ MonoBehaviour:
   apPenalty: 1
   hasDuration: 0
   durationDays: 1
+  hasDurationRange: 0
+  durationMaxDays: 2
+  removedByRest: 0
+  restDaysToRemove: 1
   grantsProtection: 0
   blockedPositions: []
+  blocksAllWork: 0
+  productionBonusPercent: 0
+  negativeChancePercent: 0
+  restShortensDays: 0
+  blocksExpedition: 0
+  careShortensDays: 0
+  requiresCare: 0
+  leadsTo: {fileID: 0}
+  leadsAfterDays: 2
+  causes: {fileID: 11400000, guid: 4ccf2147f63528b49aaf6e9aefb2efcd, type: 2}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

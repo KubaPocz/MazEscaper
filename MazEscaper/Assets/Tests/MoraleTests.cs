@@ -46,6 +46,18 @@ namespace Tests
         }
 
         [Test]
+        public void CalmEvenings_DoNotRaiseMoraleAboveStart()
+        {
+            GameState state = MakeState(400, 400);
+            state.Morale = state.Config.StartingMorale;
+
+            for (int day = 0; day < 6; day++)
+                LiveDay(state);
+
+            Assert.AreEqual(state.Config.StartingMorale, state.Morale);
+        }
+
+        [Test]
         public void Morale_NeverBelowMinimum()
         {
             GameState state = MakeState(0, 0);

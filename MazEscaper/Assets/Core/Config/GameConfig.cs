@@ -103,8 +103,13 @@ namespace Core
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
         public int MoraleLossOnCompanionDeath = 1; // GDD 5.9 (wersja bez przyjaźni)
         public int MoraleLossOnShortage = 1; // GDD 4.5, 5.9: niedobory obniżają morale (wieczór z brakiem w osadzie)
-        public int MoraleRecoveryCalmDays = 3; // ROBOCZE: zamiast Dobrego nastroju i Ogniska (GDD 5.9), +1 co tyle spokojnych wieczorów
+        public int MoraleRecoveryCalmDays = 3; // ROBOCZE: +1 co tyle spokojnych wieczorów, tylko do StartingMorale (GDD 5.9)
         public int MoraleRefusesExpeditions = 0; // GDD 5.9: przy tym morale nikt nie idzie na wyprawę
+        public int ConflictMoraleMax = 1; // GDD 5.9: przy morale 0-1 rośnie ryzyko Konfliktu w osadzie
+        public int FearLowMoraleMax = 1; // GDD 5.9: przy morale 0-1 szansa na Strach x2
+        public int FearHighMoraleMin = 4; // GDD 5.9: przy morale 4-5 szansa na Strach o połowę mniejsza
+        public int FearOnCompanionDeathPercent = 40; // ROBOCZE (GDD 5.8: Strach po śmierci towarzysza)
+        public int FearOnDangerousNightPercent = 40; // ROBOCZE (GDD 5.8: noc w strefie o wysokim zagrożeniu)
         public float ChanceLevelLowMax = 0.35f; // ROBOCZE: do tego progu "niska"
         public float ChanceLevelHighMin = 0.65f; // ROBOCZE: od tego progu "wysoka"
 

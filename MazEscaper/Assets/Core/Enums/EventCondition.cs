@@ -8,6 +8,7 @@ namespace Core
     {
         None,
         FoodStorageNearlyFull,
-        FoodSpoiledOrWaterMissing
+        FoodSpoiledOrWaterMissing,
+        LowMoraleOrShortage
     }
 }

@@ -51,6 +51,7 @@ namespace Core
             float chance = option.SuccessChance.Value;
             if (option.BonusTraitId != null && TeamHasTrait(state, expedition, option.BonusTraitId))
                 chance += option.BonusChance;
+            chance -= StatusRules.ExpeditionChancePenaltyPercent(state, expedition.MemberIds) / 100f;
             return Math.Max(0f, Math.Min(1f, chance));
         }
 

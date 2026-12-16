@@ -90,7 +90,9 @@ namespace Core
             }
 
             StatusDefinition startStatus = definition.StartStatusId != null ? state.Content.FindStatus(definition.StartStatusId) : null;
-            if (startStatus != null)
+            if (startStatus != null && definition.StartStatusPaired)
+                GrantToRandomPair(state, startStatus);
+            else if (startStatus != null)
                 GrantToRandomResidents(state, startStatus, definition.StartStatusCount);
         }
 
@@ -109,6 +111,24 @@ namespace Core
                 StatusSystem.Grant(state, candidates[index], status, true);
                 candidates.RemoveAt(index);
             }
+        }
+
+        // Status dla dwóch losowych mieszkańców, każdy wskazuje drugiego (Konflikt). Gdy dwóch nie może go dostać: nic.
+        private static void GrantToRandomPair(GameState state, StatusDefinition status)
+        {
+            var candidates = new List<Resident>();
+            foreach (Resident resident in ExpeditionRules.AtHome(state))
+            {
+                if (StatusRules.CanReceive(state, resident, status, false))
+                    candidates.Add(resident);
+            }
+            if (candidates.Count < 2)
+                return;
+            Resident first = candidates[state.Random.NextInt(0, candidates.Count)];
+            candidates.Remove(first);
+            Resident second = candidates[state.Random.NextInt(0, candidates.Count)];
+            StatusSystem.Grant(state, first, status, false, second.Id.ToString());
+            StatusSystem.Grant(state, second, status, false, first.Id.ToString());
         }
 
         // Usuwa wydarzenia zakończone przed wczoraj (wczorajsze zostają do reguły "nie dzień po dniu").

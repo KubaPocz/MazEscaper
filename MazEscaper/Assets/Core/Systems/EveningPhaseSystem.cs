@@ -70,6 +70,7 @@ namespace Core
             MortalitySystem.Evening(state);
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
+            StatusSystem.RollCausedStatuses(state);
             MoraleSystem.Evening(state, report, state.Fallen.Count > fallenBefore);
             ActivityStatusSystem.Apply(state, outcomes);
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.

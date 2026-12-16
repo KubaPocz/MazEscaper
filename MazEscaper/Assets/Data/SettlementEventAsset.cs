@@ -34,6 +34,8 @@ namespace Data
         [SerializeField] private int nightStatusChancePercent;
         [Tooltip("Czynnosc, ktora wykonana tego dnia chroni przed skutkami nocnymi.")]
         [SerializeField] private ActionAsset counterAction;
+        [Tooltip("Status na start dla dwoch osob, kazda wskazuje druga (Konflikt w osadzie).")]
+        [SerializeField] private bool startStatusPaired;
 
         public string Id => id;
 
@@ -43,7 +45,7 @@ namespace Data
                 durationDays, durationMaxDays, foodProductionPercent, waterProductionPercent, waterConsumptionPercent,
                 foodLossPercent, startStatus != null ? startStatus.Id : null, startStatusCount,
                 nightStatus != null ? nightStatus.Id : null, nightStatusChancePercent,
-                counterAction != null ? counterAction.Id : null);
+                counterAction != null ? counterAction.Id : null, startStatusPaired);
         }
     }
 }

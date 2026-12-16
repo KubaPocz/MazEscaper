@@ -88,6 +88,8 @@ namespace Core
                 return AssignBlockReason.ActionUnavailable;
             if (StatusRules.IsBlocked(resident, targetId))
                 return AssignBlockReason.BlockedByStatus;
+            if (StatusRules.ConflictPartnerOn(state, resident, targetId) != null)
+                return AssignBlockReason.ConflictWithPartner;
             if (FreePoints(state, residentId) <= 0)
                 return AssignBlockReason.NoFreePoints;
 

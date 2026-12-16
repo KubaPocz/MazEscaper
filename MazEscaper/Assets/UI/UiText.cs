@@ -91,15 +91,24 @@ namespace UI
         }
 
         // Status z tym, co gracz musi wiedzieć: ile dni zostało, ile odpoczynku brakuje, którego stanowiska dotyczy.
+        // Czego dotyczy status: stanowisko (Wprawa) albo mieszkaniec (Konflikt).
+        public static string TargetName(GameState state, ResidentStatus status)
+        {
+            if (status.Definition.BlocksWorkWithTarget && int.TryParse(status.TargetId, out int residentId))
+            {
+                Resident resident = AssignmentRules.FindResident(state, residentId);
+                return resident != null ? resident.Name : status.TargetId;
+            }
+            PositionDefinition position = state.Content.FindPosition(status.TargetId);
+            return position != null ? position.Name : status.TargetId;
+        }
+
         public static string StatusLabel(GameState state, ResidentStatus status)
         {
             StatusDefinition definition = status.Definition;
             string label = definition.Name;
             if (status.TargetId != null)
-            {
-                PositionDefinition position = state.Content.FindPosition(status.TargetId);
-                label += ": " + (position != null ? position.Name : status.TargetId);
-            }
+                label += ": " + TargetName(state, status);
             if (status.DaysLeft.HasValue)
                 label += $" {status.DaysLeft}d";
             else if (definition.RestDaysToRemove.HasValue)

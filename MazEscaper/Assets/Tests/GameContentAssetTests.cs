@@ -91,6 +91,11 @@ namespace Tests
                 Assert.AreEqual(expected.RequiresCare, actual.RequiresCare, expected.Id);
                 Assert.AreEqual(expected.LeadsToStatusId, actual.LeadsToStatusId, expected.Id);
                 Assert.AreEqual(expected.LeadsAfterDays, actual.LeadsAfterDays, expected.Id);
+                Assert.AreEqual(expected.CausesStatusId, actual.CausesStatusId, expected.Id);
+                Assert.AreEqual(expected.CausesChancePercent, actual.CausesChancePercent, expected.Id);
+                Assert.AreEqual(expected.MoraleLossOnGrant, actual.MoraleLossOnGrant, expected.Id);
+                Assert.AreEqual(expected.ExpeditionChancePenaltyPercent, actual.ExpeditionChancePenaltyPercent, expected.Id);
+                Assert.AreEqual(expected.BlocksWorkWithTarget, actual.BlocksWorkWithTarget, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
             }
         }
@@ -192,6 +197,7 @@ namespace Tests
                 Assert.AreEqual(expected.NightStatusId, actual.NightStatusId, expected.Id);
                 Assert.AreEqual(expected.NightStatusChancePercent, actual.NightStatusChancePercent, expected.Id);
                 Assert.AreEqual(expected.CounterActionId, actual.CounterActionId, expected.Id);
+                Assert.AreEqual(expected.StartStatusPaired, actual.StartStatusPaired, expected.Id);
             }
         }
 

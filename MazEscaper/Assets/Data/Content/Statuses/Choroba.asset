@@ -28,3 +28,13 @@ MonoBehaviour:
   productionBonusPercent: 0
   negativeChancePercent: 0
   restShortensDays: 0
+  blocksExpedition: 0
+  careShortensDays: 1
+  requiresCare: 0
+  leadsTo: {fileID: 0}
+  leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

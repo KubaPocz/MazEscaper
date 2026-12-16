@@ -43,6 +43,15 @@ namespace Data
         [SerializeField] private StatusAsset leadsTo;
         [Tooltip("Po tylu dniach (Glod: dniach trwania, status leczony opieka: dniach bez opieki w osadzie).")]
         [SerializeField] private int leadsAfterDays = 2;
+        [Tooltip("Kazdego wieczoru szansa na ten status (Pragnienie -> Choroba). Puste = nic.")]
+        [SerializeField] private StatusAsset causes;
+        [SerializeField] private int causesChancePercent = 25;
+        [Tooltip("Nadanie obniza morale osady o tyle (Strach: 1).")]
+        [SerializeField] private int moraleLossOnGrant;
+        [Tooltip("Kazdy czlonek wyprawy z tym statusem obniza szanse opcji z rzutem o tyle pp (Zmeczenie: 10).")]
+        [SerializeField] private int expeditionChancePenaltyPercent;
+        [Tooltip("Nie pracuje na jednym stanowisku ze wskazanym mieszkancem (Konflikt).")]
+        [SerializeField] private bool blocksWorkWithTarget;
 
         public string Id => id;
 
@@ -60,7 +69,9 @@ namespace Data
             return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
                 durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays,
                 blocksExpedition, careShortensDays, requiresCare,
-                leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null);
+                leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null,
+                causes != null ? causes.Id : null, causes != null ? causesChancePercent : 0,
+                moraleLossOnGrant, expeditionChancePenaltyPercent, blocksWorkWithTarget);
         }
     }
 }

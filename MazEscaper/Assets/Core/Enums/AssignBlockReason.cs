@@ -16,6 +16,7 @@ namespace Core
         PositionFull,
         RestLimitReached,
         ActionUnavailable,
-        NotEnoughResources
+        NotEnoughResources,
+        ConflictWithPartner
     }
 }

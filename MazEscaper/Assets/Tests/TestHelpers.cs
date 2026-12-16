@@ -72,6 +72,11 @@ namespace Tests
             config.MoraleLossOnShortage = 1;
             config.MoraleRecoveryCalmDays = 3;
             config.MoraleRefusesExpeditions = 0;
+            config.ConflictMoraleMax = 1;
+            config.FearLowMoraleMax = 1;
+            config.FearHighMoraleMin = 4;
+            config.FearOnCompanionDeathPercent = 40;
+            config.FearOnDangerousNightPercent = 40;
             config.MoraleLossOnCompanionDeath = 1;
             config.StartingMedicine = 0;
             config.ExpeditionExperience = 3;

@@ -71,6 +71,7 @@ namespace Core
             foreach (StatusDefinition status in Statuses)
             {
                 RequireReference(statusIds, status.LeadsToStatusId, status.Id, "status (przejscie)");
+                RequireReference(statusIds, status.CausesStatusId, status.Id, "status (wywolany)");
                 foreach (string blocked in status.BlockedPositionIds)
                 {
                     if (!positionIds.Contains(blocked))
@@ -238,16 +239,27 @@ namespace Core
                 // GDD 5.8: po 2 dniach głodu status Ranny.
                 new StatusDefinition(StatusIds.Hunger, "Glod", true, apPenalty: 1, durationDays: null, grantsProtection: false,
                     leadsToStatusId: StatusIds.Wounded, leadsAfterDays: 2),
-                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false),
+                // GDD 5.8: Pragnienie, większa szansa na chorobę (25% za wieczór, ROBOCZE).
+                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false,
+                    causesStatusId: "sickness", causesChancePercent: 25),
                 // Ryzyko uprawy (praca przy ogniu): 1-2 dni bez uprawy.
                 new StatusDefinition("burn", "Oparzenie", true, durationDays: 1, durationMaxDays: 2, blockedPositionIds: new[] { "farm" }),
-                new StatusDefinition(StatusIds.Fatigue, "Zmeczenie", true, apPenalty: 1, restDaysToRemove: 1),
+                // GDD 5.8: Zmęczenie, wyższa szansa na urazy: każdy zmęczony w ekipie -10 pp szansy opcji z rzutem (ROBOCZE).
+                new StatusDefinition(StatusIds.Fatigue, "Zmeczenie", true, apPenalty: 1, restDaysToRemove: 1,
+                    expeditionChancePenaltyPercent: 10),
                 new StatusDefinition(StatusIds.Exhaustion, "Wyczerpanie", true, restDaysToRemove: 2, blocksAllWork: true),
                 new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50),
                 new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, productionBonusPercent: 25),
                 // Z wydarzeń (GDD 5.8): Przeziębienie po Mroźnej nocy, Choroba po Zatruciu.
                 new StatusDefinition("cold", "Przeziebienie", true, apPenalty: 1, durationDays: 2, restShortensDays: 1),
-                new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3),
+                // Choroba (GDD 5.8): 3 dni, leczenie (opieka z lekami) skraca o dzień.
+                new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3, careShortensDays: 1),
+                // Strach (GDD 5.8): po śmierci towarzysza i nocy w groźnym sektorze; nie idzie na wyprawę, -1 morale,
+                // 2 dni, odpoczynek skraca. Konflikt (GDD 4.9): dwoje nie pracuje razem na jednym stanowisku przez 2 dni.
+                new StatusDefinition(StatusIds.Fear, "Strach", true, durationDays: 2, blocksExpedition: true,
+                    restShortensDays: 1, moraleLossOnGrant: 1),
+                new StatusDefinition("conflict", "Konflikt", true, durationDays: 2, grantsProtection: false,
+                    blocksWorkWithTarget: true),
                 // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
                 // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
                 // Obaj nie mogą iść na wyprawę.
@@ -265,7 +277,7 @@ namespace Core
                 new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care)
             };
 
-            // GDD 4.9, zestaw prototypu (bez Pożaru, Burzy, Epidemii, Konfliktu i Wędrowca: wymagają budynków lub morale).
+            // GDD 4.9, zestaw prototypu (bez Pożaru, Burzy, Epidemii i Wędrowca: wymagają budynków lub namiotów).
             // Wagi: niewarunkowe niezapowiedziane (Dobre zbiory) rzadsze.
             var events = new SettlementEventDefinition[]
             {
@@ -278,7 +290,9 @@ namespace Core
                 new SettlementEventDefinition("poisoning", "Zatrucie", true, EventTiming.Immediate, 3,
                     EventCondition.FoodSpoiledOrWaterMissing, startStatusId: "sickness", startStatusCount: 2),
                 new SettlementEventDefinition("harvest", "Dobre zbiory", false, EventTiming.Immediate, 1,
-                    foodProductionPercent: 25)
+                    foodProductionPercent: 25),
+                new SettlementEventDefinition("quarrel", "Konflikt w osadzie", true, EventTiming.Immediate, 4,
+                    EventCondition.LowMoraleOrShortage, startStatusId: "conflict", startStatusCount: 2, startStatusPaired: true)
             };
 
             return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents());

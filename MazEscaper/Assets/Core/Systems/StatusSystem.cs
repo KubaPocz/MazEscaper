@@ -33,6 +33,8 @@ namespace Core
             resident.Statuses.Add(new ResidentStatus(definition, duration, targetId));
             state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, definition, duration));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name}.");
+            if (definition.MoraleLossOnGrant > 0)
+                MoraleSystem.Lower(state, definition.MoraleLossOnGrant, $"{definition.Name}: {resident.Name}");
             return true;
         }
 
@@ -95,6 +97,25 @@ namespace Core
                         status.DaysLeft -= status.Definition.CareShortensDays;
                     if (status.DaysLeft <= 0)
                         End(state, resident, status);
+                }
+            }
+        }
+
+        // Zmienia stan: wieczorem status z CausesStatusId daje szansę na inny (Pragnienie -> Choroba, GDD 5.8).
+        // Nie jest to status z czynności (bez okresu ochronnego); limit statusów negatywnych obowiązuje.
+        public static void RollCausedStatuses(GameState state)
+        {
+            foreach (Resident resident in state.Residents.ToArray())
+            {
+                foreach (ResidentStatus status in resident.Statuses.ToArray())
+                {
+                    StatusDefinition definition = status.Definition;
+                    if (definition.CausesStatusId == null)
+                        continue;
+                    StatusDefinition caused = state.Content.FindStatus(definition.CausesStatusId);
+                    if (caused != null && StatusRules.CanReceive(state, resident, caused, false)
+                        && state.Random.Chance(definition.CausesChancePercent / 100f))
+                        Grant(state, resident, caused, false);
                 }
             }
         }

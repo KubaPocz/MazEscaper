@@ -92,6 +92,8 @@ namespace Core
                 return;
             foreach (Resident member in Members(state, expedition))
                 StatusSystem.Grant(state, member, fatigue, true);
+            if (FearRules.IsDangerousNight(state, expedition))
+                FearSystem.Roll(state, Members(state, expedition), state.Config.FearOnDangerousNightPercent);
         }
 
         private static void Resolve(GameState state, Expedition expedition)

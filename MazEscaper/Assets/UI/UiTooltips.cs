@@ -33,6 +33,14 @@ namespace UI
                 parts.Add($"{Signed(definition.ProductionBonusPercent)}% produkcji na stanowisku");
             if (definition.NegativeChancePercent != 0)
                 parts.Add($"{Signed(definition.NegativeChancePercent)}% szansy na zle statusy z pracy");
+            if (definition.CausesStatusId != null)
+                parts.Add($"{definition.CausesChancePercent}% co wieczor na {UiText.Status(state.Content, definition.CausesStatusId)}");
+            if (definition.MoraleLossOnGrant > 0)
+                parts.Add($"-{definition.MoraleLossOnGrant} morale osady");
+            if (definition.ExpeditionChancePenaltyPercent > 0)
+                parts.Add($"na wyprawie -{definition.ExpeditionChancePenaltyPercent}% szansy w zdarzeniach");
+            if (definition.BlocksWorkWithTarget)
+                parts.Add("nie pracuje na jednym stanowisku z drugim klocacym sie");
             return parts.Count > 0 ? string.Join("; ", parts) : "bez efektu";
         }
 
@@ -238,6 +246,8 @@ namespace UI
                 case AssignBlockReason.PositionFull: return "Stanowisko ma juz komplet punktow na dzis.";
                 case AssignBlockReason.ActionUnavailable: return "Ta czynnosc nie jest dzis potrzebna.";
                 case AssignBlockReason.NotEnoughResources: return "Za malo surowcow na te czynnosc.";
+                case AssignBlockReason.ConflictWithPartner:
+                    return $"Konflikt: {StatusRules.ConflictPartnerOn(state, resident, targetId).Name} juz tu pracuje.";
                 case AssignBlockReason.RestLimitReached:
                     return $"Odpoczynek: najwyzej {state.Config.RestPointsPerResident} pkt dziennie (wiecej nic nie daje).";
                 default: return "Nie mozna przydzielic.";
@@ -377,7 +387,9 @@ namespace UI
             if (definition.FoodLossPercent != 0)
                 parts.Add($"traci sie {definition.FoodLossPercent}% {UiText.Resource(ResourceType.Food, "zywnosci")} z magazynu");
             if (definition.StartStatusId != null)
-                parts.Add($"{UiText.Status(state.Content, definition.StartStatusId)} u {definition.StartStatusCount} osob");
+                parts.Add(definition.StartStatusPaired
+                    ? $"{UiText.Status(state.Content, definition.StartStatusId)} miedzy dwiema osobami"
+                    : $"{UiText.Status(state.Content, definition.StartStatusId)} u {definition.StartStatusCount} osob");
             if (definition.NightStatusId != null)
             {
                 string counter = "";
@@ -389,6 +401,25 @@ namespace UI
             return string.Join("; ", parts);
         }
 
+        // Podpowiedź morale na górnym pasku (GDD 5.9): skutki przy obecnej wartości, co obniża, co podnosi.
+        public static string Morale(GameState state)
+        {
+            GameConfig config = state.Config;
+            var b = new StringBuilder();
+            b.AppendLine($"<b>Morale osady {state.Morale}/{config.MaxMorale}</b>");
+            if (state.Morale <= config.MoraleRefusesExpeditions)
+                b.AppendLine(UiText.Colored(UiColors.DangerHex, "Nikt nie chce isc do labiryntu."));
+            if (state.Morale <= config.FearLowMoraleMax)
+                b.AppendLine(UiText.Colored(UiColors.DangerHex, $"{UiText.Status(state.Content, StatusIds.Fear)}: szansa x2. Grozi Konflikt w osadzie."));
+            else if (state.Morale >= config.FearHighMoraleMin)
+                b.AppendLine($"{UiText.Status(state.Content, StatusIds.Fear)}: szansa o polowe mniejsza.");
+            b.AppendLine($"Spada: smierc towarzysza -{config.MoraleLossOnCompanionDeath}, wieczor z brakami -{config.MoraleLossOnShortage}, {UiText.Status(state.Content, StatusIds.Fear)} -1.");
+            b.Append(state.Morale < config.StartingMorale
+                ? $"Wraca: +1 co {config.MoraleRecoveryCalmDays} spokojne wieczory (bez brakow i smierci), do {config.StartingMorale}; teraz {state.MoraleCalmDays}/{config.MoraleRecoveryCalmDays}."
+                : $"Spokojne dni utrzymuja morale; powyzej {config.StartingMorale} nic go jeszcze nie podnosi.");
+            return b.ToString();
+        }
+
         // Dlaczego wydarzenie warunkowe grozi teraz (pasek ryzyka, GDD 4.9).
         public static string RiskReason(SettlementEventDefinition definition)
         {
@@ -396,6 +427,7 @@ namespace UI
             {
                 case EventCondition.FoodStorageNearlyFull: return "pelny magazyn zywnosci";
                 case EventCondition.FoodSpoiledOrWaterMissing: return "duzo zepsutej zywnosci albo brak wody";
+                case EventCondition.LowMoraleOrShortage: return "niskie morale albo braki jedzenia lub wody";
                 default: return "";
             }
         }

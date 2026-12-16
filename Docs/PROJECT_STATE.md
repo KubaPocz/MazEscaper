@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 354 zielonych, stan 2026-12-16)
+## 7. Testy (EditMode, 367 zielonych, stan 2026-12-16)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -342,10 +342,50 @@ Wnioski i dalsze dźwignie:
 - Głód jeszcze nie zabija bota, który pilnuje opieki. Śmierć przychodzi przez zaniedbanie: losowy bot traci ludzi w 0,9% gier.
 - Kiedy dojdą choroby z Pragnienia (GDD 5.8) i konflikty przy niskim morale, ryzyko stanie się droższe. Wtedy trzeba ponowić symulacje.
 
+### Zagrożenia z GDD i drugi balans (2026-12-16)
+
+Zagrożenia (dane w `StatusDefinition` / `StatusAsset`, `SettlementEventDefinition` / `SettlementEventAsset`):
+1. Pragnienie: każdego wieczoru 25% (ROBOCZE) na Chorobę. Pola `CausesStatusId` i `CausesChancePercent`, losowanie w `StatusSystem.RollCausedStatuses`. Choroba: 3 dni, -1 PA, opieka skraca o dzień.
+2. Strach (`fear`, GDD 5.8):
+   - Nadawany po śmierci towarzysza (każdemu żyjącemu, 40%) i po noclegu ekipy w sektorze o wysokim zagrożeniu (każdemu członkowi, 40%). Obie szanse ROBOCZE.
+   - Szansę zmienia morale (`FearRules`): przy morale 0-1 x2, przy 4-5 o połowę mniejsza.
+   - Działanie: nie może iść na wyprawę, -1 morale przy nadaniu (`MoraleLossOnGrant`), trwa 2 dni, odpoczynek skraca. Nadaje `FearSystem`.
+3. Konflikt w osadzie (`quarrel`, GDD 4.9):
+   - Wydarzenie warunkowe `EventCondition.LowMoraleOrShortage`: morale <= 1 albo braki poprzedniego wieczoru.
+   - Status `conflict` dostają dwie osoby, każda wskazuje drugą (`StartStatusPaired`, `TargetId`). Przez 2 dni nie mogą pracować na jednym stanowisku (`AssignBlockReason.ConflictWithPartner`); wspólny odpoczynek wolno.
+   - Rozmowa (1 PA) z GDD jeszcze nie istnieje.
+4. Zmęczenie: każdy zmęczony członek ekipy obniża szansę opcji z rzutem o 10 pp (`ExpeditionChancePenaltyPercent`, ROBOCZE).
+5. Morale:
+   - Spokojne dni odbudowują je tylko do wartości startowej (3). Wcześniej rosło samo do 5, więc Strach i Konflikt prawie nie działały.
+   - Podpowiedź na górnym pasku (`UiTooltips.Morale`) pokazuje skutki obecnej wartości, co obniża morale i jak wraca.
+6. Usunięte nieużywane pakiety: Visual Scripting (razem z `Assets/Unity.VisualScripting.Generated`) i collab-proxy.
+
+Wyniki: 2000 gier, 25 dni, `FoodWaterPerActionPoint` 5.
+
+| Bot | Wygrane | Gry z brakiem | Gry z poległym |
+|---|---|---|---|
+| ślepy (zapas 2 dni) | 30,2% | 2,4% | 0% |
+| ze ściągą | 89,0% | 0,7% | 0% |
+| losowy | 0% | 32,1% | 0,9% |
+
+Ostrożność bota ślepego (1000 gier, wygrane / gry z brakiem):
+
+| Zapas | Wynik |
+|---|---|
+| 0 dni | 36% / 18% |
+| 1 dzień | 33% / 8% |
+| 2 dni | 29% / 3% |
+| 3 dni | 24% / 1% |
+
+Przewaga ryzykanta zmalała (wcześniej 40% / 29% przy zapasie 0), ale ryzyko nadal się trochę opłaca.
+
+Bot nie unika noclegów w groźnych sektorach. Ryzykant dostaje średnio ok. 4 Strachy na grę, a mimo to wygrywa częściej.
+
+Przy 28 dniach: rozsądny 35-39%, ze ściągą 94%.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).
-- Usunięcie nieużywanych pakietów (Visual Scripting: zmieniający się plik `UnitOptions.db` 35 MB; collab-proxy: podsuwa importy `PlasticPipe`).
 
 ## 9. Znane odstępstwa
 

@@ -92,6 +92,11 @@ MonoBehaviour:
     MoraleLossOnShortage: 1
     MoraleRecoveryCalmDays: 3
     MoraleRefusesExpeditions: 0
+    ConflictMoraleMax: 1
+    FearLowMoraleMax: 1
+    FearHighMoraleMin: 4
+    FearOnCompanionDeathPercent: 40
+    FearOnDangerousNightPercent: 40
     ChanceLevelLowMax: 0.35
     ChanceLevelHighMin: 0.65
     ClosingCounterDays: 25
