@@ -70,6 +70,7 @@ namespace Core
             }
             foreach (StatusDefinition status in Statuses)
             {
+                RequireReference(statusIds, status.LeadsToStatusId, status.Id, "status (przejscie)");
                 foreach (string blocked in status.BlockedPositionIds)
                 {
                     if (!positionIds.Contains(blocked))
@@ -234,7 +235,9 @@ namespace Core
             // GDD 5.8. Głód i Pragnienie: bez czasu trwania (znikają po posiłku), bez okresu ochronnego.
             var statuses = new StatusDefinition[]
             {
-                new StatusDefinition(StatusIds.Hunger, "Glod", true, apPenalty: 1, durationDays: null, grantsProtection: false),
+                // GDD 5.8: po 2 dniach głodu status Ranny.
+                new StatusDefinition(StatusIds.Hunger, "Glod", true, apPenalty: 1, durationDays: null, grantsProtection: false,
+                    leadsToStatusId: StatusIds.Wounded, leadsAfterDays: 2),
                 new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false),
                 // Ryzyko uprawy (praca przy ogniu): 1-2 dni bez uprawy.
                 new StatusDefinition("burn", "Oparzenie", true, durationDays: 1, durationMaxDays: 2, blockedPositionIds: new[] { "farm" }),
@@ -245,10 +248,11 @@ namespace Core
                 // Z wydarzeń (GDD 5.8): Przeziębienie po Mroźnej nocy, Choroba po Zatruciu.
                 new StatusDefinition("cold", "Przeziebienie", true, apPenalty: 1, durationDays: 2, restShortensDays: 1),
                 new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3),
-                // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień; Ciężko ranny goi się tylko pod opieką,
-                // 3 dni bez opieki = śmierć. Obaj nie mogą iść na wyprawę.
+                // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
+                // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
+                // Obaj nie mogą iść na wyprawę.
                 new StatusDefinition(StatusIds.Wounded, "Ranny", true, apPenalty: 1, durationDays: 3,
-                    blocksExpedition: true, careShortensDays: 1),
+                    blocksExpedition: true, careShortensDays: 1, leadsToStatusId: StatusIds.SevereWound, leadsAfterDays: 2),
                 new StatusDefinition(StatusIds.SevereWound, "Ciezko ranny", true, apPenalty: 2, durationDays: 3,
                     blocksExpedition: true, requiresCare: true)
             };

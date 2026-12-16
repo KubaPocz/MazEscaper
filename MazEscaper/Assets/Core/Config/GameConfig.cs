@@ -37,7 +37,7 @@ namespace Core
 
         // ---------- Część 2: mieszkańcy i PA ----------
         public int StartingResidentCount = 5; // GDD 13.1 (4-6)
-        public int FoodWaterPerActionPoint = 8; // GDD 4.6
+        public int FoodWaterPerActionPoint = 5; // ROBOCZE (GDD 4.6: 8): bez budynków 8 robiło z przetrwania formalność
         public int WoodStonePerActionPoint = 4; // GDD 4.6
         public int RestCostPoints = 1; // GDD 4.6
         public int MinTraitDomainsAtStart = 3; // GDD 5.7
@@ -57,7 +57,6 @@ namespace Core
         public int RestPointsPerResident = 1; // GDD 4.3 (Odpoczynek: 1 punkt; więcej nic by nie dało)
         public int RatsFoodFillPercent = 75; // GDD 4.9 (Szczury: "pełny magazyn żywności"), ROBOCZE
         public int PoisoningSpoiledFoodThreshold = 15; // GDD 4.9 (Zatrucie: tyle zepsutej żywności jednego wieczoru)
-        public int HungerToInjuredDays = 2; // GDD 5.8
         public float DailyEventChance = 0.30f; // GDD 4.9
         public int MaxSettlementEventsPerDay = 1; // GDD 4.9
         public int FoodPoisoningSpoiledThreshold = 15; // GDD 4.9 (Zatrucie pokarmowe)
@@ -78,6 +77,10 @@ namespace Core
         // 8-9 przejść i nawet bot znający labirynt nie zdążał). Ograniczone zasięgiem wyprawy z noclegiem.
         public int ChamberDistanceMin = 5;
         public int ChamberDistanceMax = 7;
+        // ROBOCZE (balans z symulacji): Wyjście na brzegu mapy w tym zakresie przejść od bazy (najdalszy brzeg
+        // bywał 9 przejść, a drogę do Wyjścia mapuje się dopiero po zdobyciu elementu).
+        public int ExitDistanceMin = 5;
+        public int ExitDistanceMax = 7;
         public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
         public int ThreatDistancePerLevel = 2; // ROBOCZE: +1 poziom zagrożenia co 2 przejścia od bazy
         public float ThreatBumpChance = 0.30f; // ROBOCZE: szansa na sektor o poziom groźniejszy
@@ -99,6 +102,9 @@ namespace Core
         public int CareCostPoints = 1; // GDD 4.6
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
         public int MoraleLossOnCompanionDeath = 1; // GDD 5.9 (wersja bez przyjaźni)
+        public int MoraleLossOnShortage = 1; // GDD 4.5, 5.9: niedobory obniżają morale (wieczór z brakiem w osadzie)
+        public int MoraleRecoveryCalmDays = 3; // ROBOCZE: zamiast Dobrego nastroju i Ogniska (GDD 5.9), +1 co tyle spokojnych wieczorów
+        public int MoraleRefusesExpeditions = 0; // GDD 5.9: przy tym morale nikt nie idzie na wyprawę
         public float ChanceLevelLowMax = 0.35f; // ROBOCZE: do tego progu "niska"
         public float ChanceLevelHighMin = 0.65f; // ROBOCZE: od tego progu "wysoka"
 

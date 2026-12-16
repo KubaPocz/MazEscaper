@@ -15,10 +15,11 @@ namespace Simulation
 
         private readonly GameConfig config;
         private readonly GameContent content;
-        private readonly Func<IBot> botFactory;
+        private readonly Func<int, IBot> botFactory;
         private readonly int maxDays;
 
-        public GameRunner(GameConfig config, GameContent content, Func<IBot> botFactory, int maxDays = DefaultMaxDays)
+        // botFactory dostaje seed gry (bot z własną losowością, np. RandomBot, gra wtedy powtarzalnie).
+        public GameRunner(GameConfig config, GameContent content, Func<int, IBot> botFactory, int maxDays = DefaultMaxDays)
         {
             this.config = config ?? throw new ArgumentNullException(nameof(config));
             this.content = content ?? throw new ArgumentNullException(nameof(content));
@@ -29,7 +30,7 @@ namespace Simulation
         public GameRecord Run(int seed)
         {
             var state = new GameState(config.Clone(), new SeededRandom(seed), content);
-            IBot bot = botFactory();
+            IBot bot = botFactory(seed);
             var record = new GameRecord { Seed = seed };
 
             while (!state.IsOver && state.CurrentDay <= maxDays)
@@ -81,6 +82,11 @@ namespace Simulation
                 if (!expedition.IsFinished)
                     continue;
                 record.Expeditions++;
+                foreach (ExpeditionEventInstance instance in expedition.Events)
+                {
+                    if (instance.WoundedId.HasValue)
+                        record.Wounds++;
+                }
                 if (expedition.Result != null && expedition.Result.Lost)
                     record.ExpeditionsLost++;
             }

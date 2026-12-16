@@ -15,7 +15,7 @@ namespace Tests
 
         private static GameRunner Runner()
         {
-            return new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot());
+            return new GameRunner(new GameConfig(), GameContent.CreatePrototype(), _ => new SimpleBot());
         }
 
         [Test]
@@ -78,8 +78,8 @@ namespace Tests
         [Test]
         public void OracleBot_WinsAtLeastAsOftenAsBlindBot()
         {
-            var blind = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot(new BlindExploration()));
-            var oracle = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), () => new SimpleBot(new OracleExploration()));
+            var blind = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), _ => new SimpleBot(new BlindExploration()));
+            var oracle = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), _ => new SimpleBot(new OracleExploration()));
             int blindWins = 0, oracleWins = 0;
             for (int seed = 1; seed <= Seeds; seed++)
             {
@@ -111,6 +111,30 @@ namespace Tests
             Assert.AreEqual(1, state.Assignments.GetPoints(resident.Id, AssignmentPlan.RestId));
         }
 
+        // Ostrożność gracza: bez zapasu na reserveDays dni po spakowaniu wyprawy bot zostaje w osadzie.
+        [Test]
+        public void SimpleBot_KeepsFoodReserve_BeforeExpedition()
+        {
+            GameState state = TestHelpers.MakeState(80, 80, labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Evening;
+
+            int cautious = 0;
+            foreach (ICommand command in new SimpleBot(reserveDays: 100).Commands(state))
+            {
+                if (command is PlanExpeditionCommand)
+                    cautious++;
+            }
+            int bold = 0;
+            foreach (ICommand command in new SimpleBot(reserveDays: 0).Commands(state))
+            {
+                if (command is PlanExpeditionCommand)
+                    bold++;
+            }
+
+            Assert.AreEqual(0, cautious);
+            Assert.AreEqual(1, bold);
+        }
+
         [Test]
         public void Runner_SameSeed_SameGame()
         {
@@ -125,7 +149,7 @@ namespace Tests
         {
             var config = new GameConfig();
             string before = JsonUtility.ToJson(config);
-            new GameRunner(config, GameContent.CreatePrototype(), () => new SimpleBot()).Run(3);
+            new GameRunner(config, GameContent.CreatePrototype(), _ => new SimpleBot()).Run(3);
             Assert.AreEqual(before, JsonUtility.ToJson(config));
         }
 

@@ -8,7 +8,7 @@ namespace Simulation
     /// Rola: prosty bot do balansu (Część 7). Gra rozsądnie, ale bez przewidywania:
     /// - Dzień: najpierw opieka nad rannymi, ognisko gdy dostępne, odpoczynek przed zmęczeniem, reszta punktów
     ///   na stanowisko surowca, który skończy się najszybciej (prognoza po każdym punkcie).
-    /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej MinReserveDays dni. Kolejność celów:
+    /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej ReserveDays dni (ostrożność gracza, domyślnie 3). Kolejność celów:
     ///   otwarte Wyjście, Komora z elementem, najdalszy osiągalny sektor do zmapowania (w jeden dzień, jeśli się da),
     ///   na końcu zbieranie surowca, którego brakuje.
     /// - Decyzje w labiryncie: opcja o najlepszej wartości oczekiwanej (OptionValue).
@@ -17,13 +17,15 @@ namespace Simulation
     /// </summary>
     public class SimpleBot : IBot
     {
-        public const int MinReserveDays = 3;
+        public const int DefaultReserveDays = 2;
 
         private readonly IExplorationPolicy exploration;
+        private readonly int reserveDays;
 
-        public SimpleBot(IExplorationPolicy exploration = null)
+        public SimpleBot(IExplorationPolicy exploration = null, int reserveDays = DefaultReserveDays)
         {
             this.exploration = exploration ?? new BlindExploration();
+            this.reserveDays = reserveDays;
         }
 
         public string Name
@@ -202,13 +204,13 @@ namespace Simulation
             return targets.ConvertAll(t => t.sector);
         }
 
-        // Po spakowaniu zapasów magazyn wytrzyma MinReserveDays dni zużycia osady.
-        private static bool LeavesReserve(GameState state, ExpeditionEstimate estimate)
+        // Po spakowaniu zapasów magazyn wytrzyma reserveDays dni zużycia osady.
+        private bool LeavesReserve(GameState state, ExpeditionEstimate estimate)
         {
             int food = state.Storehouse.Food.CurrentAmount - estimate.Food;
             int water = state.Storehouse.Water.CurrentAmount - estimate.Water;
-            return food >= ConsumptionRules.NeededFood(state) * MinReserveDays
-                && water >= ConsumptionRules.NeededWater(state) * MinReserveDays;
+            return food >= ConsumptionRules.NeededFood(state) * reserveDays
+                && water >= ConsumptionRules.NeededWater(state) * reserveDays;
         }
 
         // Ekipa minimalna: najpierw cechy przydatne w labiryncie, potem ci, których praca w osadzie mniej znaczy.

@@ -197,6 +197,8 @@ namespace Core
                 return ExpeditionBlockReason.NotEveningPhase;
             if (ActiveCount(state) >= config.MaxActiveExpeditions)
                 return ExpeditionBlockReason.TooManyExpeditions;
+            if (state.Morale <= config.MoraleRefusesExpeditions)
+                return ExpeditionBlockReason.LowMorale;
             if (target == null)
                 return ExpeditionBlockReason.UnknownTarget;
             if (target.IsBase)

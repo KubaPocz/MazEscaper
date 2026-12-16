@@ -19,6 +19,8 @@ namespace Simulation
         public int MedianLastDay { get; }
         public double AverageLossDay { get; }
         public double AverageFallen { get; }
+        public double AverageWounds { get; }
+        public double FallenGamesShare { get; }
         public double AverageSurvivorsOnWin { get; }
         public double ShortageGamesShare { get; }
         public double AverageFirstShortageDay { get; }
@@ -44,6 +46,8 @@ namespace Simulation
 
             var lastDays = new List<int>();
             int lossDays = 0, losses = 0, winSurvivors = 0, shortageGames = 0, firstShortage = 0, elements = 0, elementDays = 0;
+            double wounds = 0;
+            int fallenGames = 0;
             double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, sectors = 0, lastDaySum = 0;
             foreach (GameRecord record in records)
             {
@@ -70,6 +74,9 @@ namespace Simulation
                 lastDays.Add(record.LastDay);
                 lastDaySum += record.LastDay;
                 fallen += record.Fallen;
+                wounds += record.Wounds;
+                if (record.Fallen > 0)
+                    fallenGames++;
                 hunger += record.HungerDays;
                 thirst += record.ThirstDays;
                 expeditions += record.Expeditions;
@@ -91,6 +98,8 @@ namespace Simulation
             MedianLastDay = lastDays[(Games - 1) / 2];
             AverageLossDay = losses == 0 ? 0 : (double)lossDays / losses;
             AverageFallen = fallen / Games;
+            AverageWounds = wounds / Games;
+            FallenGamesShare = (double)fallenGames / Games;
             AverageSurvivorsOnWin = Escaped == 0 ? 0 : (double)winSurvivors / Escaped;
             ShortageGamesShare = (double)shortageGames / Games;
             AverageFirstShortageDay = shortageGames == 0 ? 0 : (double)firstShortage / shortageGames;

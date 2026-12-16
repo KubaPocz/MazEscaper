@@ -4,9 +4,10 @@ using Core;
 namespace Simulation
 {
     /// <summary>
-    /// Rola: eksploracja z wiedzą gracza. Komory nie widać, więc w głąb labiryntu (najdłuższa znana droga,
-    /// Komora leży najdalej od bazy). Gdy Wyjście jest otwarte i widoczne na mapie, w jego stronę
-    /// (odległość w kratkach, bo przejść poza mapą nie widać).
+    /// Rola: eksploracja z wiedzą gracza (model rozsądnego gracza do balansu). Komory nie widać, więc w głąb
+    /// labiryntu (najdłuższa znana droga), także wyprawami z noclegiem: z symulacji to najlepsza strategia
+    /// bez wiedzy (wszerz, najpierw wyprawy jednodniowe, dawała ponad dwa razy mniej wygranych).
+    /// Gdy Wyjście jest otwarte i widoczne na mapie, w jego stronę (odległość w kratkach, przejść poza mapą nie widać).
     /// </summary>
     public class BlindExploration : IExplorationPolicy
     {
@@ -17,7 +18,7 @@ namespace Simulation
 
         public bool PreferOneDayTrips
         {
-            get { return true; }
+            get { return false; }
         }
 
         public double Priority(GameState state, Sector frontier)

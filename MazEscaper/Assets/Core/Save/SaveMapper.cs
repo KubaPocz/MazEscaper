@@ -32,6 +32,7 @@ namespace Core
                 Phase = state.Phase,
                 CurrentDay = state.CurrentDay,
                 Morale = state.Morale,
+                MoraleCalmDays = state.MoraleCalmDays,
                 ClosingDaysLeft = state.ClosingDaysLeft,
                 EscapeElementsFound = state.EscapeElementsFound,
                 Outcome = state.Outcome
@@ -183,6 +184,7 @@ namespace Core
                 Phase = data.Phase,
                 CurrentDay = data.CurrentDay,
                 Morale = data.Morale,
+                MoraleCalmDays = data.MoraleCalmDays,
                 ClosingDaysLeft = data.ClosingDaysLeft,
                 EscapeElementsFound = data.EscapeElementsFound,
                 Outcome = data.Outcome

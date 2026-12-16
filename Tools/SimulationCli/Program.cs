@@ -13,7 +13,8 @@ namespace SimulationCli
     /// Rola: punkt wejścia symulatora (Część 7): rozgrywa wiele gier botem bez Unity i wypisuje statystyki balansu.
     /// Config: domyślny z kodu (test GameConfigAsset_MatchesCodeDefaults pilnuje zgodności z assetem gry)
     /// albo z pliku JSON (pola GameConfig), żeby sprawdzać zmiany balansu bez ruszania gry.
-    /// Boty: blind (wiedza gracza), oracle (zna położenie Komory i Wyjścia: górna granica), all (oba, te same seedy).
+    /// Boty: blind (rozsądny gracz z wiedzą gracza), oracle (zna położenie Komory i Wyjścia: górna granica),
+    /// random (gracz bez planu: dolna granica), all (wszystkie, te same seedy).
     /// Kody wyjścia: 0 ok, 1 złe argumenty lub plik, 2 bot utknął.
     /// </summary>
     public static class Program
@@ -52,9 +53,9 @@ namespace SimulationCli
 
             var report = new StringBuilder();
             var csv = new StringBuilder();
-            foreach (IExplorationPolicy policy in Policies(options.Bot))
+            foreach ((string name, Func<int, IBot> factory) in Bots(options.Bot))
             {
-                var runner = new GameRunner(config, GameContent.CreatePrototype(), () => new SimpleBot(policy), options.MaxDays);
+                var runner = new GameRunner(config, GameContent.CreatePrototype(), factory, options.MaxDays);
                 var records = new List<GameRecord>(options.Games);
                 Stopwatch watch = Stopwatch.StartNew();
                 try
@@ -69,10 +70,10 @@ namespace SimulationCli
                 }
                 watch.Stop();
 
-                report.AppendLine(SimulationReport.Text(new SimulationSummary(records), new SimpleBot(policy).Name, options.FirstSeed)
+                report.AppendLine(SimulationReport.Text(new SimulationSummary(records), factory(options.FirstSeed).Name, options.FirstSeed)
                     + $"\nCzas: {watch.Elapsed.TotalSeconds:0.0} s" + (options.ConfigPath != null ? $", config: {options.ConfigPath}" : ""));
                 report.AppendLine();
-                csv.Append(SimulationReport.Csv(records, policy.Name, csv.Length == 0));
+                csv.Append(SimulationReport.Csv(records, name, csv.Length == 0));
             }
 
             Console.Write(report);
@@ -83,12 +84,15 @@ namespace SimulationCli
             return 0;
         }
 
-        private static IEnumerable<IExplorationPolicy> Policies(string bot)
+        private static IEnumerable<(string name, Func<int, IBot> factory)> Bots(string bot)
         {
-            if (bot != "oracle")
-                yield return new BlindExploration();
-            if (bot != "blind")
-                yield return new OracleExploration();
+            bool all = bot == "all";
+            if (all || bot == "blind")
+                yield return ("blind", _ => new SimpleBot(new BlindExploration()));
+            if (all || bot == "oracle")
+                yield return ("oracle", _ => new SimpleBot(new OracleExploration()));
+            if (all || bot == "random")
+                yield return ("random", seed => new RandomBot(seed));
         }
 
         private static void WriteFile(string path, string text)

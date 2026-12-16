@@ -59,7 +59,8 @@ namespace Core
 
         // GDD 8.1: Komora mechanizmu losowo w zakresie ChamberDistanceMin..Max przejść od bazy (jeden element =
         // jeden etap w prototypie; gdy w zakresie nie ma sektora, najdalszy poniżej zakresu),
-        // Wyjście w najdalszym sektorze na brzegu mapy, innym niż Komora. Wyjście nie ma łupu.
+        // Wyjście losowo na brzegu mapy w zakresie ExitDistanceMin..Max (bez brzegu w zakresie: najdalszy brzeg
+        // poniżej zakresu, a bez brzegu w zasięgu dowolny sektor w zakresie), inne niż Komora. Wyjście nie ma łupu.
         // Oba tylko w zasięgu wyprawy z noclegiem (ExpeditionRules.MaxReachDistance): inaczej gry nie da się wygrać.
         private static void PlaceLocations(GameConfig config, Labyrinth labyrinth, Dictionary<GridPosition, int> distances,
             IRandom random)
@@ -76,9 +77,15 @@ namespace Core
 
             int last = labyrinth.Size - 1;
             bool OnBorder(Sector s) => s.Position.X == 0 || s.Position.Y == 0 || s.Position.X == last || s.Position.Y == last;
-            Sector exit = PickFarthest(labyrinth, distances, random,
-                s => !s.IsBase && s != chamber && OnBorder(s) && distances[s.Position] <= exitReach)
-                ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitReach);
+            int exitMax = Math.Min(exitReach, config.ExitDistanceMax);
+            int exitMin = Math.Min(config.ExitDistanceMin, exitMax);
+            bool InExitRange(Sector s) => !s.IsBase && s != chamber
+                && distances[s.Position] >= exitMin && distances[s.Position] <= exitMax;
+            Sector exit = PickAny(labyrinth, random, s => InExitRange(s) && OnBorder(s))
+                ?? PickFarthest(labyrinth, distances, random,
+                    s => !s.IsBase && s != chamber && OnBorder(s) && distances[s.Position] <= exitMax)
+                ?? PickAny(labyrinth, random, InExitRange)
+                ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitMax);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
         }

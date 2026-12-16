@@ -65,6 +65,7 @@ namespace Tests
                     $"seed {seed}: Komora w zasiegu wyprawy");
                 Assert.LessOrEqual(Distance(labyrinth, exit), ExpeditionRules.MaxReachDistance(config, MissionType.Escape),
                     $"seed {seed}: Wyjscie w zasiegu wyprawy");
+                Assert.LessOrEqual(Distance(labyrinth, exit), config.ExitDistanceMax, $"seed {seed}: Wyjscie nie dalej niz zakres");
             }
         }
 

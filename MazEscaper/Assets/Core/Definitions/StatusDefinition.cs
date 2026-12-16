@@ -36,6 +36,12 @@ namespace Core
         // Czas płynie tylko w dni z opieką; dni bez opieki z rzędu prowadzą do śmierci (Ciężko ranny, GDD 5.8).
         public bool RequiresCare { get; }
 
+        // GDD 5.8: zaniedbany status prowadzi do cięższego (Głód 2 dni -> Ranny, nieleczony Ranny -> Ciężko ranny).
+        // Status leczony opieką liczy dni bez opieki w osadzie i przechodzi w nowy; pozostałe liczą dni trwania
+        // i dodają nowy obok siebie. Oba null = nic nie grozi.
+        public string LeadsToStatusId { get; }
+        public int? LeadsAfterDays { get; }
+
         public bool IsCareable
         {
             get { return CareShortensDays > 0 || RequiresCare; }
@@ -45,8 +51,13 @@ namespace Core
             bool grantsProtection = true, IReadOnlyList<string> blockedPositionIds = null,
             int? durationMaxDays = null, int? restDaysToRemove = null, bool blocksAllWork = false,
             int productionBonusPercent = 0, int negativeChancePercent = 0, int restShortensDays = 0,
-            bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false)
+            bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false,
+            string leadsToStatusId = null, int? leadsAfterDays = null)
         {
+            if ((leadsToStatusId == null) != !leadsAfterDays.HasValue || (leadsAfterDays.HasValue && leadsAfterDays.Value < 1))
+                throw new ArgumentException($"Status '{id}': przejscie w inny status wymaga celu i liczby dni (co najmniej 1).");
+            if (leadsToStatusId == id)
+                throw new ArgumentException($"Status '{id}': nie moze przechodzic sam w siebie.");
             if (durationMaxDays.HasValue && (!durationDays.HasValue || durationMaxDays.Value < durationDays.Value))
                 throw new ArgumentException($"Status '{id}': maksymalny czas trwania wymaga minimalnego i nie może być od niego krótszy.");
             if (durationDays.HasValue && durationDays.Value < 1)
@@ -74,6 +85,8 @@ namespace Core
             BlocksExpedition = blocksExpedition;
             CareShortensDays = careShortensDays;
             RequiresCare = requiresCare;
+            LeadsToStatusId = leadsToStatusId;
+            LeadsAfterDays = leadsAfterDays;
         }
     }
 }

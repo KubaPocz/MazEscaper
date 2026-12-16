@@ -69,6 +69,9 @@ namespace Tests
             config.ClosingCounterDays = 25;
             config.EscapeElementsRequired = 1;
             config.MinMorale = 0;
+            config.MoraleLossOnShortage = 1;
+            config.MoraleRecoveryCalmDays = 3;
+            config.MoraleRefusesExpeditions = 0;
             config.MoraleLossOnCompanionDeath = 1;
             config.StartingMedicine = 0;
             config.ExpeditionExperience = 3;

@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using Core;
+
+namespace Simulation
+{
+    /// <summary>
+    /// Rola: gracz bez planu (dolna granica do balansu): każdy punkt na losowy dozwolony cel, wieczorem
+    /// czasem losowa wyprawa (losowy cel, misja i ekipa), w labiryncie losowa opcja. Wykonuje tylko dozwolone
+    /// komendy, więc pokazuje, ile daje sama gra bez decyzji. Balans: taki gracz ma prawie zawsze przegrywać.
+    /// Własna losowość z seeda gry (inny strumień niż gra), więc gra jest powtarzalna.
+    /// </summary>
+    public class RandomBot : IBot
+    {
+        public const float ExpeditionChance = 0.5f;
+        private const int SeedSalt = 0x5EED;
+
+        private readonly IRandom random;
+
+        public RandomBot(int seed)
+        {
+            random = new SeededRandom(seed ^ SeedSalt);
+        }
+
+        public string Name
+        {
+            get { return "RandomBot"; }
+        }
+
+        public IEnumerable<ICommand> Commands(GameState state)
+        {
+            Expedition waiting;
+            while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
+            {
+                IReadOnlyList<ExpeditionOptionDefinition> options = waiting.PendingEvent.Definition.Options;
+                yield return new ResolveExpeditionEventCommand(waiting.Id, options[random.NextInt(0, options.Count)].Id);
+            }
+
+            if (state.Phase == Phase.Day)
+            {
+                foreach (Resident resident in ExpeditionRules.AtHome(state))
+                {
+                    List<string> targets;
+                    while ((targets = Allowed(state, resident.Id)).Count > 0)
+                        yield return new AssignPointCommand(resident.Id, targets[random.NextInt(0, targets.Count)]);
+                }
+            }
+            else if (state.Phase == Phase.Evening && random.Chance(ExpeditionChance))
+            {
+                ExpeditionPlan plan = RandomPlan(state);
+                if (plan != null && ExpeditionRules.Estimate(state, plan).CanSend)
+                    yield return new PlanExpeditionCommand(plan);
+            }
+        }
+
+        private static List<string> Allowed(GameState state, int residentId)
+        {
+            var allowed = new List<string>();
+            foreach (string target in AssignmentRules.TargetsToday(state))
+            {
+                if (AssignmentRules.CanAssign(state, residentId, target))
+                    allowed.Add(target);
+            }
+            return allowed;
+        }
+
+        private ExpeditionPlan RandomPlan(GameState state)
+        {
+            var reachable = new List<Sector>();
+            foreach (Sector sector in state.Labyrinth.All)
+            {
+                if (!sector.IsBase && LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Position).HasValue)
+                    reachable.Add(sector);
+            }
+            if (reachable.Count == 0)
+                return null;
+            Sector target = reachable[random.NextInt(0, reachable.Count)];
+            MissionType mission = ExpeditionRules.DefaultMission(state, target);
+
+            var candidates = new List<int>();
+            int departure = state.CurrentDay + 1;
+            foreach (Resident resident in state.Residents)
+            {
+                if (ExpeditionRules.CanJoin(state, resident.Id, departure, departure + state.Config.ExpeditionDurationWithNightDays - 1))
+                    candidates.Add(resident.Id);
+            }
+            int size = random.NextInt(state.Config.MinCrewSize, state.Config.MaxCrewSize + 1);
+            if (candidates.Count < size)
+                return null;
+            var crew = new List<int>();
+            for (int i = 0; i < size; i++)
+            {
+                int index = random.NextInt(0, candidates.Count);
+                crew.Add(candidates[index]);
+                candidates.RemoveAt(index);
+            }
+            return new ExpeditionPlan(mission, target.Position, crew, random.Chance(0.5f));
+        }
+    }
+}

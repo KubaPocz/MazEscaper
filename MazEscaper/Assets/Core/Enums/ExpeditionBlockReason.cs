@@ -10,6 +10,7 @@ namespace Core
         GameOver,
         NotEveningPhase,
         TooManyExpeditions,
+        LowMorale,
         UnknownTarget,
         TargetIsBase,
         TargetUnreachable,

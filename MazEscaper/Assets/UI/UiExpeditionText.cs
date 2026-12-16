@@ -143,6 +143,7 @@ namespace UI
                 case ExpeditionBlockReason.ExitClosed: return "Wyjscie jest zamkniete: najpierw element ucieczki z Komory mechanizmu.";
                 case ExpeditionBlockReason.NotEveningPhase: return "Wyprawy planuje sie wieczorem (ekipa wyrusza rano).";
                 case ExpeditionBlockReason.TooManyExpeditions: return "Jedna wyprawa naraz: poczekaj na powrot ekipy.";
+                case ExpeditionBlockReason.LowMorale: return $"Morale {state.Morale}: nikt nie chce isc do labiryntu. Spokojne dni bez brakow je odbuduja.";
                 case ExpeditionBlockReason.UnknownTarget: return "Wybierz sektor na mapie.";
                 case ExpeditionBlockReason.TargetIsBase: return "To baza: wybierz sektor labiryntu.";
                 case ExpeditionBlockReason.TargetUnreachable: return "Brak znanej drogi: najpierw zmapuj sektor obok.";

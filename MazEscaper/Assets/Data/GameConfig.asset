@@ -34,7 +34,7 @@ MonoBehaviour:
     ForecastRedDays: 1
     ForecastYellowDays: 3
     StartingResidentCount: 5
-    FoodWaterPerActionPoint: 8
+    FoodWaterPerActionPoint: 5
     WoodStonePerActionPoint: 4
     RestCostPoints: 1
     MinTraitDomainsAtStart: 3
@@ -52,7 +52,6 @@ MonoBehaviour:
     RestPointsPerResident: 1
     RatsFoodFillPercent: 75
     PoisoningSpoiledFoodThreshold: 15
-    HungerToInjuredDays: 2
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
     FoodPoisoningSpoiledThreshold: 15
@@ -69,6 +68,8 @@ MonoBehaviour:
     MappingTimeCost: 1
     ChamberDistanceMin: 5
     ChamberDistanceMax: 7
+    ExitDistanceMin: 5
+    ExitDistanceMax: 7
     MazeExtraPassageChance: 0.35
     ThreatDistancePerLevel: 2
     ThreatBumpChance: 0.3
@@ -88,6 +89,9 @@ MonoBehaviour:
     CareCostPoints: 1
     UntreatedDeathDays: 3
     MoraleLossOnCompanionDeath: 1
+    MoraleLossOnShortage: 1
+    MoraleRecoveryCalmDays: 3
+    MoraleRefusesExpeditions: 0
     ChanceLevelLowMax: 0.35
     ChanceLevelHighMin: 0.65
     ClosingCounterDays: 25

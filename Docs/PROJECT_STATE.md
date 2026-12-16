@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 345 zielonych, stan 2026-12-16)
+## 7. Testy (EditMode, 354 zielonych, stan 2026-12-16)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -290,10 +290,61 @@ Układ ekranu (Canvas 1920x1080, górny pasek, magazyn i raport po lewej, przydz
 
 **Część 7 skończona (2026-12-16).**
 
+### Balans prototypu (2026-12-16)
+
+Uwaga: wnioski z punktów 7-8 powyżej są nieaktualne. Bot miał błąd: Wyczerpanego mieszkańca nigdy nie kładł na odpoczynek, więc ten do końca gry nie pracował ani nie chodził na wyprawy (poprawione, test `SimpleBot_RestsExhaustedResident`).
+
+Cele (ustalone przy balansie, gra ma wymagać rozsądnych decyzji):
+- rozsądny gracz (bot ślepy) wygrywa w około 1/3 gier;
+- ryzykant ma więcej wygranych, ale często głoduje;
+- idealna wiedza (bot ze ściągą) wygrywa w około 90%, nie we wszystkich grach;
+- losowe decyzje: 0% wygranych, częste braki i czasem śmierć.
+
+Zmiany:
+1. Zasady z GDD 5.8, których brakowało (bez nich braki nic nie kosztowały):
+   - Głód przez 2 dni daje status Ranny (obok Głodu).
+   - Ranny przez 2 dni bez opieki w osadzie (ROBOCZE) przechodzi w Ciężko rannego, a ten po 3 dniach bez opieki umiera.
+   - Mechanizm jest ogólny: pola `StatusDefinition.LeadsToStatusId` / `LeadsAfterDays` i `StatusAsset.leadsTo` / `leadsAfterDays`; podpowiedź statusu ostrzega, co grozi.
+   - Usunięty nieużywany `HungerToInjuredDays`.
+2. Morale (GDD 4.5, 5.9, `MoraleSystem`):
+   - Wieczór z brakiem w osadzie daje -1.
+   - Co 3 spokojne wieczory (bez braków i śmierci) +1. To ROBOCZE: zastępuje Dobry nastrój i Ognisko.
+   - Przy morale 0 nikt nie idzie na wyprawę (`ExpeditionBlockReason.LowMorale`).
+3. `FoodWaterPerActionPoint` 8 -> 5 (ROBOCZE, GDD 4.6: 8). Przy 8 przetrwanie zajmowało 5 z 15 PA i nikt nigdy nie głodował. Przy 5 zajmuje ok. 8 z 15 PA, więc każda osoba na wyprawie jest odczuwalna.
+4. Wyjście 5-7 przejść od bazy (`ExitDistanceMin/Max`): losowo na brzegu w zakresie, a bez takiego brzegu najdalszy brzeg bliżej.
+5. Boty:
+   - `BlindExploration` idzie w głąb (najdalszy sektor, także z noclegiem), bo wszerz było słabsze: 19% zamiast 47% wygranych przy starym configu.
+   - `SimpleBot(reserveDays)` to ostrożność gracza, domyślnie zapas na 2 dni.
+   - Nowy `RandomBot`: losowe przydziały, wyprawy i opcje.
+   - CLI: `--bot blind|oracle|random|all`.
+
+Wyniki: 2000 gier, 25 dni.
+
+| Bot | Wygrane | Gry z brakiem | Gry z poległym |
+|---|---|---|---|
+| ślepy (zapas 2 dni) | 33,1% | 3,2% | 0% |
+| ze ściągą | 91,5% | 0,9% | 0% |
+| losowy | 0% | 31,9% | 0,9% |
+
+Ostrożność a wygrane (bot ślepy, 1000 gier, wygrane / gry z brakiem):
+
+| Dni zapasu | 25 dni | 30 dni |
+|---|---|---|
+| 0 | 43% / 30% | 51% / 40% |
+| 1 | 38% / 12% | 47% / 16% |
+| 2 | 33% / 3% | 41% / 5% |
+| 3 | 26% / 0% | 35% / 1% |
+
+Przy `FoodWaterPerActionPoint` 6 ostrożność prawie nic nie kosztuje (44-46%, 0-1% braków), więc gra nie wymaga decyzji.
+
+Wnioski i dalsze dźwignie:
+- Ryzyko się opłaca: śmiała wyprawa skraca drogę do ucieczki kosztem głodu.
+- Głód jeszcze nie zabija bota, który pilnuje opieki. Śmierć przychodzi przez zaniedbanie: losowy bot traci ludzi w 0,9% gier.
+- Kiedy dojdą choroby z Pragnienia (GDD 5.8) i konflikty przy niskim morale, ryzyko stanie się droższe. Wtedy trzeba ponowić symulacje.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).
-- Morale w Części 3 czy dopiero w Części 5.
 - Usunięcie nieużywanych pakietów (Visual Scripting: zmieniający się plik `UnitOptions.db` 35 MB; collab-proxy: podsuwa importy `PlasticPipe`).
 
 ## 9. Znane odstępstwa

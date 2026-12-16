@@ -30,7 +30,9 @@ namespace Simulation
             Line(b, "Gry z brakiem jedzenia lub wody", Percent(summary.ShortageGamesShare));
             Line(b, "Pierwszy brak (sredni dzien)", Number(summary.AverageFirstShortageDay));
             Line(b, "Wieczory z glodem / pragnieniem", $"{Number(summary.AverageHungerDays)} / {Number(summary.AverageThirstDays)}");
+            Line(b, "Rany w wyprawach na gre", Number(summary.AverageWounds));
             Line(b, "Polegli na gre", Number(summary.AverageFallen));
+            Line(b, "Gry z poleglym", Percent(summary.FallenGamesShare));
             Line(b, "Ocaleni przy wygranej", Number(summary.AverageSurvivorsOnWin));
             b.AppendLine();
             b.AppendLine("Labirynt");
@@ -42,7 +44,7 @@ namespace Simulation
         }
 
         public const string CsvHeader =
-            "bot,seed,outcome,timed_out,last_day,survivors,fallen,expeditions,expeditions_lost,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,commands";
+            "bot,seed,outcome,timed_out,last_day,survivors,fallen,wounds,expeditions,expeditions_lost,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,commands";
 
         // bot: nazwa w kolumnie, żeby kilka botów dało się zapisać do jednego pliku (nagłówek tylko raz).
         public static string Csv(IEnumerable<GameRecord> records, string bot = "", bool withHeader = true)
@@ -55,7 +57,7 @@ namespace Simulation
                 b.Append(string.Join(",", new[]
                 {
                     bot, r.Seed.ToString(Invariant), r.Outcome.ToString(), r.TimedOut ? "1" : "0", r.LastDay.ToString(Invariant),
-                    r.Survivors.ToString(Invariant), r.Fallen.ToString(Invariant), r.Expeditions.ToString(Invariant),
+                    r.Survivors.ToString(Invariant), r.Fallen.ToString(Invariant), r.Wounds.ToString(Invariant), r.Expeditions.ToString(Invariant),
                     r.ExpeditionsLost.ToString(Invariant), r.SectorsKnown.ToString(Invariant), r.ElementDay.ToString(Invariant),
                     r.HungerDays.ToString(Invariant), r.ThirstDays.ToString(Invariant), r.FirstShortageDay.ToString(Invariant),
                     r.Commands.ToString(Invariant)

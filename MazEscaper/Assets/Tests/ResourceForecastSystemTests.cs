@@ -70,7 +70,8 @@ namespace Tests
         [TestCase(150, 90)]
         public void ForecastTomorrow_MatchesRealStockAfterEachDay(int food, int water)
         {
-            var state = TestHelpers.MakeState(food, water);
+            // Sama ekonomia (bez statusów): 20 dni głodu w treści prototypu zabiłoby osadę.
+            var state = TestHelpers.MakeState(food, water, content: TestHelpers.EconomyContent());
             var command = new AdvancePhaseCommand();
 
             for (int day = 1; day <= 20; day++)

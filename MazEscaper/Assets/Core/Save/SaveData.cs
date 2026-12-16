@@ -23,6 +23,7 @@ namespace Core
         public Phase Phase;
         public int CurrentDay;
         public int Morale;
+        public int MoraleCalmDays;
         public int ClosingDaysLeft;
         public int EscapeElementsFound;
         public GameOutcome Outcome;

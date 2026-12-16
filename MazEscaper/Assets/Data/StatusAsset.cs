@@ -39,6 +39,10 @@ namespace Data
         [SerializeField] private int careShortensDays;
         [Tooltip("Czas plynie tylko w dni z opieka; dni bez opieki z rzedu zabijaja (Ciezko ranny).")]
         [SerializeField] private bool requiresCare;
+        [Tooltip("Zaniedbany status prowadzi do tego (Glod -> Ranny, Ranny bez opieki -> Ciezko ranny). Puste = nic.")]
+        [SerializeField] private StatusAsset leadsTo;
+        [Tooltip("Po tylu dniach (Glod: dniach trwania, status leczony opieka: dniach bez opieki w osadzie).")]
+        [SerializeField] private int leadsAfterDays = 2;
 
         public string Id => id;
 
@@ -55,7 +59,8 @@ namespace Data
             int? restDays = removedByRest ? restDaysToRemove : (int?)null;
             return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
                 durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays,
-                blocksExpedition, careShortensDays, requiresCare);
+                blocksExpedition, careShortensDays, requiresCare,
+                leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null);
         }
     }
 }

@@ -25,6 +25,8 @@ namespace Core
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
         // Morale osady (GDD 5.9, wersja najprostsza: spada po śmierci towarzysza) i polegli.
         public int Morale { get; set; }
+        // Spokojne wieczory z rzędu (bez braków i śmierci), liczone do odbudowy morale (MoraleSystem).
+        public int MoraleCalmDays { get; set; }
         public List<FallenResident> Fallen { get; } = new List<FallenResident>();
         // Zamknięcie pętli (GDD 1.6, 6.4, 8.1): dni do zamknięcia labiryntu (łącznie z dzisiejszym),
         // zebrane elementy ucieczki i wynik gry.

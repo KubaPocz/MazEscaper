@@ -89,6 +89,8 @@ namespace Tests
                 Assert.AreEqual(expected.BlocksExpedition, actual.BlocksExpedition, expected.Id);
                 Assert.AreEqual(expected.CareShortensDays, actual.CareShortensDays, expected.Id);
                 Assert.AreEqual(expected.RequiresCare, actual.RequiresCare, expected.Id);
+                Assert.AreEqual(expected.LeadsToStatusId, actual.LeadsToStatusId, expected.Id);
+                Assert.AreEqual(expected.LeadsAfterDays, actual.LeadsAfterDays, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
             }
         }

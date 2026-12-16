@@ -31,3 +31,5 @@ MonoBehaviour:
   blocksExpedition: 1
   careShortensDays: 1
   requiresCare: 0
+  leadsTo: {fileID: 11400000, guid: 240da4679b6521b4f87e725ea1087e1c, type: 2}
+  leadsAfterDays: 2

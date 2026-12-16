@@ -37,7 +37,27 @@ namespace UI
         }
 
         // Jak status zniknie, np. "jeszcze 2 dni", "po 2 dniach z odpoczynkiem (1/2)".
-        public static string StatusEnds(ResidentStatus status)
+        public static string StatusEnds(GameState state, ResidentStatus status)
+        {
+            return Ends(status) + LeadsWarning(state, status);
+        }
+
+        // Co grozi zaniedbaniem (GDD 5.8): "bez opieki 1/2 dni -> Ciezko ranny", "2 dni -> Ranny".
+        private static string LeadsWarning(GameState state, ResidentStatus status)
+        {
+            StatusDefinition definition = status.Definition;
+            if (!definition.LeadsAfterDays.HasValue || definition.RequiresCare)
+                return "";
+            string next = UiText.Status(state.Content, definition.LeadsToStatusId);
+            int limit = definition.LeadsAfterDays.Value;
+            string text = definition.IsCareable
+                ? $"bez opieki {status.UntreatedDays}/{limit} dni, potem {next}"
+                : $"po {limit} dniach {next} (dzien {status.DaysActive}/{limit})";
+            bool soon = (definition.IsCareable ? status.UntreatedDays : status.DaysActive) >= limit - 1;
+            return "; " + (soon ? UiText.Colored(UiColors.DangerHex, text) : text);
+        }
+
+        private static string Ends(ResidentStatus status)
         {
             StatusDefinition definition = status.Definition;
             if (definition.RequiresCare && status.DaysLeft.HasValue)
@@ -63,7 +83,7 @@ namespace UI
                 b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusow."));
             foreach (ResidentStatus status in resident.Statuses)
             {
-                b.AppendLine($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {StatusEffects(state, status.Definition)}; {StatusEnds(status)}");
+                b.AppendLine($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {StatusEffects(state, status.Definition)}; {StatusEnds(state, status)}");
             }
 
             b.AppendLine($"Dni pelnej pracy z rzedu: {resident.ConsecutiveWorkDays}/{state.Config.FatigueWorkDaysThreshold} (potem {UiText.Status(state.Content, StatusIds.Fatigue)})");
@@ -327,7 +347,7 @@ namespace UI
             {
                 ResidentStatus wound = CareRules.CareableStatus(patients[i]);
                 string mark = i < cared ? UiText.Colored(UiColors.PositiveStatusHex, "opieka") : UiText.Colored(UiColors.MutedHex, "bez opieki");
-                b.AppendLine($"{patients[i].Name}: {UiText.Status(wound.Definition)}, {StatusEnds(wound)} ({mark})");
+                b.AppendLine($"{patients[i].Name}: {UiText.Status(wound.Definition)}, {StatusEnds(state, wound)} ({mark})");
             }
             int medicine = state.Storehouse.Get(ResourceType.Medicine).CurrentAmount;
             b.Append(UiText.Colored(UiColors.MutedHex,

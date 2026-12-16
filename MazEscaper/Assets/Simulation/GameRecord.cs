@@ -4,7 +4,7 @@ namespace Simulation
     /// Rola: wynik jednej rozegranej gry do statystyk balansu (Część 7).
     /// LastDay: dzień, w którym gra się skończyła (albo limit dni). ElementDay: dzień zdobycia elementu ucieczki
     /// (0 = nie zdobyty). HungerDays / ThirstDays: wieczory, w których ktoś nie dostał jedzenia / wody.
-    /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy).
+    /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy). Wounds: rany ze zdarzeń w wyprawach.
     /// </summary>
     public class GameRecord
     {
@@ -21,6 +21,7 @@ namespace Simulation
         public int HungerDays { get; set; }
         public int ThirstDays { get; set; }
         public int FirstShortageDay { get; set; }
+        public int Wounds { get; set; }
         public int Commands { get; set; }
     }
 }

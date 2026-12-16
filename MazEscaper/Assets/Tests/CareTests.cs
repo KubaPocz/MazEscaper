@@ -48,21 +48,61 @@ namespace Tests
         }
 
         [Test]
-        public void Wounded_HealsInThreeDays_CareMakesItTwo()
+        public void Wounded_WithCare_HealsInTwoDays()
         {
-            GameState alone = MakeState();
-            Wound(alone, 0, StatusIds.Wounded);
-            LiveDay(alone);
-            LiveDay(alone);
-            Assert.IsTrue(StatusRules.Has(alone.Residents[0], StatusIds.Wounded));
-            LiveDay(alone);
-            Assert.IsFalse(StatusRules.Has(alone.Residents[0], StatusIds.Wounded));
-
             GameState cared = MakeState();
             Wound(cared, 0, StatusIds.Wounded);
             LiveDay(cared, 1);
             LiveDay(cared, 1);
             Assert.IsFalse(StatusRules.Has(cared.Residents[0], StatusIds.Wounded));
+            Assert.IsFalse(StatusRules.Has(cared.Residents[0], StatusIds.SevereWound));
+        }
+
+        // GDD 5.8: nieleczony Ranny przechodzi w Ciężko rannego (2 dni bez opieki z rzędu).
+        [Test]
+        public void Wounded_TwoDaysWithoutCare_BecomesSevere()
+        {
+            GameState state = MakeState();
+            Wound(state, 0, StatusIds.Wounded);
+            LiveDay(state);
+            Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Wounded));
+            LiveDay(state);
+
+            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.Wounded));
+            Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.SevereWound));
+        }
+
+        [Test]
+        public void Wounded_CareInBetween_ResetsNeglect()
+        {
+            GameState state = MakeState();
+            ResidentStatus wound = Wound(state, 0, StatusIds.Wounded);
+            LiveDay(state);
+            Assert.AreEqual(1, wound.UntreatedDays);
+
+            PhaseSystem.NextPhase(state);
+            new AssignPointCommand(1, Care).Execute(state);
+            PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual(0, wound.UntreatedDays);
+            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.SevereWound));
+        }
+
+        // GDD 5.8: po 2 dniach głodu status Ranny (obok Głodu, ponad limit statusów negatywnych).
+        [Test]
+        public void Hunger_TwoDays_AddsWounded()
+        {
+            GameState state = MakeState();
+            Resident resident = state.Residents[0];
+            StatusSystem.Grant(state, resident, state.Content.FindStatus(StatusIds.Hunger), false);
+            StatusSystem.Grant(state, resident, state.Content.FindStatus(StatusIds.Thirst), false);
+
+            StatusSystem.EndOfDay(state);
+            Assert.IsFalse(StatusRules.Has(resident, StatusIds.Wounded));
+            StatusSystem.EndOfDay(state);
+
+            Assert.IsTrue(StatusRules.Has(resident, StatusIds.Hunger));
+            Assert.IsTrue(StatusRules.Has(resident, StatusIds.Wounded));
         }
 
         [Test]

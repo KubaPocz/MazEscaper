@@ -75,6 +75,8 @@ namespace Core
                     status.DaysActive++;
                     bool cared = status.CaredToday;
                     status.CaredToday = false;
+                    if (LeadsOn(state, resident, status, cared))
+                        continue;
                     if (!status.DaysLeft.HasValue)
                         continue;
 
@@ -95,6 +97,41 @@ namespace Core
                         End(state, resident, status);
                 }
             }
+        }
+
+        // GDD 5.8: zaniedbany status prowadzi do cięższego. Leczony opieką (Ranny) liczy dni bez opieki w osadzie
+        // (w labiryncie opieki nie ma, więc tam nie liczy) i przechodzi w nowy. Inny (Głód) liczy dni trwania
+        // i dodaje nowy obok siebie, chyba że mieszkaniec już ma nowy albo to, w co nowy przechodzi;
+        // ta konsekwencja nie podlega limitowi statusów negatywnych. Zwraca, czy status zniknął (przeszedł w nowy).
+        private static bool LeadsOn(GameState state, Resident resident, ResidentStatus status, bool cared)
+        {
+            StatusDefinition definition = status.Definition;
+            if (!definition.LeadsAfterDays.HasValue)
+                return false;
+            StatusDefinition next = state.Content.FindStatus(definition.LeadsToStatusId);
+            if (next == null)
+                return false;
+
+            if (definition.IsCareable && !definition.RequiresCare)
+            {
+                if (cared)
+                    status.UntreatedDays = 0;
+                else if (!ExpeditionRules.IsAwayToday(state, resident.Id))
+                    status.UntreatedDays++;
+                return status.UntreatedDays >= definition.LeadsAfterDays.Value
+                    && Escalate(state, resident, definition.Id, next);
+            }
+
+            if (status.DaysActive < definition.LeadsAfterDays.Value)
+                return false;
+            status.DaysActive = 0;
+            if (StatusRules.Has(resident, next.Id) || (next.LeadsToStatusId != null && StatusRules.Has(resident, next.LeadsToStatusId)))
+                return false;
+            int? duration = RollDuration(state, next);
+            resident.Statuses.Add(new ResidentStatus(next, duration));
+            state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, next, duration));
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name} prowadzi do {next.Name}.");
+            return false;
         }
 
         // Zmienia stan: wieczór z odpoczynkiem przybliża zdjęcie statusów zdejmowanych odpoczynkiem

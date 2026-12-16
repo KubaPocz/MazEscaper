@@ -8,7 +8,7 @@ namespace SimulationCli
     /// --games N (domyślnie 1000), --seed S (pierwszy seed, domyślnie 1), --max-days D,
     /// --config plik.json (config zamiast domyślnego z kodu), --csv plik.csv (wynik każdej gry),
     /// --report plik.txt (raport tekstowy także do pliku), --dump-config plik.json (zapisz domyślny config i wyjdź),
-    /// --bot blind|oracle|all (wiedza bota o labiryncie; all = porównanie na tych samych seedach).
+    /// --bot blind|oracle|random|all (rozsądny gracz, gracz ze ściągą, gracz losowy; all = wszystkie na tych samych seedach).
     /// </summary>
     public class SimulationOptions
     {
@@ -23,7 +23,7 @@ namespace SimulationCli
 
         public const string Usage =
             "Uzycie: dotnet run -c Release --project Tools/SimulationCli -- [--games N] [--seed S] [--max-days D]\n" +
-            "        [--bot blind|oracle|all] [--config plik.json] [--csv plik.csv] [--report plik.txt] [--dump-config plik.json]";
+            "        [--bot blind|oracle|random|all] [--config plik.json] [--csv plik.csv] [--report plik.txt] [--dump-config plik.json]";
 
         public static SimulationOptions Parse(string[] args)
         {
@@ -56,8 +56,8 @@ namespace SimulationCli
 
         private static string BotName(string text)
         {
-            if (text != "blind" && text != "oracle" && text != "all")
-                throw new ArgumentException($"--bot: blind, oracle albo all, jest '{text}'.");
+            if (text != "blind" && text != "oracle" && text != "random" && text != "all")
+                throw new ArgumentException($"--bot: blind, oracle, random albo all, jest '{text}'.");
             return text;
         }
 
