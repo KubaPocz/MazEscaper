@@ -168,6 +168,10 @@ namespace Tests
             Assert.AreEqual(expected.BonusLootPercent, actual.BonusLootPercent, where);
             Assert.AreEqual(expected.TurnBack, actual.TurnBack, where);
             Assert.AreEqual(expected.StaysNight, actual.StaysNight, where);
+            Assert.AreEqual(expected.FindResource, actual.FindResource, where);
+            Assert.AreEqual(expected.FindAmount, actual.FindAmount, where);
+            Assert.AreEqual(expected.FrightensMember, actual.FrightensMember, where);
+            Assert.AreEqual(expected.RevealsTrail, actual.RevealsTrail, where);
         }
 
         [Test]

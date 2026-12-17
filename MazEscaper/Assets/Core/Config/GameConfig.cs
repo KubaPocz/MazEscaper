@@ -37,7 +37,7 @@ namespace Core
 
         // ---------- Część 2: mieszkańcy i PA ----------
         public int StartingResidentCount = 5; // GDD 13.1 (4-6)
-        public int FoodWaterPerActionPoint = 5; // ROBOCZE (GDD 4.6: 8): bez budynków 8 robiło z przetrwania formalność
+        public int FoodWaterPerActionPoint = 6; // ROBOCZE (GDD 4.6: 8): bez budynków 8 robiło z przetrwania formalność; 6 po testach gracza
         public int WoodStonePerActionPoint = 4; // GDD 4.6
         public int RestCostPoints = 1; // GDD 4.6
         public int MinTraitDomainsAtStart = 3; // GDD 5.7
@@ -114,7 +114,7 @@ namespace Core
         public float ChanceLevelHighMin = 0.65f; // ROBOCZE: od tego progu "wysoka"
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 25; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 28; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

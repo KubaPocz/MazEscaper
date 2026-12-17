@@ -33,6 +33,14 @@ namespace Core
         // Skutki decyzji: misja przerwana (bez mapy i łupu), dodatkowy łup ze skrzyni.
         public bool TurnedBack { get; set; }
         public int BonusLootPercent { get; set; }
+        // Znaleziska ze zdarzeń (GDD 6.3, 7.4): trafiają do magazynu, gdy ekipa wróci.
+        public Dictionary<ResourceType, int> Finds { get; } = new Dictionary<ResourceType, int>();
+
+        public void AddFind(ResourceType resource, int amount)
+        {
+            Finds.TryGetValue(resource, out int current);
+            Finds[resource] = current + amount;
+        }
 
         // Pierwsze zdarzenie czekające na decyzję gracza albo null.
         public ExpeditionEventInstance PendingEvent

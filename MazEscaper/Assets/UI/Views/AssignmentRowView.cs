@@ -89,21 +89,21 @@ namespace UI
             }
         }
 
-        // Imię, a pod nim mniejszym drukiem statusy (np. "Glod, Oparzenie 2d") i w osobnej linii po ">" to,
+        // Imię, a pod nim ikonki statusów z dniami (nazwy i skutki w podpowiedzi imienia) i w osobnej linii po ">" to,
         // co pewnie dojdzie albo zniknie dziś wieczorem przy obecnym planie. Szczegóły są w podpowiedzi.
         private static string NameText(GameState state, Resident resident)
         {
             var parts = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)
             {
-                parts.Add(UiText.StatusShort(status));
+                parts.Add(UiText.StatusCompact(status));
             }
             var lines = new List<string> { resident.Name };
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
                 lines.Add(UiStyle.Secondary(UiExpeditionText.AwayLine(away)));
             if (parts.Count > 0)
-                lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(", ", parts)}</size>");
+                lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", parts)}</size>");
             string tonight = UiTooltips.TonightText(state, resident);
             if (tonight.Length > 0)
                 lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");

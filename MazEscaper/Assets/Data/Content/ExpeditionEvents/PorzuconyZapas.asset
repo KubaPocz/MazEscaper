@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: PorzuconyZapas
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: stash
+  displayName: Porzucony zapas
+  description: W niszy ktos zostawil worek z suszonym jedzeniem.
+  kind: 0
+  condition: 0
+  weight: 2
+  weightPerThreat: 0
+  options:
+  - id: take
+    label: Zabrac
+    hint: Jedzenie trafi do magazynu po powrocie. Kosztuje czas.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa zabrala zapas (+12 zywnosci, +1 czasu).
+      timeCost: 1
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 1
+      findResource: 0
+      findAmount: 12
+      frightensMember: 0
+      revealsTrail: 0
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 0
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+  - id: leave
+    label: Zostawic
+    hint: Bez straty czasu.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa zostawila worek.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 0
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 0
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0

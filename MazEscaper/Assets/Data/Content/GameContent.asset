@@ -50,6 +50,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 03491ff64682e7b46a55c5d2cd8dcd27, type: 2}
   - {fileID: 11400000, guid: 9cc527368b4f2ee468d001539871f909, type: 2}
   - {fileID: 11400000, guid: cfbd2571ec1e5a54d8bdd4548d5fbd9a, type: 2}
+  - {fileID: 11400000, guid: 9990b32972745004cb95670cb652331f, type: 2}
+  - {fileID: 11400000, guid: e27251d8775056e4b97208b064e8f5c7, type: 2}
+  - {fileID: 11400000, guid: ad5a89c908e9ca24397ae68dcbd2f2fd, type: 2}
+  - {fileID: 11400000, guid: 49e78399bcb021a4daa6143df83ce3b6, type: 2}
+  - {fileID: 11400000, guid: 43225023fa1e7b049bc962029ccec0dc, type: 2}
+  - {fileID: 11400000, guid: 6b7351a1b1b688c46b6ee51319d6e09c, type: 2}
+  - {fileID: 11400000, guid: f098da4da6979574f97cf604f6789425, type: 2}
+  - {fileID: 11400000, guid: 6efba7c1d10908a44b79b22ec34997ba, type: 2}
   - {fileID: 11400000, guid: f3993bab57a4ec8458e0212a5ee713f8, type: 2}
   - {fileID: 11400000, guid: a43f07b10c36a724982371906af61b67, type: 2}
   residentNames:

@@ -148,6 +148,7 @@ namespace Core
                 foundElement = TakeEscapeElement(state, target);
             }
 
+            StoreFinds(state, expedition);
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
             int waterReturned = state.Storehouse.Water.AddResource(expedition.WaterLeft);
             foreach (Resident member in survivors)
@@ -159,6 +160,18 @@ namespace Core
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
             if (foundElement)
                 LogEscapeElement(state);
+        }
+
+        // Znaleziska ze zdarzeń trafiają do magazynu także po przerwanej misji (ekipa je niesie).
+        private static void StoreFinds(GameState state, Expedition expedition)
+        {
+            foreach (KeyValuePair<ResourceType, int> find in expedition.Finds)
+            {
+                int stored = state.Storehouse.Get(find.Key).AddResource(find.Value);
+                string lost = stored < find.Value ? $" (magazyn pelny: przepadlo {find.Value - stored})" : "";
+                state.EventLog.Add(state.CurrentDay, state.Phase,
+                    $"Wyprawa do {expedition.Target.Label} przyniosla znalezisko: {find.Value} {ResourceWords.Genitive(find.Key)}{lost}.");
+            }
         }
 
         // Przeszukanie Komory mechanizmu zabiera element ucieczki (GDD 8.1).

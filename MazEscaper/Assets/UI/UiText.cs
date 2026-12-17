@@ -47,12 +47,31 @@ namespace UI
             return Status(status.Definition) + days;
         }
 
-        // Nazwa statusu wyróżniona pogrubieniem; dobry status dodatkowo na zielono.
+        // Najkrócej, do ciasnych wierszy: ikonka i dni ("[ikonka]2d"); nazwy są w podpowiedzi.
+        public static string StatusCompact(ResidentStatus status)
+        {
+            string days = status.DaysLeft.HasValue ? $"{status.DaysLeft}d" : "";
+            return StatusIcon(status.Definition.Id) + days;
+        }
+
+        public const string StatusSpriteAsset = "StatusIcons";
+
+        // Ikonka statusu (tag TMP <sprite>, nazwa sprite'a = id statusu). Kolor jest tylko jego (UiIconPalette).
+        public static string StatusIcon(string statusId)
+        {
+            return UiIconPalette.Statuses.ContainsKey(statusId)
+                ? $"<sprite=\"{StatusSpriteAsset}\" name=\"{statusId}\">"
+                : "";
+        }
+
+        // Ikonka i nazwa statusu pogrubieniem; dobry status dodatkowo na zielono. Wszędzie w grze ten sam zapis.
         // Zły bez koloru, bo czerwień oznacza zagrożenie (UiColors). label: inny tekst w tym samym stylu.
         public static string Status(StatusDefinition definition, string label = null)
         {
             string text = label ?? definition.Name;
-            return definition.IsNegative ? $"<b>{text}</b>" : $"<b><color={UiColors.PositiveStatusHex}>{text}</color></b>";
+            string icon = StatusIcon(definition.Id);
+            string name = definition.IsNegative ? $"<b>{text}</b>" : $"<b><color={UiColors.PositiveStatusHex}>{text}</color></b>";
+            return icon.Length > 0 ? $"{icon}<space=0.15em>{name}" : name;
         }
 
         // Status po id z treści (np. Głód w opisie racji); brak w treści = samo id.

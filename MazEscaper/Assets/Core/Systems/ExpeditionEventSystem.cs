@@ -44,9 +44,12 @@ namespace Core
             bool success = !chance.HasValue || state.Random.Chance(chance.Value);
             ExpeditionEffect effect = success ? option.Success : option.Failure;
 
-            int? woundedId = Apply(state, expedition, instance, effect);
-            int? namedId = woundedId ?? instance.SubjectId;
+            int? frightenedId;
+            int? woundedId = Apply(state, expedition, instance, effect, out frightenedId);
+            int? namedId = woundedId ?? frightenedId ?? instance.SubjectId;
             string outcome = effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
+            if (effect.RevealsTrail)
+                outcome += " " + FollowTrail(state, expedition);
             instance.Resolve(option, success, outcome, woundedId);
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {option.Label.ToLowerInvariant()}. {outcome}");
@@ -91,9 +94,13 @@ namespace Core
                 $"Wyprawa do {expedition.Target.Label}: zabraklo czasu, ekipa nie wroci na noc.");
         }
 
-        // Zwraca id członka ekipy, który został ranny (albo null).
-        private static int? Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect)
+        // Zwraca id członka ekipy, który został ranny (albo null); frightenedId: kto dostał Strach.
+        private static int? Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect,
+            out int? frightenedId)
         {
+            frightenedId = effect.FrightensMember ? FrightenRandomMember(state, expedition) : null;
+            if (effect.FindResource.HasValue)
+                expedition.AddFind(effect.FindResource.Value, effect.FindAmount);
             expedition.TimeSpent = Math.Max(0, expedition.TimeSpent + effect.TimeCost);
             expedition.BonusLootPercent += effect.BonusLootPercent;
             if (effect.TurnBack)
@@ -103,6 +110,45 @@ namespace Core
             if (effect.WorsensWound)
                 WorsenWound(state, expedition, instance.SubjectId);
             return effect.WoundsMember ? WoundRandomMember(state, expedition) : null;
+        }
+
+        private static int? FrightenRandomMember(GameState state, Expedition expedition)
+        {
+            StatusDefinition fear = state.Content.FindStatus(StatusIds.Fear);
+            if (fear == null)
+                return null;
+            var eligible = new List<Resident>();
+            foreach (int id in expedition.MemberIds)
+            {
+                Resident member = AssignmentRules.FindResident(state, id);
+                if (member != null && StatusRules.CanReceive(state, member, fear, false))
+                    eligible.Add(member);
+            }
+            if (eligible.Count == 0)
+                return null;
+            Resident victim = eligible[state.Random.NextInt(0, eligible.Count)];
+            StatusSystem.Grant(state, victim, fear, false);
+            return victim.Id;
+        }
+
+        // Ślad: mapuje następny nieznany sektor na prawdziwej drodze od celu wyprawy do celu etapu
+        // i zwraca opis kierunku. Gdy cała droga jest znana, tylko kierunek.
+        private static string FollowTrail(GameState state, Expedition expedition)
+        {
+            Sector goal = TrailRules.Goal(state);
+            if (goal == null)
+                return "";
+            string what = goal.Location == SectorLocation.Exit ? "Wyjscie" : "Komora mechanizmu";
+            List<Sector> path = TrailRules.Path(state.Labyrinth, expedition.Target, goal.Position);
+            string text = $"Slad: {what} lezy {TrailRules.DirectionText(expedition.Target, goal.Position)} stad, ok. {path.Count} przejsc.";
+            foreach (Sector sector in path)
+            {
+                if (sector.State != SectorState.Unknown || sector == goal)
+                    continue;
+                sector.State = SectorState.Mapped;
+                return text + $" Ekipa rozpoznala droge przez {sector.Label}.";
+            }
+            return text;
         }
 
         private static int? WoundRandomMember(GameState state, Expedition expedition)

@@ -117,11 +117,21 @@ namespace Tests
         }
 
         // Jak NoEventsContent, ale z opieką i zdarzeniami wypraw prototypu: testy ran, śmierci i decyzji w labiryncie.
-        public static GameContent WoundContent()
+        // Zdarzenia losowe: domyślnie pierwszy zestaw prototypu (Rozwidlenie, Pułapka, Skrzynia), na którym liczą
+        // testy losowania; randomEventIds wybiera inne. Zdarzenia systemowe (rana, noc) zawsze są.
+        public static GameContent WoundContent(params string[] randomEventIds)
         {
             GameContent prototype = GameContent.CreatePrototype();
+            var ids = new System.Collections.Generic.List<string>(
+                randomEventIds.Length > 0 ? randomEventIds : new[] { "fork", "trap", "chest" });
+            var events = new System.Collections.Generic.List<ExpeditionEventDefinition>();
+            foreach (ExpeditionEventDefinition definition in prototype.ExpeditionEvents)
+            {
+                if (definition.Kind != ExpeditionEventKind.Random || ids.Contains(definition.Id))
+                    events.Add(definition);
+            }
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
-                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], prototype.ExpeditionEvents);
+                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], events);
         }
 
         // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.

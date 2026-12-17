@@ -298,7 +298,8 @@ namespace Core
             return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents());
         }
 
-        // GDD 7.4, zestaw prototypu: trzy losowe (Rozwidlenie, Pułapka, Skrzynia) i dwa systemowe.
+        // GDD 7.4, zestaw prototypu: losowe (Rozwidlenie, Pułapka, Skrzynia, znaleziska, Ślad, Zawalony korytarz,
+        // Dzikie stworzenie, Zgubiona droga) i dwa systemowe.
         // Szanse ROBOCZE: przy progach 0.35/0.65 cecha w ekipie zwykle podnosi poziom o jeden.
         public static ExpeditionEventDefinition[] CreatePrototypeExpeditionEvents()
         {
@@ -345,6 +346,99 @@ namespace Core
                         new ExpeditionOptionDefinition("skip", "Zostawic", "Bez straty czasu i bez lupu.",
                             new ExpeditionEffect("Ekipa zostawila skrzynie."))
                     }, ExpeditionEventCondition.GatheringMission, weight: 3),
+                // Znaleziska (GDD 6.3, 7.4 Kryjówka lub źródło wody, Skrzynia lub skrytka): surowiec prosto do magazynu
+                // po powrocie, za trochę czasu. Ilości ROBOCZE.
+                new ExpeditionEventDefinition("woodpile", "Sterta drewna",
+                    "Pod sciana lezy sterta suchych desek i patykow.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("take", "Zabrac", "Drewno trafi do magazynu po powrocie. Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa zabrala drewno (+8 drewna, +1 czasu).", timeCost: 1,
+                                findResource: ResourceType.Wood, findAmount: 8)),
+                        new ExpeditionOptionDefinition("leave", "Zostawic", "Bez straty czasu.",
+                            new ExpeditionEffect("Ekipa zostawila drewno."))
+                    }, weight: 2),
+                new ExpeditionEventDefinition("spring", "Zrodlo wody",
+                    "Ze szczeliny w scianie saczy sie czysta woda.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("fill", "Napelnic buklaki", "Woda trafi do magazynu po powrocie. Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa nabrala wody (+15 wody, +1 czasu).", timeCost: 1,
+                                findResource: ResourceType.Water, findAmount: 15)),
+                        new ExpeditionOptionDefinition("go", "Isc dalej", "Bez straty czasu.",
+                            new ExpeditionEffect("Ekipa poszla dalej."))
+                    }, weight: 2),
+                new ExpeditionEventDefinition("stash", "Porzucony zapas",
+                    "W niszy ktos zostawil worek z suszonym jedzeniem.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("take", "Zabrac", "Jedzenie trafi do magazynu po powrocie. Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa zabrala zapas (+12 zywnosci, +1 czasu).", timeCost: 1,
+                                findResource: ResourceType.Food, findAmount: 12)),
+                        new ExpeditionOptionDefinition("leave", "Zostawic", "Bez straty czasu.",
+                            new ExpeditionEffect("Ekipa zostawila worek."))
+                    }, weight: 2),
+                new ExpeditionEventDefinition("medkit", "Apteczka",
+                    "Wsrod gruzu lezy pogieta apteczka.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("take", "Zabrac", "Leki trafia do magazynu po powrocie.",
+                            new ExpeditionEffect("Ekipa zabrala leki (+2 lekow).", findResource: ResourceType.Medicine, findAmount: 2)),
+                        new ExpeditionOptionDefinition("leave", "Zostawic", "Bez lupu.",
+                            new ExpeditionEffect("Ekipa zostawila apteczke."))
+                    }, weight: 1),
+                // GDD 7.4 Notatka lub ślad: kierunek do celu etapu i rozpoznanie fragmentu drogi.
+                new ExpeditionEventDefinition("trail", "Slad",
+                    "Na scianie ktos wyryl strzalki i znaki. Moga prowadzic do mechanizmu albo do wyjscia.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("follow", "Zbadac slad", "Kosztuje czas. Pokazuje kierunek celu i rozpoznaje kawalek drogi.",
+                            new ExpeditionEffect("Ekipa zbadala znaki (+1 czasu).", timeCost: 1, revealsTrail: true)),
+                        new ExpeditionOptionDefinition("ignore", "Isc dalej", "Bez straty czasu.",
+                            new ExpeditionEffect("Ekipa minela znaki."))
+                    }, ExpeditionEventCondition.MappingMission, weight: 3),
+                // GDD 7.4 Zawalony korytarz (średnie zagrożenie), Dzikie stworzenie (wysokie), Zgubienie drogi (niezmapowane).
+                new ExpeditionEventDefinition("collapse", "Zawalony korytarz",
+                    "Strop sie osunal i zasypal przejscie.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("clear", "Oczyscic", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Ekipa odgruzowala przejscie (+2 czasu).", timeCost: 2)),
+                        new ExpeditionOptionDefinition("around", "Obejsc", "Krocej, ale mozna sie zgubic. Tropiciel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Obejscie sie udalo (+1 czasu).", timeCost: 1), 0.6f,
+                            new ExpeditionEffect("Ekipa bladzila w bocznych korytarzach (+3 czasu).", timeCost: 3),
+                            bonusTraitId: "tracker", bonusChance: 0.25f),
+                        new ExpeditionOptionDefinition("back", "Zawrocic", "Bez ryzyka, ale misja przerwana.",
+                            new ExpeditionEffect("Ekipa zawrocila.", turnBack: true))
+                    }, weight: 0, weightPerThreat: 2),
+                new ExpeditionEventDefinition("creature", "Dzikie stworzenie",
+                    "Z ciemnosci dobiega warczenie. Cos idzie za ekipa.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("wait", "Przeczekac", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Stworzenie odeszlo (+2 czasu).", timeCost: 2)),
+                        new ExpeditionOptionDefinition("flee", "Uciekac", "Szybko, ale mozna sie przestraszyc. Tropiciel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Ekipa zgubila poscig."), 0.6f,
+                            new ExpeditionEffect("Ucieczka w panice: {name} ze Strachem.", frightensMember: true),
+                            bonusTraitId: "tracker", bonusChance: 0.2f),
+                        new ExpeditionOptionDefinition("fight", "Odpedzic", "Ryzykowne. Twardziel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Stworzenie ucieklo."), 0.4f,
+                            new ExpeditionEffect("Stworzenie zaatakowalo: {name} z rana.", woundsMember: true),
+                            bonusTraitId: "tough", bonusChance: 0.3f)
+                    }, weight: 0, weightPerThreat: 2),
+                new ExpeditionEventDefinition("lost", "Zgubiona droga",
+                    "Korytarze wygladaja tak samo. Ekipa nie jest pewna, ktoredy dalej.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        new ExpeditionOptionDefinition("search", "Szukac drogi", "Tropiciel w ekipie zwieksza szanse.",
+                            new ExpeditionEffect("Ekipa odnalazla droge."), 0.5f,
+                            new ExpeditionEffect("Szukanie zajelo dlugo (+2 czasu).", timeCost: 2),
+                            bonusTraitId: "tracker", bonusChance: 0.3f),
+                        new ExpeditionOptionDefinition("mark", "Znaczyc droge", "Pewne, ale kosztuje czas.",
+                            new ExpeditionEffect("Ekipa szla powoli, znaczac sciany (+1 czasu).", timeCost: 1)),
+                        new ExpeditionOptionDefinition("back", "Wracac po sladach", "Bez ryzyka, ale misja przerwana.",
+                            new ExpeditionEffect("Ekipa wrocila po wlasnych sladach.", turnBack: true))
+                    }, ExpeditionEventCondition.MappingMission, weight: 2),
                 new ExpeditionEventDefinition("wounded", "Ranny czlonek ekipy",
                     "{name} jest ranny. Ciezka rana bez opieki w osadzie zabija po 3 dniach.",
                     ExpeditionEventKind.WoundedMember, new[]

@@ -45,6 +45,31 @@ namespace UI
         }
 
         // Jak status zniknie, np. "jeszcze 2 dni", "po 2 dniach z odpoczynkiem (1/2)".
+        // Jak pozbyć się złego statusu, z jego definicji: dawka, odpoczynek, opieka, czas. Dobry status: pusty tekst.
+        public static string StatusRemedy(StatusDefinition definition)
+        {
+            if (!definition.IsNegative)
+                return "";
+            var parts = new List<string>();
+            if (definition.Id == StatusIds.Hunger)
+                parts.Add($"pelna dawka {UiText.Resource(ResourceType.Food, "jedzenia")} wieczorem");
+            if (definition.Id == StatusIds.Thirst)
+                parts.Add($"pelna dawka {UiText.Resource(ResourceType.Water, "wody")} wieczorem");
+            if (definition.RestDaysToRemove.HasValue)
+                parts.Add($"{definition.RestDaysToRemove} dn. z punktem na Odpoczynek");
+            if (definition.RequiresCare)
+                parts.Add("codziennie ktos na Opiece w osadzie, inaczej rana sie pogarsza");
+            else if (definition.CareShortensDays > 0)
+                parts.Add($"Opieka skraca o {definition.CareShortensDays} dn.");
+            if (definition.RestShortensDays > 0)
+                parts.Add($"Odpoczynek skraca o {definition.RestShortensDays} dn.");
+            if (definition.DurationDays.HasValue && !definition.RequiresCare)
+                parts.Add(definition.DurationMaxDays.HasValue && definition.DurationMaxDays != definition.DurationDays
+                    ? $"mija sam po {definition.DurationDays}-{definition.DurationMaxDays} dn."
+                    : $"mija sam po {definition.DurationDays} dn.");
+            return string.Join("; ", parts);
+        }
+
         public static string StatusEnds(GameState state, ResidentStatus status)
         {
             return Ends(status) + LeadsWarning(state, status);
@@ -92,6 +117,9 @@ namespace UI
             foreach (ResidentStatus status in resident.Statuses)
             {
                 b.AppendLine($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {StatusEffects(state, status.Definition)}; {StatusEnds(state, status)}");
+                string remedy = StatusRemedy(status.Definition);
+                if (remedy.Length > 0)
+                    b.AppendLine(UiText.Colored(UiColors.MutedHex, "   jak zdjac: ") + remedy);
             }
 
             b.AppendLine($"Dni pelnej pracy z rzedu: {resident.ConsecutiveWorkDays}/{state.Config.FatigueWorkDaysThreshold} (potem {UiText.Status(state.Content, StatusIds.Fatigue)})");

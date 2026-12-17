@@ -17,7 +17,7 @@ namespace Tests
             string negative = UiText.Status(content.FindStatus(StatusIds.Fatigue));
             string positive = UiText.Status(content.FindStatus(StatusIds.Rested));
 
-            StringAssert.StartsWith("<b>", negative);
+            StringAssert.Contains("<b>Zmeczenie</b>", negative, "nazwa pogrubiona, po ikonce");
             Assert.IsFalse(negative.Contains("<color"), "zly status bez koloru (czerwien = zagrozenie)");
             StringAssert.Contains(UiColors.PositiveStatusHex, positive);
         }

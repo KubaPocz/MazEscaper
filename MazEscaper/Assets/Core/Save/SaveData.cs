@@ -159,9 +159,17 @@ namespace Core
         public bool HadAccident;
         public bool TurnedBack;
         public int BonusLootPercent;
+        public List<FindData> Finds = new List<FindData>();
         public List<ExpeditionEventData> Events = new List<ExpeditionEventData>();
         public bool HasResult;
         public ExpeditionResultData Result = new ExpeditionResultData();
+    }
+
+    [Serializable]
+    public class FindData
+    {
+        public ResourceType Resource;
+        public int Amount;
     }
 
     [Serializable]

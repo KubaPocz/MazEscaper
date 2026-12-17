@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 367 zielonych, stan 2026-12-16)
+## 7. Testy (EditMode, 376 zielonych, stan 2026-12-17)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -382,6 +382,18 @@ Przewaga ryzykanta zmalała (wcześniej 40% / 29% przy zapasie 0), ale ryzyko na
 Bot nie unika noclegów w groźnych sektorach. Ryzykant dostaje średnio ok. 4 Strachy na grę, a mimo to wygrywa częściej.
 
 Przy 28 dniach: rozsądny 35-39%, ze ściągą 94%.
+
+### Poprawki po pierwszych partiach gracza (2026-12-17)
+Z formularza: za trudno, za mało informacji przy decyzjach, monotonne wyprawy, nieczytelne statusy.
+- Sprawdzone, bez błędu: rzut szansy (`SeededRandom.Chance`) i jedzenie ekipy (ekipa je tylko z zapasów wyprawy, resztki wracają). "Wysoka szansa często zawodzi" to głównie opcje 50% (poziom średni) i kara Zmęczenia.
+- Balans: `FoodWaterPerActionPoint` 6 (było 5), `ClosingCounterDays` 28 (było 25).
+- Znaleziska w labiryncie (GDD 6.3, 7.4): `ExpeditionEffect.FindResource/FindAmount`, `Expedition.Finds` (w zapisie), do magazynu przy powrocie, także po przerwanej misji. Zdarzenia: Sterta drewna (+8 drewna), Źródło wody (+15), Porzucony zapas (+12 żywności), Apteczka (+2 leki).
+- Ślad (GDD 7.4 Notatka lub ślad, tylko mapowanie): `TrailRules` (cel etapu: Komora, po elemencie Wyjście; droga BFS po prawdziwych przejściach; kierunek słowami). Mapuje następny nieznany sektor drogi i mówi, gdzie leży cel.
+- Nowe zagrożenia z katalogu: Zawalony korytarz (waga rośnie z zagrożeniem), Dzikie stworzenie (tylko średnie i wysokie zagrożenie; ucieczka może dać Strach: `FrightensMember`), Zgubiona droga (mapowanie).
+- Decyzja w wyprawie: "Zdarzenie 2 z 3, czas misji 6/10 (do nocy 4)", przy opcji koszt czasu i czerwone "nocleg w labiryncie", gdy wybór przekroczy czas; szansa jako "szansa powodzenia: srednia (35-65%)" (GDD 7.3: poziom, bez dokładnego procentu).
+- Statusy: jeden kolor na element (`UI/UiIconPalette`, unikalność w teście), ikonka przed nazwą wszędzie (`UiText.Status`), w wierszach przydziału i wyprawy same ikonki z dniami (`StatusCompact`), w podpowiedzi "jak zdjac" (`UiTooltips.StatusRemedy`). Atlas `StatusIcons` (TMP Sprite Asset) generowany z palety.
+- Symulacja (2000 gier, 28 dni, FW 6): rozsądny bot 45.7% wygranych, 0% gier z brakiem; wyrocznia 97.1%; losowy 0%. Trudność przesunęła się z przetrwania na szukanie drogi.
+- Propozycja układu ekranu do akceptacji gracza (artefakt "MazEscaper – propozycja układu ekranu"): okna dziennika, raportu i decyzji, schowana mapa w trakcie wyprawy, słownik statusów.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

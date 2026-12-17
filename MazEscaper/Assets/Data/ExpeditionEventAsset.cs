@@ -23,10 +23,19 @@ namespace Data
             public int bonusLootPercent;
             public bool turnBack;
             public bool staysNight;
+            [Tooltip("Znalezisko: surowiec trafia do magazynu po powrocie ekipy.")]
+            public bool hasFind;
+            public ResourceType findResource = ResourceType.Wood;
+            public int findAmount;
+            [Tooltip("Losowy czlonek ekipy dostaje Strach; {name} zastepuje jego imie.")]
+            public bool frightensMember;
+            [Tooltip("Slad: kierunek do celu etapu i rozpoznanie nastepnego sektora na drodze.")]
+            public bool revealsTrail;
 
             public ExpeditionEffect ToEffect()
             {
-                return new ExpeditionEffect(text, timeCost, woundsMember, worsensWound, bonusLootPercent, turnBack, staysNight);
+                return new ExpeditionEffect(text, timeCost, woundsMember, worsensWound, bonusLootPercent, turnBack, staysNight,
+                    hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, frightensMember, revealsTrail);
             }
         }
 

@@ -137,6 +137,8 @@ namespace Core
                 TurnedBack = expedition.TurnedBack, BonusLootPercent = expedition.BonusLootPercent,
                 HasResult = expedition.Result != null
             };
+            foreach (KeyValuePair<ResourceType, int> find in expedition.Finds)
+                data.Finds.Add(new FindData { Resource = find.Key, Amount = find.Value });
             foreach (ExpeditionEventInstance instance in expedition.Events)
             {
                 data.Events.Add(new ExpeditionEventData
@@ -293,6 +295,8 @@ namespace Core
                 TurnedBack = data.TurnedBack,
                 BonusLootPercent = data.BonusLootPercent
             };
+            foreach (FindData find in data.Finds)
+                expedition.AddFind(find.Resource, find.Amount);
             foreach (ExpeditionEventData eventData in data.Events)
             {
                 ExpeditionEventDefinition definition = FindExpeditionEvent(content, eventData.EventId);

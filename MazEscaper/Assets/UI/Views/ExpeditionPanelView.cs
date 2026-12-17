@@ -220,7 +220,7 @@ namespace UI
             if (pending != null)
             {
                 summaryCaption.text = UiStyle.Caption("Decyzja") + "  " + UiStyle.Secondary("ekipa czeka na rozkaz");
-                summaryText.text = UiExpeditionText.Decision(state, pending) + historyBlock;
+                summaryText.text = UiExpeditionText.Decision(state, active, pending) + historyBlock;
                 ShowOptions(active, pending);
                 reasonText.text = UiStyle.Secondary("Dzien skonczysz po decyzji. Najedz na opcje, zeby zobaczyc skutki.");
                 sendButton.gameObject.SetActive(false);
@@ -265,9 +265,9 @@ namespace UI
                 text += "  " + UiStyle.Secondary(resident.Trait.Name);
             var statuses = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)
-                statuses.Add(UiText.StatusShort(status));
+                statuses.Add(UiText.StatusCompact(status));
             if (statuses.Count > 0)
-                text += $"  <size={UiStyle.SecondarySize}>{string.Join(", ", statuses)}</size>";
+                text += $"  <size={UiStyle.SecondarySize}>{string.Join(" ", statuses)}</size>";
             if (!canJoin)
             {
                 StatusDefinition blocking = ExpeditionRules.BlockingStatus(resident);

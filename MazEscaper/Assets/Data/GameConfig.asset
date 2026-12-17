@@ -34,7 +34,7 @@ MonoBehaviour:
     ForecastRedDays: 1
     ForecastYellowDays: 3
     StartingResidentCount: 5
-    FoodWaterPerActionPoint: 5
+    FoodWaterPerActionPoint: 6
     WoodStonePerActionPoint: 4
     RestCostPoints: 1
     MinTraitDomainsAtStart: 3
@@ -99,5 +99,5 @@ MonoBehaviour:
     FearOnDangerousNightPercent: 40
     ChanceLevelLowMax: 0.35
     ChanceLevelHighMin: 0.65
-    ClosingCounterDays: 25
+    ClosingCounterDays: 28
     EscapeElementsRequired: 1
