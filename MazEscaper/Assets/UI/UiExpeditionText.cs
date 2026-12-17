@@ -220,7 +220,8 @@ namespace UI
         }
 
         // Stan wyprawy, która już jest zaplanowana albo w drodze.
-        public static string ActiveExpedition(GameState state, Expedition expedition)
+        // withProgress: false, gdy postęp pokazują paski (karta wyprawy).
+        public static string ActiveExpedition(GameState state, Expedition expedition, bool withProgress = true)
         {
             string team = MemberNames(state, expedition);
             string mission = MissionName(expedition.Mission).ToLowerInvariant();
@@ -231,7 +232,7 @@ namespace UI
                 + UiStyle.Row("Misja", $"{mission} {expedition.Target.Label}") + "\n"
                 + UiStyle.Row("Ekipa", team) + "\n"
                 + UiStyle.Row("Powrot", $"dzien {expedition.PlannedReturnDay} {UiStyle.Secondary($"wieczorem ({when})")}")
-                + (expedition.DepartureDay <= state.CurrentDay ? "\n" + UiStyle.Row("Postep", Progress(state, expedition, null)) : "");
+                + (withProgress && expedition.DepartureDay <= state.CurrentDay ? "\n" + UiStyle.Row("Postep", Progress(state, expedition, null)) : "");
         }
 
         // Raport ekspedycji (GDD 3.7) do raportu wieczornego.
@@ -248,6 +249,53 @@ namespace UI
         {
             return $"{UiStyle.Key(pending.Definition.Name)}\n{UiStyle.Secondary(Progress(state, expedition, pending))}\n"
                 + WithName(state, pending.Definition.Description, pending.SubjectId);
+        }
+
+        // Zdarzenia losowe wyprawy: rozstrzygnięte, czekające na decyzję (0 albo 1) i jeszcze przed ekipą.
+        public static (int done, int waiting, int ahead) EventCounts(Expedition expedition)
+        {
+            int done = 0, waiting = 0, ahead = 0;
+            foreach (ExpeditionEventInstance instance in expedition.Events)
+            {
+                if (instance.Definition.Kind != ExpeditionEventKind.Random)
+                    continue;
+                if (instance.IsResolved)
+                    done++;
+                else if (instance == expedition.PendingEvent)
+                    waiting++;
+                else
+                    ahead++;
+            }
+            return (done, waiting, ahead);
+        }
+
+        // "1 za nami · 1 czeka na decyzje · 1 przed ekipa" (puste części pominięte).
+        public static string EventCountsText(Expedition expedition)
+        {
+            (int done, int waiting, int ahead) = EventCounts(expedition);
+            var parts = new List<string>();
+            if (done > 0)
+                parts.Add($"{done} za nami");
+            if (waiting > 0)
+                parts.Add("<b>1 czeka na decyzje</b>");
+            if (ahead > 0)
+                parts.Add($"{ahead} przed ekipa");
+            return parts.Count > 0 ? string.Join(" · ", parts) : "bez zdarzen";
+        }
+
+        // "Ekipa: Dawid, Ewa · powrot dzien 10 wieczorem" (zaplanowana: "· wyrusza rano dnia 9").
+        public static string CrewLine(GameState state, Expedition expedition)
+        {
+            string when = expedition.DepartureDay > state.CurrentDay
+                ? $" · wyrusza rano dnia {expedition.DepartureDay}"
+                : "";
+            return $"Ekipa: {MemberNames(state, expedition)} · powrot dzien {expedition.PlannedReturnDay} wieczorem{when}";
+        }
+
+        // Czas misji do paska: zużyty, budżet (do zmroku).
+        public static (int spent, int budget) MissionTime(GameState state, Expedition expedition)
+        {
+            return (expedition.TimeSpent, TimeBudget(state, expedition));
         }
 
         // "Zdarzenie 2 z 3, czas misji 5/6 (do nocy 1)". Zdarzenia systemowe (rana, noc) nie liczą się do puli.
@@ -275,9 +323,10 @@ namespace UI
             return expedition.TimeBudgetDays * state.Config.MissionTimeBudget;
         }
 
-        // Przycisk opcji: nazwa, szansa powodzenia orientacyjnie (GDD 7.3: poziom z zakresem, bez dokładnego procentu)
-        // i koszt czasu; czerwone "nocleg", gdy wybór przekroczy czas misji.
-        public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        // Szczegóły opcji: szansa powodzenia orientacyjnie (GDD 7.3: poziom z zakresem, bez dokładnego procentu)
+        // i koszt czasu, np. "pewne · +2 czasu" albo "szansa powodzenia: srednia (35-65%) · +1 czasu / nieudane +3 czasu";
+        // czerwone "nocleg", gdy wybór przekroczy czas misji.
+        public static string OptionDetails(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
             float? chance = ExpeditionEventRules.SuccessChance(state, expedition, option);
             string level = chance.HasValue
@@ -286,7 +335,29 @@ namespace UI
             string time = TimeText(state, expedition, option.Success);
             if (option.Failure != null && option.Failure.TimeCost != option.Success.TimeCost)
                 time += " / nieudane " + TimeText(state, expedition, option.Failure);
-            return $"<b>{option.Label}</b>  {UiStyle.Secondary(level)}" + (time.Length > 0 ? $"\n{UiStyle.Secondary(time)}" : "");
+            return time.Length > 0 ? $"{level} · {time}" : level;
+        }
+
+        // Przycisk opcji w oknie decyzji: nazwa pogrubiona, pod nią szczegóły (OptionDetails) mniejszym, szarym drukiem.
+        public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            return $"<b>{option.Label}</b>\n{UiStyle.Secondary(OptionDetails(state, expedition, option))}";
+        }
+
+        // Nagłówek okna decyzji: "Wyprawa do B2 · zdarzenie 2 z 3".
+        public static string DecisionHeader(Expedition expedition)
+        {
+            (int done, int waiting, int ahead) = EventCounts(expedition);
+            return $"Wyprawa do {expedition.Target.Label} · zdarzenie {done + waiting} z {done + waiting + ahead}";
+        }
+
+        // Pasek informacji w oknie decyzji: "Czas misji 6/10   do nocy 4   Ekipa: Dawid, Ewa".
+        public static string MissionInfo(GameState state, Expedition expedition)
+        {
+            (int spent, int budget) = MissionTime(state, expedition);
+            string night = spent <= budget ? $"do nocy {budget - spent}" : UiText.Colored(UiColors.DangerHex, "juz po zmroku");
+            return $"Czas misji <b>{spent}/{budget}</b>     {UiText.Colored(UiColors.MutedHex, night)}     "
+                + UiText.Colored(UiColors.MutedHex, $"Ekipa: {MemberNames(state, expedition)}");
         }
 
         // "+1 czasu" albo "+2 czasu, nocleg" (czerwone), gdy po wyborze czas misji przekroczy budżet.

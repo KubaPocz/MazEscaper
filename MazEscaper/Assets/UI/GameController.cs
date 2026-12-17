@@ -16,6 +16,7 @@ namespace UI
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
+        [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private GameOverView gameOverView;
         [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
         [SerializeField] private bool useSave = true;
@@ -38,7 +39,7 @@ namespace UI
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
-            expeditionPanelView.OptionChosen += OnExpeditionOptionChosen;
+            expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             gameOverView.NewGameRequested += OnNewGameRequested;
         }
 
@@ -91,7 +92,7 @@ namespace UI
             assignmentPanelView.RationToggled -= OnRationToggled;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
-            expeditionPanelView.OptionChosen -= OnExpeditionOptionChosen;
+            expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             gameOverView.NewGameRequested -= OnNewGameRequested;
         }
 

@@ -3,23 +3,49 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: kolory interfejsu używane przez kod widoków (jedno miejsce zamiast wartości w każdym widoku).
-    /// Kolory ustawione w scenie i prefabach zostają w Inspectorze; tu są tylko te, które kod zmienia w biegu.
+    /// Rola: paleta interfejsu (plansza "propozycja układu ekranu"): jedno miejsce dla kodu widoków i dla
+    /// skórki nakładanej na scenę i prefaby. Powierzchnie z obwódką używają sprite'a UiSkin.Surface, który
+    /// wnętrze rysuje ciemniej niż brzeg, więc kolor takiej powierzchni to kolor jej obwódki.
     /// </summary>
     public static class UiColors
     {
-        public static readonly Color ToggleOn = new Color32(0x4C, 0xAF, 0x50, 0xFF);
-        public static readonly Color ToggleOff = new Color32(0x4A, 0x56, 0x64, 0xFF);
+        // Powierzchnie.
+        public static readonly Color Background = new Color32(0x16, 0x1B, 0x21, 0xFF);
+        public static readonly Color Panel = new Color32(0x1F, 0x26, 0x2E, 0xFF);
+        public static readonly Color PanelBorder = new Color32(0x2D, 0x37, 0x41, 0xFF);
+        public static readonly Color Row = new Color32(0x25, 0x2E, 0x37, 0xFF);
+        public static readonly Color RowDimmed = new Color32(0x1B, 0x22, 0x29, 0xFF);
+        public static readonly Color ControlBorder = new Color32(0x3A, 0x46, 0x51, 0xFF);
+        public static readonly Color Placeholder = new Color32(0x2A, 0x33, 0x3C, 0xFF);
+        public static readonly Color Track = new Color32(0x2D, 0x37, 0x41, 0xFF);
+        public static readonly Color Overlay = new Color32(0x0F, 0x13, 0x17, 0xE0);
+        public static readonly Color Text = new Color32(0xE6, 0xEA, 0xEE, 0xFF);
+        public static readonly Color TextSoft = new Color32(0xC9, 0xD1, 0xD8, 0xFF);
+        public static readonly Color Muted = new Color32(0x9A, 0xA4, 0xAE, 0xFF);
+
+        // Akcja główna i wybór (niebieski); niewybrany przełącznik to zwykły przycisk.
+        public static readonly Color Primary = new Color32(0x4C, 0x8D, 0xD6, 0xFF);
+        public static readonly Color ToggleOn = Primary;
+        public static readonly Color ToggleOff = ControlBorder;
+
+        // Postęp wyprawy: rozstrzygnięte, czekające na decyzję, przed ekipą.
+        public static readonly Color StepDone = Muted;
+        public static readonly Color StepWaiting = Primary;
+        public static readonly Color StepAhead = Track;
+        public static readonly Color Danger = new Color32(0xE5, 0x73, 0x73, 0xFF);
 
         // Kolory w tekście TMP (rich text). Każdy kolor ma jedno znaczenie:
         // - czerwony: zagrożenie (ryzyko stanowiska, niedobór);
         // - zielony: coś dobrego dla osoby (dobry status);
         // - pomarańczowy: premia do produkcji (cecha, Wprawa);
+        // - żółty: ostrzeżenie (zapasu na niewiele dni);
         // - szary: tekst pomocniczy.
         // Złe statusy nie mają własnego koloru: są pogrubione (UiText.Status), żeby czerwień zostala dla zagrożeń.
         public const string DangerHex = "#E57373";
         public const string PositiveStatusHex = "#81C784";
         public const string BonusHex = "#FFB74D";
         public const string MutedHex = "#9AA4AE";
+        public const string TextHex = "#E6EAEE";
+        public const string WarningHex = "#FFD54F";
     }
 }

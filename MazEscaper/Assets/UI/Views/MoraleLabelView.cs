@@ -19,7 +19,7 @@ namespace UI
             string value = $"{state.Morale}/{state.Config.MaxMorale}";
             if (state.Morale <= state.Config.MoraleRefusesExpeditions + 1)
                 value = UiText.Colored(UiColors.DangerHex, value);
-            text.text = $"{UiStyle.Caption("Morale")} <b>{value}</b>";
+            text.text = $"Morale <b>{value}</b>";
         }
     }
 }

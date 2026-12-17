@@ -17,7 +17,6 @@ namespace UI
         [SerializeField] private GameObject labyrinthPanel;
 
         private Phase? lastPhase;
-        private bool lastPending;
 
         private void Awake()
         {
@@ -27,17 +26,18 @@ namespace UI
 
         public override void Render(GameState state)
         {
+            // Wieczorem mapa tylko wtedy, gdy można zaplanować wyprawę; w trakcie wyprawy mapa jest schowana
+            // (decyzje mają własne okno), dostępna z karty wyprawy albo zakładki.
             if (lastPhase != state.Phase)
             {
                 lastPhase = state.Phase;
-                Select(state.Phase == Phase.Evening);
+                Select(state.Phase == Phase.Evening && ExpeditionRules.FindActive(state) == null);
             }
+        }
 
-            // Nowa decyzja w labiryncie: pokaż ją od razu, bo bez niej dzień się nie skończy.
-            bool pending = ExpeditionEventRules.PendingDecision(state) != null;
-            if (pending && !lastPending)
-                Select(true);
-            lastPending = pending;
+        public void ShowLabyrinth()
+        {
+            Select(true);
         }
 
         private void Select(bool labyrinth)

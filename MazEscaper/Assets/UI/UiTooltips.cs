@@ -44,6 +44,93 @@ namespace UI
             return parts.Count > 0 ? string.Join("; ", parts) : "bez efektu";
         }
 
+        // ---------- Zasoby na górnym pasku i w stopce ----------
+
+        private static readonly ResourceType[] StripOrder =
+        {
+            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Parts, ResourceType.Medicine
+        };
+
+        private static ResourceForecast Forecast(GameState state, ResourceType type)
+        {
+            switch (type)
+            {
+                case ResourceType.Food: return ResourceForecastSystem.ForecastFood(state);
+                case ResourceType.Water: return ResourceForecastSystem.ForecastWater(state);
+                default: return null; // reszta nie ma dziennego zużycia
+            }
+        }
+
+        // Ilość w kolorze zapasu: zwykła, żółta (na niewiele dni), czerwona (brak lub zaraz zabraknie).
+        private static string Amount(GameState state, ResourceType type)
+        {
+            int amount = state.Storehouse.Get(type).CurrentAmount;
+            ResourceForecast forecast = Forecast(state, type);
+            string text = $"<b>{amount}</b>";
+            if (forecast == null || forecast.Level == ForecastLevel.Green)
+                return text;
+            return UiText.Colored(forecast.Level == ForecastLevel.Red ? UiColors.DangerHex : UiColors.WarningHex, text);
+        }
+
+        // Pasek jak na planszy: "[ikonka] Zywnosc 142 /400 · jutro -25   ...   Drewno 40 · Kamien 20 · ...".
+        // Zasoby bez zużycia wyciszone (nazwa szara, liczba jasna); szczegóły w podpowiedzi.
+        public static string ResourceStrip(GameState state)
+        {
+            var main = new List<string>();
+            var rest = new List<string>();
+            foreach (ResourceType type in StripOrder)
+            {
+                ResourceForecast forecast = Forecast(state, type);
+                if (forecast == null)
+                {
+                    rest.Add($"{UiText.ResourceName(type)} <color={UiColors.TextHex}>{Amount(state, type)}</color>");
+                    continue;
+                }
+                ResourceStore store = state.Storehouse.Get(type);
+                string tail = UiText.Colored(UiColors.MutedHex, $" /{store.Capacity} · jutro {forecast.DailyBalance:+0;-0;0}");
+                main.Add($"{UiText.Resource(type, UiText.ResourceName(type))} {Amount(state, type)}{tail}");
+            }
+            return string.Join("     ", main) + "     " + UiText.Colored(UiColors.MutedHex, string.Join(" · ", rest));
+        }
+
+        // Podpowiedź paska: zapas, pojemność, jutro rano, bilans dnia i na ile dni starczy.
+        public static string ResourceDetails(GameState state)
+        {
+            var b = new StringBuilder();
+            b.AppendLine("<b>Magazyn</b>");
+            foreach (ResourceType type in StripOrder)
+            {
+                ResourceStore store = state.Storehouse.Get(type);
+                string line = $"{UiText.Resource(type, UiText.ResourceName(type))}: {Amount(state, type)}/{store.Capacity}";
+                ResourceForecast forecast = Forecast(state, type);
+                if (forecast != null)
+                {
+                    string days = forecast.DaysToEmpty.HasValue
+                        ? $"starczy na {forecast.DaysToEmpty} dn."
+                        : $"starczy na ponad {state.Config.ForecastHorizonDays} dni";
+                    line += $", jutro {forecast.TomorrowAmount} ({forecast.DailyBalance:+0;-0;0}), {days}";
+                }
+                b.AppendLine(line);
+            }
+            b.Append(UiText.Colored(UiColors.MutedHex, "Prognoza liczy obecny przydzial, racje i zapowiedziane wydarzenia."));
+            return b.ToString();
+        }
+
+        // Stopka: co będzie w magazynie jutro rano przy obecnym planie.
+        public static string TomorrowForecast(GameState state)
+        {
+            var parts = new List<string>();
+            foreach (ResourceType type in new[] { ResourceType.Food, ResourceType.Water })
+            {
+                ResourceForecast forecast = Forecast(state, type);
+                string balance = forecast.DailyBalance < 0
+                    ? UiText.Colored(forecast.Level == ForecastLevel.Green ? UiColors.MutedHex : UiColors.DangerHex, $"{forecast.DailyBalance}")
+                    : $"{forecast.DailyBalance:+0;-0;0}";
+                parts.Add($"{UiText.ResourceIcon(type)} {forecast.TomorrowAmount} ({balance})");
+            }
+            return UiText.Colored(UiColors.MutedHex, "Jutro rano: ") + string.Join(UiText.Colored(UiColors.MutedHex, "  ·  "), parts);
+        }
+
         // Okienko nad ikonką statusu i karta "Nowy status": w pierwszym wierszu ikonka i nazwa, niżej krótki opis,
         // skutki i jak zdjąć (dobry status: ile trwa).
         public static string StatusCard(GameState state, StatusDefinition definition)

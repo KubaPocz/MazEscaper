@@ -112,7 +112,10 @@ namespace UI
                 TMP_Text label = Instantiate(labelPrefab, labelContainer);
                 LayoutElement layout = label.GetComponent<LayoutElement>();
                 if (layout != null)
+                {
                     layout.preferredWidth = layout.minWidth = ColumnWidth;
+                    layout.flexibleWidth = 1f;
+                }
                 labelTexts.Add(label);
             }
         }

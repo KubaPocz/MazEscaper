@@ -403,6 +403,21 @@ Decyzja gracza: za dużo statusów; docelowo część będzie unikalna dla scena
 - W ciasnych miejscach (komórki przydziału, kary PA, wiersze) sama ikonka (`UiText.StatusIconOnly`, `StatusCompact`). Ciężka rana (zagrożenie życia) ma nazwę na czerwono.
 - Wiedza gracza: `IStatusCodex` / `StatusCodex` (Core), `PlayerPrefsStatusCodexStore` (profil, nie zapis gry), `StatusDiscoveryRules.Unknown`. `StatusCodexView`: karta "Nowy status" przy pierwszym spotkaniu, "Rozumiem" zapisuje; słownik z przycisku "Statusy" na górnym pasku pokazuje tylko poznane, reszta jako licznik nieznanych.
 
+### Nowy układ ekranu (2026-12-17)
+Według zaakceptowanej planszy (artefakt "MazEscaper – propozycja układu ekranu"). Czytelność czeka na zgodę gracza.
+- Górny pasek: dzień, faza, zasoby w jednej linii (`ResourceStripView`, `UiTooltips.ResourceStrip`; jedzenie i woda żółte/czerwone wg prognozy, szczegóły w podpowiedzi `ResourceDetails`), morale, zamknięcie, przyciski Dziennik / Raport / Statusy. Stała tabela magazynu (`ResourceBarView`, `ResourceRowView`, prefab `ResourceRow`) usunięta.
+- Okna (`UI/Windows`): `WindowView` (nakładka z treścią, otwórz/zamknij/przełącz), `WindowToggleButton`. Dziennik i raport wieczorny są oknami; raport otwiera się sam raz na wieczór i zamyka rano (`EveningReportWindow`).
+- Decyzja w labiryncie: okno `ExpeditionDecisionView` (nazwa, które zdarzenie z ilu i czas misji, opis, historia wyprawy, opcje z prefabu `DecisionOption`, "Zdecyduje za chwile"). Otwiera się samo przy nowej decyzji. `ExpeditionPanelView` nie ma już opcji.
+- Prawa kolumna: karta Osada (wydarzenia, dawny pasek z góry) i karta wyprawy (`ExpeditionCardView`): segmenty zdarzeń (za nami / czeka / przed ekipą, `UiExpeditionText.EventCounts`), pasek czasu misji do zmroku (`MissionTime`), przycisk decyzji i mapy. Mapa w trakcie wyprawy jest schowana (`CenterTabsView`: wieczorem mapa tylko bez aktywnej wyprawy).
+- Stopka: prognoza na jutro rano (`FooterView`, `UiTooltips.TomorrowForecast`) i przycisk następnej fazy.
+- Kolor ostrzeżenia `UiColors.WarningHex` (żółty: zapasu na niewiele dni).
+- Wygląd z planszy: paleta w `UiColors` (tło, panel, obwódki, wiersze, akcja główna niebieska; wybrany przełącznik też niebieski, zieleń zostaje dla dobrych statusów). `UiSkin` + sprite'y `Resources/Skin/Flat` i `Surface` (9-slice, zaokrąglone; Surface ma wnętrze 0.69 jasności brzegu, więc kolor = kolor obwódki). Nagłówek dnia w dwóch liniach (`DayLabelView`: dzień z ilu, faza, zamknięcie, element); `PhaseLabelView` i `ClosingLabelView` usunięte.
+- Okno decyzji jak na planszy: nagłówek z paskami (`ExpeditionStepsView`, wspólny z kartą wyprawy), miejsce na ilustrację, tytuł i opis, pasek czasu misji z ekipą (`UiExpeditionText.DecisionHeader`, `MissionInfo`), opcje dwuwierszowe (`OptionLabel` = nazwa + `OptionDetails`).
+- Karta wyprawy: tytuł z misją, paski zdarzeń i czasu, `CrewLine`, niebieski przycisk decyzji; pod nią notka "Mapa schowana" w trakcie wyprawy i karta Osada.
+- Tabela przydziału: kolumny dzielą szerokość panelu, wiersze osób na wyprawie przygaszone.
+- Wybór ekipy: kafelki `CrewTileView` (prefab `CrewTile`: miejsce na zdjęcie, na razie inicjał; imię; cecha, statusy albo powód blokady) w siatce.
+- Testy: `ScreenTextTests` (394 testy).
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

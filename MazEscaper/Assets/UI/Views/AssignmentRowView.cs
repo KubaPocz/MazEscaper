@@ -28,6 +28,7 @@ namespace UI
         [SerializeField] private UnityEngine.UI.Button rationButton;
         [FormerlySerializedAs("eatFirstImage")]
         [SerializeField] private UnityEngine.UI.Image rationImage;
+        [SerializeField] private UnityEngine.UI.Image background;
 
         private readonly List<AssignmentCellView> cells = new List<AssignmentCellView>();
         private int residentId;
@@ -47,7 +48,8 @@ namespace UI
             rationButton.onClick.AddListener(OnRationClicked);
         }
 
-        // Jedna komórka na cel (AssignmentRules.TargetsToday). Szerokość kontenera rośnie z liczbą kolumn.
+        // Jedna komórka na cel (AssignmentRules.TargetsToday). Kolumny dzielą wolne miejsce po równo
+        // (jak nagłówki panelu), ale nie są węższe niż cellWidth.
         public void SetTargets(IReadOnlyList<string> targetIds, float cellWidth, float spacing)
         {
             foreach (var cell in cells)
@@ -61,6 +63,13 @@ namespace UI
             float width = targetIds.Count * cellWidth + Math.Max(0, targetIds.Count - 1) * spacing;
             layout.preferredWidth = width;
             layout.minWidth = width;
+            layout.flexibleWidth = 1f;
+            foreach (var cell in cells)
+            {
+                var cellLayout = cell.GetComponent<UnityEngine.UI.LayoutElement>();
+                cellLayout.minWidth = cellLayout.preferredWidth = cellWidth;
+                cellLayout.flexibleWidth = 1f;
+            }
         }
 
         // Wolne PA / dostępne PA dzisiaj (dostępne zmalają, gdy w Części 3 dojdą kary ze statusów).
@@ -83,6 +92,8 @@ namespace UI
                 rationTooltip.Text = UiTooltips.Ration(state, resident);
             }
             RefreshRation(state, resident);
+            // Osoba na wyprawie: wiersz przygaszony (jak na planszy), bo dziś nie ma czego rozdzielać.
+            background.color = ExpeditionRules.IsAwayToday(state, residentId) ? UiColors.RowDimmed : UiColors.Row;
             foreach (var cell in cells)
             {
                 cell.Refresh(state);
