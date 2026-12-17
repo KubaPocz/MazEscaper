@@ -44,6 +44,26 @@ namespace UI
             MoveTo(screenPosition);
         }
 
+        // Okienko wyśrodkowane nad punktem (np. nad ikonką statusu); gdy nie mieści się nad, staje pod belowAnchor.
+        public void ShowAbove(string content, Vector2 screenAnchor, Vector2 screenBelowAnchor)
+        {
+            text.text = content;
+            panel.gameObject.SetActive(true);
+            panel.SetAsLastSibling();
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenAnchor, null, out Vector2 above);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenBelowAnchor, null, out Vector2 below);
+            Rect bounds = canvasRect.rect;
+            Vector2 size = panel.rect.size;
+            const float gap = 6f;
+            var position = new Vector2(above.x - size.x / 2f, above.y + gap + size.y);
+            if (position.y > bounds.yMax)
+                position.y = below.y - gap;
+            position.x = Mathf.Clamp(position.x, bounds.xMin, bounds.xMax - size.x);
+            position.y = Mathf.Clamp(position.y, bounds.yMin + size.y, bounds.yMax);
+            panel.localPosition = position;
+        }
+
         // Nowy tekst bez ruszania okienka (podpowiedź otwarta, stan gry się zmienił).
         public void SetContent(string content)
         {

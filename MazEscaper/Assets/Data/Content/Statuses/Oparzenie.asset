@@ -15,6 +15,10 @@ MonoBehaviour:
   id: burn
   displayName: Oparzenie
   isNegative: 1
+  description: Wypadek przy ogniu na uprawie. Poparzone dlonie musza odpoczac od
+    pola.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 0
   hasDuration: 1
   durationDays: 1
@@ -28,3 +32,14 @@ MonoBehaviour:
   blocksAllWork: 0
   productionBonusPercent: 0
   negativeChancePercent: 0
+  restShortensDays: 0
+  blocksExpedition: 0
+  careShortensDays: 0
+  requiresCare: 0
+  leadsTo: {fileID: 0}
+  leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

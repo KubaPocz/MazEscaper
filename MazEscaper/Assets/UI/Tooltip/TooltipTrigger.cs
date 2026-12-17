@@ -10,6 +10,8 @@ namespace UI
     public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private bool showing;
+        private bool inside;
+        private bool suppressed;
         private string text = "";
 
         // Zmiana tekstu przy otwartej podpowiedzi od razu ją odświeża (np. po kliknięciu "+").
@@ -19,7 +21,7 @@ namespace UI
             set
             {
                 text = value ?? "";
-                if (!showing || TooltipView.Current == null)
+                if (!showing || suppressed || TooltipView.Current == null)
                     return;
                 if (text.Length == 0)
                     Hide();
@@ -30,15 +32,35 @@ namespace UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (string.IsNullOrEmpty(Text) || TooltipView.Current == null)
-                return;
-            TooltipView.Current.Show(Text, eventData.position);
-            showing = true;
+            inside = true;
+            ShowAt(eventData.position);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            inside = false;
+            suppressed = false;
             Hide();
+        }
+
+        // Węższa podpowiedź (np. TmpLinkTooltip nad ikonką statusu) przejmuje okienko; po jej zejściu wraca ta.
+        public void SetSuppressed(bool value, Vector2 screenPosition)
+        {
+            if (suppressed == value)
+                return;
+            suppressed = value;
+            if (suppressed)
+                showing = false;
+            else if (inside)
+                ShowAt(screenPosition);
+        }
+
+        private void ShowAt(Vector2 screenPosition)
+        {
+            if (suppressed || string.IsNullOrEmpty(Text) || TooltipView.Current == null)
+                return;
+            TooltipView.Current.Show(Text, screenPosition);
+            showing = true;
         }
 
         private void OnDisable()

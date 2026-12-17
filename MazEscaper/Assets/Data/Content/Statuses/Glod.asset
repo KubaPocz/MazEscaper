@@ -15,6 +15,9 @@ MonoBehaviour:
   id: hunger
   displayName: Glod
   isNegative: 1
+  description: Za malo jedzenia wieczorem. Oslabia, a przeciagniety wyniszcza organizm.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 1
   hasDuration: 0
   durationDays: 1
@@ -33,3 +36,8 @@ MonoBehaviour:
   requiresCare: 0
   leadsTo: {fileID: 11400000, guid: 22031cc675ed4744d9473ab36d7eea81, type: 2}
   leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 376 zielonych, stan 2026-12-17)
+## 7. Testy (EditMode, 383 zielonych, stan 2026-12-17)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -394,6 +394,14 @@ Z formularza: za trudno, za mało informacji przy decyzjach, monotonne wyprawy, 
 - Statusy: jeden kolor na element (`UI/UiIconPalette`, unikalność w teście), ikonka przed nazwą wszędzie (`UiText.Status`), w wierszach przydziału i wyprawy same ikonki z dniami (`StatusCompact`), w podpowiedzi "jak zdjac" (`UiTooltips.StatusRemedy`). Atlas `StatusIcons` (TMP Sprite Asset) generowany z palety.
 - Symulacja (2000 gier, 28 dni, FW 6): rozsądny bot 45.7% wygranych, 0% gier z brakiem; wyrocznia 97.1%; losowy 0%. Trudność przesunęła się z przetrwania na szukanie drogi.
 - Propozycja układu ekranu do akceptacji gracza (artefakt "MazEscaper – propozycja układu ekranu"): okna dziennika, raportu i decyzji, schowana mapa w trakcie wyprawy, słownik statusów.
+
+### Mniej statusów i ich objaśnianie (2026-12-17)
+Decyzja gracza: za dużo statusów; docelowo część będzie unikalna dla scenariuszy (źródła statusu w treści etapu).
+- Rodziny i stopnie: `StatusDefinition.FamilyId/Level` (głowa rodziny = stopień 1, walidacja w `GameContent`). Zmęczenie i Silne zmęczenie (dawniej Wyczerpanie), Rana i Ciężka rana. Jedna ikonka na rodzinę, wyższy stopień z cyfrą. Przeziębienie wchłonięte przez Chorobę (Mroźna noc daje Chorobę; Choroba: 3 dni, odpoczynek i opieka skracają). 13 statusów -> 10 ikonek.
+- `StatusDefinition.Description`: krótki opis dla gracza (asset: pole description).
+- Okienko nad ikonką: status w tekście to link TMP `status:<id>`; `TmpLinkTooltip` pokazuje nad nim `UiTooltips.StatusCard` (1. wiersz: ikonka i pogrubiona nazwa, niżej opis, skutki, jak zdjąć) przez `TooltipView.ShowAbove`; podpowiedź rodzica (`TooltipTrigger`) jest na ten czas wyciszona. Treść daje `LinkTooltips` (rejestr prefiksów).
+- W ciasnych miejscach (komórki przydziału, kary PA, wiersze) sama ikonka (`UiText.StatusIconOnly`, `StatusCompact`). Ciężka rana (zagrożenie życia) ma nazwę na czerwono.
+- Wiedza gracza: `IStatusCodex` / `StatusCodex` (Core), `PlayerPrefsStatusCodexStore` (profil, nie zapis gry), `StatusDiscoveryRules.Unknown`. `StatusCodexView`: karta "Nowy status" przy pierwszym spotkaniu, "Rozumiem" zapisuje; słownik z przycisku "Statusy" na górnym pasku pokazuje tylko poznane, reszta jako licznik nieznanych.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

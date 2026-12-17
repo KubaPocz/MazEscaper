@@ -13,7 +13,7 @@ namespace Tests
         public void EveryPrototypeStatus_HasIcon()
         {
             foreach (StatusDefinition status in GameContent.CreatePrototype().Statuses)
-                Assert.IsTrue(UiIconPalette.Statuses.ContainsKey(status.Id), status.Id);
+                Assert.IsTrue(UiIconPalette.Statuses.ContainsKey(status.FamilyId), status.Id);
         }
 
         [Test]
@@ -31,11 +31,23 @@ namespace Tests
         }
 
         [Test]
-        public void StatusText_StartsWithItsIcon()
+        public void StatusText_IsLinkWithItsIcon()
         {
             StatusDefinition hunger = GameContent.CreatePrototype().FindStatus(StatusIds.Hunger);
 
-            StringAssert.StartsWith("<sprite=\"StatusIcons\" name=\"hunger\">", UiText.Status(hunger));
+            StringAssert.StartsWith("<link=\"status:hunger\"><sprite=\"StatusIcons\" name=\"hunger\">", UiText.Status(hunger));
+        }
+
+        // Stopnie jednego stanu: ta sama ikonka, wyższy z cyfrą; zagrożenie życia na czerwono.
+        [Test]
+        public void HigherLevel_SharesFamilyIcon_WithDigit()
+        {
+            GameContent content = GameContent.CreatePrototype();
+            string severe = UiText.Status(content.FindStatus(StatusIds.SevereWound));
+
+            StringAssert.Contains("name=\"wounded\"><sup>2</sup>", severe);
+            StringAssert.Contains(UiColors.DangerHex, severe);
+            Assert.IsFalse(UiText.Status(content.FindStatus(StatusIds.Exhaustion)).Contains("<color"));
         }
     }
 }

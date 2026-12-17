@@ -11,12 +11,17 @@ namespace Core
     /// BlocksAllWork: osoba nie może pracować na żadnym stanowisku (odpoczynek wolno).
     /// ProductionBonusPercent: premia do produkcji na stanowisku, którego dotyczy status (Wprawa).
     /// NegativeChancePercent: zmiana szansy na statusy negatywne z czynności (Wypoczęty: -50).
+    /// FamilyId/Level: stopnie jednego stanu (Zmęczenie 1 i 2, Rana 1 i 2) mają wspólną rodzinę, czyli jedną ikonkę
+    /// i jeden wpis w słowniku; stopień 1 ma Id równe FamilyId. Description: krótki opis dla gracza (podpowiedź, słownik).
     /// Używane przez: StatusRules, StatusSystem, ActivityStatusSystem.
     /// </summary>
     public class StatusDefinition
     {
         public string Id { get; }
         public string Name { get; }
+        public string FamilyId { get; }
+        public int Level { get; }
+        public string Description { get; }
         public bool IsNegative { get; }
         public int ApPenalty { get; }
         public int? DurationDays { get; }
@@ -65,8 +70,10 @@ namespace Core
             bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false,
             string leadsToStatusId = null, int? leadsAfterDays = null, string causesStatusId = null,
             int causesChancePercent = 0, int moraleLossOnGrant = 0, int expeditionChancePenaltyPercent = 0,
-            bool blocksWorkWithTarget = false)
+            bool blocksWorkWithTarget = false, string familyId = null, int level = 1, string description = "")
         {
+            if (level < 1 || (level == 1) != (familyId == null || familyId == id))
+                throw new ArgumentException($"Status '{id}': stopien 1 jest glowa rodziny (bez familyId), wyzszy stopien wymaga rodziny.");
             if ((causesStatusId == null) != (causesChancePercent == 0) || causesChancePercent < 0 || causesChancePercent > 100)
                 throw new ArgumentException($"Status '{id}': wywolanie innego statusu wymaga celu i szansy 1-100%.");
             if (causesStatusId == id)
@@ -90,6 +97,9 @@ namespace Core
 
             Id = id;
             Name = name;
+            FamilyId = familyId ?? id;
+            Level = level;
+            Description = description ?? "";
             IsNegative = isNegative;
             ApPenalty = apPenalty;
             DurationDays = durationDays;

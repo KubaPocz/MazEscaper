@@ -47,31 +47,50 @@ namespace UI
             return Status(status.Definition) + days;
         }
 
-        // Najkrócej, do ciasnych wierszy: ikonka i dni ("[ikonka]2d"); nazwy są w podpowiedzi.
+        // Najkrócej, do ciasnych wierszy: ikonka i dni ("[ikonka]2d"); po najechaniu okienko z opisem (TmpLinkTooltip).
         public static string StatusCompact(ResidentStatus status)
         {
             string days = status.DaysLeft.HasValue ? $"{status.DaysLeft}d" : "";
-            return StatusIcon(status.Definition.Id) + days;
+            return StatusLink(status.Definition, StatusIcon(status.Definition) + days);
         }
 
         public const string StatusSpriteAsset = "StatusIcons";
+        public const string StatusLinkPrefix = "status:";
 
-        // Ikonka statusu (tag TMP <sprite>, nazwa sprite'a = id statusu). Kolor jest tylko jego (UiIconPalette).
-        public static string StatusIcon(string statusId)
+        // Ikonka rodziny statusu (tag TMP <sprite>, nazwa sprite'a = FamilyId); wyższy stopień z cyfrą w indeksie górnym.
+        // Kolor należy tylko do tej rodziny (UiIconPalette).
+        public static string StatusIcon(StatusDefinition definition)
         {
-            return UiIconPalette.Statuses.ContainsKey(statusId)
-                ? $"<sprite=\"{StatusSpriteAsset}\" name=\"{statusId}\">"
-                : "";
+            if (!UiIconPalette.Statuses.ContainsKey(definition.FamilyId))
+                return "";
+            string level = definition.Level > 1 ? $"<sup>{definition.Level}</sup>" : "";
+            return $"<sprite=\"{StatusSpriteAsset}\" name=\"{definition.FamilyId}\">{level}";
         }
 
-        // Ikonka i nazwa statusu pogrubieniem; dobry status dodatkowo na zielono. Wszędzie w grze ten sam zapis.
-        // Zły bez koloru, bo czerwień oznacza zagrożenie (UiColors). label: inny tekst w tym samym stylu.
+        // Sama ikonka jako link (ciasne miejsca: komórki, kary PA); status bez ikonki: nazwa.
+        public static string StatusIconOnly(StatusDefinition definition)
+        {
+            string icon = StatusIcon(definition);
+            return icon.Length > 0 ? StatusLink(definition, icon) : Status(definition);
+        }
+
+        // Fragment tekstu jako link TMP do statusu: najechanie pokazuje okienko z opisem nad nim.
+        public static string StatusLink(StatusDefinition definition, string inner)
+        {
+            return $"<link=\"{StatusLinkPrefix}{definition.Id}\">{inner}</link>";
+        }
+
+        // Ikonka i nazwa statusu pogrubieniem, jako link do opisu. Wszędzie w grze ten sam zapis.
+        // Dobry status na zielono; zły bez koloru, chyba że zagraża życiu (czerwień = zagrożenie, UiColors).
+        // label: inny tekst w tym samym stylu.
         public static string Status(StatusDefinition definition, string label = null)
         {
             string text = label ?? definition.Name;
-            string icon = StatusIcon(definition.Id);
-            string name = definition.IsNegative ? $"<b>{text}</b>" : $"<b><color={UiColors.PositiveStatusHex}>{text}</color></b>";
-            return icon.Length > 0 ? $"{icon}<space=0.15em>{name}" : name;
+            string icon = StatusIcon(definition);
+            string name = !definition.IsNegative ? $"<b><color={UiColors.PositiveStatusHex}>{text}</color></b>"
+                : definition.RequiresCare ? $"<b><color={UiColors.DangerHex}>{text}</color></b>"
+                : $"<b>{text}</b>";
+            return StatusLink(definition, icon.Length > 0 ? $"{icon}<space=0.15em>{name}" : name);
         }
 
         // Status po id z treści (np. Głód w opisie racji); brak w treści = samo id.

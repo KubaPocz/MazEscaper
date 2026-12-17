@@ -12,12 +12,13 @@ namespace Tests
         private static PositionDefinition Position(string id) =>
             new PositionDefinition(id, "Stanowisko " + id, ResourceType.Food, 6);
 
-        private static GameContent Make(TraitDefinition[] traits = null, PositionDefinition[] positions = null, string[] names = null)
+        private static GameContent Make(TraitDefinition[] traits = null, PositionDefinition[] positions = null, string[] names = null,
+            StatusDefinition[] statuses = null)
         {
             return new GameContent(
                 traits ?? new[] { Trait("a"), Trait("b") },
                 positions ?? new[] { Position("farm"), Position("well") },
-                names ?? new[] { "Anna", "Marek" });
+                names ?? new[] { "Anna", "Marek" }, statuses);
         }
 
         [Test]
@@ -80,6 +81,35 @@ namespace Tests
                 new[] { "Anna" }, new[] { status, status }));
             Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
                 new[] { "Anna" }, new[] { new StatusDefinition("", "x", true) }));
+        }
+
+        // Stopnie jednego stanu: wspólna rodzina (jedna ikonka), głowa rodziny to stopień 1 tego samego rodzaju.
+        [Test]
+        public void StatusFamily_HeadMustExistAndBeLevelOne()
+        {
+            var head = new StatusDefinition("fatigue", "Zmeczenie", true);
+            var second = new StatusDefinition("exhaustion", "Silne zmeczenie", true, familyId: "fatigue", level: 2);
+            var third = new StatusDefinition("collapse", "Upadek", true, familyId: "exhaustion", level: 3);
+            var good = new StatusDefinition("bonus", "Premia", false, familyId: "fatigue", level: 2);
+
+            Assert.DoesNotThrow(() => Make(statuses: new[] { head, second }));
+            Assert.Throws<ArgumentException>(() => Make(statuses: new[] { second }), "brak glowy");
+            Assert.Throws<ArgumentException>(() => Make(statuses: new[] { head, second, third }), "glowa nie jest stopniem 1");
+            Assert.Throws<ArgumentException>(() => Make(statuses: new[] { head, good }), "inny rodzaj");
+            Assert.Throws<ArgumentException>(() => new StatusDefinition("x", "X", true, level: 2), "stopien bez rodziny");
+        }
+
+        [Test]
+        public void Prototype_StagesShareFamilies_ColdMergedIntoSickness()
+        {
+            var content = GameContent.CreatePrototype();
+
+            Assert.AreEqual(StatusIds.Fatigue, content.FindStatus(StatusIds.Exhaustion).FamilyId);
+            Assert.AreEqual(2, content.FindStatus(StatusIds.Exhaustion).Level);
+            Assert.AreEqual(StatusIds.Wounded, content.FindStatus(StatusIds.SevereWound).FamilyId);
+            Assert.IsNull(content.FindStatus("cold"));
+            foreach (StatusDefinition status in content.Statuses)
+                Assert.IsNotEmpty(status.Description, status.Id);
         }
 
         [Test]

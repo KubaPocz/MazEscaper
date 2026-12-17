@@ -189,32 +189,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: exhaustion
-      rect:
-        serializedVersion: 2
-        x: 96
-        y: 0
-        width: 32
-        height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5ef761b364ba4bce0800000000000000
-      internalID: -1390298066823249947
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: rested
       rect:
         serializedVersion: 2
-        x: 128
+        x: 96
         y: 0
         width: 32
         height: 32
@@ -236,7 +214,7 @@ TextureImporter:
       name: skill
       rect:
         serializedVersion: 2
-        x: 160
+        x: 128
         y: 0
         width: 32
         height: 32
@@ -258,7 +236,7 @@ TextureImporter:
       name: fear
       rect:
         serializedVersion: 2
-        x: 192
+        x: 160
         y: 0
         width: 32
         height: 32
@@ -280,7 +258,7 @@ TextureImporter:
       name: wounded
       rect:
         serializedVersion: 2
-        x: 224
+        x: 192
         y: 0
         width: 32
         height: 32
@@ -299,32 +277,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: severe_wound
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 0
-        width: 32
-        height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9899c613a20f1e070800000000000000
-      internalID: 8134046466016319881
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: burn
       rect:
         serializedVersion: 2
-        x: 288
+        x: 224
         y: 0
         width: 32
         height: 32
@@ -343,32 +299,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cold
-      rect:
-        serializedVersion: 2
-        x: 320
-        y: 0
-        width: 32
-        height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f00db286dce5e4b10800000000000000
-      internalID: 1967614323516493839
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: sickness
       rect:
         serializedVersion: 2
-        x: 352
+        x: 256
         y: 0
         width: 32
         height: 32
@@ -390,7 +324,7 @@ TextureImporter:
       name: conflict
       rect:
         serializedVersion: 2
-        x: 384
+        x: 288
         y: 0
         width: 32
         height: 32

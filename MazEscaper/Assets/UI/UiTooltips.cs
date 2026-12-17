@@ -44,7 +44,56 @@ namespace UI
             return parts.Count > 0 ? string.Join("; ", parts) : "bez efektu";
         }
 
-        // Jak status zniknie, np. "jeszcze 2 dni", "po 2 dniach z odpoczynkiem (1/2)".
+        // Okienko nad ikonką statusu i karta "Nowy status": w pierwszym wierszu ikonka i nazwa, niżej krótki opis,
+        // skutki i jak zdjąć (dobry status: ile trwa).
+        public static string StatusCard(GameState state, StatusDefinition definition)
+        {
+            var b = new StringBuilder();
+            b.Append(UiText.Status(definition));
+            if (definition.Description.Length > 0)
+                b.Append("\n" + definition.Description);
+            string effects = StatusEffects(state, definition);
+            if (effects.Length > 0)
+                b.Append("\n" + UiText.Colored(UiColors.MutedHex, definition.IsNegative ? "Skutki: " : "Daje: ") + effects);
+            string remedy = StatusRemedy(definition);
+            if (remedy.Length > 0)
+                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Jak zdjac: ") + remedy);
+            else if (!definition.IsNegative && definition.DurationDays.HasValue)
+                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Trwa: ") + $"{definition.DurationDays} dn.");
+            return b.ToString();
+        }
+
+        // Słownik statusów: poznane z ikonką, nazwą (link do pełnego opisu) i jednym zdaniem; niepoznane jako "???".
+        // Stopnie jednego stanu stoją pod jego pierwszym stopniem.
+        public static string StatusGlossary(GameState state, IStatusCodex codex)
+        {
+            var lines = new List<string>();
+            int unknown = 0;
+            foreach (StatusDefinition head in state.Content.Statuses)
+            {
+                if (head.FamilyId != head.Id)
+                    continue;
+                foreach (StatusDefinition status in state.Content.Statuses)
+                {
+                    if (status.FamilyId != head.Id)
+                        continue;
+                    if (!codex.IsKnown(status.Id))
+                    {
+                        unknown++;
+                        continue;
+                    }
+                    string indent = status.Level > 1 && codex.IsKnown(head.Id) ? "    " : "";
+                    lines.Add($"{indent}{UiText.Status(status)}  {UiText.Colored(UiColors.MutedHex, status.Description)}");
+                }
+            }
+            if (lines.Count == 0)
+                lines.Add(UiText.Colored(UiColors.MutedHex, "Jeszcze zaden status. Opis kazdego pojawi sie, gdy spotkasz go pierwszy raz."));
+            if (unknown > 0)
+                lines.Add(UiText.Colored(UiColors.MutedHex, $"\nNieznane: {unknown}. Odkryjesz je w trakcie gry."));
+            lines.Add(UiText.Colored(UiColors.MutedHex, "Najedz na status, zeby zobaczyc skutki i jak go zdjac."));
+            return string.Join("\n", lines);
+        }
+
         // Jak pozbyć się złego statusu, z jego definicji: dawka, odpoczynek, opieka, czas. Dobry status: pusty tekst.
         public static string StatusRemedy(StatusDefinition definition)
         {
@@ -70,6 +119,7 @@ namespace UI
             return string.Join("; ", parts);
         }
 
+        // Jak status zniknie, np. "jeszcze 2 dni", "po 2 dniach z odpoczynkiem (1/2)".
         public static string StatusEnds(GameState state, ResidentStatus status)
         {
             return Ends(status) + LeadsWarning(state, status);
@@ -153,13 +203,13 @@ namespace UI
 
         // ---------- Punkty akcji ----------
 
-        // Krótko pod "PA x/y": skąd kara, np. "-1 Zmeczenie".
+        // Krótko pod "PA x/y": skąd kara, np. "-1 [ikonka]" (nazwa w okienku nad ikonką).
         public static string PenaltyShort(GameState state, Resident resident)
         {
             var parts = new List<string>();
             foreach (StatusDefinition status in StatusRules.ApPenaltySources(resident))
-                parts.Add($"-{status.ApPenalty} {UiText.Status(status)}");
-            return string.Join(", ", parts);
+                parts.Add($"-{status.ApPenalty} {UiText.StatusIconOnly(status)}");
+            return string.Join(" ", parts);
         }
 
         public static string Points(GameState state, Resident resident)
@@ -197,7 +247,7 @@ namespace UI
 
             StatusDefinition blocking = StatusRules.BlockingStatus(resident, targetId);
             if (blocking != null)
-                return UiText.Status(blocking);
+                return UiText.StatusIconOnly(blocking);
 
             ActionDefinition action = state.Content.FindAction(targetId);
             if (action != null)

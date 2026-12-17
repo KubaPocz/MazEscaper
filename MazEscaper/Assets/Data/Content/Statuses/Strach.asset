@@ -15,6 +15,10 @@ MonoBehaviour:
   id: fear
   displayName: Strach
   isNegative: 1
+  description: Smierc towarzysza albo noc w groznym sektorze. Nie wejdzie teraz do
+    labiryntu.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 0
   hasDuration: 1
   durationDays: 2

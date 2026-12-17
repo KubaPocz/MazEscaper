@@ -218,18 +218,18 @@ namespace Tests
         // ---------- Mroźna noc i Ognisko ----------
 
         [Test]
-        public void Frost_WithoutCampfire_ColdsAtNight()
+        public void Frost_WithoutCampfire_SicknessAtNight()
         {
             var state = DayState(new FakeRandom { ChanceResult = true });
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
 
             PhaseSystem.NextPhase(state); // wieczór
 
-            Assert.IsTrue(state.Residents.All(r => StatusRules.Has(r, "cold")));
+            Assert.IsTrue(state.Residents.All(r => StatusRules.Has(r, "sickness")));
         }
 
         [Test]
-        public void Frost_WithCampfire_NoColds_AndWoodPaid()
+        public void Frost_WithCampfire_NoSickness_AndWoodPaid()
         {
             var state = DayState(new FakeRandom { ChanceResult = true });
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
@@ -237,7 +237,7 @@ namespace Tests
 
             PhaseSystem.NextPhase(state); // wieczór
 
-            Assert.IsFalse(state.Residents.Any(r => StatusRules.Has(r, "cold")));
+            Assert.IsFalse(state.Residents.Any(r => StatusRules.Has(r, "sickness")));
             Assert.AreEqual(36, state.Storehouse.Wood.CurrentAmount);
         }
 
@@ -269,32 +269,31 @@ namespace Tests
             CollectionAssert.AreEqual(new[] { "farm", "well", "campfire", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
         }
 
-        // Przeziębienie: 2 dni, każdy dzień z odpoczynkiem skraca o 1 (GDD 5.8).
+        // Choroba (Przeziębienie z GDD wchłonięte): 3 dni, dzień z odpoczynkiem skraca o 1.
         [Test]
-        public void Cold_RestShortensByOneDay_AndForecastShowsIt()
+        public void Sickness_RestShortensByOneDay()
         {
             var state = DayState(new FakeRandom());
             var resident = state.Residents[0];
-            StatusSystem.Grant(state, resident, state.Content.FindStatus("cold"), false);
+            StatusSystem.Grant(state, resident, state.Content.FindStatus("sickness"), false);
             new AssignPointCommand(0, AssignmentPlan.RestId).Execute(state);
 
-            Assert.IsTrue(ActivityRules.ForecastTonight(state, resident).Any(f => f.Status.Id == "cold" && f.Removes));
+            PhaseSystem.NextPhase(state); // wieczór: 3 -> 2 (czas) -> 1 (odpoczynek)
 
-            PhaseSystem.NextPhase(state); // wieczór: 2 -> 1 (czas) -> 0 (odpoczynek)
-
-            Assert.IsFalse(StatusRules.Has(resident, "cold"));
+            Assert.AreEqual(1, resident.Statuses.First(s => s.Definition.Id == "sickness").DaysLeft);
         }
 
         [Test]
-        public void Cold_WithoutRest_LastsTwoEvenings()
+        public void Sickness_WithoutRestOrCare_LastsThreeEvenings()
         {
             var state = DayState(new FakeRandom());
-            StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus("cold"), false);
+            StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus("sickness"), false);
 
             NextDay(state);
-            Assert.IsTrue(Has(state, 0, "cold"));
             NextDay(state);
-            Assert.IsFalse(Has(state, 0, "cold"));
+            Assert.IsTrue(Has(state, 0, "sickness"));
+            NextDay(state);
+            Assert.IsFalse(Has(state, 0, "sickness"));
         }
 
         // ---------- Treść ----------

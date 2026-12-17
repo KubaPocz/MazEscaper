@@ -10,26 +10,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b56b6294755bb9f4fb16180797b11a68, type: 3}
-  m_Name: Ranny
+  m_Name: SilneZmeczenie
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
-  id: wounded
-  displayName: Ranny
+  id: exhaustion
+  displayName: Silne zmeczenie
   isNegative: 1
-  apPenalty: 1
-  hasDuration: 1
-  durationDays: 3
+  description: Zmeczenie bez odpoczynku przeszlo w wyczerpanie. Osoba nie da rady
+    pracowac.
+  family: {fileID: 11400000, guid: e66dddfc535edc348ab4758d06f172d3, type: 2}
+  level: 2
+  apPenalty: 0
+  hasDuration: 0
+  durationDays: 1
   hasDurationRange: 0
   durationMaxDays: 2
-  removedByRest: 0
-  restDaysToRemove: 1
+  removedByRest: 1
+  restDaysToRemove: 2
   grantsProtection: 1
   blockedPositions: []
-  blocksAllWork: 0
+  blocksAllWork: 1
   productionBonusPercent: 0
   negativeChancePercent: 0
   restShortensDays: 0
-  blocksExpedition: 1
-  careShortensDays: 1
+  blocksExpedition: 0
+  careShortensDays: 0
   requiresCare: 0
-  leadsTo: {fileID: 11400000, guid: 240da4679b6521b4f87e725ea1087e1c, type: 2}
+  leadsTo: {fileID: 0}
   leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

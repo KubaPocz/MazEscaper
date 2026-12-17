@@ -15,6 +15,10 @@ MonoBehaviour:
   id: sickness
   displayName: Choroba
   isNegative: 1
+  description: Przeziebienie, zatrucie albo goraczka. Chory pracuje wolniej, dopoki
+    nie wyzdrowieje.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 1
   hasDuration: 1
   durationDays: 3
@@ -27,7 +31,7 @@ MonoBehaviour:
   blocksAllWork: 0
   productionBonusPercent: 0
   negativeChancePercent: 0
-  restShortensDays: 0
+  restShortensDays: 1
   blocksExpedition: 0
   careShortensDays: 1
   requiresCare: 0

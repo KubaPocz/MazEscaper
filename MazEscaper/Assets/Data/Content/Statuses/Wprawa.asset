@@ -15,6 +15,9 @@ MonoBehaviour:
   id: skill
   displayName: Wprawa
   isNegative: 0
+  description: Dwa dni z rzedu przy tej samej pracy. Rece wiedza, co robic.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 0
   hasDuration: 1
   durationDays: 1
@@ -27,3 +30,14 @@ MonoBehaviour:
   blocksAllWork: 0
   productionBonusPercent: 25
   negativeChancePercent: 0
+  restShortensDays: 0
+  blocksExpedition: 0
+  careShortensDays: 0
+  requiresCare: 0
+  leadsTo: {fileID: 0}
+  leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

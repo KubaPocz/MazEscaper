@@ -15,6 +15,10 @@ MonoBehaviour:
   id: fatigue
   displayName: Zmeczenie
   isNegative: 1
+  description: Kilka dni pelnej pracy bez przerwy. Zmeczony popelnia bledy, takze
+    w labiryncie.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 1
   hasDuration: 0
   durationDays: 1

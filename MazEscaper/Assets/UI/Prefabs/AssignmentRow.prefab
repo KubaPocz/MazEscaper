@@ -384,6 +384,7 @@ GameObject:
   - component: {fileID: 16454540235020543}
   - component: {fileID: 1373056566771572410}
   - component: {fileID: 4927068730643632389}
+  - component: {fileID: 2417287396893079809}
   m_Layer: 5
   m_Name: name
   m_TagString: Untagged
@@ -542,6 +543,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efe8b2b7281684241a617ccb38732a8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MazEscaper.UI::UI.TooltipTrigger
+--- !u!114 &2417287396893079809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5448604521925607956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 573a6dc65d384f23821cd05038893866, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.UI::UI.TmpLinkTooltip
 --- !u!1 &6879757124676961872
 GameObject:
   m_ObjectHideFlags: 0
@@ -710,6 +723,7 @@ GameObject:
   - component: {fileID: 8435427583601451004}
   - component: {fileID: 1408477832695905765}
   - component: {fileID: 8142930523399664139}
+  - component: {fileID: 2529029045626292397}
   m_Layer: 5
   m_Name: freePA
   m_TagString: Untagged
@@ -868,6 +882,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efe8b2b7281684241a617ccb38732a8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MazEscaper.UI::UI.TooltipTrigger
+--- !u!114 &2529029045626292397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8605674789757999570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 573a6dc65d384f23821cd05038893866, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.UI::UI.TmpLinkTooltip
 --- !u!1 &9092756704516849854
 GameObject:
   m_ObjectHideFlags: 0

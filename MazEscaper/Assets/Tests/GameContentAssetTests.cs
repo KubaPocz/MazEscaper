@@ -96,6 +96,9 @@ namespace Tests
                 Assert.AreEqual(expected.MoraleLossOnGrant, actual.MoraleLossOnGrant, expected.Id);
                 Assert.AreEqual(expected.ExpeditionChancePenaltyPercent, actual.ExpeditionChancePenaltyPercent, expected.Id);
                 Assert.AreEqual(expected.BlocksWorkWithTarget, actual.BlocksWorkWithTarget, expected.Id);
+                Assert.AreEqual(expected.FamilyId, actual.FamilyId, expected.Id);
+                Assert.AreEqual(expected.Level, actual.Level, expected.Id);
+                Assert.AreEqual(expected.Description, actual.Description, expected.Id);
                 CollectionAssert.AreEqual(expected.BlockedPositionIds, actual.BlockedPositionIds, expected.Id);
             }
         }

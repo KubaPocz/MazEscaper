@@ -10,14 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b56b6294755bb9f4fb16180797b11a68, type: 3}
-  m_Name: Przeziebienie
+  m_Name: Rana
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
-  id: cold
-  displayName: Przeziebienie
+  id: wounded
+  displayName: Rana
   isNegative: 1
+  description: Uraz z labiryntu albo z wyniszczenia glodem. Bez opieki rana sie pogarsza.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 1
   hasDuration: 1
-  durationDays: 2
+  durationDays: 3
   hasDurationRange: 0
   durationMaxDays: 2
   removedByRest: 0
@@ -27,4 +30,14 @@ MonoBehaviour:
   blocksAllWork: 0
   productionBonusPercent: 0
   negativeChancePercent: 0
-  restShortensDays: 1
+  restShortensDays: 0
+  blocksExpedition: 1
+  careShortensDays: 1
+  requiresCare: 0
+  leadsTo: {fileID: 11400000, guid: 240da4679b6521b4f87e725ea1087e1c, type: 2}
+  leadsAfterDays: 2
+  causes: {fileID: 0}
+  causesChancePercent: 25
+  moraleLossOnGrant: 0
+  expeditionChancePenaltyPercent: 0
+  blocksWorkWithTarget: 0

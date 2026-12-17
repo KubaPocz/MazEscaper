@@ -15,6 +15,9 @@ MonoBehaviour:
   id: conflict
   displayName: Konflikt
   isNegative: 1
+  description: Klotnia dwojga osadnikow. Nie stana razem do jednej pracy.
+  family: {fileID: 0}
+  level: 2
   apPenalty: 0
   hasDuration: 1
   durationDays: 2

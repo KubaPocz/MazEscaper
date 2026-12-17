@@ -17,6 +17,12 @@ namespace Data
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
         [SerializeField] private bool isNegative = true;
+        [Tooltip("Krotki opis dla gracza: skad sie bierze i co znaczy (podpowiedz nad ikonka, slownik).")]
+        [TextArea(2, 4)]
+        [SerializeField] private string description = "";
+        [Tooltip("Wyzszy stopien tego stanu (Silne zmeczenie -> Zmeczenie): wspolna ikonka i wpis w slowniku. Puste = stopien 1.")]
+        [SerializeField] private StatusAsset family;
+        [SerializeField] private int level = 2;
         [SerializeField] private int apPenalty;
         [SerializeField] private bool hasDuration;
         [SerializeField] private int durationDays = 1;
@@ -71,7 +77,8 @@ namespace Data
                 blocksExpedition, careShortensDays, requiresCare,
                 leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null,
                 causes != null ? causes.Id : null, causes != null ? causesChancePercent : 0,
-                moraleLossOnGrant, expeditionChancePenaltyPercent, blocksWorkWithTarget);
+                moraleLossOnGrant, expeditionChancePenaltyPercent, blocksWorkWithTarget,
+                family != null ? family.Id : null, family != null ? level : 1, description);
         }
     }
 }
