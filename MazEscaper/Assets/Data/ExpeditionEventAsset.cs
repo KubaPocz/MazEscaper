@@ -31,11 +31,14 @@ namespace Data
             public bool frightensMember;
             [Tooltip("Slad: kierunek do celu etapu i rozpoznanie nastepnego sektora na drodze.")]
             public bool revealsTrail;
+            [Tooltip("Komora mechanizmu: ekipa niesie element ucieczki, trafia do osady po powrocie.")]
+            public bool takesElement;
 
             public ExpeditionEffect ToEffect()
             {
                 return new ExpeditionEffect(text, timeCost, woundsMember, worsensWound, bonusLootPercent, turnBack, staysNight,
-                    hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, frightensMember, revealsTrail);
+                    hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, frightensMember, revealsTrail,
+                    takesElement);
             }
         }
 

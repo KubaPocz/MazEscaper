@@ -76,11 +76,14 @@ namespace Core
         // ROBOCZE (balans z symulacji, Część 7): Komora losowo w tym zakresie przejść od bazy (najdalszy sektor bywał
         // 8-9 przejść i nawet bot znający labirynt nie zdążał). Ograniczone zasięgiem wyprawy z noclegiem.
         public int ChamberDistanceMin = 5;
-        public int ChamberDistanceMax = 7;
+        public int ChamberDistanceMax = 6;
         // ROBOCZE (balans z symulacji): Wyjście na brzegu mapy w tym zakresie przejść od bazy (najdalszy brzeg
         // bywał 9 przejść, a drogę do Wyjścia mapuje się dopiero po zdobyciu elementu).
         public int ExitDistanceMin = 5;
-        public int ExitDistanceMax = 7;
+        public int ExitDistanceMax = 6;
+        // ROBOCZE (prototyp 2.0, Etap 1): żaden sektor dalej niż tyle przejść od bazy. Bez tej gwarancji róg mapy
+        // potrafił leżeć 8-20 przejść od bazy (partia testowa: zablokowana ćwiartka labiryntu).
+        public int MaxSectorDistance = 6;
         public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
         public int ThreatDistancePerLevel = 2; // ROBOCZE: +1 poziom zagrożenia co 2 przejścia od bazy
         public float ThreatBumpChance = 0.30f; // ROBOCZE: szansa na sektor o poziom groźniejszy

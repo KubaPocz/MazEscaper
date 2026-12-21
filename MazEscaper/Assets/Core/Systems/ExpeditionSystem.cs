@@ -27,6 +27,7 @@ namespace Core
                     state.EventLog.Add(state.CurrentDay, state.Phase,
                         $"Wyprawa do {expedition.Target.Label} wyruszyla: {MemberNames(state, expedition)}.");
                     ExpeditionEventSystem.RollRandomEvents(state, expedition);
+                    ExpeditionEventSystem.CheckChamberArrival(state, expedition);
                 }
                 if (state.CurrentDay == expedition.ReturnDay && !expedition.AccidentRolled)
                     RollAccident(state, expedition);
@@ -145,8 +146,10 @@ namespace Core
                 bonus = found * expedition.BonusLootPercent / 100;
                 found += bonus;
                 stored = state.Storehouse.Get(target.LootResource).AddResource(found);
-                foundElement = TakeEscapeElement(state, target);
             }
+            // Element wyjęty w Komorze (zdarzenie) ekipa niesie także po zawróceniu.
+            if (expedition.CarriesElement)
+                foundElement = TakeEscapeElement(state, target);
 
             StoreFinds(state, expedition);
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
@@ -174,7 +177,7 @@ namespace Core
             }
         }
 
-        // Przeszukanie Komory mechanizmu zabiera element ucieczki (GDD 8.1).
+        // Element wyjęty w Komorze mechanizmu trafia do osady (GDD 8.1).
         private static bool TakeEscapeElement(GameState state, Sector target)
         {
             if (!target.HasEscapeElement)

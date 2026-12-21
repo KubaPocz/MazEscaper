@@ -22,11 +22,13 @@ namespace Core
         public int FindAmount { get; }
         public bool FrightensMember { get; }
         public bool RevealsTrail { get; }
+        public bool TakesElement { get; }
         public string Text { get; }
 
         public ExpeditionEffect(string text, int timeCost = 0, bool woundsMember = false, bool worsensWound = false,
             int bonusLootPercent = 0, bool turnBack = false, bool staysNight = false, ResourceType? findResource = null,
-            int findAmount = 0, bool frightensMember = false, bool revealsTrail = false)
+            int findAmount = 0, bool frightensMember = false, bool revealsTrail = false,
+            bool takesElement = false)
         {
             if (findResource.HasValue != (findAmount > 0) || findAmount < 0)
                 throw new System.ArgumentException("Skutek: znalezisko wymaga surowca i ilosci wiekszej od zera.");
@@ -41,6 +43,7 @@ namespace Core
             FindAmount = findAmount;
             FrightensMember = frightensMember;
             RevealsTrail = revealsTrail;
+            TakesElement = takesElement;
         }
     }
 }

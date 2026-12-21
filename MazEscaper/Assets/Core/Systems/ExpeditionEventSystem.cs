@@ -66,8 +66,30 @@ namespace Core
                 }
             }
 
+            CheckChamberArrival(state, expedition);
             CheckNightfall(state, expedition);
             return instance;
+        }
+
+        // Po zdarzeniach w drodze (GDD 8.1): ekipa, która nie zawróciła, dociera do celu. Gdy to Komora mechanizmu
+        // z elementem ucieczki, decyzja: wyjąć element teraz za czas misji albo wrócić po niego później.
+        // Raz na wyprawę; nie zastępuje misji (mapowanie i zbieranie w Komorze działają jak zwykle).
+        public static void CheckChamberArrival(GameState state, Expedition expedition)
+        {
+            if (expedition.PendingEvent != null || expedition.TurnedBack)
+                return;
+            Sector target = state.Labyrinth.Get(expedition.Target);
+            if (target.Location != SectorLocation.MechanismChamber || !target.HasEscapeElement)
+                return;
+            ExpeditionEventDefinition chamber = state.Content.FindSystemEvent(ExpeditionEventKind.MechanismChamber);
+            if (chamber == null)
+                return;
+            foreach (ExpeditionEventInstance past in expedition.Events)
+            {
+                if (past.Definition == chamber)
+                    return;
+            }
+            expedition.Events.Add(new ExpeditionEventInstance(chamber, state.CurrentDay));
         }
 
         // Po wszystkich decyzjach dnia powrotu: czy ekipa zdąży przed nocą.
@@ -105,6 +127,8 @@ namespace Core
             expedition.BonusLootPercent += effect.BonusLootPercent;
             if (effect.TurnBack)
                 expedition.TurnedBack = true;
+            if (effect.TakesElement)
+                expedition.CarriesElement = true;
             if (effect.StaysNight)
                 expedition.ReturnDay++;
             if (effect.WorsensWound)

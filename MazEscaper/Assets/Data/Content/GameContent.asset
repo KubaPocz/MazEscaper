@@ -59,6 +59,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6efba7c1d10908a44b79b22ec34997ba, type: 2}
   - {fileID: 11400000, guid: f3993bab57a4ec8458e0212a5ee713f8, type: 2}
   - {fileID: 11400000, guid: a43f07b10c36a724982371906af61b67, type: 2}
+  - {fileID: 11400000, guid: 48fa88a1073542a09b8877c545b338a9, type: 2}
   residentNames:
   - Anna
   - Marek

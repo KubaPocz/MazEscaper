@@ -14,6 +14,8 @@ namespace Simulation
         public const double PerBonusLootPercent = 0.2;
         public const double TurnBack = -8;
         public const double Night = -3;
+        // Element ucieczki to cel etapu: wart każdej rozsądnej straty czasu.
+        public const double EscapeElement = 50;
 
         public static double Expected(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
@@ -34,6 +36,8 @@ namespace Simulation
                 value += TurnBack;
             if (effect.StaysNight)
                 value += Night;
+            if (effect.TakesElement)
+                value += EscapeElement;
             return value;
         }
     }

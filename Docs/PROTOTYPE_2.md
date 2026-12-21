@@ -58,7 +58,7 @@ Wspólna przyczyna większości uwag: gracz rzadko ma prawdziwy wybór.
 | 0.5 | Wspólne okno potwierdzenia: niewydane punkty, brak wyprawy, gdy można ją wysłać. | Okno pojawia się tylko wtedy, gdy powinno. |
 | 0.6 | Wskazówka do celu widoczna: kierunek ze Śladu zapisany w stanie gry (i w zapisie), pokazany na mapie i w osobnej sekcji, nie tylko w historii wyprawy. | Wskazówka widoczna na mapie po wczytaniu gry. |
 
-### Etap 1: labirynt z kontrolowaną losowością
+### Etap 1: labirynt z kontrolowaną losowością, zrobiony 2026-12-21
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|

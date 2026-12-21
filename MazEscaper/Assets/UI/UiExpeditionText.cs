@@ -161,7 +161,7 @@ namespace UI
         {
             if (sector.Location == SectorLocation.MechanismChamber)
                 return sector.HasEscapeElement
-                    ? "przeszukanie (zbieranie) zdobedzie element ucieczki."
+                    ? "ekipa, ktora tu dotrze (mapowanie lub zbieranie), moze wyjac element ucieczki."
                     : "element ucieczki juz zabrany.";
             return EscapeRules.IsExitOpen(state)
                 ? "wyslij tu wyprawe (ucieczka): dotarcie konczy gre wygrana."

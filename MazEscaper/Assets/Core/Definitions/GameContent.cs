@@ -479,6 +479,17 @@ namespace Core
                             new ExpeditionEffect("Ekipa wrocila po ciemku."), 0.5f,
                             new ExpeditionEffect("Potkniecie w ciemnosci: {name} z rana.", woundsMember: true),
                             bonusTraitId: "tracker", bonusChance: 0.3f)
+                    }),
+                // GDD 8.1 (prototyp 2.0): element ucieczki bez drugiej wyprawy. Każda ekipa, która dotrze do Komory
+                // z elementem, wybiera: wyjąć go teraz za czas misji (ryzyko noclegu) albo wrócić po niego później.
+                new ExpeditionEventDefinition("chamber", "Komora mechanizmu",
+                    "Ekipa dotarla do komory ze starym mechanizmem. W jego wnetrzu tkwi element potrzebny do ucieczki.",
+                    ExpeditionEventKind.MechanismChamber, new[]
+                    {
+                        new ExpeditionOptionDefinition("take", "Wyjac element", "Kosztuje czas. Element trafi do osady po powrocie ekipy.",
+                            new ExpeditionEffect("Ekipa wyjela element z mechanizmu (+2 czasu).", timeCost: 2, takesElement: true)),
+                        new ExpeditionOptionDefinition("later", "Wrocic po niego pozniej", "Bez straty czasu. Komora zostaje na mapie.",
+                            new ExpeditionEffect("Ekipa zostawila mechanizm na pozniej."))
                     })
             };
         }

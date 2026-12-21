@@ -167,6 +167,7 @@ namespace Core
         public int FoodLeft;
         public int WaterLeft;
         public bool AccidentRolled;
+        public bool CarriesElement;
         public bool HadAccident;
         public bool TurnedBack;
         public int BonusLootPercent;

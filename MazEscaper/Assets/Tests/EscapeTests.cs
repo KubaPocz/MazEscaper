@@ -10,9 +10,9 @@ namespace Tests
         private static readonly GridPosition North = new GridPosition(2, 1);
         private static readonly GridPosition TwoNorth = new GridPosition(2, 0);
 
-        private static GameState EveningState()
+        private static GameState EveningState(GameContent content = null)
         {
-            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.NoEventsContent(),
+            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: content ?? TestHelpers.NoEventsContent(),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
             state.Labyrinth.Get(North).State = SectorState.Mapped;
@@ -27,6 +27,36 @@ namespace Tests
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
+        }
+
+        // Treść tylko ze zdarzeniami systemowymi (rana, noc, Komora mechanizmu).
+        private static GameState ChamberState(bool hasElement = true, bool mapped = false)
+        {
+            GameState state = EveningState(TestHelpers.WoundContent("none"));
+            Sector chamber = state.Labyrinth.Get(North);
+            chamber.State = mapped ? SectorState.Mapped : SectorState.Unknown;
+            chamber.Location = SectorLocation.MechanismChamber;
+            chamber.HasEscapeElement = hasElement;
+            return state;
+        }
+
+        // Fazy aż do powrotu wyprawy; decyzje inne niż Komora: pierwsza opcja.
+        private static void RunUntilFinished(GameState state, Expedition expedition)
+        {
+            for (int step = 0; step < 12 && !expedition.IsFinished; step++)
+            {
+                Expedition waiting;
+                while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
+                    new ResolveExpeditionEventCommand(waiting.Id, waiting.PendingEvent.Definition.Options[0].Id).Execute(state);
+                PhaseSystem.NextPhase(state);
+            }
+            Assert.IsTrue(expedition.IsFinished, "wyprawa wrocila");
+        }
+
+        private static void Choose(GameState state, Expedition expedition, string optionId)
+        {
+            Assert.AreEqual(ExpeditionEventKind.MechanismChamber, expedition.PendingEvent.Definition.Kind, "decyzja w Komorze");
+            new ResolveExpeditionEventCommand(expedition.Id, optionId).Execute(state);
         }
 
         private static Expedition Send(GameState state, MissionType mission, GridPosition target)
@@ -92,22 +122,119 @@ namespace Tests
         }
 
         [Test]
-        public void ChamberGathering_GivesElement_OpensExit()
+        public void ChamberMapping_TakeElement_ElementOnReturn_OpensExit()
         {
-            GameState state = EveningState();
+            GameState state = ChamberState();
             Sector chamber = state.Labyrinth.Get(North);
-            chamber.Location = SectorLocation.MechanismChamber;
-            chamber.HasEscapeElement = true;
             Assert.IsFalse(EscapeRules.IsExitOpen(state));
 
-            Expedition expedition = Send(state, MissionType.Gathering, North);
-            NextDay(state);
+            Expedition expedition = Send(state, MissionType.Mapping, North);
+            PhaseSystem.NextPhase(state);
+            int timeBefore = expedition.TimeSpent;
+            Choose(state, expedition, "take");
+            Assert.AreEqual(timeBefore + 2, expedition.TimeSpent, "wyjecie elementu kosztuje czas");
+            Assert.AreEqual(0, state.EscapeElementsFound, "element trafia do osady dopiero po powrocie");
+            RunUntilFinished(state, expedition);
 
             Assert.IsTrue(expedition.Result.FoundEscapeElement);
+            Assert.AreEqual(SectorState.Mapped, chamber.State, "misja mapowania nadal mapuje");
             Assert.IsFalse(chamber.HasEscapeElement);
             Assert.AreEqual(1, state.EscapeElementsFound);
             Assert.IsTrue(EscapeRules.IsExitOpen(state));
             Assert.IsTrue(EscapeRules.IsLocationVisible(state, state.Labyrinth.Get(TwoNorth)), "otwarte Wyjscie widac na mapie");
+        }
+
+        [Test]
+        public void ChamberGathering_Later_NoElement_AndNextTeamIsAskedAgain()
+        {
+            GameState state = ChamberState(mapped: true);
+            Expedition first = Send(state, MissionType.Gathering, North);
+            PhaseSystem.NextPhase(state);
+            Choose(state, first, "later");
+            RunUntilFinished(state, first);
+
+            Assert.IsFalse(first.Result.FoundEscapeElement, "samo zbieranie nie zabiera elementu");
+            Assert.AreEqual(0, state.EscapeElementsFound);
+            Assert.IsTrue(state.Labyrinth.Get(North).HasEscapeElement);
+
+            while (state.Phase != Phase.Evening)
+                PhaseSystem.NextPhase(state);
+            Expedition second = Send(state, MissionType.Gathering, North);
+            PhaseSystem.NextPhase(state);
+            Choose(state, second, "take");
+            RunUntilFinished(state, second);
+            Assert.AreEqual(1, state.EscapeElementsFound);
+        }
+
+        [Test]
+        public void Chamber_NoDecisionWithoutElement()
+        {
+            GameState state = ChamberState(hasElement: false);
+            Expedition expedition = Send(state, MissionType.Mapping, North);
+            PhaseSystem.NextPhase(state);
+            Assert.IsNull(expedition.PendingEvent);
+        }
+
+        [Test]
+        public void Chamber_TurnedBackTeamStillBringsTakenElement()
+        {
+            GameState state = ChamberState();
+            Expedition expedition = Send(state, MissionType.Mapping, North);
+            PhaseSystem.NextPhase(state);
+            Choose(state, expedition, "take");
+            expedition.TurnedBack = true;
+            RunUntilFinished(state, expedition);
+            Assert.AreEqual(1, state.EscapeElementsFound, "element jest juz w plecaku");
+        }
+
+        [Test]
+        public void Chamber_CarriedElementSurvivesSaveAndLoad()
+        {
+            GameState state = TestHelpers.MakeState(random: new SeededRandom(5), content: TestHelpers.WoundContent("none"),
+                labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Evening;
+            Expedition expedition = Send(state, MissionType.Mapping, North);
+            expedition.CarriesElement = true;
+
+            GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
+            Assert.IsTrue(loaded.Expeditions[0].CarriesElement);
+        }
+
+        [Test]
+        public void Generator_EverySectorClose_ExitOnOtherSideThanChamber()
+        {
+            var config = TestHelpers.MakeState().Config;
+            for (int seed = 1; seed <= 1000; seed++)
+            {
+                Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
+                Sector chamber = null;
+                Sector exit = null;
+                foreach (Sector sector in labyrinth.All)
+                {
+                    Assert.LessOrEqual(Distance(labyrinth, sector.Position), config.MaxSectorDistance,
+                        $"seed {seed}: sektor {sector.Label} za daleko od bazy");
+                    if (sector.Location == SectorLocation.MechanismChamber)
+                        chamber = sector;
+                    if (sector.Location == SectorLocation.Exit)
+                        exit = sector;
+                }
+                Assert.IsTrue(LabyrinthGenerator.OnDifferentSides(labyrinth.BasePosition, chamber.Position, exit.Position),
+                    $"seed {seed}: Wyjscie po innej stronie bazy niz Komora");
+            }
+        }
+
+        [Test]
+        public void Generator_SameSeed_SameLabyrinth()
+        {
+            var config = TestHelpers.MakeState().Config;
+            Labyrinth a = LabyrinthGenerator.Generate(config, new SeededRandom(42));
+            Labyrinth b = LabyrinthGenerator.Generate(config, new SeededRandom(42));
+            foreach (Sector sector in a.All)
+            {
+                Sector other = b.Get(sector.Position);
+                CollectionAssert.AreEquivalent(sector.Passages, other.Passages, sector.Label);
+                Assert.AreEqual(sector.Location, other.Location, sector.Label);
+            }
         }
 
         [Test]

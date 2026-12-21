@@ -6,6 +6,7 @@ namespace Core
     /// <summary>
     /// Rola: nowy układ labiryntu na każdą rozgrywkę (GDD 6.1), odtwarzalny z seeda.
     /// Kroki: drzewo przejść losowym DFS z bazy (każdy sektor osiągalny), dodatkowe przejścia (pętle i skróty),
+    /// skróty dla sektorów dalszych niż MaxSectorDistance (kontrolowana losowość: cała mapa w zasięgu gry),
     /// odległość od bazy po przejściach, z niej zagrożenie i surowiec (dalej groźniej i bogaciej,
     /// części i leki tylko daleko od bazy, GDD 4.1).
     /// Zmienia: tylko podany generator losowy. Używane przez: GameState.
@@ -31,6 +32,7 @@ namespace Core
 
             CarveSpanningTree(size, basePosition, random, Open);
             AddExtraPassages(size, config, random, connected, Open);
+            LimitDistances(size, basePosition, config, random, connected, Open);
 
             Dictionary<GridPosition, int> distances = Distances(size, basePosition, connected);
             var sectors = new List<Sector>();
@@ -61,6 +63,8 @@ namespace Core
         // jeden etap w prototypie; gdy w zakresie nie ma sektora, najdalszy poniżej zakresu),
         // Wyjście losowo na brzegu mapy w zakresie ExitDistanceMin..Max (bez brzegu w zakresie: najdalszy brzeg
         // poniżej zakresu, a bez brzegu w zasięgu dowolny sektor w zakresie), inne niż Komora. Wyjście nie ma łupu.
+        // Wyjście najpierw po innej stronie bazy niż Komora (OnDifferentSides): droga do Komory nie może
+        // przy okazji odkryć Wyjścia, więc po elemencie trzeba ruszyć w nowym kierunku.
         // Oba tylko w zasięgu wyprawy z noclegiem (ExpeditionRules.MaxReachDistance): inaczej gry nie da się wygrać.
         private static void PlaceLocations(GameConfig config, Labyrinth labyrinth, Dictionary<GridPosition, int> distances,
             IRandom random)
@@ -81,13 +85,24 @@ namespace Core
             int exitMin = Math.Min(config.ExitDistanceMin, exitMax);
             bool InExitRange(Sector s) => !s.IsBase && s != chamber
                 && distances[s.Position] >= exitMin && distances[s.Position] <= exitMax;
-            Sector exit = PickAny(labyrinth, random, s => InExitRange(s) && OnBorder(s))
+            Sector exit = PickAny(labyrinth, random, s => InExitRange(s) && OnBorder(s)
+                    && OnDifferentSides(labyrinth.BasePosition, chamber.Position, s.Position))
+                ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && OnBorder(s)
+                    && distances[s.Position] <= exitMax && OnDifferentSides(labyrinth.BasePosition, chamber.Position, s.Position))
+                ?? PickAny(labyrinth, random, s => InExitRange(s) && OnBorder(s))
                 ?? PickFarthest(labyrinth, distances, random,
                     s => !s.IsBase && s != chamber && OnBorder(s) && distances[s.Position] <= exitMax)
                 ?? PickAny(labyrinth, random, InExitRange)
                 ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitMax);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
+        }
+
+        // Czy dwa sektory leżą po różnych stronach bazy: kąt między kierunkami z bazy co najmniej 90 stopni.
+        public static bool OnDifferentSides(GridPosition basePosition, GridPosition a, GridPosition b)
+        {
+            int dot = (a.X - basePosition.X) * (b.X - basePosition.X) + (a.Y - basePosition.Y) * (b.Y - basePosition.Y);
+            return dot <= 0;
         }
 
         private static Sector PickAny(Labyrinth labyrinth, IRandom random, Func<Sector, bool> allowed)
@@ -200,6 +215,80 @@ namespace Core
                     }
                 }
             }
+        }
+
+        // Kontrolowana losowość (prototyp 2.0, Etap 1): dopóki jakiś sektor leży dalej niż MaxSectorDistance,
+        // najdalszy dostaje przejście do sąsiada, który skraca jego drogę (losowo spośród najbliższych bazy). Bez
+        // takiego sąsiada otwiera się pierwsze brakujące przejście na prostej drodze po siatce w stronę bazy.
+        // Każdy krok otwiera nowe przejście, a gdy prosta droga jest cała otwarta, odległość nie przekracza
+        // odległości po siatce (najwyżej 4 na mapie 5x5), więc pętla zawsze się kończy.
+        private static void LimitDistances(int size, GridPosition basePosition, GameConfig config, IRandom random,
+            HashSet<(GridPosition, Direction)> connected, Action<GridPosition, Direction> open)
+        {
+            while (true)
+            {
+                Dictionary<GridPosition, int> distances = Distances(size, basePosition, connected);
+                int farthest = 0;
+                foreach (int distance in distances.Values)
+                    farthest = Math.Max(farthest, distance);
+                if (farthest <= config.MaxSectorDistance)
+                    return;
+
+                var candidates = new List<GridPosition>();
+                foreach (KeyValuePair<GridPosition, int> pair in distances)
+                {
+                    if (pair.Value == farthest)
+                        candidates.Add(pair.Key);
+                }
+                candidates.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+                GridPosition far = candidates[random.NextInt(0, candidates.Count)];
+                (GridPosition from, Direction direction) = Shortcut(size, basePosition, far, distances, connected, random);
+                open(from, direction);
+            }
+        }
+
+        private static (GridPosition, Direction) Shortcut(int size, GridPosition basePosition, GridPosition far,
+            Dictionary<GridPosition, int> distances, HashSet<(GridPosition, Direction)> connected, IRandom random)
+        {
+            var best = new List<Direction>();
+            int bestDistance = int.MaxValue;
+            foreach (Direction direction in Directions.All)
+            {
+                GridPosition next = far.Step(direction);
+                if (!InGrid(size, next) || connected.Contains((far, direction)) || distances[next] + 1 >= distances[far])
+                    continue;
+                if (distances[next] < bestDistance)
+                {
+                    bestDistance = distances[next];
+                    best.Clear();
+                }
+                if (distances[next] == bestDistance)
+                    best.Add(direction);
+            }
+            if (best.Count > 0)
+                return (far, best[random.NextInt(0, best.Count)]);
+
+            GridPosition current = far;
+            while (current != basePosition)
+            {
+                GridPosition? step = null;
+                foreach (Direction direction in Directions.All)
+                {
+                    GridPosition next = current.Step(direction);
+                    if (!InGrid(size, next) || GridDistance(next, basePosition) >= GridDistance(current, basePosition))
+                        continue;
+                    if (!connected.Contains((current, direction)))
+                        return (current, direction);
+                    step = step ?? next;
+                }
+                current = step.Value;
+            }
+            throw new InvalidOperationException("Prosta droga do bazy jest otwarta, a sektor nadal za daleko.");
+        }
+
+        private static int GridDistance(GridPosition a, GridPosition b)
+        {
+            return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
         }
 
         private static Dictionary<GridPosition, int> Distances(int size, GridPosition start, HashSet<(GridPosition, Direction)> connected)

@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: KomoraMechanizmu
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: chamber
+  displayName: Komora mechanizmu
+  description: Ekipa dotarla do komory ze starym mechanizmem. W jego wnetrzu tkwi element potrzebny do ucieczki.
+  kind: 3
+  condition: 0
+  weight: 1
+  weightPerThreat: 0
+  options:
+  - id: take
+    label: Wyjac element
+    hint: Kosztuje czas. Element trafi do osady po powrocie ekipy.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa wyjela element z mechanizmu (+2 czasu).
+      timeCost: 2
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 1
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
+  - id: later
+    label: Wrocic po niego pozniej
+    hint: Bez straty czasu. Komora zostaje na mapie.
+    hasChance: 0
+    successChance: 0.5
+    bonusTrait: {fileID: 0}
+    bonusChance: 0
+    success:
+      text: Ekipa zostawila mechanizm na pozniej.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
+    failure:
+      text: 
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0

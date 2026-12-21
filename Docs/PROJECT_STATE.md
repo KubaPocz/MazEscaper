@@ -443,6 +443,23 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - Pokazywane są tylko wskazówki o obecnym celu etapu (`TrailRules.CurrentHints`).
 - Testy: 403. Symulacja bez zmian: rozsądny bot 45,7%, wyrocznia 97,1%.
 
+**Etap 1 zrobiony (2026-12-21):**
+- Generator z gwarancjami (`LabyrinthGenerator.LimitDistances`):
+  - żaden sektor dalej niż `MaxSectorDistance` (6) przejść od bazy; najdalszy sektor dostaje skrót, aż wszystko się zmieści;
+  - wcześniej najdalszy sektor bywał 8-20 przejść od bazy (61% map ponad 6).
+- Komora i Wyjście 5-6 przejść od bazy (było 5-7). Wyjście zawsze po innej stronie bazy niż Komora (`OnDifferentSides`).
+- Element bez drugiej wyprawy: zdarzenie systemowe „Komora mechanizmu” (`ExpeditionEventKind.MechanismChamber`):
+  - pojawia się każdej ekipie, która dotrze do Komory z elementem, przy mapowaniu i zbieraniu;
+  - „Wyjąć element” (+2 czasu) albo „Wrócić po niego później”;
+  - wyjęty element ekipa niesie (`Expedition.CarriesElement`, w zapisie) i oddaje po powrocie, także po zawróceniu;
+  - samo zbieranie w Komorze już nie daje elementu.
+- Testy: 409, w tym gwarancje generatora na 1000 ziaren.
+- Symulacja 2000 gier:
+  - rozsądny bot 57,3% wygranych (było 45,7%), element zdobyty w 66,4% gier, średnio dnia 15,4;
+  - wyrocznia 100% (było 97,1%), element średnio dnia 7,7;
+  - losowy bot 0,1%.
+  - Gra jest łatwiejsza; balans wraca po Etapie 2 (kości zmienią ekonomię).
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

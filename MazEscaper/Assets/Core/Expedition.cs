@@ -33,6 +33,8 @@ namespace Core
         public List<ExpeditionEventInstance> Events { get; } = new List<ExpeditionEventInstance>();
         // Skutki decyzji: misja przerwana (bez mapy i łupu), dodatkowy łup ze skrzyni.
         public bool TurnedBack { get; set; }
+        // Ekipa wyjęła element ucieczki w Komorze mechanizmu; trafia do osady, gdy ktoś wróci.
+        public bool CarriesElement { get; set; }
         public int BonusLootPercent { get; set; }
         // Znaleziska ze zdarzeń (GDD 6.3, 7.4): trafiają do magazynu, gdy ekipa wróci.
         public Dictionary<ResourceType, int> Finds { get; } = new Dictionary<ResourceType, int>();

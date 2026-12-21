@@ -137,6 +137,7 @@ namespace Core
                 ExtraSupplyDay = expedition.ExtraSupplyDay, ReturnDay = expedition.ReturnDay,
                 TimeSpent = expedition.TimeSpent, FoodLeft = expedition.FoodLeft, WaterLeft = expedition.WaterLeft,
                 AccidentRolled = expedition.AccidentRolled, HadAccident = expedition.HadAccident,
+                CarriesElement = expedition.CarriesElement,
                 TurnedBack = expedition.TurnedBack, BonusLootPercent = expedition.BonusLootPercent,
                 HasResult = expedition.Result != null
             };
@@ -297,6 +298,7 @@ namespace Core
                 FoodLeft = data.FoodLeft,
                 WaterLeft = data.WaterLeft,
                 AccidentRolled = data.AccidentRolled,
+                CarriesElement = data.CarriesElement,
                 HadAccident = data.HadAccident,
                 TurnedBack = data.TurnedBack,
                 BonusLootPercent = data.BonusLootPercent

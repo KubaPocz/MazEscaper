@@ -67,9 +67,10 @@ MonoBehaviour:
     TravelTimePerSector: 1
     MappingTimeCost: 1
     ChamberDistanceMin: 5
-    ChamberDistanceMax: 7
+    ChamberDistanceMax: 6
     ExitDistanceMin: 5
-    ExitDistanceMax: 7
+    ExitDistanceMax: 6
+    MaxSectorDistance: 6
     MazeExtraPassageChance: 0.35
     ThreatDistancePerLevel: 2
     ThreatBumpChance: 0.3

@@ -8,6 +8,8 @@ namespace Core
     {
         Random,
         Nightfall,
-        WoundedMember
+        WoundedMember,
+        // Ekipa dotarła do Komory mechanizmu z elementem ucieczki: wyjąć go teraz (czas) albo wrócić później.
+        MechanismChamber
     }
 }
