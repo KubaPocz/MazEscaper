@@ -1,0 +1,126 @@
+# MazEscaper: prototyp 2.0 (plan prac)
+
+Plan powstał po partiach testowych prototypu 1.0 (2026-12-21). Decyzje są przyjęte. Kolejne etapy robimy po kolei. Każdy etap kończy się grywalną wersją, zielonymi testami, zaktualizowanymi botami i jednym commitem. Liczby oznaczone ROBOCZE ustalamy symulacją w etapie, w którym się pojawiają.
+
+## Diagnoza
+
+Wspólna przyczyna większości uwag: gracz rzadko ma prawdziwy wybór.
+
+- Przydział punktów akcji jest codziennie taki sam.
+- Opłaca się tylko mapowanie dwójką ludzi:
+  - osadnik w osadzie daje 18 jednostek dziennie, a dwie osoby zbierające w labiryncie razem tylko 12-20;
+  - części nie mają zastosowania.
+- Zdarzenia w labiryncie to rzut, na który gracz nie ma wpływu.
+- Strach jest losowany (40%), a jeden nocleg potrafi zbić morale osady z 3 do 1.
+- Odpoczynek za 1 PA dziennie zupełnie blokuje Zmęczenie.
+- Labirynt bywa zablokowany: róg mapy leżał 8 przejść od bazy.
+- Droga do ucieczki to tylko kliknięcia (mapowanie Komory, potem drugi raz zbieranie). Wskazówka ginie w tekście.
+
+## Przyjęte decyzje
+
+1. **Kości zamiast punktów akcji.**
+   - Każdy osadnik rano rzuca kośćmi: domyślnie 2 kości k6.
+   - Gracz przydziela kości do stanowisk i czynności. Produkcja stanowiska zależy od progów sumy oczek.
+   - Słabe rzuty też mają zastosowanie, bo niektóre czynności przyjmują dowolną kość.
+   - Statusy, cechy, a później Archiwum zmieniają liczbę kości, oczka i przerzuty.
+2. **Stres każdego osadnika zamiast morale osady.**
+   - Skala 0-3, zmiany są przewidywalne (bez rzutów).
+   - Stres 3 oznacza Strach.
+   - Morale osady znika.
+3. **Odpoczynek to cały dzień wolny osadnika.** Zmęczenie narasta z kolejnymi dniami pracy.
+4. **Labirynt daje to, czego osada nie wytworzy.**
+   - Części służą do wytwarzania wyposażenia w warsztacie.
+   - Leki są potrzebne do leczenia.
+   - Żywność i woda z labiryntu są ratunkiem przy kryzysie.
+5. **Labirynt z kontrolowaną losowością.**
+   - Każdy sektor leży blisko bazy, a mapa ma więcej pętli.
+   - Komora i Wyjście leżą w różnych kierunkach.
+   - Element zdobywa się bez podwójnej drogi.
+6. **Ucieczka wymaga myślenia.**
+   - Wskazówki są ograniczeniami (np. odległość od punktu orientacyjnego, kierunek).
+   - Mapa zaznacza sektory zgodne ze wszystkimi wskazówkami, a gracz zawęża miejsce.
+   - Finał to wyjście całej osady.
+7. **Czytelność faz.**
+   - Pasek faz.
+   - Przycisk fazy podświetla się po zalecanych akcjach, ale zawsze da się go kliknąć.
+   - Okna „Na pewno?” przy niewydanych kościach i przy niewysłanej wyprawie.
+
+## Etapy
+
+### Etap 0: poprawki i czytelność (bez zmiany zasad gry), zrobiony 2026-12-21
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 0.1 | Panel planowania wyprawy: legenda, przycisk „Wyślij” i komunikaty mieszczą się w ramce i na siebie nie nachodzą. | Zrzut ekranu w Play Mode bez nakładania. |
+| 0.2 | Odwołanie wyprawy: odtworzyć w Play Mode, naprawić ponowne wysłanie. | Odwołanie, a potem ponowne wysłanie działa; test w Core. |
+| 0.3 | Ślad mapuje tylko sektor połączony ze znaną mapą (dziś potrafi zmapować sektor za nieznanym celem misji). | Test regresji. |
+| 0.4 | Pasek faz (Poranek › Dzień › Wieczór). Gotowość fazy liczona w Core (`PhaseReadiness`: niewydane punkty, możliwa wyprawa, czekająca decyzja). Przycisk podświetlony, gdy gotowe. | Testy gotowości, zrzut ekranu. |
+| 0.5 | Wspólne okno potwierdzenia: niewydane punkty, brak wyprawy, gdy można ją wysłać. | Okno pojawia się tylko wtedy, gdy powinno. |
+| 0.6 | Wskazówka do celu widoczna: kierunek ze Śladu zapisany w stanie gry (i w zapisie), pokazany na mapie i w osobnej sekcji, nie tylko w historii wyprawy. | Wskazówka widoczna na mapie po wczytaniu gry. |
+
+### Etap 1: labirynt z kontrolowaną losowością
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 1.1 | Generator gwarantuje: każdy sektor najwyżej N przejść od bazy (ROBOCZE: 6), więcej pętli, Komora i Wyjście w różnych kierunkach od bazy. | Test na 1000 ziaren sprawdza wszystkie gwarancje. |
+| 1.2 | Element bez podwójnej drogi: pierwsza wyprawa, która dotrze do Komory, może zdobyć element. Wymaga czasu na miejscu, dziś dwie osobne misje. Szczegół do decyzji na starcie etapu: osobna misja „Zbadaj” albo opcja w zdarzeniu. | Testy ucieczki, symulacja. |
+| 1.3 | Symulacja botów: odsetek wygranych i dzień zdobycia elementu wobec obecnych wyników. | Wyniki zapisane w PROJECT_STATE. |
+
+### Etap 2: kości w osadzie (największy etap)
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 2.1 | Model: kości osadnika (liczba, ściany, modyfikatory), poranny rzut przez `IRandom`, stan w `GameState` i w zapisie. | Testy rzutu i zapisu. |
+| 2.2 | Reguły przydziału: kości na stanowiska i czynności. Wymagania kości są w danych: dowolna kość, kość ≥ X, suma. Progi produkcji należą do stanowiska (ROBOCZE: suma 3+ / 6+ / 9+, 12+ daje premię). Kilku osadników może łączyć kości na jednym stanowisku. | Testy progów, łączenia i wartości granicznych. |
+| 2.3 | Komendy cofalne: przydziel kość, zdejmij kość, przerzut (np. Wypoczęty). | Testy cofania. |
+| 2.4 | Zastąpienie PA: kary statusów działają na kościach (np. Zmęczenie -1 kość, Choroba -1 oczko). Usunięcie PA z Core, treści i zapisu. | Wszystkie testy zielone bez PA. |
+| 2.5 | Prognoza, raport wieczorny i dziennik liczą z kości. | Test zgodności prognozy z wieczorem. |
+| 2.6 | Ekran przydziału: kości osadnika jako żetony, stanowisko z paskiem sumy i progami, podpowiedzi. Projekt ekranu do akceptacji przed budową. | Akceptacja czytelności przez gracza. |
+| 2.7 | Bot przydziela kości, symulacja, strojenie progów. | Wyniki zbliżone do celów z GDD 9.2. |
+
+### Etap 3: stres i odpoczynek
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 3.1 | Stres osadnika 0-3 i jego źródła bez losowania:<br>- noc w groźnym sektorze: +1;<br>- śmierć towarzysza: +2;<br>- głód lub pragnienie: +1;<br>- dzień wolny: -1;<br>- ognisko: -1. | Testy reguł stresu. |
+| 3.2 | Skutki stresu:<br>- stres 2 zabiera oczko lub kość (do decyzji z wynikami etapu 2);<br>- stres 3 to Strach (nie idzie na wyprawę);<br>- Konflikt z napięć dwojga osadników albo braków.<br>Usunięcie morale osady i rzutów na Strach. | Testy, zapis bez morale. |
+| 3.3 | Odpoczynek jako cały dzień wolny. Zmęczenie narasta z dniami pracy. Wypoczęty daje przerzut. | Testy zmęczenia, bot nie nadużywa odpoczynku. |
+| 3.4 | UI: wskaźnik stresu przy osadniku i na kafelku ekipy, podpowiedzi. | Zrzut ekranu. |
+| 3.5 | Bot i symulacja. | Wyniki w PROJECT_STATE. |
+
+### Etap 4: wyprawy na kościach, ekipa, części
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 4.1 | Pula kości ekipy rzucana rano w dniu wymarszu i po noclegu. Wydane kości znikają z puli. | Testy puli. |
+| 4.2 | Opcje zdarzeń z wymaganiem kości (jedna ≥ X, suma ≥ Y, para) zamiast ukrytej szansy. Opcje pewne kosztują czas. Przepisanie katalogu GDD 7.4. | Testy rozstrzygania, zgodność assetów z prototypem. |
+| 4.3 | Okno decyzji: kości puli, wybór kości do opcji, skutek widoczny przed wyborem. | Akceptacja czytelności. |
+| 4.4 | Większa ekipa ma sens: więcej kości, więcej łupu (udźwig na osobę), opcje wymagające 3+ osób. | Symulacja: ekipy 3-4 osobowe bywają opłacalne. |
+| 4.5 | Warsztat: części zamienia się w wyposażenie (Latarka: +czas misji, Lina: pewniejsze opcje, Plecak: +łup), zabierane na wyprawę i zużywane. | Testy, symulacja. |
+| 4.6 | Łup sektorów przeliczony: części i leki są głównym powodem zbierania, żywność i woda pomocą przy kryzysie. | Symulacja: bot zbiera, gdy się opłaca. |
+| 4.7 | Bot i symulacja. | Wyniki w PROJECT_STATE. |
+
+### Etap 5: ucieczka
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 5.1 | Punkty orientacyjne w sektorach (np. źródło, zawał, posąg), widoczne po zmapowaniu. | Testy generatora. |
+| 5.2 | Wskazówki jako ograniczenia, zawsze prawdziwe, tworzone z prawdziwego położenia celu (odległość od punktu orientacyjnego, kierunek, cecha sektora). Źródła: Ślad, notatki, lokacje. | Test: każda wskazówka jest prawdziwa, a komplet wskazuje jeden sektor. |
+| 5.3 | Mapa zaznacza sektory zgodne ze wszystkimi wskazówkami, a panel je wypisuje. | Akceptacja czytelności. |
+| 5.4 | Wyjście całej osady: misja Ucieczka bierze wszystkich żyjących, z zapasami na drogę. Szczegół do decyzji na starcie etapu: co z rannymi i chorymi (niesienie, czekanie, pozostawienie). | Testy wygranej. |
+| 5.5 | Teksty wskazówek i zakończeń, bot i symulacja. | Wyniki w PROJECT_STATE. |
+
+### Etap 6: balans i zamknięcie 2.0
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 6.1 | Symulacje wszystkich botów, strojenie liczb ROBOCZYCH. | Cele z GDD 9.2. |
+| 6.2 | Partie testowe graczy i poprawki z notatek. | Akceptacja graczy. |
+| 6.3 | Aktualizacja GDD i PROJECT_STATE do stanu gry. | Dokumenty zgodne z grą. |
+
+## Kolejność i zależności
+
+- Etap 0 i etap 1 są niezależne.
+- Etap 2 zmienia ekonomię i jest podstawą etapów 3 i 4.
+- Etap 5 wymaga etapu 1, bo punkty orientacyjne powstają w generatorze.
+- Boty i symulator są aktualizowane w każdym etapie, żeby gra zawsze dawała się zbalansować i testy były zielone.

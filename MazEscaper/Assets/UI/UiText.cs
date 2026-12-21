@@ -214,6 +214,35 @@ namespace UI
             }
         }
 
+        // Pasek faz: obecna faza wyróżniona kolorem akcji głównej, pozostałe wyciszone.
+        public static string PhaseSteps(Phase current)
+        {
+            var steps = new System.Collections.Generic.List<string>();
+            foreach (Phase phase in new[] { Phase.Morning, Phase.Day, Phase.Evening })
+            {
+                string name = PhaseName(phase);
+                steps.Add(phase == current ? $"<b><color={UiColors.PrimaryHex}>{name}</color></b>" : Colored(UiColors.MutedHex, name));
+            }
+            return string.Join(Colored(UiColors.MutedHex, "  >  "), steps);
+        }
+
+        // Czego gracz nie zrobił w tej fazie (PhaseReadiness), jednym zdaniem.
+        public static string TodoText(GameState state, PhaseTodo todo)
+        {
+            switch (todo)
+            {
+                case PhaseTodo.UnspentPoints:
+                    var names = new System.Collections.Generic.List<string>();
+                    foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentPoints(state))
+                        names.Add($"{resident.Name} {AssignmentRules.FreePoints(state, resident.Id)} PA");
+                    return "Niewydane punkty: " + string.Join(", ", names) + ".";
+                case PhaseTodo.ExpeditionNotPlanned:
+                    return "Mozna wyslac wyprawe, a zadna nie jest zaplanowana.";
+                default:
+                    return "";
+            }
+        }
+
         public static string ResourceName(ResourceType type)
         {
             switch (type)

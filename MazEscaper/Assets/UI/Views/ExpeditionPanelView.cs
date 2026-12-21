@@ -17,8 +17,8 @@ namespace UI
     /// </summary>
     public class ExpeditionPanelView : GameView
     {
-        private const float CellSize = 96f;
-        private const float CellGap = 24f;
+        private const float CellSize = 88f;
+        private const float CellGap = 20f;
         private const float PassageThickness = 14f;
         private static readonly Color PassageColor = new Color32(0x7A, 0x86, 0x94, 0xFF);
 
@@ -180,9 +180,9 @@ namespace UI
                 SetLabel(mappingButton, "Mapowanie", false);
                 SetLabel(gatheringButton, "Zbieranie", false);
                 summaryText.text = "";
-                reasonText.text = state.Phase == Phase.Evening
-                    ? ""
-                    : UiStyle.Secondary(UiExpeditionText.BlockReasonText(state, ExpeditionBlockReason.NotEveningPhase));
+                reasonText.text = UiStyle.Secondary(state.Phase == Phase.Evening
+                    ? "Wybierz cel na mapie, zeby wyslac wyprawe."
+                    : UiExpeditionText.BlockReasonText(state, ExpeditionBlockReason.NotEveningPhase));
                 return;
             }
 
@@ -202,7 +202,7 @@ namespace UI
             summaryText.text = routeKnown ? UiExpeditionText.Estimate(state, plan, estimate) : "";
             reasonText.text = estimate.CanSend
                 ? ""
-                : UiText.Colored(UiColors.DangerHex, UiExpeditionText.BlockReasonText(state, estimate.BlockReason));
+                : UiText.Colored(UiColors.WarningHex, UiExpeditionText.BlockReasonText(state, estimate.BlockReason));
         }
 
         private void ShowActive(Expedition active)
@@ -295,6 +295,15 @@ namespace UI
             Refresh();
         }
 
+        private void RestorePlan(ExpeditionPlan plan)
+        {
+            selected = plan.Target;
+            mission = plan.Mission;
+            members.Clear();
+            members.AddRange(plan.MemberIds);
+            reserve = plan.ExtraSupplyDay;
+        }
+
         private void SetMission(MissionType value)
         {
             mission = value;
@@ -314,7 +323,11 @@ namespace UI
             if (active != null)
             {
                 if (CancelExpeditionCommand.CanCancel(state, active))
+                {
+                    // Po odwołaniu plan wraca do panelu: gracz poprawia cel, ekipę lub zapas i wysyła ponownie.
+                    RestorePlan(active.ToPlan());
                     CancelRequested?.Invoke(active.Id);
+                }
                 return;
             }
             if (!selected.HasValue)

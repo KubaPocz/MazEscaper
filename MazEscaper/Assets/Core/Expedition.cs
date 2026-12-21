@@ -20,6 +20,7 @@ namespace Core
         public int PlannedTime { get; }
         public int FoodPacked { get; }
         public int WaterPacked { get; }
+        public bool ExtraSupplyDay { get; }
 
         public int ReturnDay { get; set; }
         public int TimeSpent { get; set; }
@@ -80,13 +81,14 @@ namespace Core
             TimeSpent = estimate.TotalTime;
             FoodPacked = estimate.Food;
             WaterPacked = estimate.Water;
+            ExtraSupplyDay = plan.ExtraSupplyDay;
             FoodLeft = estimate.Food;
             WaterLeft = estimate.Water;
         }
 
         // Odtworzenie z zapisu (SaveMapper): pola stałe wprost, zmienne ustawia mapper.
         internal Expedition(int id, MissionType mission, GridPosition target, IEnumerable<int> memberIds, int departureDay,
-            int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked)
+            int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked, bool extraSupplyDay)
         {
             Id = id;
             Mission = mission;
@@ -99,6 +101,13 @@ namespace Core
             TimeSpent = plannedTime;
             FoodPacked = foodPacked;
             WaterPacked = waterPacked;
+            ExtraSupplyDay = extraSupplyDay;
+        }
+
+        // Plan, z którego powstała wyprawa: po odwołaniu gracz może go poprawić i wysłać ponownie.
+        public ExpeditionPlan ToPlan()
+        {
+            return new ExpeditionPlan(Mission, Target, MemberIds, ExtraSupplyDay);
         }
 
         public bool Includes(int residentId)

@@ -60,6 +60,8 @@ namespace Core
                     EventId = settlementEvent.Definition.Id, StartDay = settlementEvent.StartDay, DurationDays = settlementEvent.DurationDays
                 });
             }
+            foreach (TrailHint hint in state.TrailHints)
+                data.TrailHints.Add(new TrailHintData { Day = hint.Day, OriginX = hint.Origin.X, OriginY = hint.Origin.Y, Goal = hint.Goal });
             foreach (EventLogEntry entry in state.EventLog.Entries)
                 data.Log.Add(new LogEntryData { Day = entry.Day, Phase = entry.Phase, Text = entry.Text });
 
@@ -131,7 +133,8 @@ namespace Core
                 Id = expedition.Id, Mission = expedition.Mission, TargetX = expedition.Target.X, TargetY = expedition.Target.Y,
                 MemberIds = new List<int>(expedition.MemberIds), DepartureDay = expedition.DepartureDay,
                 PlannedReturnDay = expedition.PlannedReturnDay, PlannedTime = expedition.PlannedTime,
-                FoodPacked = expedition.FoodPacked, WaterPacked = expedition.WaterPacked, ReturnDay = expedition.ReturnDay,
+                FoodPacked = expedition.FoodPacked, WaterPacked = expedition.WaterPacked,
+                ExtraSupplyDay = expedition.ExtraSupplyDay, ReturnDay = expedition.ReturnDay,
                 TimeSpent = expedition.TimeSpent, FoodLeft = expedition.FoodLeft, WaterLeft = expedition.WaterLeft,
                 AccidentRolled = expedition.AccidentRolled, HadAccident = expedition.HadAccident,
                 TurnedBack = expedition.TurnedBack, BonusLootPercent = expedition.BonusLootPercent,
@@ -210,6 +213,8 @@ namespace Core
                     ?? throw new SaveFormatException($"Nieznane wydarzenie '{settlementEvent.EventId}'.");
                 state.SettlementEvents.Add(new SettlementEvent(definition, settlementEvent.StartDay, settlementEvent.DurationDays));
             }
+            foreach (TrailHintData hint in data.TrailHints)
+                state.TrailHints.Add(new TrailHint(hint.Day, new GridPosition(hint.OriginX, hint.OriginY), hint.Goal));
             foreach (LogEntryData entry in data.Log)
                 state.EventLog.Add(entry.Day, entry.Phase, entry.Text);
             if (data.HasReport)
@@ -284,7 +289,8 @@ namespace Core
         private static Expedition ToExpedition(ExpeditionData data, GameContent content)
         {
             var expedition = new Expedition(data.Id, data.Mission, new GridPosition(data.TargetX, data.TargetY), data.MemberIds,
-                data.DepartureDay, data.PlannedReturnDay, data.PlannedTime, data.FoodPacked, data.WaterPacked)
+                data.DepartureDay, data.PlannedReturnDay, data.PlannedTime, data.FoodPacked, data.WaterPacked,
+                data.ExtraSupplyDay)
             {
                 ReturnDay = data.ReturnDay,
                 TimeSpent = data.TimeSpent,

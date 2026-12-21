@@ -139,16 +139,15 @@ namespace Core
             if (goal == null)
                 return "";
             string what = goal.Location == SectorLocation.Exit ? "Wyjscie" : "Komora mechanizmu";
-            List<Sector> path = TrailRules.Path(state.Labyrinth, expedition.Target, goal.Position);
-            string text = $"Slad: {what} lezy {TrailRules.DirectionText(expedition.Target, goal.Position)} stad, ok. {path.Count} przejsc.";
-            foreach (Sector sector in path)
-            {
-                if (sector.State != SectorState.Unknown || sector == goal)
-                    continue;
+            state.TrailHints.Add(new TrailHint(state.CurrentDay, expedition.Target, goal.Location));
+            int distance = TrailRules.Path(state.Labyrinth, expedition.Target, goal.Position).Count;
+            string text = $"Slad: {what} lezy {TrailRules.DirectionText(expedition.Target, goal.Position)} stad, ok. {distance} przejsc.";
+            List<Sector> revealed = TrailRules.SectorsToReveal(state.Labyrinth, goal.Position, expedition.Target);
+            if (revealed.Count == 0)
+                return text;
+            foreach (Sector sector in revealed)
                 sector.State = SectorState.Mapped;
-                return text + $" Ekipa rozpoznala droge przez {sector.Label}.";
-            }
-            return text;
+            return text + $" Ekipa rozpoznala droge przez {revealed[revealed.Count - 1].Label}.";
         }
 
         private static int? WoundRandomMember(GameState state, Expedition expedition)

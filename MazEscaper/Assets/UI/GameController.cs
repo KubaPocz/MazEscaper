@@ -18,6 +18,7 @@ namespace UI
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private GameOverView gameOverView;
+        [SerializeField] private ConfirmDialogView confirmDialog;
         [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
         [SerializeField] private bool useSave = true;
 
@@ -103,7 +104,25 @@ namespace UI
             assignmentPanelView.undoButton.interactable = commandHistory.CanUndo;
         }
 
+        // Przycisk fazy: gdy zalecane czynności nie są zrobione (PhaseReadiness), najpierw "Na pewno?".
         public void OnNextPhaseClicked()
+        {
+            if (!PhaseRules.CanAdvance(state))
+                return;
+            List<PhaseTodo> todos = PhaseReadiness.Pending(state);
+            if (todos.Count == 0 || confirmDialog == null)
+            {
+                AdvancePhase();
+                return;
+            }
+            var reasons = new List<string>();
+            foreach (PhaseTodo todo in todos)
+                reasons.Add(UiText.TodoText(state, todo));
+            confirmDialog.Ask(UiText.NextPhaseAction(state.Phase) + "?", string.Join("\n", reasons),
+                UiText.NextPhaseAction(state.Phase), AdvancePhase);
+        }
+
+        private void AdvancePhase()
         {
             if (!PhaseRules.CanAdvance(state))
                 return;

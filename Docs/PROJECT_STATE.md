@@ -418,6 +418,31 @@ Według zaakceptowanej planszy (artefakt "MazEscaper – propozycja układu ekra
 - Wybór ekipy: kafelki `CrewTileView` (prefab `CrewTile`: miejsce na zdjęcie, na razie inicjał; imię; cecha, statusy albo powód blokady) w siatce.
 - Testy: `ScreenTextTests` (394 testy).
 
+### Prototyp 2.0 (od 2026-12-21)
+
+Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` (diagnoza, decyzje, etapy 0-6 z krokami). Najważniejsze decyzje: kości zamiast punktów akcji, stres osadnika zamiast morale osady, odpoczynek jako dzień wolny, labirynt z kontrolowaną losowością, części do warsztatu, wskazówki do ucieczki jako ograniczenia na mapie, wyjście całej osady. Etapy robimy po kolei, commit na etap.
+
+**Etap 0 zrobiony (2026-12-21):**
+- Panel planowania wyprawy mieści się w ramce:
+  - siatka 5 x 88 px;
+  - kolumna planu od wysokości tytułu;
+  - komunikat i ocena wyprawy mają tyle wysokości, ile potrzebuje tekst;
+  - kafelki ekipy 176 px;
+  - powód blokady żółty (ostrzeżenie), nie czerwony.
+- Odwołanie wyprawy przywraca jej plan w panelu (`Expedition.ExtraSupplyDay`, `Expedition.ToPlan()`, także w zapisie). Bez celu panel podpowiada, żeby wybrać cel na mapie.
+- Ślad liczy drogę od bazy, nie od nieznanego celu misji (`TrailRules.SectorsToReveal`). Rozpoznany sektor zawsze łączy się ze znaną mapą.
+- Gotowość fazy (`PhaseReadiness`, `PhaseTodo`):
+  - Dzień: ktoś ma punkty, które da się jeszcze wydać.
+  - Wieczór: można wysłać wyprawę, a żadna nie jest zaplanowana.
+  - Przycisk fazy jest niebieski, gdy wszystko zrobione, inaczej szary, ale działa.
+  - Stopka mówi, co zostało, a pasek faz pokazuje Poranek > Dzien > Wieczor.
+- Okno „Na pewno?” (`ConfirmDialogView`, obiekt `ConfirmWindow`) przed końcem fazy z zaległościami. `GameController.AdvancePhase` przechodzi bez pytania.
+- Wskazówki ze Śladu zostają w stanie gry (`GameState.TrailHints`, `TrailHint`, zapis):
+  - karta „Wskazowki” w prawej kolumnie (`HintsCardView`), schowana bez wskazówek;
+  - napis „slad” na sektorze i opis w podpowiedzi.
+  - Pokazywane są tylko wskazówki o obecnym celu etapu (`TrailRules.CurrentHints`).
+- Testy: 403. Symulacja bez zmian: rozsądny bot 45,7%, wyrocznia 97,1%.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

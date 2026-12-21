@@ -45,6 +45,7 @@ namespace UI
         public const string PositiveStatusHex = "#81C784";
         public const string BonusHex = "#FFB74D";
         public const string MutedHex = "#9AA4AE";
+        public const string PrimaryHex = "#4C8DD6";
         public const string TextHex = "#E6EAEE";
         public const string WarningHex = "#FFD54F";
     }

@@ -47,6 +47,41 @@ namespace Core
             return path;
         }
 
+        // Wskazówki o obecnym celu etapu (po zdobyciu elementu wskazówki o Komorze tracą znaczenie), najnowsze pierwsze.
+        public static List<TrailHint> CurrentHints(GameState state)
+        {
+            var hints = new List<TrailHint>();
+            Sector goal = Goal(state);
+            if (goal == null)
+                return hints;
+            for (int i = state.TrailHints.Count - 1; i >= 0; i--)
+            {
+                if (state.TrailHints[i].Goal == goal.Location)
+                    hints.Add(state.TrailHints[i]);
+            }
+            return hints;
+        }
+
+        // Sektory, które ślad rozpoznaje: pierwszy nieznany na drodze z bazy do celu, więc zawsze łączy się ze znaną
+        // mapą (droga liczona od nieznanego jeszcze celu misji potrafiła rozpoznać sektor odcięty od mapy). Gdy
+        // pierwszym nieznanym jest sam cel misji, rozpoznany zostaje on i sektor za nim, żeby nawet po zawróceniu
+        // ekipy nic nie było odcięte. Sam cel etapu zostaje do odkrycia. Pusta lista, gdy nie ma czego rozpoznać.
+        public static List<Sector> SectorsToReveal(Labyrinth labyrinth, GridPosition goal, GridPosition missionTarget)
+        {
+            var revealed = new List<Sector>();
+            foreach (Sector sector in Path(labyrinth, labyrinth.BasePosition, goal))
+            {
+                if (sector.Position == goal)
+                    break;
+                if (sector.State != SectorState.Unknown)
+                    continue;
+                revealed.Add(sector);
+                if (sector.Position != missionTarget)
+                    break;
+            }
+            return revealed;
+        }
+
         // Kierunek z from do to, np. "na polnocny wschod"; "tutaj", gdy to ten sam sektor.
         public static string DirectionText(GridPosition from, GridPosition to)
         {

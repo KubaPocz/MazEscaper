@@ -33,6 +33,7 @@ namespace Core
         public List<AssignmentData> PreviousAssignments = new List<AssignmentData>();
         public List<StatusChangeData> RecentStatusChanges = new List<StatusChangeData>();
         public List<SettlementEventData> SettlementEvents = new List<SettlementEventData>();
+        public List<TrailHintData> TrailHints = new List<TrailHintData>();
         public List<LogEntryData> Log = new List<LogEntryData>();
         public bool HasReport;
         public ReportData Report = new ReportData();
@@ -82,6 +83,15 @@ namespace Core
         public string StatusId = "";
         public string PreviousStatusId = "";
         public int DaysLeft = SaveData.NoValue;
+    }
+
+    [Serializable]
+    public class TrailHintData
+    {
+        public int Day;
+        public int OriginX;
+        public int OriginY;
+        public SectorLocation Goal;
     }
 
     [Serializable]
@@ -151,6 +161,7 @@ namespace Core
         public int PlannedTime;
         public int FoodPacked;
         public int WaterPacked;
+        public bool ExtraSupplyDay;
         public int ReturnDay;
         public int TimeSpent;
         public int FoodLeft;

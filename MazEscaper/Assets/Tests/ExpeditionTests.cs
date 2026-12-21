@@ -237,6 +237,29 @@ namespace Tests
             Assert.IsFalse(CancelExpeditionCommand.CanCancel(state, expedition), "ekipa juz wyruszyla");
         }
 
+        // Partia testowa: po odwołaniu tę samą wyprawę (cel, ekipa, zapas) da się wysłać ponownie, także po wczytaniu gry.
+        [Test]
+        public void Cancel_ThenSamePlanCanBeSentAgain()
+        {
+            // Zapis wymaga SeededRandom (stan generatora).
+            GameState state = TestHelpers.MakeState(random: new SeededRandom(3), content: TestHelpers.NoEventsContent(),
+                labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Evening;
+            var plan = PlanWithReserve(MissionType.Mapping, North, 0, 1);
+            Expedition expedition = Send(state, plan);
+            ExpeditionPlan restored = SaveMapper.ToState(SaveMapper.ToData(state), state.Content).Expeditions[0].ToPlan();
+
+            new CancelExpeditionCommand(expedition.Id).Execute(state);
+
+            Assert.AreEqual(plan.Target, restored.Target);
+            Assert.AreEqual(plan.Mission, restored.Mission);
+            CollectionAssert.AreEqual(plan.MemberIds, restored.MemberIds);
+            Assert.IsTrue(restored.ExtraSupplyDay);
+            Assert.IsTrue(ExpeditionRules.Estimate(state, restored).CanSend);
+            Send(state, restored);
+            Assert.AreEqual(1, state.Expeditions.Count);
+        }
+
         // ---------- przebieg ----------
 
         [Test]

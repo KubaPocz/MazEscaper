@@ -79,10 +79,43 @@ namespace UI
                 bool frontier = LabyrinthRules.IsFrontier(state.Labyrinth, sector);
                 return frontier ? $"{label}\n<size=150%>?</size>{marker}" : "";
             }
+            string trail = HasCurrentHint(state, sector) ? "\n<b>slad</b>" : "";
             string loot = sector.LootRemaining > 0
                 ? UiText.Amount(sector.LootRemaining, sector.LootResource)
                 : UiText.Colored(UiColors.MutedHex, "pusto");
-            return $"{label} {ThreatMarks(sector.Threat)}\n{loot}{marker}";
+            return $"{label} {ThreatMarks(sector.Threat)}\n{loot}{trail}{marker}";
+        }
+
+        // Wskazówka ze śladu (TrailHint) jednym zdaniem: co, w którą stronę od sektora śladu i jak daleko.
+        public static string HintText(GameState state, TrailHint hint)
+        {
+            Sector goal = EscapeRules.Find(state.Labyrinth, hint.Goal);
+            if (goal == null)
+                return "";
+            string what = hint.Goal == SectorLocation.Exit ? "Wyjscie" : "Komora mechanizmu";
+            int distance = TrailRules.Path(state.Labyrinth, hint.Origin, goal.Position).Count;
+            return $"<b>{what}</b> {TrailRules.DirectionText(hint.Origin, goal.Position)} od {hint.Origin.Label}, ok. {distance} przejsc.";
+        }
+
+        private static bool HasCurrentHint(GameState state, Sector sector)
+        {
+            foreach (TrailHint hint in TrailRules.CurrentHints(state))
+            {
+                if (hint.Origin == sector.Position)
+                    return true;
+            }
+            return false;
+        }
+
+        private static string HintsFrom(GameState state, Sector sector)
+        {
+            var texts = new List<string>();
+            foreach (TrailHint hint in TrailRules.CurrentHints(state))
+            {
+                if (hint.Origin == sector.Position)
+                    texts.Add(HintText(state, hint));
+            }
+            return string.Join(" ", texts);
         }
 
         public static string SectorTooltip(GameState state, Sector sector)
@@ -96,6 +129,8 @@ namespace UI
             }
 
             b.AppendLine($"<b>Sektor {sector.Label}</b> ({StateName(sector.State)})");
+            if (HasCurrentHint(state, sector))
+                b.AppendLine("<b>Slad</b>: " + HintsFrom(state, sector));
             string locationName = LocationName(state, sector);
             if (locationName != null)
                 b.AppendLine($"<b>{locationName}</b>: {LocationDescription(state, sector)}");

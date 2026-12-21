@@ -23,6 +23,8 @@ namespace Core
         // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
         public Labyrinth Labyrinth { get; }
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
+        // Wskazówki ze śladów (TrailRules.CurrentHints: tylko te o obecnym celu etapu).
+        public List<TrailHint> TrailHints { get; } = new List<TrailHint>();
         // Morale osady (GDD 5.9, wersja najprostsza: spada po śmierci towarzysza) i polegli.
         public int Morale { get; set; }
         // Spokojne wieczory z rzędu (bez braków i śmierci), liczone do odbudowy morale (MoraleSystem).
