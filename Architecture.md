@@ -214,6 +214,11 @@ Zasady:
 | Metoda zmieniająca stan | `Apply...`, `Execute`, czasownik (`Add`, `Remove`) |
 | Test | `Metoda_Warunek_Wynik` |
 | Obiekty w scenie | nazwa mówi, co to jest (`ResourceBar`, `EventLogScroll`) |
+| Model 3D | `SM_...` (`SM_Farm`) |
+| Materiał | `M_...` (`M_PaletteAtlas`) |
+| Tekstura | `T_...` (`T_PaletteAtlas`) |
+| Prefab | PascalCase bez prefiksu (`Farm`, `TentInsulated`, `CrewTile`) |
+| Folder z assetami | liczba mnoga (`Materials`, `Textures`, `Prefabs`) |
 
 ---
 
