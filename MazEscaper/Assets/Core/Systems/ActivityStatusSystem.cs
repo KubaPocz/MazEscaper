@@ -27,7 +27,7 @@ namespace Core
 
                 outcomes.Add(new ActivityOutcome(
                     resident.Id,
-                    ActivityRules.RestPoints(state, resident.Id),
+                    ActivityRules.RestDice(state, resident.Id),
                     ActivityRules.IsFullWorkDay(state, resident),
                     ActivityRules.QualifiesForRested(state, resident, report),
                     ActivityRules.SkillPositionId(state, resident),
@@ -47,7 +47,7 @@ namespace Core
                 if (resident == null)
                     continue;
 
-                if (outcome.RestPoints > 0)
+                if (outcome.RestDice > 0)
                     StatusSystem.CountRestDay(state, resident);
 
                 foreach (string statusId in outcome.RiskStatusIds)
@@ -69,7 +69,7 @@ namespace Core
             resident.ConsecutiveWorkDays = ActivityRules.WorkStreakAfterToday(resident, outcome.FullWorkDay);
 
             ResidentStatus fatigue = StatusRules.Find(resident, StatusIds.Fatigue);
-            if (fatigue != null && ActivityRules.ExhaustionDue(state.Config, fatigue.DaysActive, outcome.RestPoints))
+            if (fatigue != null && ActivityRules.ExhaustionDue(state.Config, fatigue.DaysActive, outcome.RestDice))
             {
                 StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
                 if (exhaustion != null)

@@ -12,21 +12,23 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("Ile punktow dziennie na cala osade.")]
-        [SerializeField] private int pointLimitPerDay = 1;
+        [Tooltip("Ile kosci dziennie na cala osade.")]
+        [SerializeField] private int diceLimitPerDay = 1;
         [SerializeField] private ResourceType costResource = ResourceType.Wood;
-        [SerializeField] private int costPerPoint;
+        [SerializeField] private int costPerDie;
         [Tooltip("Czynnosc dostepna tylko w dniu tego wydarzenia. Puste = zawsze.")]
         [SerializeField] private SettlementEventAsset availableDuringEvent;
         [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki).")]
         [SerializeField] private ActionKind kind = ActionKind.EventResponse;
+        [Tooltip("Najmniejsza wartosc kosci (Opieka: 4; 1 = dowolna kosc).")]
+        [SerializeField] private int minDieValue = 1;
 
         public string Id => id;
 
         public ActionDefinition ToDefinition()
         {
-            return new ActionDefinition(id, displayName, pointLimitPerDay, costResource, costPerPoint,
-                availableDuringEvent != null ? availableDuringEvent.Id : null, kind);
+            return new ActionDefinition(id, displayName, diceLimitPerDay, costResource, costPerDie,
+                availableDuringEvent != null ? availableDuringEvent.Id : null, kind, minDieValue);
         }
     }
 }

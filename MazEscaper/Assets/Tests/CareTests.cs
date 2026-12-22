@@ -26,8 +26,9 @@ namespace Tests
         private static void LiveDay(GameState state, params int[] caregivers)
         {
             PhaseSystem.NextPhase(state);
+            TestHelpers.SetDice(state, TestHelpers.DefaultDieValue); // opieka wymaga kości 4+, bez losowania
             foreach (int id in caregivers)
-                new AssignPointCommand(id, Care).Execute(state);
+                TestHelpers.Assign(state, id, Care);
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
         }
@@ -43,7 +44,7 @@ namespace Tests
             Wound(state, 1, StatusIds.SevereWound);
 
             Assert.IsTrue(ActionRules.IsAvailable(state, care));
-            Assert.AreEqual(2, ActionRules.PointLimit(state, care));
+            Assert.AreEqual(2, ActionRules.DiceLimit(state, care));
             Assert.AreEqual(state.Residents[1], CareRules.Patients(state)[0], "najpierw ciezko ranny");
         }
 
@@ -81,7 +82,8 @@ namespace Tests
             Assert.AreEqual(1, wound.UntreatedDays);
 
             PhaseSystem.NextPhase(state);
-            new AssignPointCommand(1, Care).Execute(state);
+            TestHelpers.SetDice(state, TestHelpers.DefaultDieValue);
+            TestHelpers.Assign(state, 1, Care);
             PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(0, wound.UntreatedDays);

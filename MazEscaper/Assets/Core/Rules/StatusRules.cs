@@ -6,7 +6,7 @@ namespace Core
     /// <summary>
     /// Rola: reguły statusów z GDD 5.8 (zabezpieczenie przed spiralą kar).
     /// - najwyżej MaxNegativeStatuses negatywnych naraz, ten sam negatywny się nie nakłada;
-    /// - łączna kara PA najwyżej MaxTotalApPenalty, osoba zdolna do pracy ma co najmniej MinApForAbleResident;
+    /// - łączna kara kości najwyżej MaxTotalDicePenalty, osoba zdolna do pracy rzuca co najmniej MinDiceForAbleResident;
     /// - okres ochronny: po końcu statusu negatywnego brak nowych negatywnych z czynności.
     /// Zmienia: nic (czyste funkcje). Używane przez: StatusSystem, AssignmentRules, widoki.
     /// </summary>
@@ -38,20 +38,38 @@ namespace Core
             return count;
         }
 
-        // Łączna kara PA ze statusów, przycięta do limitu z configu.
-        public static int ApPenalty(GameConfig config, Resident resident)
+        // Łączna kara kości ze statusów, przycięta do limitu z configu.
+        public static int DicePenalty(GameConfig config, Resident resident)
         {
             int total = 0;
             foreach (ResidentStatus status in resident.Statuses)
-                total += status.Definition.ApPenalty;
-            return Math.Min(total, config.MaxTotalApPenalty);
+                total += status.Definition.DicePenalty;
+            return Math.Min(total, config.MaxTotalDicePenalty);
         }
 
-        // PA na dziś: bazowe minus kara, ale nie mniej niż minimum dla osoby zdolnej do pracy.
-        public static int AvailablePoints(GameConfig config, Resident resident)
+        // Kości do rzutu rano: bazowe minus kara, ale nie mniej niż minimum dla osoby zdolnej do pracy.
+        public static int DiceToRoll(GameConfig config, Resident resident)
         {
-            int points = config.ActionPointsPerDay - ApPenalty(config, resident);
-            return Math.Max(config.MinApForAbleResident, points);
+            int dice = config.DicePerResident - DicePenalty(config, resident);
+            return Math.Max(config.MinDiceForAbleResident, dice);
+        }
+
+        // O tyle oczek mniej na każdej kości (Choroba).
+        public static int PipPenalty(Resident resident)
+        {
+            int total = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+                total += status.Definition.PipPenalty;
+            return total;
+        }
+
+        // Przerzuty na dzień (Wypoczęty).
+        public static int Rerolls(Resident resident)
+        {
+            int total = 0;
+            foreach (ResidentStatus status in resident.Statuses)
+                total += status.Definition.Rerolls;
+            return total;
         }
 
         public static bool IsBlocked(Resident resident, string targetId)
@@ -78,26 +96,26 @@ namespace Core
             return null;
         }
 
-        // Statusy, które zabierają PA (do pokazania, skąd kara).
-        public static List<StatusDefinition> ApPenaltySources(Resident resident)
+        // Statusy, które zabierają kości (do pokazania, skąd kara).
+        public static List<StatusDefinition> DicePenaltySources(Resident resident)
         {
             var sources = new List<StatusDefinition>();
             foreach (ResidentStatus status in resident.Statuses)
             {
-                if (status.Definition.ApPenalty > 0)
+                if (status.Definition.DicePenalty > 0)
                     sources.Add(status.Definition);
             }
             return sources;
         }
 
-        // Premia do produkcji ze statusów dotyczących tego stanowiska (Wprawa).
-        public static int ProductionBonusPercent(Resident resident, string positionId)
+        // Dodatkowe oczka ze statusów dotyczących tego stanowiska (Wprawa).
+        public static int PipBonus(Resident resident, string positionId)
         {
             int total = 0;
             foreach (ResidentStatus status in resident.Statuses)
             {
                 if (status.TargetId == positionId)
-                    total += status.Definition.ProductionBonusPercent;
+                    total += status.Definition.PipBonus;
             }
             return total;
         }
@@ -127,7 +145,7 @@ namespace Core
                 if (!status.Definition.BlocksWorkWithTarget || !int.TryParse(status.TargetId, out int partnerId))
                     continue;
                 Resident partner = AssignmentRules.FindResident(state, partnerId);
-                if (partner != null && state.Assignments.GetPoints(partnerId, targetId) > 0)
+                if (partner != null && state.Assignments.DiceCount(partnerId, targetId) > 0)
                     return partner;
             }
             return null;

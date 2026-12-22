@@ -5,8 +5,8 @@ namespace Tests
 {
     public class StatusRulesTests
     {
-        private static StatusDefinition Negative(string id, int apPenalty = 1, string[] blocked = null) =>
-            new StatusDefinition(id, id, true, apPenalty, 2, true, blocked);
+        private static StatusDefinition Negative(string id, int dicePenalty = 1, string[] blocked = null) =>
+            new StatusDefinition(id, id, true, dicePenalty, 2, true, blocked);
 
         private static StatusDefinition Positive(string id) =>
             new StatusDefinition(id, id, false, 0, 1);
@@ -22,7 +22,7 @@ namespace Tests
         {
             var state = TestHelpers.MakeState();
 
-            Assert.AreEqual(3, StatusRules.AvailablePoints(state.Config, state.Residents[0]));
+            Assert.AreEqual(3, StatusRules.DiceToRoll(state.Config, state.Residents[0]));
         }
 
         // Kary sumują się, ale łącznie najwyżej -2 (GDD 5.8).
@@ -38,7 +38,7 @@ namespace Tests
             for (int i = 0; i < penalties.Length; i++)
                 Put(resident, Negative("s" + i, penalties[i]));
 
-            Assert.AreEqual(expected, StatusRules.AvailablePoints(state.Config, resident));
+            Assert.AreEqual(expected, StatusRules.DiceToRoll(state.Config, resident));
         }
 
         // Nawet gdy limit kary pozwala zejść niżej, osoba zdolna do pracy ma co najmniej 1 PA.
@@ -46,13 +46,13 @@ namespace Tests
         public void AvailablePoints_NeverBelowMinimum()
         {
             var state = TestHelpers.MakeState();
-            state.Config.MaxTotalApPenalty = 5;
+            state.Config.MaxTotalDicePenalty = 5;
             var resident = state.Residents[0];
             Put(resident, Negative("a", 2));
             Put(resident, Negative("b", 2));
 
-            Assert.AreEqual(4, StatusRules.ApPenalty(state.Config, resident));
-            Assert.AreEqual(1, StatusRules.AvailablePoints(state.Config, resident));
+            Assert.AreEqual(4, StatusRules.DicePenalty(state.Config, resident));
+            Assert.AreEqual(1, StatusRules.DiceToRoll(state.Config, resident));
         }
 
         [Test]

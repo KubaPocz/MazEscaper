@@ -17,7 +17,7 @@ namespace Tests
         {
             var state = TestHelpers.MakeState(); // Poranek
 
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
         }
 
         [Test]
@@ -25,8 +25,8 @@ namespace Tests
         {
             var state = DayState();
 
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, "farm"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, AssignmentPlan.RestId));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "farm"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, AssignmentPlan.RestId));
         }
 
         [Test]
@@ -34,48 +34,48 @@ namespace Tests
         {
             var state = DayState();
 
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "nonexistent"));
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 99, "farm"));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "nonexistent"));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 99, "farm"));
         }
 
         [Test]
         public void FreePoints_DecreaseWithAssignments_AndBlockAtZero()
         {
             var state = DayState();
-            Assert.AreEqual(3, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 0));
 
-            state.Assignments.Add(0, "farm");
-            state.Assignments.Add(0, "well");
-            Assert.AreEqual(1, AssignmentRules.FreePoints(state, 0));
+            TestHelpers.AddDie(state, 0, "farm");
+            TestHelpers.AddDie(state, 0, "well");
+            Assert.AreEqual(1, AssignmentRules.FreeDiceCount(state, 0));
 
-            state.Assignments.Add(0, AssignmentPlan.RestId);
-            Assert.AreEqual(0, AssignmentRules.FreePoints(state, 0));
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
+            TestHelpers.AddDie(state, 0, AssignmentPlan.RestId);
+            Assert.AreEqual(0, AssignmentRules.FreeDiceCount(state, 0));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
         }
 
         [Test]
         public void CanAssign_PositionAtLimit_IsFalseButOtherTargetsStayOpen()
         {
             var state = DayState(); // limit stanowiska: 6 punktów
-            for (int i = 0; i < 3; i++) state.Assignments.Add(0, "farm");
-            for (int i = 0; i < 3; i++) state.Assignments.Add(1, "farm");
+            for (int i = 0; i < 3; i++) TestHelpers.AddDie(state, 0, "farm");
+            for (int i = 0; i < 3; i++) TestHelpers.AddDie(state, 1, "farm");
 
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 2, "farm"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 2, "well"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 2, AssignmentPlan.RestId));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 2, "farm"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 2, "well"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 2, AssignmentPlan.RestId));
         }
 
         [Test]
-        public void CanRemove_RequiresPointsAndDayPhase()
+        public void CanRemove_RequiresAssignedDieAndDayPhase()
         {
             var state = DayState();
-            Assert.IsFalse(AssignmentRules.CanRemove(state, 0, "farm"));
+            Assert.IsFalse(AssignmentRules.CanRemove(state, 0, 0));
 
-            state.Assignments.Add(0, "farm");
-            Assert.IsTrue(AssignmentRules.CanRemove(state, 0, "farm"));
+            TestHelpers.AddDie(state, 0, "farm");
+            Assert.IsTrue(AssignmentRules.CanRemove(state, 0, 0));
 
             state.Phase = Phase.Evening;
-            Assert.IsFalse(AssignmentRules.CanRemove(state, 0, "farm"));
+            Assert.IsFalse(AssignmentRules.CanRemove(state, 0, 0));
         }
     }
 }

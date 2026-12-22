@@ -108,7 +108,7 @@ namespace Tests
             foreach (ICommand command in new SimpleBot().Commands(state))
                 command.Execute(state);
 
-            Assert.AreEqual(1, state.Assignments.GetPoints(resident.Id, AssignmentPlan.RestId));
+            Assert.AreEqual(1, state.Assignments.DiceCount(resident.Id, AssignmentPlan.RestId));
         }
 
         // Ostrożność gracza: bez zapasu na reserveDays dni po spakowaniu wyprawy bot zostaje w osadzie.

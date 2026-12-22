@@ -2,7 +2,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: wieczorna opieka nad rannymi (GDD 4.6, 5.8). Punkty przydzielone do opieki obejmują pacjentów
-    /// w kolejności CareRules.Patients (po CareCostPoints na osobę). Pacjent z opieką ma ranę oznaczoną
+    /// w kolejności CareRules.Patients (po CareDicePerPatient na osobę). Pacjent z opieką ma ranę oznaczoną
     /// CaredToday (upływ liczy StatusSystem.EndOfDay); wymagający opieki (Ciężko ranny) zużywa też 1 lek,
     /// jeśli jest w magazynie, co skraca leczenie o dodatkowy dzień.
     /// Zmienia: ResidentStatus.CaredToday/DaysLeft, Storehouse (leki), EventLog.

@@ -34,6 +34,17 @@ namespace UI
         public static readonly Color StepAhead = Track;
         public static readonly Color Danger = new Color32(0xE5, 0x73, 0x73, 0xFF);
 
+        // Kość: jasna ścianka z ciemną liczbą; kreski progu plonu (zapalone ciemne). Premia oczek pomarańczowa
+        // (jak premia do produkcji), kara oczek szara (zły status nie ma własnego koloru).
+        public static readonly Color DieFace = Text;
+        public static readonly Color DieValue = Background;
+        public static readonly Color DieTierOn = ControlBorder;
+        public static readonly Color DieTierOff = TextSoft;
+        public static readonly Color Bonus = new Color32(0xFF, 0xB7, 0x4D, 0xFF);
+        public static readonly Color PipPenalty = ControlBorder;
+        // Miejsce, na które można upuścić przeciąganą kość: niebieska obwódka na półprzezroczystym tle.
+        public static readonly Color DropTarget = new Color(Primary.r, Primary.g, Primary.b, 0.55f);
+
         // Kolory w tekście TMP (rich text). Każdy kolor ma jedno znaczenie:
         // - czerwony: zagrożenie (ryzyko stanowiska, niedobór);
         // - zielony: coś dobrego dla osoby (dobry status);

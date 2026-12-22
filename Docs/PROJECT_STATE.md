@@ -460,6 +460,35 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - losowy bot 0,1%.
   - Gra jest łatwiejsza; balans wraca po Etapie 2 (kości zmienią ekonomię).
 
+**Etap 2 zrobiony (2026-12-22): kości zamiast punktów akcji.**
+- Model (`Core`):
+  - `SettlementDice` w `GameState.Dice`, `ResidentDice` (wartości, `RerollsLeft`);
+  - `DiceSystem.RollMorning` rzuca rano (też przy tworzeniu stanu): 3 kości k6 na osobę w osadzie, mniej o kary statusów (`StatusRules.DiceToRoll`), ekipa w labiryncie nie rzuca;
+  - `DiceSystem.Reroll`, przerzuty z `StatusDefinition.Rerolls` (Wypoczęty 1).
+- Reguły (`DiceRules`):
+  - wartość skuteczna = rzut + premia oczek (cecha zasobu: Rolnik, Wodonosz; Wprawa na swoim stanowisku) − kara oczek (Choroba), w granicach 1..6;
+  - próg kości (`DieTier`): 1-2 = 50%, 3-4 = 100%, 5-6 = 150% podstawy (`DieTierMidMin`, `DieTierHighMin`, `DieYield...Percent`);
+  - wymaganie czynności `ActionDefinition.MinDieValue` (Opieka 4+);
+  - `SuggestedDie`: dla stanowisk najwyższa wolna kość, dla czynności i odpoczynku najniższa wystarczająca.
+- Przydział: `Assignment(ResidentId, DieIndex, TargetId)`; `AssignmentRules.CanAssign/BlockReason` dla konkretnej kości, `CanAssignAny/BlockReasonAny` dla dowolnej, `CanMove/MoveBlockReason` dla przeniesienia; nowe powody `NoSuchDie`, `DieAlreadyAssigned`, `DieTooLow`, `NoFreeDice`.
+- Komendy: `AssignDieCommand`, `UnassignDieCommand`, `MoveDieCommand` (cofalne), `RerollDieCommand` (bez cofania; kontroler czyści po nim historię). Usunięte `AssignPointCommand`, `RemovePointCommand`.
+- Produkcja, prognoza i raport liczą każdą kość osobno (`ProductionRules.DieUnits`, `Breakdown`); test zgodności prognozy z wieczorem przechodzi na prawdziwych rzutach.
+- Zapis w wersji 2 (kości, `DieIndex` w przydziale); zapis w wersji 1 jest odrzucany (`SaveFormatException`).
+- Nazwy w configu i treści: `DicePerResident`, `FoodWaterPerDie`, `WoodStonePerDie`, `DicePenalty`, `PipPenalty`, `PipBonus`, `FoodPipBonus`/`WaterPipBonus`, `DiceLimitPerDay`, `CostPerDie` itd.
+- Ekran przydziału (projekt zaakceptowany przez gracza, kanwa „MazEscaper – propozycja układu ekranu”, plansza 4):
+  - `DieView` (prefab `Die`): liczba oczek po premiach i karach, trzy kreski progu, znaczek +1 (pomarańczowy) albo -1 (szary);
+  - kości przeciąga się myszką (drag and drop) na pole celu, między polami i z powrotem do wolnych; kliknięcie kości na polu zdejmuje ją;
+  - `DieDropZone`: pola celu, wolne kości wiersza i „Przerzuc (n)” (widoczne tylko z przerzutem);
+  - w czasie przeciągania pola, na które kość może trafić, podświetlają się i pokazują plon tej kości, a pozostałe mówią krótko, czemu nie (np. „za niska: 4+”);
+  - „+ wstaw” kładzie podpowiadaną kość (`SuggestedDie`);
+  - nagłówki pokazują plon kości wg progów („1-2: 2 · 3-4: 5 · 5-6: 7”), czynności wymaganą kość.
+- Balans: `FoodWaterPerDie` 6 → 5 (2 / 5 / 7 na kość). Przy 6 ślepy bot wygrywał 57%, wyrocznia 100%, losowy prawie nie głodował.
+- Testy: 438 (nowe: `DiceTests`, progi plonu, Choroba, przenoszenie kości).
+- Symulacja 2000 gier:
+  - rozsądny bot 45,8% wygranych, element w 56% gier, braki w 2,6% gier;
+  - wyrocznia 99,6%;
+  - losowy bot 0%, braki w 49,9% gier, poległy w 4,1%.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

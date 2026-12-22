@@ -6,8 +6,9 @@ namespace Simulation
 {
     /// <summary>
     /// Rola: prosty bot do balansu (Część 7). Gra rozsądnie, ale bez przewidywania:
-    /// - Dzień: najpierw opieka nad rannymi, ognisko gdy dostępne, odpoczynek przed zmęczeniem, reszta punktów
-    ///   na stanowisko surowca, który skończy się najszybciej (prognoza po każdym punkcie).
+    /// - Dzień: najpierw opieka nad rannymi (najniższa kość 4+), ognisko gdy dostępne, odpoczynek przed zmęczeniem
+    ///   (najniższa kość), przerzut kości 1-2, reszta kości od najwyższej na stanowisko surowca, który skończy się
+    ///   najszybciej (prognoza po każdej kości).
     /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej ReserveDays dni (ostrożność gracza, domyślnie 3). Kolejność celów:
     ///   otwarte Wyjście, Komora z elementem, najdalszy osiągalny sektor do zmapowania (w jeden dzień, jeśli się da),
     ///   na końcu zbieranie surowca, którego brakuje.
@@ -53,15 +54,15 @@ namespace Simulation
             }
         }
 
-        // ---------- przydział punktów ----------
+        // ---------- przydział kości ----------
 
         private static IEnumerable<ICommand> Assign(GameState state)
         {
             ActionDefinition care = CareRules.CareAction(state.Content);
             foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
-                if (care != null && AssignmentRules.CanAssign(state, resident.Id, care.Id))
-                    yield return new AssignPointCommand(resident.Id, care.Id);
+                if (care != null && AssignmentRules.CanAssignAny(state, resident.Id, care.Id))
+                    yield return Suggested(state, resident, care.Id);
             }
 
             foreach (ActionDefinition action in state.Content.Actions)
@@ -70,24 +71,45 @@ namespace Simulation
                     continue;
                 foreach (Resident resident in ExpeditionRules.AtHome(state))
                 {
-                    if (AssignmentRules.CanAssign(state, resident.Id, action.Id))
-                        yield return new AssignPointCommand(resident.Id, action.Id);
+                    if (AssignmentRules.CanAssignAny(state, resident.Id, action.Id))
+                        yield return Suggested(state, resident, action.Id);
                 }
             }
 
             foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
-                if (NeedsRest(state, resident) && AssignmentRules.CanAssign(state, resident.Id, AssignmentPlan.RestId))
-                    yield return new AssignPointCommand(resident.Id, AssignmentPlan.RestId);
+                if (NeedsRest(state, resident) && AssignmentRules.CanAssignAny(state, resident.Id, AssignmentPlan.RestId))
+                    yield return Suggested(state, resident, AssignmentPlan.RestId);
 
-                while (AssignmentRules.FreePoints(state, resident.Id) > 0)
+                int low;
+                while ((low = LowRerollableDie(state, resident)) >= 0)
+                    yield return new RerollDieCommand(resident.Id, low);
+
+                while (AssignmentRules.FreeDiceCount(state, resident.Id) > 0)
                 {
                     string target = BestPosition(state, resident);
                     if (target == null)
                         break;
-                    yield return new AssignPointCommand(resident.Id, target);
+                    yield return Suggested(state, resident, target);
                 }
             }
+        }
+
+        private static AssignDieCommand Suggested(GameState state, Resident resident, string targetId)
+        {
+            return new AssignDieCommand(resident.Id, DiceRules.SuggestedDie(state, resident, targetId), targetId);
+        }
+
+        // Wolna kość z niskiego progu (1-2 oczka), gdy zostały przerzuty; -1, gdy nie ma.
+        private static int LowRerollableDie(GameState state, Resident resident)
+        {
+            foreach (int die in DiceRules.FreeDice(state, resident.Id))
+            {
+                if (DiceRules.CanReroll(state, resident.Id, die)
+                    && DiceRules.Tier(state.Config, DiceRules.RawValue(state, resident.Id, die)) == DieTier.Low)
+                    return die;
+            }
+            return -1;
         }
 
         // Odpoczynek dzień przed progiem zmęczenia (pełny dzień pracy podtrzymuje serię) albo gdy ma status,
@@ -114,7 +136,7 @@ namespace Simulation
             double bestUrgency = double.MaxValue;
             foreach (PositionDefinition position in state.Content.Positions)
             {
-                if (!AssignmentRules.CanAssign(state, resident.Id, position.Id))
+                if (!AssignmentRules.CanAssignAny(state, resident.Id, position.Id))
                     continue;
                 double urgency = Urgency(state, position.Resource);
                 if (urgency < bestUrgency)
@@ -252,7 +274,7 @@ namespace Simulation
                 return 3;
             if (trait.Id == "tough")
                 return 2;
-            if (trait.FoodProductionPercent > 0 || trait.WaterProductionPercent > 0)
+            if (trait.FoodPipBonus > 0 || trait.WaterPipBonus > 0)
                 return -1;
             return 0;
         }

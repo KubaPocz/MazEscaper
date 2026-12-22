@@ -3,7 +3,7 @@ namespace UI
     /// <summary>
     /// Rola: skala tekstu interfejsu (hierarchia: na czym gracz ma się skupić).
     /// - Title: tytuł panelu.
-    /// - Key: liczba lub fakt, od którego zależy decyzja (wolne PA, czas wyprawy, ryzyko).
+    /// - Key: liczba lub fakt, od którego zależy decyzja (wolne kości, czas wyprawy, ryzyko).
     /// - Body: zwykły tekst.
     /// - Secondary: objaśnienia i szczegóły (mniejsze i wyciszone, do przeczytania tylko w razie potrzeby).
     /// - Caption: nagłówek sekcji (WIELKIE LITERY, wyciszony), porządkuje panel bez przyciągania wzroku.

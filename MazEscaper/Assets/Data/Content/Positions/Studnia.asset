@@ -15,4 +15,4 @@ MonoBehaviour:
   id: well
   displayName: Studnia
   resource: 1
-  pointLimitPerDay: 6
+  diceLimitPerDay: 6

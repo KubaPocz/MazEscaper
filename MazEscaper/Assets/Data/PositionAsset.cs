@@ -14,7 +14,7 @@ namespace Data
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
         [SerializeField] private ResourceType resource;
-        [SerializeField] private int pointLimitPerDay = 6;
+        [SerializeField] private int diceLimitPerDay = 6;
         [Tooltip("Status, ktory moze dostac pracujacy tu mieszkaniec (GDD 5.6). Puste = bez ryzyka.")]
         [SerializeField] private StatusAsset riskStatus;
 
@@ -22,7 +22,7 @@ namespace Data
 
         public PositionDefinition ToDefinition()
         {
-            return new PositionDefinition(id, displayName, resource, pointLimitPerDay,
+            return new PositionDefinition(id, displayName, resource, diceLimitPerDay,
                 riskStatus != null ? riskStatus.Id : null);
         }
     }

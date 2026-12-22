@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: Data::GameConfigAsset
   config:
-    ActionPointsPerDay: 3
+    DicePerResident: 3
+  DieFaces: 6
     MazeSize: 5
     MissionTimeBudget: 10
     FoodPerResidentPerDay: 4
@@ -34,30 +35,31 @@ MonoBehaviour:
     ForecastRedDays: 1
     ForecastYellowDays: 3
     StartingResidentCount: 5
-    FoodWaterPerActionPoint: 6
-    WoodStonePerActionPoint: 4
-    RestCostPoints: 1
-    MinTraitDomainsAtStart: 3
+    FoodWaterPerDie: 5
+    WoodStonePerDie: 4
+  DieTierMidMin: 3
+  DieTierHighMin: 5
+  DieYieldLowPercent: 50
+  DieYieldHighPercent: 150
+      MinTraitDomainsAtStart: 3
     StartingMorale: 3
     MinMorale: 0
     MaxMorale: 5
-    RiskChancePerPoint: 0.05
+    RiskChancePerDie: 0.05
     MaxNegativeStatuses: 2
-    MaxTotalApPenalty: 2
-    MinApForAbleResident: 1
+    MaxTotalDicePenalty: 2
+    MinDiceForAbleResident: 1
     ProtectionPeriodDays: 1
     FatigueWorkDaysThreshold: 3
     ExhaustionDaysThreshold: 2
-    SkillMinPoints: 3
-    RestPointsPerResident: 1
+    SkillMinDice: 3
+    RestDicePerResident: 1
     RatsFoodFillPercent: 75
     PoisoningSpoiledFoodThreshold: 15
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
     FoodPoisoningSpoiledThreshold: 15
-    CampfireApCost: 1
-    RepairCostPoints: 2
-    MinCrewSize: 2
+        MinCrewSize: 2
     MaxCrewSize: 4
     ExpeditionFoodPerPersonPerDay: 4
     ExpeditionWaterPerPersonPerDay: 4
@@ -87,7 +89,7 @@ MonoBehaviour:
     ExpeditionExperience: 3
     MinRandomEventsPerExpedition: 1
     MaxRandomEventsPerExpedition: 3
-    CareCostPoints: 1
+    CareDicePerPatient: 1
     UntreatedDeathDays: 3
     MoraleLossOnCompanionDeath: 1
     MoraleLossOnShortage: 1

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: cały ekran przydziału: nagłówki stanowisk, wiersze mieszkańców, przycisk Cofnij.
+    /// Rola: cały ekran przydziału kości: nagłówki celów (z plonem kości wg progów), wiersze mieszkańców, przycisk Cofnij.
     /// Wejście: stan gry (Render, wołany przez GameController po każdej komendzie i zmianie fazy).
     /// Zmienia: tylko własne UI; kliknięcia przekazuje zdarzeniami do kontrolera.
     /// Używane przez: GameController (lista widoków i zdarzenia).
@@ -17,8 +17,8 @@ namespace UI
     {
         private const string RestLabel = "Odpoczynek";
         // Szerokość kolumny i odstęp: te same w komórkach wiersza i w nagłówkach, żeby kolumny się zgadzały.
-        // Wąsko, żeby zmieściło się 5 kolumn (2 stanowiska, Ognisko, Opieka, odpoczynek) w panelu.
-        private const float ColumnWidth = 88f;
+        // Pole mieści 3 kości obok siebie; przy 5 kolumnach (2 stanowiska, Ognisko, Opieka, odpoczynek) kości się zawijają.
+        private const float ColumnWidth = 96f;
         private const float ColumnSpacing = 6f;
 
         [SerializeField] private Transform rowContainer;
@@ -33,7 +33,8 @@ namespace UI
         private readonly List<string> targets = new List<string>();
 
         public event Action<int, string> AssignRequested;
-        public event Action<int, string> RemoveRequested;
+        public event Action<int, int, string> DieMoveRequested;
+        public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
 
         public override void Render(GameState state)
@@ -83,7 +84,8 @@ namespace UI
             {
                 var row = Instantiate(assignmentRowPrefab, rowContainer);
                 row.AssignRequested += OnRowAssignRequested;
-                row.RemoveRequested += OnRowRemoveRequested;
+                row.DieMoveRequested += OnRowDieMoveRequested;
+                row.RerollRequested += OnRowRerollRequested;
                 row.RationToggled += OnRowRationToggled;
                 row.Setup(resident);
                 assignmentRows.Add(row);
@@ -142,32 +144,34 @@ namespace UI
                 if (position != null)
                 {
                     int produced = ProductionRules.ProducedOn(state, position.Id);
-                    labelTexts[i].text = $"{position.Name} {state.Assignments.PointsOn(position.Id)}/{position.PointLimitPerDay}"
-                        + $"\n<size=15>{UiText.Amount(produced, position.Resource)}</size>{RiskLine(state, position)}";
+                    labelTexts[i].text = $"{position.Name} {state.Assignments.DiceOn(position.Id)}/{position.DiceLimitPerDay}"
+                        + $"\n<size=14>{UiText.Colored(UiColors.MutedHex, UiText.DieYields(state.Config, position.Resource))}</size>"
+                        + $"\n<size=15>{UiText.Amount(produced, position.Resource)}{RiskSuffix(state, position)}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.PositionHeader(state, position));
                 }
                 else if (action != null)
                 {
+                    string need = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
                     string cost = action.Kind == ActionKind.Care
-                        ? $"{CareRules.Patients(state).Count} rannych"
-                        : $"-{UiText.Amount(action.CostPerPoint, action.CostResource)}";
-                    labelTexts[i].text = $"{action.Name} {state.Assignments.PointsOn(action.Id)}/{ActionRules.PointLimit(state, action)}"
+                        ? $"{need} · {CareRules.Patients(state).Count} rannych"
+                        : $"{need} · -{UiText.Amount(action.CostPerDie, action.CostResource)}";
+                    labelTexts[i].text = $"{action.Name} {state.Assignments.DiceOn(action.Id)}/{ActionRules.DiceLimit(state, action)}"
                         + $"\n<size=15>{cost}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.ActionHeader(state, action));
                 }
                 else
                 {
-                    labelTexts[i].text = RestLabel;
+                    labelTexts[i].text = $"{RestLabel}\n<size=13>{UiText.Colored(UiColors.MutedHex, "dowolna kosc")}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.RestHeader(state));
                 }
             }
         }
 
-        // Ryzyko w osobnej, trzeciej linii nagłówka (w jednej linii z produkcją nie mieściło się w kolumnie).
-        private static string RiskLine(GameState state, PositionDefinition position)
+        // Ryzyko w jednej linii z produkcją (trzy linie nagłówka: nazwa, plon kości, dziś).
+        private static string RiskSuffix(GameState state, PositionDefinition position)
         {
             string risk = UiTooltips.PositionRiskShort(state, position);
-            return risk.Length > 0 ? $"\n<size=14>{risk}</size>" : "";
+            return risk.Length > 0 ? $" · {risk}" : "";
         }
 
         private static void SetTooltip(TMP_Text label, string text)
@@ -182,9 +186,14 @@ namespace UI
             AssignRequested?.Invoke(residentId, targetId);
         }
 
-        private void OnRowRemoveRequested(int residentId, string targetId)
+        private void OnRowDieMoveRequested(int residentId, int dieIndex, string targetId)
         {
-            RemoveRequested?.Invoke(residentId, targetId);
+            DieMoveRequested?.Invoke(residentId, dieIndex, targetId);
+        }
+
+        private void OnRowRerollRequested(int residentId, int dieIndex)
+        {
+            RerollRequested?.Invoke(residentId, dieIndex);
         }
 
         private void OnRowRationToggled(int residentId)

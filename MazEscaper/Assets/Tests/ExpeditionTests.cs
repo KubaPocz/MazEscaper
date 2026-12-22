@@ -272,9 +272,9 @@ namespace Tests
             StringAssert.Contains("wyruszyla", state.EventLog.Entries[state.EventLog.Entries.Count - 1].Text);
             PhaseSystem.NextPhase(state); // dzień
 
-            Assert.AreEqual(0, AssignmentRules.AvailablePoints(state, state.Residents[0]));
-            Assert.AreEqual(AssignBlockReason.OnExpedition, AssignmentRules.BlockReason(state, 0, "farm"));
-            Assert.AreEqual(3, AssignmentRules.AvailablePoints(state, state.Residents[2]));
+            Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]));
+            Assert.AreEqual(AssignBlockReason.OnExpedition, AssignmentRules.BlockReasonAny(state, 0, "farm"));
+            Assert.AreEqual(3, AssignmentRules.AvailableDice(state, state.Residents[2]));
             Assert.AreEqual(12, ConsumptionRules.NeededFood(state), "z magazynu je 3 osoby z 5");
 
             PhaseSystem.NextPhase(state); // wieczór
@@ -289,7 +289,7 @@ namespace Tests
 
             NextDay(state);
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(3, AssignmentRules.AvailablePoints(state, state.Residents[0]), "wrocil: znowu pracuje");
+            Assert.AreEqual(3, AssignmentRules.AvailableDice(state, state.Residents[0]), "wrocil: znowu pracuje");
         }
 
         [Test]
@@ -356,7 +356,7 @@ namespace Tests
 
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(0, AssignmentRules.AvailablePoints(state, state.Residents[0]), "dzien 3: dalej w labiryncie");
+            Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]), "dzien 3: dalej w labiryncie");
             PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(expedition.IsFinished);

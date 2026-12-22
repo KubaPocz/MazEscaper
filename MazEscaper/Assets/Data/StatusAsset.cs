@@ -23,7 +23,12 @@ namespace Data
         [Tooltip("Wyzszy stopien tego stanu (Silne zmeczenie -> Zmeczenie): wspolna ikonka i wpis w slowniku. Puste = stopien 1.")]
         [SerializeField] private StatusAsset family;
         [SerializeField] private int level = 2;
-        [SerializeField] private int apPenalty;
+        [Tooltip("O tyle kosci mniej rano (Zmeczenie, Glod: 1).")]
+        [SerializeField] private int dicePenalty;
+        [Tooltip("O tyle oczek mniej na kazdej kosci (Choroba: 1).")]
+        [SerializeField] private int pipPenalty;
+        [Tooltip("Przerzuty kosci na dzien (Wypoczety: 1).")]
+        [SerializeField] private int rerolls;
         [SerializeField] private bool hasDuration;
         [SerializeField] private int durationDays = 1;
         [SerializeField] private bool hasDurationRange;
@@ -33,8 +38,8 @@ namespace Data
         [SerializeField] private bool grantsProtection = true;
         [SerializeField] private List<PositionAsset> blockedPositions = new List<PositionAsset>();
         [SerializeField] private bool blocksAllWork;
-        [Tooltip("Premia do produkcji na stanowisku, ktorego dotyczy status (Wprawa).")]
-        [SerializeField] private int productionBonusPercent;
+        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku, ktorego dotyczy status (Wprawa: 1).")]
+        [SerializeField] private int pipBonus;
         [Tooltip("Zmiana szansy na statusy negatywne z czynnosci (Wypoczety: -50).")]
         [SerializeField] private int negativeChancePercent;
         [Tooltip("O ile dni skraca status kazdy dzien z odpoczynkiem (Przeziebienie: 1). Wymaga czasu trwania.")]
@@ -72,13 +77,14 @@ namespace Data
             int? duration = hasDuration ? durationDays : (int?)null;
             int? durationMax = hasDuration && hasDurationRange ? durationMaxDays : (int?)null;
             int? restDays = removedByRest ? restDaysToRemove : (int?)null;
-            return new StatusDefinition(id, displayName, isNegative, apPenalty, duration, grantsProtection, blocked,
-                durationMax, restDays, blocksAllWork, productionBonusPercent, negativeChancePercent, restShortensDays,
+            return new StatusDefinition(id, displayName, isNegative, dicePenalty, duration, grantsProtection, blocked,
+                durationMax, restDays, blocksAllWork, pipBonus, negativeChancePercent, restShortensDays,
                 blocksExpedition, careShortensDays, requiresCare,
                 leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null,
                 causes != null ? causes.Id : null, causes != null ? causesChancePercent : 0,
                 moraleLossOnGrant, expeditionChancePenaltyPercent, blocksWorkWithTarget,
-                family != null ? family.Id : null, family != null ? level : 1, description);
+                family != null ? family.Id : null, family != null ? level : 1, description,
+                pipPenalty, rerolls);
         }
     }
 }

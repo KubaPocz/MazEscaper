@@ -44,7 +44,7 @@ namespace Core
         // Ile pacjentów dostanie dziś opiekę przy obecnym przydziale.
         public static int CaredCount(GameState state, ActionDefinition care)
         {
-            int slots = state.Assignments.PointsOn(care.Id) / state.Config.CareCostPoints;
+            int slots = state.Assignments.DiceOn(care.Id) / state.Config.CareDicePerPatient;
             return System.Math.Min(slots, Patients(state).Count);
         }
 

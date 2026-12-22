@@ -39,9 +39,12 @@ namespace Simulation
             {
                 foreach (Resident resident in ExpeditionRules.AtHome(state))
                 {
-                    List<string> targets;
-                    while ((targets = Allowed(state, resident.Id)).Count > 0)
-                        yield return new AssignPointCommand(resident.Id, targets[random.NextInt(0, targets.Count)]);
+                    List<(int die, string target)> moves;
+                    while ((moves = Allowed(state, resident.Id)).Count > 0)
+                    {
+                        (int die, string target) = moves[random.NextInt(0, moves.Count)];
+                        yield return new AssignDieCommand(resident.Id, die, target);
+                    }
                 }
             }
             else if (state.Phase == Phase.Evening && random.Chance(ExpeditionChance))
@@ -52,13 +55,17 @@ namespace Simulation
             }
         }
 
-        private static List<string> Allowed(GameState state, int residentId)
+        // Wszystkie dozwolone pary (wolna kość, cel).
+        private static List<(int die, string target)> Allowed(GameState state, int residentId)
         {
-            var allowed = new List<string>();
+            var allowed = new List<(int die, string target)>();
             foreach (string target in AssignmentRules.TargetsToday(state))
             {
-                if (AssignmentRules.CanAssign(state, residentId, target))
-                    allowed.Add(target);
+                foreach (int die in DiceRules.FreeDice(state, residentId))
+                {
+                    if (AssignmentRules.CanAssign(state, residentId, die, target))
+                        allowed.Add((die, target));
+                }
             }
             return allowed;
         }

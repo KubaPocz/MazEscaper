@@ -6,7 +6,7 @@ namespace Core
     /// Rola: czy gracz zrobił w tej fazie to, co zalecane, zanim pójdzie dalej (GDD 10.1). To nie blokada
     /// (tę daje PhaseRules), tylko podpowiedź: przycisk fazy świeci się, gdy nic nie zostało, a w przeciwnym
     /// razie interfejs pyta "Na pewno?".
-    /// - Dzień: ktoś w osadzie ma punkty, które może jeszcze na coś wydać.
+    /// - Dzień: ktoś w osadzie ma wolne kości, które może jeszcze gdzieś położyć.
     /// - Wieczór: można wysłać wyprawę, a żadna nie jest zaplanowana.
     /// Używane przez: UI (przycisk fazy, okno potwierdzenia), bot.
     /// </summary>
@@ -17,8 +17,8 @@ namespace Core
             var todos = new List<PhaseTodo>();
             if (state.IsOver)
                 return todos;
-            if (state.Phase == Phase.Day && ResidentsWithUnspentPoints(state).Count > 0)
-                todos.Add(PhaseTodo.UnspentPoints);
+            if (state.Phase == Phase.Day && ResidentsWithUnspentDice(state).Count > 0)
+                todos.Add(PhaseTodo.UnspentDice);
             if (state.Phase == Phase.Evening && CanPlanAnyExpedition(state))
                 todos.Add(PhaseTodo.ExpeditionNotPlanned);
             return todos;
@@ -29,9 +29,9 @@ namespace Core
             return Pending(state).Count == 0;
         }
 
-        // Mieszkańcy z wolnymi punktami, które da się dziś gdzieś przydzielić (punkt, którego nie można
+        // Mieszkańcy z wolnymi kośćmi, które da się dziś gdzieś położyć (kość, której nie można
         // nigdzie dać, np. przy Silnym zmęczeniu po odpoczynku, nie jest zaległością).
-        public static List<Resident> ResidentsWithUnspentPoints(GameState state)
+        public static List<Resident> ResidentsWithUnspentDice(GameState state)
         {
             var result = new List<Resident>();
             if (state.Phase != Phase.Day)
@@ -39,11 +39,11 @@ namespace Core
             List<string> targets = AssignmentRules.TargetsToday(state);
             foreach (Resident resident in state.Residents)
             {
-                if (AssignmentRules.FreePoints(state, resident.Id) == 0)
+                if (AssignmentRules.FreeDiceCount(state, resident.Id) == 0)
                     continue;
                 foreach (string target in targets)
                 {
-                    if (AssignmentRules.CanAssign(state, resident.Id, target))
+                    if (AssignmentRules.CanAssignAny(state, resident.Id, target))
                     {
                         result.Add(resident);
                         break;

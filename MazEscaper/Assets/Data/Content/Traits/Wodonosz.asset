@@ -15,6 +15,6 @@ MonoBehaviour:
   id: waterbearer
   displayName: Wodonosz
   domain: 0
-  foodProductionPercent: 0
-  waterProductionPercent: 25
+  foodPipBonus: 0
+  waterPipBonus: 1
   consumptionPercent: 0

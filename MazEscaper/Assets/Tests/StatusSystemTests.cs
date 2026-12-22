@@ -75,13 +75,14 @@ namespace Tests
         {
             var state = TestHelpers.MakeState(); // dzień 1, Poranek
             StatusSystem.Grant(state, state.Residents[0], Cold, false);
+            DiceSystem.RollMorning(state); // jak w grze: rzut rano po porannych wydarzeniach
 
             Advance(state, 1); // dzień 1, Dzień
-            Assert.AreEqual(2, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
             Advance(state, 3); // dzień 2, Dzień
-            Assert.AreEqual(2, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
             Advance(state, 3); // dzień 3, Dzień
-            Assert.AreEqual(3, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 0));
         }
 
         // GDD 2.2: status nadany wieczorem działa od następnego dnia; na 2 dni = dwa kolejne dni.
@@ -93,11 +94,11 @@ namespace Tests
             StatusSystem.Grant(state, state.Residents[0], Cold, false);
 
             Advance(state, 2); // dzień 2, Dzień
-            Assert.AreEqual(2, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
             Advance(state, 3); // dzień 3, Dzień
-            Assert.AreEqual(2, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
             Advance(state, 3); // dzień 4, Dzień
-            Assert.AreEqual(3, AssignmentRules.FreePoints(state, 0));
+            Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 0));
         }
 
         // Koniec negatywnego statusu wieczorem dnia X: brak nowych negatywnych z czynności wieczorem X i X+1.
@@ -157,23 +158,25 @@ namespace Tests
             StatusSystem.Grant(state, state.Residents[0], Burn, false);
             state.Phase = Phase.Day;
 
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, "well"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, AssignmentPlan.RestId));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "well"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, AssignmentPlan.RestId));
         }
 
         [Test]
-        public void ApPenalty_LimitsAssignablePoints()
+        public void DicePenalty_RollsFewerDice()
         {
             var state = TestHelpers.MakeState();
             StatusSystem.Grant(state, state.Residents[0], Cold, false);
+            TestHelpers.SetDice(state, TestHelpers.DefaultDieValue); // rzut po nadaniu statusu
             state.Phase = Phase.Day;
+            Assert.AreEqual(2, AssignmentRules.AvailableDice(state, state.Residents[0]));
 
-            state.Assignments.Add(0, "farm");
-            state.Assignments.Add(0, "farm");
+            TestHelpers.AddDie(state, 0, "farm");
+            TestHelpers.AddDie(state, 0, "farm");
 
-            Assert.AreEqual(0, AssignmentRules.FreePoints(state, 0));
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, AssignmentPlan.RestId));
+            Assert.AreEqual(0, AssignmentRules.FreeDiceCount(state, 0));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, AssignmentPlan.RestId));
         }
     }
 }

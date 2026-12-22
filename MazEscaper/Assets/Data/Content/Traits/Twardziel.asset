@@ -15,6 +15,6 @@ MonoBehaviour:
   id: tough
   displayName: Twardziel
   domain: 2
-  foodProductionPercent: 0
-  waterProductionPercent: 0
+  foodPipBonus: 0
+  waterPipBonus: 0
   consumptionPercent: 0

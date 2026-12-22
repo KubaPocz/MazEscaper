@@ -13,6 +13,8 @@ namespace Core
         public EventLog EventLog { get; }
         public GameContent Content { get; }
         public List<Resident> Residents { get; }
+        // Kości wyrzucone dziś rano (prototyp 2.0, Etap 2) i plan dnia: która kość idzie do którego celu.
+        public SettlementDice Dice { get; } = new SettlementDice();
         public AssignmentPlan Assignments { get; } = new AssignmentPlan();
         // Plan poprzedniego dnia (zapisywany na koniec wieczoru), potrzebny do Wprawy (GDD 5.8).
         public AssignmentPlan PreviousAssignments { get; } = new AssignmentPlan();
@@ -60,6 +62,7 @@ namespace Core
             Content = content ?? GameContent.CreatePrototype();
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
+            DiceSystem.RollMorning(this);
         }
 
         // Odtworzenie z zapisu (SaveMapper): mieszkańcy i labirynt są już gotowe, nic nie jest losowane.

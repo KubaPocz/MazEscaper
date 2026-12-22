@@ -217,8 +217,8 @@ namespace Core
         {
             var traits = new TraitDefinition[]
             {
-                new TraitDefinition("farmer", "Rolnik", TraitDomain.Production, foodProductionPercent: 25),
-                new TraitDefinition("waterbearer", "Wodonosz", TraitDomain.Production, waterProductionPercent: 25),
+                new TraitDefinition("farmer", "Rolnik", TraitDomain.Production, foodPipBonus: 1),
+                new TraitDefinition("waterbearer", "Wodonosz", TraitDomain.Production, waterPipBonus: 1),
                 new TraitDefinition("handyman", "Majsterkowicz", TraitDomain.Construction),
                 new TraitDefinition("frugal", "Skromny", TraitDomain.Survival, consumptionPercent: -25),
                 new TraitDefinition("tough", "Twardziel", TraitDomain.Survival),
@@ -241,30 +241,30 @@ namespace Core
             var statuses = new StatusDefinition[]
             {
                 // GDD 5.8: po 2 dniach głodu status Ranny.
-                new StatusDefinition(StatusIds.Hunger, "Glod", true, apPenalty: 1, durationDays: null, grantsProtection: false,
+                new StatusDefinition(StatusIds.Hunger, "Glod", true, dicePenalty: 1, durationDays: null, grantsProtection: false,
                     leadsToStatusId: StatusIds.Wounded, leadsAfterDays: 2,
                     description: "Za malo jedzenia wieczorem. Oslabia, a przeciagniety wyniszcza organizm."),
                 // GDD 5.8: Pragnienie, większa szansa na chorobę (25% za wieczór, ROBOCZE).
-                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, apPenalty: 1, durationDays: null, grantsProtection: false,
+                new StatusDefinition(StatusIds.Thirst, "Pragnienie", true, dicePenalty: 1, durationDays: null, grantsProtection: false,
                     causesStatusId: "sickness", causesChancePercent: 25,
                     description: "Za malo wody wieczorem. Brudna i skapa woda sprzyja chorobom."),
                 // Ryzyko uprawy (praca przy ogniu): 1-2 dni bez uprawy.
                 new StatusDefinition("burn", "Oparzenie", true, durationDays: 1, durationMaxDays: 2, blockedPositionIds: new[] { "farm" },
                     description: "Wypadek przy ogniu na uprawie. Poparzone dlonie musza odpoczac od pola."),
                 // GDD 5.8: Zmęczenie, wyższa szansa na urazy: każdy zmęczony w ekipie -10 pp szansy opcji z rzutem (ROBOCZE).
-                new StatusDefinition(StatusIds.Fatigue, "Zmeczenie", true, apPenalty: 1, restDaysToRemove: 1,
+                new StatusDefinition(StatusIds.Fatigue, "Zmeczenie", true, dicePenalty: 1, restDaysToRemove: 1,
                     expeditionChancePenaltyPercent: 10,
                     description: "Kilka dni pelnej pracy bez przerwy. Zmeczony popelnia bledy, takze w labiryncie."),
                 new StatusDefinition(StatusIds.Exhaustion, "Silne zmeczenie", true, restDaysToRemove: 2, blocksAllWork: true,
                     familyId: StatusIds.Fatigue, level: 2,
                     description: "Zmeczenie bez odpoczynku przeszlo w wyczerpanie. Osoba nie da rady pracowac."),
-                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50,
+                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50, rerolls: 1,
                     description: "Dzien odpoczynku i pelny posilek. Jutro mniej wypadkow przy pracy."),
-                new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, productionBonusPercent: 25,
+                new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, pipBonus: 1,
                     description: "Dwa dni z rzedu przy tej samej pracy. Rece wiedza, co robic."),
                 // Choroba (GDD 5.8; po Mroźnej nocy, Zatruciu, z Pragnienia): 3 dni, odpoczynek i opieka skracają o dzień.
                 // Przeziębienie z GDD wchłonięte przez Chorobę (mniej statusów do nauczenia, ten sam skutek).
-                new StatusDefinition("sickness", "Choroba", true, apPenalty: 1, durationDays: 3, careShortensDays: 1,
+                new StatusDefinition("sickness", "Choroba", true, pipPenalty: 1, durationDays: 3, careShortensDays: 1,
                     restShortensDays: 1,
                     description: "Przeziebienie, zatrucie albo goraczka. Chory pracuje wolniej, dopoki nie wyzdrowieje."),
                 // Strach (GDD 5.8): po śmierci towarzysza i nocy w groźnym sektorze; nie idzie na wyprawę, -1 morale,
@@ -278,10 +278,10 @@ namespace Core
                 // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
                 // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
                 // Obaj nie mogą iść na wyprawę.
-                new StatusDefinition(StatusIds.Wounded, "Rana", true, apPenalty: 1, durationDays: 3,
+                new StatusDefinition(StatusIds.Wounded, "Rana", true, dicePenalty: 1, durationDays: 3,
                     blocksExpedition: true, careShortensDays: 1, leadsToStatusId: StatusIds.SevereWound, leadsAfterDays: 2,
                     description: "Uraz z labiryntu albo z wyniszczenia glodem. Bez opieki rana sie pogarsza."),
-                new StatusDefinition(StatusIds.SevereWound, "Ciezka rana", true, apPenalty: 2, durationDays: 3,
+                new StatusDefinition(StatusIds.SevereWound, "Ciezka rana", true, dicePenalty: 2, durationDays: 3,
                     blocksExpedition: true, requiresCare: true, familyId: StatusIds.Wounded, level: 2,
                     description: "Zaniedbana rana. Zagraza zyciu: bez codziennej opieki osoba umrze.")
             };
@@ -290,8 +290,8 @@ namespace Core
             var actions = new ActionDefinition[]
             {
                 new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, availableDuringEventId: "frost"),
-                // GDD 4.6: 1 PA opieki na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
-                new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care)
+                // GDD 4.6: 1 kość opieki (4+) na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
+                new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care, minDieValue: 4)
             };
 
             // GDD 4.9, zestaw prototypu (bez Pożaru, Burzy, Epidemii i Wędrowca: wymagają budynków lub namiotów).

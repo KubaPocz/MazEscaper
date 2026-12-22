@@ -8,7 +8,7 @@ namespace Tests
         private static void AssignThree(GameState state, int residentId, string target)
         {
             for (int i = 0; i < 3; i++)
-                new AssignPointCommand(residentId, target).Execute(state);
+                TestHelpers.Assign(state, residentId, target);
         }
 
         [Test]
@@ -46,10 +46,10 @@ namespace Tests
         {
             foreach (Resident resident in state.Residents)
             {
-                if (state.Assignments.PointsUsedBy(resident.Id) > 0 || !AssignmentRules.CanAssign(state, resident.Id, target))
+                if (state.Assignments.DiceUsedBy(resident.Id) > 0 || !AssignmentRules.CanAssignAny(state, resident.Id, target))
                     continue;
-                for (int i = 0; i < 3 && AssignmentRules.CanAssign(state, resident.Id, target); i++)
-                    new AssignPointCommand(resident.Id, target).Execute(state);
+                for (int i = 0; i < 3 && AssignmentRules.CanAssignAny(state, resident.Id, target); i++)
+                    TestHelpers.Assign(state, resident.Id, target);
                 return;
             }
         }

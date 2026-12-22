@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ActionAsset
   id: care
   displayName: Opieka
-  pointLimitPerDay: 1
+  diceLimitPerDay: 1
   costResource: 2
-  costPerPoint: 0
+  costPerDie: 0
   availableDuringEvent: {fileID: 0}
   kind: 1
+  minDieValue: 4

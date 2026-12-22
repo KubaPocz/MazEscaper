@@ -70,7 +70,7 @@ namespace Tests
             var state = DayState(food: 12, water: 80);
             Assert.IsTrue(RationRules.IsShortage(state));
 
-            state.Assignments.Add(0, "farm"); // +8 -> 20, tyle ile trzeba
+            TestHelpers.AddDie(state, 0, "farm"); // +8 -> 20, tyle ile trzeba
             Assert.IsFalse(RationRules.IsShortage(state));
         }
 
@@ -179,8 +179,8 @@ namespace Tests
 
             PhaseSystem.NextPhase(state); // Poranek dnia 2
             PhaseSystem.NextPhase(state); // Dzień
-            Assert.AreEqual(2, AssignmentRules.FreePoints(state, 2));
-            Assert.AreEqual(3, AssignmentRules.FreePoints(state, 4));
+            Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 2));
+            Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 4));
         }
 
         [Test]

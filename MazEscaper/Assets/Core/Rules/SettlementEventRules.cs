@@ -119,7 +119,7 @@ namespace Core
         // Czy dziś wykonano czynność, która neutralizuje nocne skutki wydarzenia.
         public static bool IsCountered(GameState state, SettlementEventDefinition definition)
         {
-            return definition.CounterActionId != null && state.Assignments.PointsOn(definition.CounterActionId) > 0;
+            return definition.CounterActionId != null && state.Assignments.DiceOn(definition.CounterActionId) > 0;
         }
 
         // Wydarzenia warunkowe, których warunek jest teraz spełniony (wskaźnik ryzyka na pasku, GDD 4.9).

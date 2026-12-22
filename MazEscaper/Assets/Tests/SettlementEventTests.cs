@@ -179,7 +179,7 @@ namespace Tests
         public void Drought_HalvesWaterProduction_AndRaisesWaterNeed()
         {
             var state = DayState(new FakeRandom());
-            new AssignPointCommand(0, "well").Execute(state);
+            TestHelpers.Assign(state, 0, "well");
             int normalNeed = ConsumptionRules.NeededWater(state);
 
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "drought"), state.CurrentDay, 2));
@@ -195,7 +195,7 @@ namespace Tests
         public void Harvest_AddsQuarterToFood()
         {
             var state = DayState(new FakeRandom());
-            new AssignPointCommand(0, "farm").Execute(state);
+            TestHelpers.Assign(state, 0, "farm");
             SettlementEventSystem.Schedule(state, Event(state, "harvest"));
 
             Assert.AreEqual(10, ProductionRules.Breakdown(state, 0, "farm").Total);
@@ -233,7 +233,7 @@ namespace Tests
         {
             var state = DayState(new FakeRandom { ChanceResult = true });
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
-            new AssignPointCommand(0, "campfire").Execute(state);
+            TestHelpers.Assign(state, 0, "campfire");
 
             PhaseSystem.NextPhase(state); // wieczór
 
@@ -245,17 +245,17 @@ namespace Tests
         public void Campfire_OnlyDuringFrost_OnePerSettlement_NeedsWood()
         {
             var state = DayState(new FakeRandom());
-            Assert.AreEqual(AssignBlockReason.ActionUnavailable, AssignmentRules.BlockReason(state, 0, "campfire"));
+            Assert.AreEqual(AssignBlockReason.ActionUnavailable, AssignmentRules.BlockReasonAny(state, 0, "campfire"));
 
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, 0, "campfire"));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, "campfire"));
 
-            new AssignPointCommand(0, "campfire").Execute(state);
-            Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.BlockReason(state, 1, "campfire"));
+            TestHelpers.Assign(state, 0, "campfire");
+            Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.BlockReasonAny(state, 1, "campfire"));
 
-            new RemovePointCommand(0, "campfire").Execute(state);
+            TestHelpers.Unassign(state, 0, "campfire");
             state.Storehouse.Wood.RemoveResource(state.Storehouse.Wood.CurrentAmount - 3);
-            Assert.AreEqual(AssignBlockReason.NotEnoughResources, AssignmentRules.BlockReason(state, 0, "campfire"));
+            Assert.AreEqual(AssignBlockReason.NotEnoughResources, AssignmentRules.BlockReasonAny(state, 0, "campfire"));
         }
 
         [Test]
@@ -276,7 +276,7 @@ namespace Tests
             var state = DayState(new FakeRandom());
             var resident = state.Residents[0];
             StatusSystem.Grant(state, resident, state.Content.FindStatus("sickness"), false);
-            new AssignPointCommand(0, AssignmentPlan.RestId).Execute(state);
+            TestHelpers.Assign(state, 0, AssignmentPlan.RestId);
 
             PhaseSystem.NextPhase(state); // wieczór: 3 -> 2 (czas) -> 1 (odpoczynek)
 

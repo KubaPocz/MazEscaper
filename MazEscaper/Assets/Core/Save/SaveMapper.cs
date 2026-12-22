@@ -42,6 +42,8 @@ namespace Core
                 data.Storehouse.Add(state.Storehouse.Get(type).CurrentAmount);
             foreach (Resident resident in state.Residents)
                 data.Residents.Add(ToData(resident));
+            foreach (ResidentDice dice in state.Dice.All)
+                data.Dice.Add(new DiceData { ResidentId = dice.ResidentId, Values = new List<int>(dice.Values), RerollsLeft = dice.RerollsLeft });
             CopyAssignments(state.Assignments, data.Assignments);
             CopyAssignments(state.PreviousAssignments, data.PreviousAssignments);
             foreach (StatusChange change in state.RecentStatusChanges)
@@ -111,7 +113,7 @@ namespace Core
         private static void CopyAssignments(AssignmentPlan plan, List<AssignmentData> target)
         {
             foreach (Assignment entry in plan.Entries)
-                target.Add(new AssignmentData { ResidentId = entry.ResidentId, TargetId = entry.TargetId, Points = entry.Points });
+                target.Add(new AssignmentData { ResidentId = entry.ResidentId, TargetId = entry.TargetId, DieIndex = entry.DieIndex });
         }
 
         private static ReportData ToData(EveningReport report)
@@ -201,6 +203,8 @@ namespace Core
             for (int i = 0; i < StoreOrder.Length; i++)
                 state.Storehouse.Get(StoreOrder[i]).SetAmount(data.Storehouse[i]);
 
+            foreach (DiceData dice in data.Dice)
+                state.Dice.Set(dice.ResidentId, dice.Values, dice.RerollsLeft);
             FillAssignments(data.Assignments, state.Assignments);
             FillAssignments(data.PreviousAssignments, state.PreviousAssignments);
             foreach (StatusChangeData change in data.RecentStatusChanges)
@@ -274,10 +278,7 @@ namespace Core
         private static void FillAssignments(List<AssignmentData> source, AssignmentPlan plan)
         {
             foreach (AssignmentData entry in source)
-            {
-                for (int i = 0; i < entry.Points; i++)
-                    plan.Add(entry.ResidentId, entry.TargetId);
-            }
+                plan.Add(entry.ResidentId, entry.DieIndex, entry.TargetId);
         }
 
         private static EveningReport ToReport(ReportData data)

@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Klotnia dwojga osadnikow. Nie stana razem do jednej pracy.
   family: {fileID: 0}
   level: 2
-  apPenalty: 0
+  dicePenalty: 0
   hasDuration: 1
   durationDays: 2
   hasDurationRange: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   grantsProtection: 0
   blockedPositions: []
   blocksAllWork: 0
-  productionBonusPercent: 0
+  pipBonus: 0
   negativeChancePercent: 0
   restShortensDays: 0
   blocksExpedition: 0

@@ -17,7 +17,7 @@ namespace Tests
         private static void Assign(GameState state, int residentId, string targetId, int points)
         {
             for (int i = 0; i < points; i++)
-                new AssignPointCommand(residentId, targetId).Execute(state);
+                TestHelpers.Assign(state, residentId, targetId);
         }
 
         // Z Dnia do Dnia następnego (przez Wieczór i Poranek).
@@ -68,8 +68,8 @@ namespace Tests
             // Pierwszy rzut to ryzyko wieczorem (2 pkt x 5%); kolejny to poranny rzut na wydarzenie w osadzie.
             Assert.AreEqual(0.10f, random.ChanceRequests[0], 0.0001f);
             Assert.IsTrue(Has(state, 0, "burn"));
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, "well"));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "well"));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace Tests
             }
 
             Assert.IsTrue(Has(state, 0, StatusIds.Fatigue));
-            Assert.AreEqual(2, AssignmentRules.AvailablePoints(state, state.Residents[0]));
+            Assert.AreEqual(2, AssignmentRules.AvailableDice(state, state.Residents[0]));
         }
 
         [Test]
@@ -189,9 +189,9 @@ namespace Tests
             var state = DayState();
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Exhaustion), false);
 
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "farm"));
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, "well"));
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, AssignmentPlan.RestId));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "well"));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, AssignmentPlan.RestId));
 
             Assign(state, 0, AssignmentPlan.RestId, 1);
             NextDay(state);
@@ -265,9 +265,9 @@ namespace Tests
             Assert.IsFalse(Has(state, 1, StatusIds.Skill));
         }
 
-        // +25% tylko na stanowisku Wprawy: 3 PA na studni = 24, z Wprawą 30.
+        // +1 oczko tylko na stanowisku Wprawy: 3 kości 4 na studni = 24, z Wprawą 5 oczek = 36.
         [Test]
-        public void Skill_AddsQuarterProductionOnItsPositionOnly()
+        public void Skill_AddsPipOnItsPositionOnly()
         {
             var state = DayState();
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Skill), false, "well");
@@ -275,7 +275,7 @@ namespace Tests
             Assign(state, 1, "well", 3);
             Assign(state, 2, "farm", 3);
 
-            Assert.AreEqual(54, ProductionRules.Produced(state, ResourceType.Water));
+            Assert.AreEqual(60, ProductionRules.Produced(state, ResourceType.Water));
             Assert.AreEqual(24, ProductionRules.Produced(state, ResourceType.Food));
         }
 
@@ -288,7 +288,7 @@ namespace Tests
             NextDay(state);
 
             Assert.AreEqual(0, state.Assignments.Entries.Count);
-            Assert.AreEqual(2, state.PreviousAssignments.GetPoints(0, "well"));
+            Assert.AreEqual(2, state.PreviousAssignments.DiceCount(0, "well"));
         }
     }
 }

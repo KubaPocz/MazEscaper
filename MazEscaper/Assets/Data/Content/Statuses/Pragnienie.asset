@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Za malo wody wieczorem. Brudna i skapa woda sprzyja chorobom.
   family: {fileID: 0}
   level: 2
-  apPenalty: 1
+  dicePenalty: 1
   hasDuration: 0
   durationDays: 1
   hasDurationRange: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   grantsProtection: 0
   blockedPositions: []
   blocksAllWork: 0
-  productionBonusPercent: 0
+  pipBonus: 0
   negativeChancePercent: 0
   restShortensDays: 0
   blocksExpedition: 0

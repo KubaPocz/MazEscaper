@@ -31,10 +31,10 @@ namespace UI
                 return "";
 
             var parts = new List<string>();
-            if (trait.FoodProductionPercent != 0)
-                parts.Add($"{Percent(trait.FoodProductionPercent)} {Resource(ResourceType.Food, "zywnosci")}");
-            if (trait.WaterProductionPercent != 0)
-                parts.Add($"{Percent(trait.WaterProductionPercent)} {Resource(ResourceType.Water, "wody")}");
+            if (trait.FoodPipBonus != 0)
+                parts.Add($"+{trait.FoodPipBonus} oczko na kosci {Resource(ResourceType.Food, "zywnosci")}");
+            if (trait.WaterPipBonus != 0)
+                parts.Add($"+{trait.WaterPipBonus} oczko na kosci {Resource(ResourceType.Water, "wody")}");
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
             return string.Join(", ", parts);
@@ -67,7 +67,7 @@ namespace UI
             return $"<sprite=\"{StatusSpriteAsset}\" name=\"{definition.FamilyId}\">{level}";
         }
 
-        // Sama ikonka jako link (ciasne miejsca: komórki, kary PA); status bez ikonki: nazwa.
+        // Sama ikonka jako link (ciasne miejsca: komórki, kary kości); status bez ikonki: nazwa.
         public static string StatusIconOnly(StatusDefinition definition)
         {
             string icon = StatusIcon(definition);
@@ -154,8 +154,18 @@ namespace UI
             return label;
         }
 
+        // Plon jednej kości wg progów, np. "1-2: 3 · 3-4: 6 · 5-6: 9" (bez premii oczek).
+        public static string DieYields(GameConfig config, ResourceType resource)
+        {
+            int low = ProductionRules.UnitsForValue(config, resource, 1);
+            int mid = ProductionRules.UnitsForValue(config, resource, config.DieTierMidMin);
+            int high = ProductionRules.UnitsForValue(config, resource, config.DieTierHighMin);
+            return $"1-{config.DieTierMidMin - 1}: {low} · {config.DieTierMidMin}-{config.DieTierHighMin - 1}: {mid} · "
+                + $"{config.DieTierHighMin}-{config.DieFaces}: {high}";
+        }
+
         // Produkcja osoby na stanowisku: "24" bez premii, "24 +6" z premią (premia w kolorze premii cechy).
-        // Zero punktów: pusty tekst.
+        // Zero kości: pusty tekst.
         public static string ProductionText(ProductionBreakdown breakdown)
         {
             if (breakdown.Base == 0)
@@ -231,11 +241,11 @@ namespace UI
         {
             switch (todo)
             {
-                case PhaseTodo.UnspentPoints:
+                case PhaseTodo.UnspentDice:
                     var names = new System.Collections.Generic.List<string>();
-                    foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentPoints(state))
-                        names.Add($"{resident.Name} {AssignmentRules.FreePoints(state, resident.Id)} PA");
-                    return "Niewydane punkty: " + string.Join(", ", names) + ".";
+                    foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentDice(state))
+                        names.Add($"{resident.Name} {AssignmentRules.FreeDiceCount(state, resident.Id)}");
+                    return "Niepolozone kosci: " + string.Join(", ", names) + ".";
                 case PhaseTodo.ExpeditionNotPlanned:
                     return "Mozna wyslac wyprawe, a zadna nie jest zaplanowana.";
                 default:

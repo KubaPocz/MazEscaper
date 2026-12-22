@@ -89,12 +89,12 @@ namespace Tests
             Assert.AreEqual(first.Id.ToString(), StatusRules.Find(second, "conflict").TargetId);
 
             state.Phase = Phase.Day;
-            new AssignPointCommand(first.Id, "farm").Execute(state);
+            TestHelpers.Assign(state, first.Id, "farm");
 
-            Assert.AreEqual(AssignBlockReason.ConflictWithPartner, AssignmentRules.BlockReason(state, second.Id, "farm"));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, second.Id, "well"));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, second.Id, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, state.Residents[2].Id, "farm"));
+            Assert.AreEqual(AssignBlockReason.ConflictWithPartner, AssignmentRules.BlockReasonAny(state, second.Id, "farm"));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, second.Id, "well"));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, second.Id, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, state.Residents[2].Id, "farm"));
         }
 
         [Test]

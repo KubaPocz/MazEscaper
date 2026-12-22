@@ -14,8 +14,10 @@ namespace Data
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
         [SerializeField] private TraitDomain domain;
-        [SerializeField] private int foodProductionPercent;
-        [SerializeField] private int waterProductionPercent;
+        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku zywnosci (Rolnik: 1).")]
+        [SerializeField] private int foodPipBonus;
+        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku wody (Wodonosz: 1).")]
+        [SerializeField] private int waterPipBonus;
         [SerializeField] private int consumptionPercent;
         [SerializeField] private int expeditionAccidentPercent;
 
@@ -23,7 +25,7 @@ namespace Data
 
         public TraitDefinition ToDefinition()
         {
-            return new TraitDefinition(id, displayName, domain, foodProductionPercent, waterProductionPercent, consumptionPercent,
+            return new TraitDefinition(id, displayName, domain, foodPipBonus, waterPipBonus, consumptionPercent,
                 expeditionAccidentPercent);
         }
     }

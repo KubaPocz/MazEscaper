@@ -1,7 +1,7 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: dlaczego nie można dodać punktu (AssignmentRules.BlockReason). None = można.
+    /// Rola: dlaczego nie można położyć kości na cel (AssignmentRules.BlockReason). None = można.
     /// Kolejność wartości to kolejność sprawdzania: najpierw przyczyny, które gracz musi zobaczyć (status).
     /// </summary>
     public enum AssignBlockReason
@@ -12,11 +12,14 @@ namespace Core
         OnExpedition,
         UnknownTarget,
         BlockedByStatus,
-        NoFreePoints,
+        NoFreeDice,
         PositionFull,
         RestLimitReached,
         ActionUnavailable,
         NotEnoughResources,
-        ConflictWithPartner
+        ConflictWithPartner,
+        NoSuchDie,
+        DieAlreadyAssigned,
+        DieTooLow
     }
 }

@@ -2,7 +2,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: czyste reguły czynności pomocniczych (ActionDefinition, np. Ognisko):
-    /// dostępność dziś (wydarzenie, w którym ma sens) i koszt w surowcach przydzielonych punktów.
+    /// dostępność dziś (wydarzenie, w którym ma sens) i koszt w surowcach przydzielonych kości.
     /// Zmienia: nic.
     /// </summary>
     public static class ActionRules
@@ -21,12 +21,12 @@ namespace Core
             return false;
         }
 
-        // Ile punktów dziennie przyjmie czynność: opieka po CareCostPoints na każdego rannego w osadzie.
-        public static int PointLimit(GameState state, ActionDefinition action)
+        // Ile kości dziennie przyjmie czynność: opieka po CareDicePerPatient na każdego rannego w osadzie.
+        public static int DiceLimit(GameState state, ActionDefinition action)
         {
             if (action.Kind == ActionKind.Care)
-                return CareRules.Patients(state).Count * state.Config.CareCostPoints;
-            return action.PointLimitPerDay;
+                return CareRules.Patients(state).Count * state.Config.CareDicePerPatient;
+            return action.DiceLimitPerDay;
         }
 
         // Ile surowca pochłoną dziś wieczorem wszystkie przydzielone czynności.
@@ -36,18 +36,18 @@ namespace Core
             foreach (ActionDefinition action in state.Content.Actions)
             {
                 if (action.CostResource == resource)
-                    total += state.Assignments.PointsOn(action.Id) * action.CostPerPoint;
+                    total += state.Assignments.DiceOn(action.Id) * action.CostPerDie;
             }
             return total;
         }
 
-        // Czy starczy surowca na jeszcze jeden punkt tej czynności (wliczając już przydzielone).
+        // Czy starczy surowca na jeszcze jedną kość tej czynności (wliczając już przydzielone).
         public static bool CanAffordOneMore(GameState state, ActionDefinition action)
         {
-            if (action.CostPerPoint == 0)
+            if (action.CostPerDie == 0)
                 return true;
             int stock = state.Storehouse.Get(action.CostResource).CurrentAmount;
-            return CostToday(state, action.CostResource) + action.CostPerPoint <= stock;
+            return CostToday(state, action.CostResource) + action.CostPerDie <= stock;
         }
     }
 }

@@ -66,7 +66,17 @@ Wspólna przyczyna większości uwag: gracz rzadko ma prawdziwy wybór.
 | 1.2 | Element bez podwójnej drogi: pierwsza wyprawa, która dotrze do Komory, może zdobyć element. Wymaga czasu na miejscu, dziś dwie osobne misje. Szczegół do decyzji na starcie etapu: osobna misja „Zbadaj” albo opcja w zdarzeniu. | Testy ucieczki, symulacja. |
 | 1.3 | Symulacja botów: odsetek wygranych i dzień zdobycia elementu wobec obecnych wyników. | Wyniki zapisane w PROJECT_STATE. |
 
-### Etap 2: kości w osadzie (największy etap)
+### Etap 2: kości w osadzie (największy etap), zrobiony 2026-12-22
+
+Ustalone na starcie etapu (2026-12-21):
+- Każdy osadnik w osadzie rzuca rano 3 kośćmi k6 (jak dawne 3 PA). Ekipa w labiryncie nie rzuca.
+- Plon liczy się z każdej kości osobno: 1-2 oczka = 50%, 3-4 = 100%, 5-6 = 150% podstawy (żywność i woda: 3 / 6 / 9).
+- Wymagania czynności: Opieka kość 4+, Ognisko dowolna kość i 4 drewna, Odpoczynek dowolna kość.
+- Statusy: Zmęczenie, Głód, Pragnienie, Rana -1 kość; Ciężka rana -2 kości (zostaje co najmniej 1);
+  Choroba -1 oczko na każdej kości. Rolnik, Wodonosz, Wprawa: +1 oczko na swoim stanowisku. Wypoczęty: 1 przerzut.
+- Zamiast sumy kości na stanowisku (krok 2.2, ROBOCZE) każda kość liczy się osobno według progu.
+- Ekran: kości przeciąga się myszką na pole (drag and drop), projekt zaakceptowany 2026-12-22.
+- Balans (2.7): plon żywności i wody 5 na kość średniego progu (2 / 5 / 7). Rozsądny bot 45,8%, wyrocznia 99,6%, losowy 0% z brakami w co drugiej grze.
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|

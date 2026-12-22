@@ -15,6 +15,6 @@ MonoBehaviour:
   id: farmer
   displayName: Rolnik
   domain: 0
-  foodProductionPercent: 25
-  waterProductionPercent: 0
+  foodPipBonus: 1
+  waterPipBonus: 0
   consumptionPercent: 0

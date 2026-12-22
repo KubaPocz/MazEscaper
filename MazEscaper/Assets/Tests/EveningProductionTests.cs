@@ -9,7 +9,7 @@ namespace Tests
         {
             state.Phase = Phase.Day;
             for (int i = 0; i < 3; i++)
-                new AssignPointCommand(residentId, "farm").Execute(state);
+                TestHelpers.Assign(state, residentId, "farm");
         }
 
         [Test]
@@ -29,7 +29,7 @@ namespace Tests
         }
 
         [Test]
-        public void ApplyPhase_FarmerProducesThirty()
+        public void ApplyPhase_FarmerProducesThirtySix()
         {
             var state = TestHelpers.MakeState(80, 80);
             TestHelpers.SetTrait(state, 0, "farmer");
@@ -37,7 +37,7 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            Assert.AreEqual(30, state.EveningReport.ProducedFood);
+            Assert.AreEqual(36, state.EveningReport.ProducedFood); // kości 4 + Rolnik = 5: 3 x 12
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace Tests
             var advance = new AdvancePhaseCommand();
 
             advance.Execute(state); // Poranek -> Dzień
-            new AssignPointCommand(0, "farm").Execute(state);
+            TestHelpers.Assign(state, 0, "farm");
             advance.Execute(state); // Dzień -> Wieczór
             advance.Execute(state); // Wieczór -> Poranek
 

@@ -2,8 +2,8 @@ namespace Core
 {
     /// <summary>
     /// Rola: produkcja jednej osoby na jednym stanowisku, rozbita na składniki (do wyświetlenia i do sumy).
-    /// Base: punkty x jednostki za punkt. TraitBonus i StatusBonus: dodatkowe jednostki z premii procentowych
-    /// (liczone od bazy, łącznie zaokrąglone w dół, więc Total = Base + TraitBonus + StatusBonus).
+    /// Base: plon kości z oczek po karach. TraitBonus i StatusBonus: o ile więcej dają oczka z cechy i ze statusu.
+    /// EventBonus: wydarzenia w osadzie. Total = Base + TraitBonus + StatusBonus + EventBonus.
     /// Tylko dane. Tworzy: ProductionRules.Breakdown.
     /// </summary>
     public readonly struct ProductionBreakdown

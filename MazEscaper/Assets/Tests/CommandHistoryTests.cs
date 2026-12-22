@@ -36,7 +36,7 @@ namespace Tests
             GameState state = MakeDayState();
             CommandHistory history = new CommandHistory();
 
-            Do(state, history, new AssignPointCommand(state.Residents[0].Id, Farm));
+            Do(state, history, new AssignDieCommand(state.Residents[0].Id, 0, Farm));
 
             Assert.IsTrue(history.CanUndo);
         }
@@ -49,20 +49,20 @@ namespace Tests
             var r0 = state.Residents[0].Id;
             var r1 = state.Residents[1].Id;
 
-            Do(state, history, new AssignPointCommand(r0, Farm));
-            Do(state, history, new AssignPointCommand(r0, Well));
-            Do(state, history, new AssignPointCommand(r1, Farm));
-            Assert.AreEqual(2, state.Assignments.PointsOn(Farm));
+            Do(state, history, new AssignDieCommand(r0, 0, Farm));
+            Do(state, history, new AssignDieCommand(r0, 1, Well));
+            Do(state, history, new AssignDieCommand(r1, 0, Farm));
+            Assert.AreEqual(2, state.Assignments.DiceOn(Farm));
 
             history.Remove(state); // cofa r1 -> farm
-            Assert.AreEqual(1, state.Assignments.PointsOn(Farm));
-            Assert.AreEqual(0, state.Assignments.PointsUsedBy(r1));
+            Assert.AreEqual(1, state.Assignments.DiceOn(Farm));
+            Assert.AreEqual(0, state.Assignments.DiceUsedBy(r1));
 
             history.Remove(state); // cofa r0 -> well
-            Assert.AreEqual(0, state.Assignments.PointsOn(Well));
+            Assert.AreEqual(0, state.Assignments.DiceOn(Well));
 
             history.Remove(state); // cofa r0 -> farm
-            Assert.AreEqual(0, state.Assignments.PointsOn(Farm));
+            Assert.AreEqual(0, state.Assignments.DiceOn(Farm));
             Assert.IsFalse(history.CanUndo);
         }
 
@@ -83,34 +83,34 @@ namespace Tests
             CommandHistory history = new CommandHistory();
             var r0 = state.Residents[0].Id;
 
-            Do(state, history, new AssignPointCommand(r0, Farm));
-            Do(state, history, new AssignPointCommand(r0, Well));
+            Do(state, history, new AssignDieCommand(r0, 0, Farm));
+            Do(state, history, new AssignDieCommand(r0, 1, Well));
 
             history.Clear();
 
             Assert.IsFalse(history.CanUndo);
-            Assert.AreEqual(1, state.Assignments.PointsOn(Farm));
-            Assert.AreEqual(1, state.Assignments.PointsOn(Well));
+            Assert.AreEqual(1, state.Assignments.DiceOn(Farm));
+            Assert.AreEqual(1, state.Assignments.DiceOn(Well));
         }
 
         [Test]
-        public void Remove_UndoingRemovePointCommand_RestoresPoint()
+        public void Remove_UndoingUnassignDieCommand_RestoresDie()
         {
             GameState state = MakeDayState();
             CommandHistory history = new CommandHistory();
             var r0 = state.Residents[0].Id;
 
-            // Dwa punkty na farm bez historii.
-            new AssignPointCommand(r0, Farm).Execute(state);
-            new AssignPointCommand(r0, Farm).Execute(state);
+            // Dwie kości na farm bez historii.
+            TestHelpers.Assign(state, r0, Farm);
+            TestHelpers.Assign(state, r0, Farm);
 
-            Do(state, history, new RemovePointCommand(r0, Farm));
-            Assert.AreEqual(1, state.Assignments.PointsOn(Farm));
+            Do(state, history, new UnassignDieCommand(r0, 1));
+            Assert.AreEqual(1, state.Assignments.DiceOn(Farm));
 
             history.Remove(state);
 
-            Assert.AreEqual(2, state.Assignments.PointsOn(Farm));
-            Assert.AreEqual(1, AssignmentRules.FreePoints(state, r0)); // 3 - 2
+            Assert.AreEqual(2, state.Assignments.DiceOn(Farm));
+            Assert.AreEqual(1, AssignmentRules.FreeDiceCount(state, r0)); // 3 - 2
         }
     }
 }

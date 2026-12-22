@@ -37,8 +37,8 @@ namespace Tests
                 Assert.IsNotNull(actual, "Brak cechy " + expected.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.Domain, actual.Domain, expected.Id);
-                Assert.AreEqual(expected.FoodProductionPercent, actual.FoodProductionPercent, expected.Id);
-                Assert.AreEqual(expected.WaterProductionPercent, actual.WaterProductionPercent, expected.Id);
+                Assert.AreEqual(expected.FoodPipBonus, actual.FoodPipBonus, expected.Id);
+                Assert.AreEqual(expected.WaterPipBonus, actual.WaterPipBonus, expected.Id);
                 Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
                 Assert.AreEqual(expected.ExpeditionAccidentPercent, actual.ExpeditionAccidentPercent, expected.Id);
             }
@@ -59,7 +59,7 @@ namespace Tests
                 Assert.AreEqual(expected.Id, actual.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.Resource, actual.Resource, expected.Id);
-                Assert.AreEqual(expected.PointLimitPerDay, actual.PointLimitPerDay, expected.Id);
+                Assert.AreEqual(expected.DiceLimitPerDay, actual.DiceLimitPerDay, expected.Id);
                 Assert.AreEqual(expected.RiskStatusId, actual.RiskStatusId, expected.Id);
             }
         }
@@ -77,12 +77,14 @@ namespace Tests
                 Assert.IsNotNull(actual, "Brak statusu " + expected.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.IsNegative, actual.IsNegative, expected.Id);
-                Assert.AreEqual(expected.ApPenalty, actual.ApPenalty, expected.Id);
+                Assert.AreEqual(expected.DicePenalty, actual.DicePenalty, expected.Id);
                 Assert.AreEqual(expected.DurationDays, actual.DurationDays, expected.Id);
                 Assert.AreEqual(expected.DurationMaxDays, actual.DurationMaxDays, expected.Id);
                 Assert.AreEqual(expected.RestDaysToRemove, actual.RestDaysToRemove, expected.Id);
                 Assert.AreEqual(expected.BlocksAllWork, actual.BlocksAllWork, expected.Id);
-                Assert.AreEqual(expected.ProductionBonusPercent, actual.ProductionBonusPercent, expected.Id);
+                Assert.AreEqual(expected.PipBonus, actual.PipBonus, expected.Id);
+                Assert.AreEqual(expected.PipPenalty, actual.PipPenalty, expected.Id);
+                Assert.AreEqual(expected.Rerolls, actual.Rerolls, expected.Id);
                 Assert.AreEqual(expected.NegativeChancePercent, actual.NegativeChancePercent, expected.Id);
                 Assert.AreEqual(expected.GrantsProtection, actual.GrantsProtection, expected.Id);
                 Assert.AreEqual(expected.RestShortensDays, actual.RestShortensDays, expected.Id);
@@ -115,9 +117,10 @@ namespace Tests
                 ActionDefinition actual = fromAsset.FindAction(expected.Id);
                 Assert.IsNotNull(actual, "Brak czynnosci " + expected.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
-                Assert.AreEqual(expected.PointLimitPerDay, actual.PointLimitPerDay, expected.Id);
+                Assert.AreEqual(expected.DiceLimitPerDay, actual.DiceLimitPerDay, expected.Id);
                 Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);
-                Assert.AreEqual(expected.CostPerPoint, actual.CostPerPoint, expected.Id);
+                Assert.AreEqual(expected.CostPerDie, actual.CostPerDie, expected.Id);
+                Assert.AreEqual(expected.MinDieValue, actual.MinDieValue, expected.Id);
                 Assert.AreEqual(expected.AvailableDuringEventId, actual.AvailableDuringEventId, expected.Id);
                 Assert.AreEqual(expected.Kind, actual.Kind, expected.Id);
             }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Core;
 using TMPro;
 using UnityEngine;
@@ -7,31 +7,41 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: jedna komórka ekranu przydziału (jeden mieszkaniec, jeden cel): liczba punktów, przyciski + i −,
-    /// pod nimi krótka linia (produkcja "baza +premia" i ryzyko, powód blokady albo efekt odpoczynku)
-    /// i podpowiedź z pełnym rozbiciem po najechaniu.
-    /// Wejście: id mieszkańca i celu (Setup), stan gry (Refresh).
-    /// Zmienia: tylko własne UI (tekst i interactable), stanu gry nie.
-    /// Używane przez: AssignmentRowView.
+    /// Rola: jedno pole ekranu przydziału (jeden mieszkaniec, jeden cel): kości położone na tym celu, przycisk
+    /// "+ wstaw" (kładzie najlepszą pasującą kość) i krótka linia (produkcja, koszt albo status, który blokuje).
+    /// W czasie przeciągania kości pole podświetla się, gdy kość może tu trafić, i pokazuje, co da albo czemu nie.
+    /// Wejście: id mieszkańca i celu (Setup), stan gry (Refresh, ShowDragPreview).
+    /// Zmienia: tylko własne UI; upuszczenie i kliknięcie przekazuje zdarzeniami.
+    /// Używane przez: AssignmentRowView (wkłada kości do DiceContainer).
     /// </summary>
+    [RequireComponent(typeof(DieDropZone))]
     public class AssignmentCellView : MonoBehaviour
     {
-        [SerializeField] private TMP_Text points;
-        [SerializeField] private Button plusButton;
-        [SerializeField] private Button minusButton;
+        [SerializeField] private RectTransform diceContainer;
+        [SerializeField] private Button insertButton;
         [SerializeField] private TMP_Text production;
         [SerializeField] private TooltipTrigger tooltip;
+        [SerializeField] private Image background;
+        [SerializeField] private DieDropZone dropZone;
 
-        public event Action<int, string> PlusClicked;
-        public event Action<int, string> MinusClicked;
+        public event Action<int, string> InsertClicked;
+        public event Action<DieView, string> DieDropped;
 
         private int residentId;
         private string targetId;
 
+        public string TargetId => targetId;
+        public Transform DiceContainer => diceContainer;
+
         private void Awake()
         {
-            plusButton.onClick.AddListener(OnPlusButtonClicked);
-            minusButton.onClick.AddListener(OnMinusButtonClicked);
+            insertButton.onClick.AddListener(OnInsertClicked);
+            dropZone.Dropped += OnDropped;
+        }
+
+        private void OnDestroy()
+        {
+            dropZone.Dropped -= OnDropped;
         }
 
         public void Setup(int residentId, string targetId)
@@ -42,32 +52,45 @@ namespace UI
 
         public void Refresh(GameState state)
         {
-            // Zero wyciszone: wzrok ma trafiać na to, co przydzielone.
-            int assigned = state.Assignments.GetPoints(residentId, targetId);
-            points.text = assigned == 0 ? UiText.Colored(UiColors.MutedHex, "0") : assigned.ToString();
-            SetButton(plusButton, AssignmentRules.CanAssign(state, residentId, targetId));
-            SetButton(minusButton, AssignmentRules.CanRemove(state, residentId, targetId));
+            int assigned = state.Assignments.DiceCount(residentId, targetId);
+            bool canInsert = assigned == 0 && AssignmentRules.CanAssignAny(state, residentId, targetId);
+            insertButton.gameObject.SetActive(canInsert);
             production.text = UiTooltips.CellLine(state, residentId, targetId);
             tooltip.Text = UiTooltips.Cell(state, residentId, targetId);
+            SetHighlight(false);
         }
 
-        // Niedostępny przycisk blednie razem z napisem (Button przyciemnia tylko tło).
-        private static void SetButton(Button button, bool interactable)
+        // Podgląd na czas przeciągania kości tego mieszkańca: pole, na które może trafić, jest podświetlone
+        // i pokazuje plon albo koszt tej kości; pozostałe mówią krótko, czemu nie.
+        public void ShowDragPreview(GameState state, int dieIndex)
         {
-            button.interactable = interactable;
-            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-            if (label != null)
-                label.alpha = interactable ? 1f : 0.25f;
+            if (state.Assignments.TargetOf(residentId, dieIndex) == targetId)
+                return;
+            AssignBlockReason reason = state.Assignments.IsAssigned(residentId, dieIndex)
+                ? AssignmentRules.MoveBlockReason(state, residentId, dieIndex, targetId)
+                : AssignmentRules.BlockReason(state, residentId, dieIndex, targetId);
+            insertButton.gameObject.SetActive(false);
+            production.text = UiTooltips.DropPreview(state, residentId, dieIndex, targetId, reason);
+            SetHighlight(reason == AssignBlockReason.None);
         }
 
-        private void OnPlusButtonClicked()
+        private void SetHighlight(bool on)
         {
-            PlusClicked?.Invoke(residentId, targetId);
+            if (on)
+                UiSkin.PaintSurface(background, UiColors.DropTarget, UiSkin.RowScale);
+            else
+                background.color = Color.clear;
         }
 
-        private void OnMinusButtonClicked()
+        private void OnInsertClicked()
         {
-            MinusClicked?.Invoke(residentId, targetId);
+            InsertClicked?.Invoke(residentId, targetId);
+        }
+
+        private void OnDropped(DieView die)
+        {
+            if (die.ResidentId == residentId)
+                DieDropped?.Invoke(die, targetId);
         }
     }
 }

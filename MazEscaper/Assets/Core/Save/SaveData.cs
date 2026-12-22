@@ -13,7 +13,8 @@ namespace Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 1;
+        // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). Zapisy w wersji 1 nie są wczytywane.
+        public const int CurrentVersion = 2;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -29,6 +30,7 @@ namespace Core
         public GameOutcome Outcome;
         public List<int> Storehouse = new List<int>();
         public List<ResidentData> Residents = new List<ResidentData>();
+        public List<DiceData> Dice = new List<DiceData>();
         public List<AssignmentData> Assignments = new List<AssignmentData>();
         public List<AssignmentData> PreviousAssignments = new List<AssignmentData>();
         public List<StatusChangeData> RecentStatusChanges = new List<StatusChangeData>();
@@ -68,11 +70,19 @@ namespace Core
     }
 
     [Serializable]
+    public class DiceData
+    {
+        public int ResidentId;
+        public List<int> Values = new List<int>();
+        public int RerollsLeft;
+    }
+
+    [Serializable]
     public class AssignmentData
     {
         public int ResidentId;
         public string TargetId = "";
-        public int Points;
+        public int DieIndex;
     }
 
     [Serializable]

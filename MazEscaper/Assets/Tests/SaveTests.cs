@@ -33,8 +33,8 @@ namespace Tests
                     foreach (Resident resident in state.Residents)
                     {
                         string target = resident.Id % 2 == 0 ? "farm" : "well";
-                        while (AssignmentRules.CanAssign(state, resident.Id, target))
-                            new AssignPointCommand(resident.Id, target).Execute(state);
+                        while (AssignmentRules.CanAssignAny(state, resident.Id, target))
+                            TestHelpers.Assign(state, resident.Id, target);
                     }
                 }
                 if (state.Phase == Phase.Evening && ExpeditionRules.FindActive(state) == null)

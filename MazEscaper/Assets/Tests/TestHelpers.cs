@@ -17,11 +17,11 @@ namespace Tests
             config.StartingFood = food;
             config.StartingWater = water;
             config.StartingResidentCount = 5;
-            config.ActionPointsPerDay = 3;
+            config.DicePerResident = 3;
             config.FoodPerResidentPerDay = 4;
             config.WaterPerResidentPerDay = 4;
-            config.FoodWaterPerActionPoint = 8;
-            config.WoodStonePerActionPoint = 4;
+            config.FoodWaterPerDie = 8;
+            config.WoodStonePerDie = 4;
             config.FoodSpoilageRate = 0.05f;
             config.FoodSpoilageMinStock = 20;
             config.FoodWaterStorageCapacity = 400;
@@ -29,14 +29,14 @@ namespace Tests
             config.ForecastYellowDays = 3;
             config.ForecastRedDays = 1;
             config.MaxNegativeStatuses = 2;
-            config.MaxTotalApPenalty = 2;
-            config.MinApForAbleResident = 1;
+            config.MaxTotalDicePenalty = 2;
+            config.MinDiceForAbleResident = 1;
             config.ProtectionPeriodDays = 1;
-            config.RiskChancePerPoint = 0.05f;
+            config.RiskChancePerDie = 0.05f;
             config.FatigueWorkDaysThreshold = 3;
             config.ExhaustionDaysThreshold = 2;
-            config.SkillMinPoints = 3;
-            config.RestPointsPerResident = 1;
+            config.SkillMinDice = 3;
+            config.RestDicePerResident = 1;
             config.StartingWood = 40;
             config.DailyEventChance = 0.30f;
             config.RatsFoodFillPercent = 75;
@@ -62,7 +62,7 @@ namespace Tests
             config.MaxRandomEventsPerExpedition = 3;
             config.ChanceLevelLowMax = 0.35f;
             config.ChanceLevelHighMin = 0.65f;
-            config.CareCostPoints = 1;
+            config.CareDicePerPatient = 1;
             config.UntreatedDeathDays = 3;
             config.StartingMorale = 3;
             config.MaxMorale = 5;
@@ -86,8 +86,56 @@ namespace Tests
             state.Residents.Clear();
             for (int i = 0; i < 5; i++)
                 state.Residents.Add(new Resident(i, "Test" + i, trait));
+            SetDice(state, DefaultDieValue);
 
             return state;
+        }
+
+        // Kość ze średniego progu (3-4 oczka): daje dokładnie podstawę plonu, jak dawny punkt akcji.
+        public const int DefaultDieValue = 4;
+
+        // Każdy mieszkaniec w osadzie dostaje tyle kości, ile daje mu dziś rzut (statusy), wszystkie o tej wartości.
+        // Testy ustawiają kości wprost, żeby liczby nie zależały od losowania.
+        public static void SetDice(GameState state, int value, int rerolls = 0)
+        {
+            state.Dice.Clear();
+            foreach (Resident resident in state.Residents)
+            {
+                if (ExpeditionRules.IsAwayToday(state, resident.Id))
+                    continue;
+                int count = StatusRules.DiceToRoll(state.Config, resident);
+                var values = new int[count];
+                for (int i = 0; i < count; i++)
+                    values[i] = value;
+                state.Dice.Set(resident.Id, values, rerolls);
+            }
+        }
+
+        // Kładzie na cel kość podpowiadaną przez DiceRules (jak przycisk "+" na ekranie) i zwraca wykonaną komendę.
+        public static AssignDieCommand Assign(GameState state, int residentId, string targetId)
+        {
+            Resident resident = AssignmentRules.FindResident(state, residentId);
+            var command = new AssignDieCommand(residentId, DiceRules.SuggestedDie(state, resident, targetId), targetId);
+            command.Execute(state);
+            return command;
+        }
+
+        // Wpisuje do planu pierwszą wolną kość mieszkańca na cel, bez sprawdzania reguł (test ustawia stan wprost).
+        public static void AddDie(GameState state, int residentId, string targetId)
+        {
+            int index = 0;
+            while (state.Assignments.IsAssigned(residentId, index))
+                index++;
+            state.Assignments.Add(residentId, index, targetId);
+        }
+
+        // Zdejmuje z celu ostatnią kość mieszkańca (jak przycisk "-") i zwraca wykonaną komendę.
+        public static UnassignDieCommand Unassign(GameState state, int residentId, string targetId)
+        {
+            System.Collections.Generic.List<int> dice = state.Assignments.DiceIndexes(residentId, targetId);
+            var command = new UnassignDieCommand(residentId, dice[dice.Count - 1]);
+            command.Execute(state);
+            return command;
         }
 
         // Cecha z treści prototypu po identyfikatorze (farmer, waterbearer, handyman, frugal, tough, tracker).
@@ -103,7 +151,7 @@ namespace Tests
             GameContent prototype = GameContent.CreatePrototype();
             var positions = new System.Collections.Generic.List<PositionDefinition>();
             foreach (PositionDefinition p in prototype.Positions)
-                positions.Add(new PositionDefinition(p.Id, p.Name, p.Resource, p.PointLimitPerDay));
+                positions.Add(new PositionDefinition(p.Id, p.Name, p.Resource, p.DiceLimitPerDay));
             return new GameContent(prototype.Traits, positions, prototype.ResidentNames);
         }
 

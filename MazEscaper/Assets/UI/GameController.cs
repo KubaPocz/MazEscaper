@@ -35,7 +35,8 @@ namespace UI
             RenderViews();
             
             assignmentPanelView.AssignRequested += OnAssignRequested;
-            assignmentPanelView.RemoveRequested += OnRemoveRequested;
+            assignmentPanelView.DieMoveRequested += OnDieMoveRequested;
+            assignmentPanelView.RerollRequested += OnRerollRequested;
             assignmentPanelView.RationToggled += OnRationToggled;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
@@ -89,7 +90,8 @@ namespace UI
         void OnDestroy()
         {
             assignmentPanelView.AssignRequested -= OnAssignRequested;
-            assignmentPanelView.RemoveRequested -= OnRemoveRequested;
+            assignmentPanelView.DieMoveRequested -= OnDieMoveRequested;
+            assignmentPanelView.RerollRequested -= OnRerollRequested;
             assignmentPanelView.RationToggled -= OnRationToggled;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
@@ -134,16 +136,50 @@ namespace UI
             RenderViews();
         }
 
-        private void OnAssignRequested(int residentId, string positionId)
+        // "+ wstaw": najlepsza pasująca wolna kość (DiceRules.SuggestedDie).
+        private void OnAssignRequested(int residentId, string targetId)
         {
-            AssignPointCommand command = new AssignPointCommand(residentId, positionId);
-            command.Execute(state);
-            commandHistory.Add(command);
+            if (!AssignmentRules.CanAssignAny(state, residentId, targetId))
+                return;
+            Resident resident = AssignmentRules.FindResident(state, residentId);
+            Execute(new AssignDieCommand(residentId, DiceRules.SuggestedDie(state, resident, targetId), targetId));
+        }
+
+        // Upuszczenie kości: na pole (położenie albo przeniesienie z innego pola) albo do wolnych (cel null = zdjęcie).
+        // Upuszczenie niedozwolone nic nie zmienia: kość wraca na swoje miejsce.
+        private void OnDieMoveRequested(int residentId, int dieIndex, string targetId)
+        {
+            bool assigned = state.Assignments.IsAssigned(residentId, dieIndex);
+            if (targetId == null)
+            {
+                if (AssignmentRules.CanRemove(state, residentId, dieIndex))
+                    Execute(new UnassignDieCommand(residentId, dieIndex));
+            }
+            else if (assigned)
+            {
+                if (AssignmentRules.CanMove(state, residentId, dieIndex, targetId))
+                    Execute(new MoveDieCommand(residentId, dieIndex, targetId));
+            }
+            else if (AssignmentRules.CanAssign(state, residentId, dieIndex, targetId))
+            {
+                Execute(new AssignDieCommand(residentId, dieIndex, targetId));
+            }
             RenderViews();
         }
-        private void OnRemoveRequested(int residentId, string positionId)
+
+        // Przerzutu nie da się cofnąć; historia znika, bo cofnięcie wcześniejszego zdjęcia kości położyłoby ją
+        // z nową wartością tam, gdzie ta wartość by nie przeszła (np. Opieka 4+).
+        private void OnRerollRequested(int residentId, int dieIndex)
         {
-            RemovePointCommand command = new RemovePointCommand(residentId, positionId);
+            if (!DiceRules.CanReroll(state, residentId, dieIndex))
+                return;
+            new RerollDieCommand(residentId, dieIndex).Execute(state);
+            commandHistory.Clear();
+            RenderViews();
+        }
+
+        private void Execute(IUndoableCommand command)
+        {
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();

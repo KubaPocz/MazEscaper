@@ -9,7 +9,9 @@ namespace Core
     /// RestDaysToRemove: status znika po tylu wieczorach z co najmniej 1 punktem odpoczynku (Zmęczenie, Wyczerpanie).
     /// GrantsProtection: czy koniec statusu daje okres ochronny (GDD 5.8: nie dla Głodu i Pragnienia).
     /// BlocksAllWork: osoba nie może pracować na żadnym stanowisku (odpoczynek wolno).
-    /// ProductionBonusPercent: premia do produkcji na stanowisku, którego dotyczy status (Wprawa).
+    /// DicePenalty: o tyle kości mniej rano (Zmęczenie, Głód). PipPenalty: o tyle oczek mniej na każdej kości (Choroba).
+    /// PipBonus: dodatkowe oczka na każdej kości na stanowisku, którego dotyczy status (Wprawa).
+    /// Rerolls: przerzuty kości na dzień (Wypoczęty).
     /// NegativeChancePercent: zmiana szansy na statusy negatywne z czynności (Wypoczęty: -50).
     /// FamilyId/Level: stopnie jednego stanu (Zmęczenie 1 i 2, Rana 1 i 2) mają wspólną rodzinę, czyli jedną ikonkę
     /// i jeden wpis w słowniku; stopień 1 ma Id równe FamilyId. Description: krótki opis dla gracza (podpowiedź, słownik).
@@ -23,14 +25,16 @@ namespace Core
         public int Level { get; }
         public string Description { get; }
         public bool IsNegative { get; }
-        public int ApPenalty { get; }
+        public int DicePenalty { get; }
         public int? DurationDays { get; }
         public int? DurationMaxDays { get; }
         public bool GrantsProtection { get; }
         public IReadOnlyList<string> BlockedPositionIds { get; }
         public int? RestDaysToRemove { get; }
         public bool BlocksAllWork { get; }
-        public int ProductionBonusPercent { get; }
+        public int PipBonus { get; }
+        public int PipPenalty { get; }
+        public int Rerolls { get; }
         public int NegativeChancePercent { get; }
         // Każdy dzień z odpoczynkiem skraca czasowy status o tyle dni (Przeziębienie: 1, GDD 5.8).
         public int RestShortensDays { get; }
@@ -63,14 +67,15 @@ namespace Core
             get { return CareShortensDays > 0 || RequiresCare; }
         }
 
-        public StatusDefinition(string id, string name, bool isNegative, int apPenalty = 0, int? durationDays = null,
+        public StatusDefinition(string id, string name, bool isNegative, int dicePenalty = 0, int? durationDays = null,
             bool grantsProtection = true, IReadOnlyList<string> blockedPositionIds = null,
             int? durationMaxDays = null, int? restDaysToRemove = null, bool blocksAllWork = false,
-            int productionBonusPercent = 0, int negativeChancePercent = 0, int restShortensDays = 0,
+            int pipBonus = 0, int negativeChancePercent = 0, int restShortensDays = 0,
             bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false,
             string leadsToStatusId = null, int? leadsAfterDays = null, string causesStatusId = null,
             int causesChancePercent = 0, int moraleLossOnGrant = 0, int expeditionChancePenaltyPercent = 0,
-            bool blocksWorkWithTarget = false, string familyId = null, int level = 1, string description = "")
+            bool blocksWorkWithTarget = false, string familyId = null, int level = 1, string description = "",
+            int pipPenalty = 0, int rerolls = 0)
         {
             if (level < 1 || (level == 1) != (familyId == null || familyId == id))
                 throw new ArgumentException($"Status '{id}': stopien 1 jest glowa rodziny (bez familyId), wyzszy stopien wymaga rodziny.");
@@ -92,6 +97,8 @@ namespace Core
                 throw new ArgumentException($"Status '{id}': skracanie odpoczynkiem wymaga czasu trwania i nie moze byc ujemne.");
             if (careShortensDays < 0 || ((careShortensDays > 0 || requiresCare) && !durationDays.HasValue))
                 throw new ArgumentException($"Status '{id}': leczenie opieka wymaga czasu trwania i nie moze byc ujemne.");
+            if (dicePenalty < 0 || pipPenalty < 0 || pipBonus < 0 || rerolls < 0)
+                throw new ArgumentException($"Status '{id}': kary i premie do kosci nie moga byc ujemne.");
             if (restDaysToRemove.HasValue && restDaysToRemove.Value < 1)
                 throw new ArgumentException($"Status '{id}': liczba dni odpoczynku musi wynosić co najmniej 1.");
 
@@ -101,14 +108,16 @@ namespace Core
             Level = level;
             Description = description ?? "";
             IsNegative = isNegative;
-            ApPenalty = apPenalty;
+            DicePenalty = dicePenalty;
             DurationDays = durationDays;
             DurationMaxDays = durationMaxDays;
             GrantsProtection = grantsProtection;
             BlockedPositionIds = blockedPositionIds ?? new string[0];
             RestDaysToRemove = restDaysToRemove;
             BlocksAllWork = blocksAllWork;
-            ProductionBonusPercent = productionBonusPercent;
+            PipBonus = pipBonus;
+            PipPenalty = pipPenalty;
+            Rerolls = rerolls;
             NegativeChancePercent = negativeChancePercent;
             RestShortensDays = restShortensDays;
             BlocksExpedition = blocksExpedition;

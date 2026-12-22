@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Uraz z labiryntu albo z wyniszczenia glodem. Bez opieki rana sie pogarsza.
   family: {fileID: 0}
   level: 2
-  apPenalty: 1
+  dicePenalty: 1
   hasDuration: 1
   durationDays: 3
   hasDurationRange: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   grantsProtection: 1
   blockedPositions: []
   blocksAllWork: 0
-  productionBonusPercent: 0
+  pipBonus: 0
   negativeChancePercent: 0
   restShortensDays: 0
   blocksExpedition: 1

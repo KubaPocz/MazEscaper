@@ -19,8 +19,8 @@ namespace Tests
             {
                 foreach (string target in AssignmentRules.TargetsToday(state))
                 {
-                    while (AssignmentRules.CanAssign(state, resident.Id, target))
-                        new AssignPointCommand(resident.Id, target).Execute(state);
+                    while (AssignmentRules.CanAssignAny(state, resident.Id, target))
+                        TestHelpers.Assign(state, resident.Id, target);
                 }
             }
         }
@@ -29,8 +29,8 @@ namespace Tests
         public void Day_UnspentPoints_UntilEverythingAssigned()
         {
             GameState state = State(Phase.Day);
-            CollectionAssert.AreEqual(new[] { PhaseTodo.UnspentPoints }, PhaseReadiness.Pending(state));
-            Assert.AreEqual(5, PhaseReadiness.ResidentsWithUnspentPoints(state).Count);
+            CollectionAssert.AreEqual(new[] { PhaseTodo.UnspentDice }, PhaseReadiness.Pending(state));
+            Assert.AreEqual(5, PhaseReadiness.ResidentsWithUnspentDice(state).Count);
 
             SpendAllPoints(state);
 
@@ -44,7 +44,7 @@ namespace Tests
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Exhaustion), false);
             SpendAllPoints(state);
 
-            Assert.Greater(AssignmentRules.FreePoints(state, state.Residents[0].Id), 0, "Silne zmeczenie: odpoczynek 1, reszta zostaje");
+            Assert.Greater(AssignmentRules.FreeDiceCount(state, state.Residents[0].Id), 0, "Silne zmeczenie: odpoczynek 1, reszta zostaje");
             Assert.IsTrue(PhaseReadiness.IsReady(state));
         }
 

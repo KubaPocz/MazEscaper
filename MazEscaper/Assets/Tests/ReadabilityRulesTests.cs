@@ -19,7 +19,7 @@ namespace Tests
         private static void Assign(GameState state, int residentId, string targetId, int points)
         {
             for (int i = 0; i < points; i++)
-                new AssignPointCommand(residentId, targetId).Execute(state);
+                TestHelpers.Assign(state, residentId, targetId);
         }
 
         private static StatusDefinition Status(GameState state, string id) => state.Content.FindStatus(id);
@@ -34,29 +34,29 @@ namespace Tests
             Assign(state, 2, "farm", 3);
             Assign(state, 3, "farm", 3);
 
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, 0, "well"));
-            Assert.AreEqual(AssignBlockReason.BlockedByStatus, AssignmentRules.BlockReason(state, 1, "farm"));
-            Assert.AreEqual(AssignBlockReason.NoFreePoints, AssignmentRules.BlockReason(state, 2, "well"));
-            Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.BlockReason(state, 0, "farm"));
-            Assert.AreEqual(AssignBlockReason.UnknownTarget, AssignmentRules.BlockReason(state, 0, "x"));
-            Assert.AreEqual(AssignBlockReason.UnknownResident, AssignmentRules.BlockReason(state, 99, "farm"));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, "well"));
+            Assert.AreEqual(AssignBlockReason.BlockedByStatus, AssignmentRules.BlockReasonAny(state, 1, "farm"));
+            Assert.AreEqual(AssignBlockReason.NoFreeDice, AssignmentRules.BlockReasonAny(state, 2, "well"));
+            Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.BlockReasonAny(state, 0, "farm"));
+            Assert.AreEqual(AssignBlockReason.UnknownTarget, AssignmentRules.BlockReasonAny(state, 0, "x"));
+            Assert.AreEqual(AssignBlockReason.UnknownResident, AssignmentRules.BlockReasonAny(state, 99, "farm"));
 
             state.Phase = Phase.Evening;
-            Assert.AreEqual(AssignBlockReason.NotDayPhase, AssignmentRules.BlockReason(state, 0, "well"));
+            Assert.AreEqual(AssignBlockReason.NotDayPhase, AssignmentRules.BlockReasonAny(state, 0, "well"));
         }
 
-        // Odpoczynek: najwyżej RestPointsPerResident punktów na osobę (GDD: odpoczynek to 1 punkt).
+        // Odpoczynek: najwyżej RestDicePerResident punktów na osobę (GDD: odpoczynek to 1 punkt).
         [Test]
         public void BlockReason_RestLimitPerResident()
         {
             var state = DayState();
             Assign(state, 0, AssignmentPlan.RestId, 1);
 
-            Assert.Throws<System.InvalidOperationException>(() => new AssignPointCommand(0, AssignmentPlan.RestId).Execute(state));
-            Assert.AreEqual(1, state.Assignments.GetPoints(0, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.RestLimitReached, AssignmentRules.BlockReason(state, 0, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, 1, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReason(state, 0, "well"));
+            Assert.Throws<System.InvalidOperationException>(() => new AssignDieCommand(0, 1, AssignmentPlan.RestId).Execute(state));
+            Assert.AreEqual(1, state.Assignments.DiceCount(0, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.RestLimitReached, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 1, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, "well"));
         }
 
         // Status ma pierwszeństwo przed brakiem punktów: gracz ma zobaczyć trwałą przyczynę.
@@ -67,10 +67,10 @@ namespace Tests
             StatusSystem.Grant(state, state.Residents[0], Status(state, StatusIds.Exhaustion), false);
             // Wszystkie PA zajęte (z pominięciem limitu odpoczynku, żeby sprawdzić samą kolejność przyczyn).
             for (int i = 0; i < 3; i++)
-                state.Assignments.Add(0, AssignmentPlan.RestId);
+                TestHelpers.AddDie(state, 0, AssignmentPlan.RestId);
 
-            Assert.AreEqual(AssignBlockReason.BlockedByStatus, AssignmentRules.BlockReason(state, 0, "farm"));
-            Assert.AreEqual(AssignBlockReason.NoFreePoints, AssignmentRules.BlockReason(state, 0, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.BlockedByStatus, AssignmentRules.BlockReasonAny(state, 0, "farm"));
+            Assert.AreEqual(AssignBlockReason.NoFreeDice, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace Tests
             StatusSystem.Grant(state, resident, Status(state, "burn"), false);
             StatusSystem.Grant(state, resident, Status(state, StatusIds.Rested), false);
 
-            CollectionAssert.AreEqual(new[] { StatusIds.Hunger }, StatusRules.ApPenaltySources(resident).Select(s => s.Id));
+            CollectionAssert.AreEqual(new[] { StatusIds.Hunger }, StatusRules.DicePenaltySources(resident).Select(s => s.Id));
         }
 
         // ---------- Przewidywanie na wieczór ----------
@@ -153,8 +153,8 @@ namespace Tests
                     string[] plan = plans[(id + day / 3) % plans.Length];
                     foreach (string target in plan)
                     {
-                        if (AssignmentRules.CanAssign(state, id, target))
-                            new AssignPointCommand(id, target).Execute(state);
+                        if (AssignmentRules.CanAssignAny(state, id, target))
+                            TestHelpers.Assign(state, id, target);
                     }
                 }
 

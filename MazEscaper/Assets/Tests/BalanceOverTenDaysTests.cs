@@ -13,6 +13,7 @@ namespace Tests
         private static EveningReport RunDay(GameState state, params ICommand[] commands)
         {
             new AdvancePhaseCommand().Execute(state); // Dzien
+            TestHelpers.SetDice(state, TestHelpers.DefaultDieValue); // liczby bez losowania kości
             foreach (ICommand command in commands)
             {
                 command.Execute(state);
@@ -30,12 +31,12 @@ namespace Tests
             var carrier = state.Residents[1].Id;
             return new ICommand[]
             {
-                new AssignPointCommand(farmer, Farm),
-                new AssignPointCommand(farmer, Farm),
-                new AssignPointCommand(farmer, Farm),
-                new AssignPointCommand(carrier, Well),
-                new AssignPointCommand(carrier, Well),
-                new AssignPointCommand(carrier, Well),
+                new AssignDieCommand(farmer, 0, Farm),
+                new AssignDieCommand(farmer, 1, Farm),
+                new AssignDieCommand(farmer, 2, Farm),
+                new AssignDieCommand(carrier, 0, Well),
+                new AssignDieCommand(carrier, 1, Well),
+                new AssignDieCommand(carrier, 2, Well),
             };
         }
 
@@ -103,9 +104,9 @@ namespace Tests
             GameState state = TestHelpers.MakeState(80, 80, null);
 
             int needed = ConsumptionRules.NeededFood(state) + ConsumptionRules.NeededWater(state);
-            int perPoint = ProductionRules.UnitsPerPoint(state.Config, ResourceType.Food);
+            int perPoint = ProductionRules.UnitsPerDie(state.Config, ResourceType.Food);
             int maintenancePoints = needed / perPoint;
-            int allPoints = state.ResidentCount * state.Config.ActionPointsPerDay;
+            int allPoints = state.ResidentCount * state.Config.DicePerResident;
 
             Assert.AreEqual(5, maintenancePoints);
             Assert.AreEqual(allPoints, maintenancePoints * 3);

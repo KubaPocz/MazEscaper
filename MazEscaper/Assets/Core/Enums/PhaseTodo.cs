@@ -6,7 +6,7 @@ namespace Core
     /// </summary>
     public enum PhaseTodo
     {
-        UnspentPoints,
+        UnspentDice,
         ExpeditionNotPlanned
     }
 }

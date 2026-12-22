@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno "Na pewno?" przed krokiem, którego gracz mógł nie chcieć (np. koniec dnia z niewydanymi punktami).
+    /// Rola: okno "Na pewno?" przed krokiem, którego gracz mógł nie chcieć (np. koniec dnia z niepołożonymi kośćmi).
     /// Pokazuje tytuł, powód i dwa przyciski; akcję wykonuje dopiero potwierdzenie. "Wroc" zamyka okno (WindowView).
     /// Zmienia: tylko własne UI; skutek gry wykonuje przekazana akcja.
     /// </summary>

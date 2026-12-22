@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Core;
 using TMPro;
@@ -8,9 +8,11 @@ using UnityEngine.Serialization;
 namespace UI
 {
     /// <summary>
-    /// Rola: wiersz jednego mieszkańca: imię ze statusami, cecha, wolne PA, przycisk racji "Je"
-    /// i komórki (po jednej na stanowisko + odpoczynek).
-    /// Wejście: stan gry i mieszkaniec (Setup), stan gry (Refresh).
+    /// Rola: wiersz jednego mieszkańca: imię ze statusami, cecha, wolne kości (tu się je bierze i tu się odkłada),
+    /// miejsce na przerzut, przycisk racji "Je" i pola (po jednym na cel dnia).
+    /// Kości wiersza to stała pula widoków: Refresh wkłada każdą do wolnych albo do pola jej celu.
+    /// W czasie przeciągania kości pola pokazują podgląd (ShowDragPreview), po upuszczeniu wiersz zgłasza ruch.
+    /// Wejście: mieszkaniec (Setup), lista celów (SetTargets), stan gry (Refresh).
     /// Zmienia: tylko własne UI, stanu gry nie.
     /// Używane przez: AssignmentPanelView.
     /// </summary>
@@ -18,11 +20,21 @@ namespace UI
     {
         [SerializeField] private Transform container;
         [SerializeField] private AssignmentCellView cellPrefab;
+        [SerializeField] private DieView diePrefab;
         [SerializeField] private TMP_Text residentName;
         [SerializeField] private TMP_Text residentTrait;
-        [SerializeField] private TMP_Text freePoints;
+        [FormerlySerializedAs("freePoints")]
+        [SerializeField] private TMP_Text dicePenalty;
+        [SerializeField] private Transform tray;
+        [SerializeField] private DieDropZone trayDropZone;
+        [SerializeField] private UnityEngine.UI.Image trayBackground;
+        [SerializeField] private DieDropZone rerollDropZone;
+        [SerializeField] private UnityEngine.UI.Image rerollBackground;
+        [SerializeField] private TMP_Text rerollLabel;
+        [SerializeField] private TooltipTrigger rerollTooltip;
         [SerializeField] private TooltipTrigger nameTooltip;
-        [SerializeField] private TooltipTrigger pointsTooltip;
+        [FormerlySerializedAs("pointsTooltip")]
+        [SerializeField] private TooltipTrigger diceTooltip;
         [SerializeField] private TooltipTrigger rationTooltip;
         [FormerlySerializedAs("eatFirstButton")]
         [SerializeField] private UnityEngine.UI.Button rationButton;
@@ -31,13 +43,17 @@ namespace UI
         [SerializeField] private UnityEngine.UI.Image background;
 
         private readonly List<AssignmentCellView> cells = new List<AssignmentCellView>();
+        private readonly List<DieView> dice = new List<DieView>();
         private int residentId;
+        private GameState lastState;
 
         public event Action<int, string> AssignRequested;
-        public event Action<int, string> RemoveRequested;
+        /// <summary>Kość upuszczona na cel; cel null = odłożona do wolnych (zdjęcie z pola).</summary>
+        public event Action<int, int, string> DieMoveRequested;
+        public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
 
-        // Ustawia osobę raz. Komórki ustawia SetTargets (lista celów może się zmienić z dnia na dzień),
+        // Ustawia osobę raz. Pola ustawia SetTargets (lista celów może się zmienić z dnia na dzień),
         // odświeżenie wartości robi Refresh (woła je panel).
         public void Setup(Resident resident)
         {
@@ -46,12 +62,23 @@ namespace UI
             // Cecha bywa null (mieszkaniec bez cechy).
             residentTrait.text = TraitText(resident.Trait);
             rationButton.onClick.AddListener(OnRationClicked);
+            trayDropZone.Dropped += OnTrayDropped;
+            rerollDropZone.Dropped += OnRerollDropped;
         }
 
-        // Jedna komórka na cel (AssignmentRules.TargetsToday). Kolumny dzielą wolne miejsce po równo
+        private void OnDestroy()
+        {
+            trayDropZone.Dropped -= OnTrayDropped;
+            rerollDropZone.Dropped -= OnRerollDropped;
+        }
+
+        // Jedno pole na cel (AssignmentRules.TargetsToday). Kolumny dzielą wolne miejsce po równo
         // (jak nagłówki panelu), ale nie są węższe niż cellWidth.
         public void SetTargets(IReadOnlyList<string> targetIds, float cellWidth, float spacing)
         {
+            // Kości leżące w starych polach wracają do wolnych, zanim pola znikną (Refresh rozłoży je od nowa).
+            foreach (DieView die in dice)
+                die.transform.SetParent(tray, false);
             foreach (var cell in cells)
                 Destroy(cell.gameObject);
             cells.Clear();
@@ -72,32 +99,128 @@ namespace UI
             }
         }
 
-        // Wolne PA / dostępne PA dzisiaj (dostępne zmalają, gdy w Części 3 dojdą kary ze statusów).
         public void Refresh(GameState state)
         {
+            lastState = state;
             Resident resident = AssignmentRules.FindResident(state, residentId);
-            int available = resident != null ? AssignmentRules.AvailablePoints(state, resident) : 0;
-            // Wolne PA to najważniejsza liczba wiersza (ile jeszcze można rozdać); zero wyciszone.
-            int free = AssignmentRules.FreePoints(state, residentId);
-            string freeText = $"{UiStyle.Key(free.ToString())}<size={UiStyle.SecondarySize}>/{available} PA</size>";
-            freePoints.text = free == 0 ? UiText.Colored(UiColors.MutedHex, freeText) : freeText;
             if (resident != null)
             {
-                string penalty = UiTooltips.PenaltyShort(state, resident);
-                if (penalty.Length > 0)
-                    freePoints.text += $"\n<size={UiStyle.SecondarySize}>{penalty}</size>";
+                dicePenalty.text = UiTooltips.PenaltyShort(state, resident);
                 residentName.text = NameText(state, resident);
                 nameTooltip.Text = UiTooltips.Resident(state, resident);
-                pointsTooltip.Text = UiTooltips.Points(state, resident);
+                diceTooltip.Text = UiTooltips.Dice(state, resident);
                 rationTooltip.Text = UiTooltips.Ration(state, resident);
             }
             RefreshRation(state, resident);
             // Osoba na wyprawie: wiersz przygaszony (jak na planszy), bo dziś nie ma czego rozdzielać.
-            background.color = ExpeditionRules.IsAwayToday(state, residentId) ? UiColors.RowDimmed : UiColors.Row;
+            bool away = ExpeditionRules.IsAwayToday(state, residentId);
+            background.color = away ? UiColors.RowDimmed : UiColors.Row;
             foreach (var cell in cells)
-            {
                 cell.Refresh(state);
+            RefreshDice(state, resident);
+            RefreshReroll(state, away);
+            trayBackground.color = Color.clear;
+        }
+
+        // Każda kość trafia do pola swojego celu albo do wolnych; pokazuje oczka na tym celu (premia cechy tylko na jej stanowisku).
+        private void RefreshDice(GameState state, Resident resident)
+        {
+            int count = resident != null ? DiceRules.Count(state, residentId) : 0;
+            while (dice.Count < count)
+                dice.Add(CreateDie());
+            bool draggable = state.Phase == Phase.Day;
+            for (int i = 0; i < dice.Count; i++)
+            {
+                DieView die = dice[i];
+                die.gameObject.SetActive(i < count);
+                if (i >= count)
+                    continue;
+                string target = state.Assignments.TargetOf(residentId, i);
+                AssignmentCellView cell = target != null ? CellFor(target) : null;
+                Transform parent = cell != null ? cell.DiceContainer : tray;
+                if (!die.IsDragging)
+                {
+                    die.transform.SetParent(parent, false);
+                    die.transform.SetAsLastSibling();
+                }
+                string valueTarget = target ?? AssignmentPlan.RestId;
+                int shown = DiceRules.EffectiveValue(state, resident, i, valueTarget);
+                int delta = shown - DiceRules.RawValue(state, residentId, i);
+                die.Bind(residentId, i, shown, DiceRules.Tier(state.Config, shown), delta, draggable);
             }
+        }
+
+        // Przerzut widać tylko u kogoś, kto go ma (np. Wypoczęty); kość przerzuca się, upuszczając ją tutaj.
+        private void RefreshReroll(GameState state, bool away)
+        {
+            ResidentDice own = state.Dice.Of(residentId);
+            int left = own != null && !away && state.Phase == Phase.Day ? own.RerollsLeft : 0;
+            rerollDropZone.gameObject.SetActive(left > 0);
+            rerollLabel.text = $"Przerzuc ({left})";
+            rerollTooltip.Text = "Upusc tu wolna kosc, zeby rzucic nia jeszcze raz. Przerzutu nie da sie cofnac.";
+            UiSkin.PaintSurface(rerollBackground, UiColors.ControlBorder, UiSkin.PillScale);
+        }
+
+        private DieView CreateDie()
+        {
+            DieView die = Instantiate(diePrefab, tray);
+            die.DragStarted += OnDieDragStarted;
+            die.DragEnded += OnDieDragEnded;
+            die.Clicked += OnDieClicked;
+            return die;
+        }
+
+        private AssignmentCellView CellFor(string targetId)
+        {
+            foreach (AssignmentCellView cell in cells)
+            {
+                if (cell.TargetId == targetId)
+                    return cell;
+            }
+            return null;
+        }
+
+        private void OnDieDragStarted(DieView die)
+        {
+            if (lastState == null)
+                return;
+            foreach (AssignmentCellView cell in cells)
+                cell.ShowDragPreview(lastState, die.DieIndex);
+            if (lastState.Assignments.IsAssigned(residentId, die.DieIndex))
+                UiSkin.PaintSurface(trayBackground, UiColors.DropTarget, UiSkin.RowScale);
+            if (DiceRules.CanReroll(lastState, residentId, die.DieIndex))
+                UiSkin.PaintSurface(rerollBackground, UiColors.DropTarget, UiSkin.PillScale);
+        }
+
+        // Po upuszczeniu panel zwykle odświeżył już wiersz; ponowne odświeżenie zdejmuje podgląd także po upuszczeniu obok.
+        private void OnDieDragEnded(DieView die)
+        {
+            if (lastState != null)
+                Refresh(lastState);
+        }
+
+        // Kliknięcie kości na polu zdejmuje ją (jak odłożenie do wolnych).
+        private void OnDieClicked(DieView die)
+        {
+            if (lastState != null && lastState.Assignments.IsAssigned(residentId, die.DieIndex))
+                DieMoveRequested?.Invoke(residentId, die.DieIndex, null);
+        }
+
+        private void OnTrayDropped(DieView die)
+        {
+            if (die.ResidentId == residentId && lastState != null && lastState.Assignments.IsAssigned(residentId, die.DieIndex))
+                DieMoveRequested?.Invoke(residentId, die.DieIndex, null);
+        }
+
+        private void OnRerollDropped(DieView die)
+        {
+            if (die.ResidentId == residentId)
+                RerollRequested?.Invoke(residentId, die.DieIndex);
+        }
+
+        private void OnCellDieDropped(DieView die, string targetId)
+        {
+            DieMoveRequested?.Invoke(residentId, die.DieIndex, targetId);
         }
 
         // Imię, a pod nim ikonki statusów z dniami (nazwy i skutki w podpowiedzi imienia) i w osobnej linii po ">" to,
@@ -134,8 +257,8 @@ namespace UI
         {
             var cell = Instantiate(cellPrefab, container);
             cell.Setup(residentId, targetId);
-            cell.PlusClicked += OnCellPlusClicked;
-            cell.MinusClicked += OnCellMinusClicked;
+            cell.InsertClicked += OnCellInsertClicked;
+            cell.DieDropped += OnCellDieDropped;
             cells.Add(cell);
         }
 
@@ -160,14 +283,9 @@ namespace UI
             RationToggled?.Invoke(residentId);
         }
 
-        private void OnCellPlusClicked(int residentId, string targetId)
+        private void OnCellInsertClicked(int residentId, string targetId)
         {
             AssignRequested?.Invoke(residentId, targetId);
-        }
-
-        private void OnCellMinusClicked(int residentId, string targetId)
-        {
-            RemoveRequested?.Invoke(residentId, targetId);
         }
     }
 }

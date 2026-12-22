@@ -16,7 +16,7 @@ namespace Tests
         private static void Assign(GameState state, int residentId, string targetId, int points)
         {
             for (int i = 0; i < points; i++)
-                state.Assignments.Add(residentId, targetId);
+                TestHelpers.AddDie(state, residentId, targetId);
         }
 
         [Test]
@@ -43,29 +43,32 @@ namespace Tests
 
             var farm = ProductionRules.Breakdown(state, 0, "farm");
 
+            // Kości 4 + Rolnik = 5 oczek: wysoki próg, 12 zamiast 8 na kość.
             Assert.AreEqual(24, farm.Base);
-            Assert.AreEqual(6, farm.TraitBonus);
+            Assert.AreEqual(12, farm.TraitBonus);
             Assert.AreEqual(0, farm.StatusBonus);
-            Assert.AreEqual(30, farm.Total);
+            Assert.AreEqual(36, farm.Total);
         }
 
         [Test]
-        public void Breakdown_FarmerWithSkill_BothBonusesFromBase()
+        public void Breakdown_FarmerWithSkill_BonusesCountedInOrder()
         {
             var state = DayState();
+            TestHelpers.SetDice(state, 3);
             TestHelpers.SetTrait(state, 0, "farmer");
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Skill), false, "farm");
             Assign(state, 0, "farm", 3);
 
             var b = ProductionRules.Breakdown(state, 0, "farm");
 
+            // 3 oczka: Rolnik +1 = 4 (ten sam próg, nic), Wprawa +1 = 5 (wysoki próg, +4 na kość).
             Assert.AreEqual(24, b.Base);
-            Assert.AreEqual(6, b.TraitBonus);
-            Assert.AreEqual(6, b.StatusBonus);
+            Assert.AreEqual(0, b.TraitBonus);
+            Assert.AreEqual(12, b.StatusBonus);
             Assert.AreEqual(36, b.Total);
         }
 
-        // Zaokrąglenie w dół łącznej premii; części zawsze sumują się do całości.
+        // Części zawsze sumują się do całości; 4 + Rolnik + Wprawa = 6 oczek (wysoki próg).
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
@@ -102,7 +105,7 @@ namespace Tests
             Assign(state, 1, "farm", 3);
             Assign(state, 2, "well", 3);
 
-            Assert.AreEqual(16 + 30, ProductionRules.ProducedOn(state, "farm"));
+            Assert.AreEqual(16 + 36, ProductionRules.ProducedOn(state, "farm"));
             Assert.AreEqual(24, ProductionRules.ProducedOn(state, "well"));
         }
     }

@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Dwa dni z rzedu przy tej samej pracy. Rece wiedza, co robic.
   family: {fileID: 0}
   level: 2
-  apPenalty: 0
+  dicePenalty: 0
   hasDuration: 1
   durationDays: 1
   hasDurationRange: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   grantsProtection: 1
   blockedPositions: []
   blocksAllWork: 0
-  productionBonusPercent: 25
+  pipBonus: 1
   negativeChancePercent: 0
   restShortensDays: 0
   blocksExpedition: 0

@@ -15,6 +15,6 @@ MonoBehaviour:
   id: handyman
   displayName: Majsterkowicz
   domain: 1
-  foodProductionPercent: 0
-  waterProductionPercent: 0
+  foodPipBonus: 0
+  waterPipBonus: 0
   consumptionPercent: 0

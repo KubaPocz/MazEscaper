@@ -12,7 +12,8 @@ namespace Core
     public class GameConfig
     {
         // ---------- Część 0: setup ----------
-        public int ActionPointsPerDay = 3; // GDD 4.3
+        public int DicePerResident = 3; // prototyp 2.0, Etap 2: rano 3 kości k6 (jak dawne 3 PA)
+        public int DieFaces = 6; // k6
         public int MazeSize = 5; // GDD 13.1 (5x5)
         public int MissionTimeBudget = 10; // GDD 3.5
 
@@ -35,33 +36,36 @@ namespace Core
         public int ForecastRedDays = 1; // GDD 4.7: czerwony przy zapasie na 1 dzień lub krócej
         public int ForecastYellowDays = 3; // GDD 4.7: żółty przy 2-3 dniach
 
-        // ---------- Część 2: mieszkańcy i PA ----------
+        // ---------- Część 2: mieszkańcy i kości ----------
         public int StartingResidentCount = 5; // GDD 13.1 (4-6)
-        public int FoodWaterPerActionPoint = 6; // ROBOCZE (GDD 4.6: 8): bez budynków 8 robiło z przetrwania formalność; 6 po testach gracza
-        public int WoodStonePerActionPoint = 4; // GDD 4.6
-        public int RestCostPoints = 1; // GDD 4.6
+        // Plon z jednej kości: podstawa x procent progu oczek (prototyp 2.0, Etap 2). 1-2 oczka: 50%, 3-4: 100%,
+        // 5-6: 150%, więc żywność i woda 3 / 6 / 9 (średnio 6, jak dawny 1 PA).
+        public int FoodWaterPerDie = 5; // ROBOCZE: podstawa kości 3-4 oczek (1-2: 2, 5-6: 7). 6 przy kościach dawało ślepemu botowi 57%, a ściądze 100%
+        public int WoodStonePerDie = 4; // GDD 4.6
+        public int DieTierMidMin = 3; // ROBOCZE: od tylu oczek kość daje 100% podstawy
+        public int DieTierHighMin = 5; // ROBOCZE: od tylu oczek kość daje DieYieldHighPercent
+        public int DieYieldLowPercent = 50; // ROBOCZE
+        public int DieYieldHighPercent = 150; // ROBOCZE
         public int MinTraitDomainsAtStart = 3; // GDD 5.7
         public int StartingMorale = 3; // GDD 5.9
         public int MinMorale = 0; // GDD 5.9
         public int MaxMorale = 5; // GDD 5.9
 
         // ---------- Część 3: statusy i wydarzenia w osadzie ----------
-        public float RiskChancePerPoint = 0.05f; // GDD 5.8 (uraz nogi, oparzenie)
+        public float RiskChancePerDie = 0.05f; // GDD 5.8 (uraz nogi, oparzenie)
         public int MaxNegativeStatuses = 2; // GDD 5.8
-        public int MaxTotalApPenalty = 2; // GDD 5.8
-        public int MinApForAbleResident = 1; // GDD 5.8
+        public int MaxTotalDicePenalty = 2; // GDD 5.8
+        public int MinDiceForAbleResident = 1; // GDD 5.8
         public int ProtectionPeriodDays = 1; // GDD 5.8
         public int FatigueWorkDaysThreshold = 3; // GDD 5.8
         public int ExhaustionDaysThreshold = 2; // GDD 5.8
-        public int SkillMinPoints = 3; // GDD 5.8 (Wprawa: tyle punktów na tę samą czynność dwa dni z rzędu)
-        public int RestPointsPerResident = 1; // GDD 4.3 (Odpoczynek: 1 punkt; więcej nic by nie dało)
+        public int SkillMinDice = 3; // GDD 5.8 (Wprawa: tyle kości na tę samą czynność dwa dni z rzędu)
+        public int RestDicePerResident = 1; // GDD 4.3 (Odpoczynek: 1 kość; więcej nic by nie dało)
         public int RatsFoodFillPercent = 75; // GDD 4.9 (Szczury: "pełny magazyn żywności"), ROBOCZE
         public int PoisoningSpoiledFoodThreshold = 15; // GDD 4.9 (Zatrucie: tyle zepsutej żywności jednego wieczoru)
         public float DailyEventChance = 0.30f; // GDD 4.9
         public int MaxSettlementEventsPerDay = 1; // GDD 4.9
         public int FoodPoisoningSpoiledThreshold = 15; // GDD 4.9 (Zatrucie pokarmowe)
-        public int CampfireApCost = 1; // GDD 4.6
-        public int RepairCostPoints = 2; // GDD 4.6
 
         // ---------- Część 4: ekspedycja ----------
         public int MinCrewSize = 2; // GDD 3.3
@@ -102,7 +106,7 @@ namespace Core
         // ---------- Część 5: zdarzenia w wyprawie i śmierć ----------
         public int MinRandomEventsPerExpedition = 1; // GDD 7.4
         public int MaxRandomEventsPerExpedition = 3; // GDD 7.4
-        public int CareCostPoints = 1; // GDD 4.6
+        public int CareDicePerPatient = 1; // GDD 4.6
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
         public int MoraleLossOnCompanionDeath = 1; // GDD 5.9 (wersja bez przyjaźni)
         public int MoraleLossOnShortage = 1; // GDD 4.5, 5.9: niedobory obniżają morale (wieczór z brakiem w osadzie)

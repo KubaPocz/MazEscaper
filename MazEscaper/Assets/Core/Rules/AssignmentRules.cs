@@ -1,12 +1,13 @@
-﻿using System;
 using System.Collections.Generic;
 
 namespace Core
 {
     /// <summary>
-    /// Rola: reguły przydziału punktów akcji (co wolno przydzielić i cofnąć).
+    /// Rola: reguły przydziału kości (co wolno położyć na cel i zdjąć). Prototyp 2.0, Etap 2.
+    /// Dwa poziomy: konkretna kość (BlockReason z indeksem) i "jakakolwiek wolna kość" (BlockReasonAny,
+    /// dla widoku i podpowiedzi gotowości fazy).
     /// Wejście: GameState. Zmienia: nic (czyste funkcje, może je wołać widok).
-    /// Używane przez: komendy przydziału, widoki.
+    /// Używane przez: komendy przydziału, widoki, boty.
     /// </summary>
     public static class AssignmentRules
     {
@@ -20,22 +21,15 @@ namespace Core
             return null;
         }
 
-        // PA mieszkańca na dziś: bazowe minus kary ze statusów (z limitami GDD 5.8); na wyprawie 0 (GDD 2.2).
-        public static int AvailablePoints(GameState state, Resident resident)
+        // Kości mieszkańca na dziś; na wyprawie 0 (GDD 2.2).
+        public static int AvailableDice(GameState state, Resident resident)
         {
-            if (ExpeditionRules.IsAwayToday(state, resident.Id))
-                return 0;
-            return StatusRules.AvailablePoints(state.Config, resident);
+            return DiceRules.Count(state, resident.Id);
         }
 
-        //returns free points of resident with this id
-        public static int FreePoints(GameState state, int residentId)
+        public static int FreeDiceCount(GameState state, int residentId)
         {
-            Resident resident = FindResident(state, residentId);
-            if (resident == null)
-                return 0;
-            int free = AvailablePoints(state, resident) - state.Assignments.PointsUsedBy(residentId);
-            return Math.Max(0, free);
+            return DiceRules.FreeDice(state, residentId).Count;
         }
 
         // Cele przydziału na dziś w kolejności kolumn: stanowiska, dostępne dziś czynności (np. Ognisko
@@ -54,14 +48,76 @@ namespace Core
             return targets;
         }
 
-        public static bool CanAssign(GameState state, int residentId, string targetId)
+        public static bool CanAssign(GameState state, int residentId, int dieIndex, string targetId)
         {
-            return BlockReason(state, residentId, targetId) == AssignBlockReason.None;
+            return BlockReason(state, residentId, dieIndex, targetId) == AssignBlockReason.None;
         }
 
-        // Dlaczego nie można dodać punktu (None = można). Status sprawdzany przed wolnymi PA,
-        // żeby gracz widział trwałą przyczynę (Oparzenie), a nie chwilową (brak punktów).
-        public static AssignBlockReason BlockReason(GameState state, int residentId, string targetId)
+        // Czy jakaś wolna kość mieszkańca pasuje do celu.
+        public static bool CanAssignAny(GameState state, int residentId, string targetId)
+        {
+            return BlockReasonAny(state, residentId, targetId) == AssignBlockReason.None;
+        }
+
+        // Dlaczego nie można położyć tej kości (None = można). Status sprawdzany przed kością,
+        // żeby gracz widział trwałą przyczynę (Oparzenie), a nie chwilową (kość za niska).
+        public static AssignBlockReason BlockReason(GameState state, int residentId, int dieIndex, string targetId)
+        {
+            AssignBlockReason reason = TargetReason(state, residentId, targetId);
+            if (reason != AssignBlockReason.None)
+                return reason;
+            if (dieIndex < 0 || dieIndex >= DiceRules.Count(state, residentId))
+                return AssignBlockReason.NoSuchDie;
+            if (state.Assignments.IsAssigned(residentId, dieIndex))
+                return AssignBlockReason.DieAlreadyAssigned;
+            if (!DiceRules.MeetsRequirement(state, FindResident(state, residentId), dieIndex, targetId))
+                return AssignBlockReason.DieTooLow;
+            return AssignBlockReason.None;
+        }
+
+        // Jak BlockReason, ale dla dowolnej wolnej kości: None, gdy któraś pasuje; bez wolnych kości NoFreeDice;
+        // gdy wolne są, ale żadna nie spełnia wymagania, DieTooLow.
+        public static AssignBlockReason BlockReasonAny(GameState state, int residentId, string targetId)
+        {
+            AssignBlockReason reason = TargetReason(state, residentId, targetId);
+            if (reason != AssignBlockReason.None)
+                return reason;
+            Resident resident = FindResident(state, residentId);
+            return DiceRules.SuggestedDie(state, resident, targetId) >= 0 ? AssignBlockReason.None : AssignBlockReason.DieTooLow;
+        }
+
+        public static bool CanRemove(GameState state, int residentId, int dieIndex)
+        {
+            return state.Phase == Phase.Day && state.Assignments.IsAssigned(residentId, dieIndex);
+        }
+
+        // Przeniesienie położonej kości na inny cel: liczy się tak, jakby kość była już zdjęta
+        // (zwalnia miejsce i wolną kość). Plan po sprawdzeniu jest taki sam jak przed.
+        public static AssignBlockReason MoveBlockReason(GameState state, int residentId, int dieIndex, string targetId)
+        {
+            if (!CanRemove(state, residentId, dieIndex))
+                return state.Phase != Phase.Day ? AssignBlockReason.NotDayPhase : AssignBlockReason.NoSuchDie;
+            string from = state.Assignments.TargetOf(residentId, dieIndex);
+            if (from == targetId)
+                return AssignBlockReason.DieAlreadyAssigned;
+            state.Assignments.Remove(residentId, dieIndex);
+            try
+            {
+                return BlockReason(state, residentId, dieIndex, targetId);
+            }
+            finally
+            {
+                state.Assignments.Add(residentId, dieIndex, from);
+            }
+        }
+
+        public static bool CanMove(GameState state, int residentId, int dieIndex, string targetId)
+        {
+            return MoveBlockReason(state, residentId, dieIndex, targetId) == AssignBlockReason.None;
+        }
+
+        // Przyczyny niezależne od wartości kości: faza, osoba, cel, statusy, wolne kości i limity celu.
+        private static AssignBlockReason TargetReason(GameState state, int residentId, string targetId)
         {
             if (state.Phase != Phase.Day)
                 return AssignBlockReason.NotDayPhase;
@@ -73,9 +129,9 @@ namespace Core
 
             if (targetId == AssignmentPlan.RestId)
             {
-                if (FreePoints(state, residentId) <= 0)
-                    return AssignBlockReason.NoFreePoints;
-                if (state.Assignments.GetPoints(residentId, targetId) >= state.Config.RestPointsPerResident)
+                if (FreeDiceCount(state, residentId) <= 0)
+                    return AssignBlockReason.NoFreeDice;
+                if (state.Assignments.DiceCount(residentId, targetId) >= state.Config.RestDicePerResident)
                     return AssignBlockReason.RestLimitReached;
                 return AssignBlockReason.None;
             }
@@ -90,20 +146,14 @@ namespace Core
                 return AssignBlockReason.BlockedByStatus;
             if (StatusRules.ConflictPartnerOn(state, resident, targetId) != null)
                 return AssignBlockReason.ConflictWithPartner;
-            if (FreePoints(state, residentId) <= 0)
-                return AssignBlockReason.NoFreePoints;
-
-            int limit = position != null ? position.PointLimitPerDay : ActionRules.PointLimit(state, action);
-            if (state.Assignments.PointsOn(targetId) >= limit)
+            if (FreeDiceCount(state, residentId) <= 0)
+                return AssignBlockReason.NoFreeDice;
+            int limit = position != null ? position.DiceLimitPerDay : ActionRules.DiceLimit(state, action);
+            if (state.Assignments.DiceOn(targetId) >= limit)
                 return AssignBlockReason.PositionFull;
             if (action != null && !ActionRules.CanAffordOneMore(state, action))
                 return AssignBlockReason.NotEnoughResources;
             return AssignBlockReason.None;
-        }
-
-        public static bool CanRemove(GameState state, int residentId, string targetId)
-        {
-            return state.Phase == Phase.Day && state.Assignments.GetPoints(residentId, targetId) > 0;
         }
     }
 }

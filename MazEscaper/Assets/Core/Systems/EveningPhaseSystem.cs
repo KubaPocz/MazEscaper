@@ -81,14 +81,13 @@ namespace Core
             state.PreviousAssignments.CopyFrom(state.Assignments);
         }
 
-        // Czynności (np. Ognisko) zużywają surowiec za każdy przydzielony punkt.
+        // Czynności (np. Ognisko) zużywają surowiec za każdą przydzieloną kość.
         // Przydział sprawdza zapas (ActionRules.CanAffordOneMore), więc tu zawsze starcza.
         private static void PayActionCosts(GameState state)
         {
             foreach (ActionDefinition action in state.Content.Actions)
             {
-                int points = state.Assignments.PointsOn(action.Id);
-                int cost = points * action.CostPerPoint;
+                int cost = state.Assignments.DiceOn(action.Id) * action.CostPerDie;
                 if (cost <= 0)
                     continue;
                 int paid = state.Storehouse.Get(action.CostResource).RemoveResource(cost);
