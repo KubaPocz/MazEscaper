@@ -1,53 +1,42 @@
-using System.Collections.Generic;
-
 namespace Core
 {
     /// <summary>
-    /// Rola: produkcja z planu dnia (prototyp 2.0, Etap 2). Każda kość na stanowisku liczy się osobno:
-    /// podstawa zasobu (FoodWaterPerDie, WoodStonePerDie) x procent progu oczek (1-2: 50%, 3-4: 100%, 5-6: 150%).
-    /// Oczka kości: wyrzucone minus kary (Choroba), plus cecha (Rolnik, Wodonosz), plus status stanowiska (Wprawa).
-    /// Wydarzenia w osadzie (Susza) zmieniają wynik procentowo.
-    /// Breakdown to jedno źródło liczb: suma dla wieczoru i prognozy, rozbicie dla ekranu przydziału.
+    /// Rola: produkcja z planu dnia. Stanowisko sumuje oczka wszystkich leżących na nim kości: 1 oczko = 1 surowca,
+    /// a suma od progów YieldThresholds daje premię (tylko najwyższy osiągnięty próg).
+    /// Oczka kości: wyrzucone minus kary (Choroba, stres), plus cecha (Rolnik, Wodonosz), plus status stanowiska (Wprawa).
+    /// Wydarzenia w osadzie (Susza) zmieniają procentowo plon całego stanowiska.
+    /// Station to jedno źródło liczb dla wieczoru, prognozy i ekranu; Breakdown mówi, ile dokłada jedna osoba.
     /// Zmienia: nic (czyste funkcje). Używane przez: EveningPhaseSystem, prognoza, widoki, boty.
     /// </summary>
     public static class ProductionRules
     {
-        // Podstawa plonu jednej kości ze średniego progu. Zasoby bez produkcji dają 0.
-        public static int UnitsPerDie(GameConfig config, ResourceType type)
+        // Premia za sumę oczek; poniżej pierwszego progu 0. Kolejność progów w configu nie ma znaczenia.
+        public static int BonusFor(GameConfig config, int pips)
         {
-            switch (type)
+            YieldThreshold? reached = null;
+            foreach (YieldThreshold threshold in config.YieldThresholds)
             {
-                case ResourceType.Food:
-                case ResourceType.Water:
-                    return config.FoodWaterPerDie;
-                case ResourceType.Wood:
-                case ResourceType.Stone:
-                    return config.WoodStonePerDie;
-                default:
-                    return 0;
+                if (threshold.Pips <= pips && (!reached.HasValue || threshold.Pips > reached.Value.Pips))
+                    reached = threshold;
             }
+            return reached?.Bonus ?? 0;
         }
 
-        // Plon kości o tej wartości (już po premiach i karach).
-        public static int UnitsForValue(GameConfig config, ResourceType type, int value)
+        // Najbliższy próg powyżej tej sumy albo null, gdy najwyższy jest osiągnięty.
+        public static YieldThreshold? NextThreshold(GameConfig config, int pips)
         {
-            return UnitsPerDie(config, type) * DiceRules.YieldPercent(config, DiceRules.Tier(config, value)) / 100;
+            YieldThreshold? next = null;
+            foreach (YieldThreshold threshold in config.YieldThresholds)
+            {
+                if (threshold.Pips > pips && (!next.HasValue || threshold.Pips < next.Value.Pips))
+                    next = threshold;
+            }
+            return next;
         }
 
-        // Ile da ta kość na tym stanowisku (także zanim zostanie położona: podgląd dla widoku i bota), bez wydarzeń.
-        public static int DieUnits(GameState state, Resident resident, int dieIndex, string positionId)
-        {
-            PositionDefinition position = state.Content.FindPosition(positionId);
-            if (position == null)
-                return 0;
-            return UnitsForValue(state.Config, position.Resource, DiceRules.EffectiveValue(state, resident, dieIndex, positionId));
-        }
-
-        // Produkcja osoby na stanowisku z kości położonych dziś. Nieznane stanowisko albo osoba: zero.
-        // Rozbicie: Base z oczek po karach, TraitBonus i StatusBonus: o ile więcej dają oczka z cechy i ze statusu
-        // (liczone kolejno, więc suma części zawsze równa się całości), EventBonus: wydarzenia od plonu z kości.
-        // dayOffset: dzień, dla którego liczymy wydarzenia (0 = dziś; prognoza pyta o kolejne dni tym samym planem).
-        public static ProductionBreakdown Breakdown(GameState state, int residentId, string positionId, int dayOffset = 0)
+        // Oczka osoby na stanowisku z kości położonych dziś. Nieznane stanowisko albo osoba: zero.
+        // Części liczone kolejno (granice 1..DieFaces), więc ich suma zawsze równa się całości.
+        public static ProductionBreakdown Breakdown(GameState state, int residentId, string positionId)
         {
             PositionDefinition position = state.Content.FindPosition(positionId);
             Resident resident = AssignmentRules.FindResident(state, residentId);
@@ -58,22 +47,27 @@ namespace Core
             int penalty = DiceRules.PipPenalty(config, resident);
             int traitPips = DiceRules.TraitPipBonus(state, resident, positionId);
             int statusPips = StatusRules.PipBonus(resident, positionId);
-            int baseUnits = 0;
+            int basePips = 0;
             int traitBonus = 0;
             int statusBonus = 0;
             foreach (int index in state.Assignments.DiceIndexes(residentId, positionId))
             {
                 int raw = state.Dice.Value(residentId, index);
-                int plain = UnitsForValue(config, position.Resource, DiceRules.Clamp(config, raw - penalty));
-                int withTrait = UnitsForValue(config, position.Resource, DiceRules.Clamp(config, raw - penalty + traitPips));
-                int full = UnitsForValue(config, position.Resource, DiceRules.Clamp(config, raw - penalty + traitPips + statusPips));
-                baseUnits += plain;
+                int plain = DiceRules.Clamp(config, raw - penalty);
+                int withTrait = DiceRules.Clamp(config, raw - penalty + traitPips);
+                int full = DiceRules.Clamp(config, raw - penalty + traitPips + statusPips);
+                basePips += plain;
                 traitBonus += withTrait - plain;
                 statusBonus += full - withTrait;
             }
-            int eventPercent = SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset);
-            int eventBonus = (baseUnits + traitBonus + statusBonus) * eventPercent / 100;
-            return new ProductionBreakdown(position.Resource, baseUnits, traitBonus, statusBonus, eventBonus);
+            return new ProductionBreakdown(position.Resource, basePips, traitBonus, statusBonus);
+        }
+
+        // Plon stanowiska z dzisiejszego planu. dayOffset: dzień, dla którego liczymy wydarzenia i nieobecnych
+        // (0 = dziś; prognoza powtarza dzisiejszy plan, ale kto będzie wtedy na wyprawie, nie pracuje).
+        public static StationYield Station(GameState state, string positionId, int dayOffset = 0)
+        {
+            return YieldOf(state, positionId, PipsOn(state, positionId, dayOffset), dayOffset);
         }
 
         public static int Produced(GameState state, ResourceType resource, int dayOffset = 0)
@@ -81,26 +75,42 @@ namespace Core
             int total = 0;
             foreach (PositionDefinition position in state.Content.Positions)
             {
-                if (position.Resource != resource)
-                    continue;
-                foreach (Resident resident in state.Residents)
-                {
-                    // Prognoza powtarza dzisiejszy plan; kto w tym dniu będzie na wyprawie, nie pracuje.
-                    if (ExpeditionRules.IsAway(state, resident.Id, state.CurrentDay + dayOffset))
-                        continue;
-                    total += Breakdown(state, resident.Id, position.Id, dayOffset).Total;
-                }
+                if (position.Resource == resource)
+                    total += Station(state, position.Id, dayOffset).Total;
             }
             return total;
         }
 
-        // Ile da stanowisko łącznie (nagłówek kolumny).
-        public static int ProducedOn(GameState state, string positionId)
+        // O ile wzrośnie plon stanowiska, gdy położy się na nim jeszcze tę wolną kość (z ewentualnym progiem).
+        public static int DieGain(GameState state, Resident resident, int dieIndex, string positionId)
         {
-            int total = 0;
+            if (state.Content.FindPosition(positionId) == null)
+                return 0;
+            int pips = PipsOn(state, positionId, 0);
+            int added = DiceRules.EffectiveValue(state, resident, dieIndex, positionId);
+            return YieldOf(state, positionId, pips + added, 0).Total - YieldOf(state, positionId, pips, 0).Total;
+        }
+
+        private static int PipsOn(GameState state, string positionId, int dayOffset)
+        {
+            int pips = 0;
             foreach (Resident resident in state.Residents)
-                total += Breakdown(state, resident.Id, positionId).Total;
-            return total;
+            {
+                if (!ExpeditionRules.IsAway(state, resident.Id, state.CurrentDay + dayOffset))
+                    pips += Breakdown(state, resident.Id, positionId).Total;
+            }
+            return pips;
+        }
+
+        private static StationYield YieldOf(GameState state, string positionId, int pips, int dayOffset)
+        {
+            PositionDefinition position = state.Content.FindPosition(positionId);
+            if (position == null)
+                return default;
+            int bonus = BonusFor(state.Config, pips);
+            int eventBonus = (pips + bonus) * SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset) / 100;
+            YieldThreshold? next = NextThreshold(state.Config, pips);
+            return new StationYield(position.Resource, pips, bonus, eventBonus, next?.Pips ?? 0, next?.Bonus ?? 0);
         }
     }
 }

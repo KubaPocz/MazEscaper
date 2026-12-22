@@ -81,9 +81,15 @@ namespace Core
         // Domyślna misja dla wybranego sektora: nieznany mapujemy, znany przeszukujemy.
         public static MissionType DefaultMission(GameState state, Sector sector)
         {
-            if (sector.Location == SectorLocation.Exit && EscapeRules.IsExitOpen(state))
+            if (sector.Location == SectorLocation.Exit && EscapeRules.CanPlanEscape(state))
                 return MissionType.Escape;
             return sector.IsKnown ? MissionType.Gathering : MissionType.Mapping;
+        }
+
+        // Droga powrotna: tyle co dojście; ucieczka prowadzi tylko w jedną stronę.
+        public static int ReturnTime(MissionType mission, int travelTime)
+        {
+            return mission == MissionType.Escape ? 0 : travelTime;
         }
 
         // Ucieczka: dotarcie do Wyjścia, bez czynności na miejscu.
@@ -146,7 +152,8 @@ namespace Core
             int? path = target != null ? LabyrinthRules.KnownPathLength(labyrinth, plan.Target) : null;
             int travel = (path ?? 0) * config.TravelTimePerSector;
             int action = ActionTime(config, plan.Mission);
-            int total = travel * 2 + action;
+            int back = ReturnTime(plan.Mission, travel);
+            int total = travel + action + back;
             int budget = config.MissionTimeBudget;
             int extraTime = EquipmentRules.ExtraTime(state.Content, plan.EquipmentIds);
             int days = total <= budget + extraTime ? 1 : config.ExpeditionDurationWithNightDays;
@@ -154,7 +161,7 @@ namespace Core
             int food = members * config.ExpeditionFoodPerPersonPerDay * supplyDays;
             int water = members * config.ExpeditionWaterPerPersonPerDay * supplyDays;
 
-            int crewDice = EquipmentRules.ExtraDice(state.Content, plan.EquipmentIds);
+            int crewDice = 0;
             foreach (int id in plan.MemberIds)
             {
                 Resident member = AssignmentRules.FindResident(state, id);
@@ -170,9 +177,14 @@ namespace Core
                 lootMax = Math.Min(target.LootRemaining, WithLootBonus(state, plan.EquipmentIds, members * config.GatherPerMemberMax));
             }
 
+            int eventsMin = 0;
+            int eventsMax = 0;
+            if (target != null)
+                ExpeditionEventRules.EventCount(state, plan.Mission, target, days, out eventsMin, out eventsMax);
+
             ExpeditionBlockReason reason = BlockReason(state, plan, target, path, total, days, food, water, departureDay);
             return new ExpeditionEstimate(reason, travel, action, budget, days, supplyDays, food, water,
-                lootMin, lootMax, departureDay, crewDice, extraTime);
+                lootMin, lootMax, departureDay, crewDice, extraTime, back, eventsMin, eventsMax);
         }
 
         // Łup z przeszukania z premią wyposażenia (Plecak); limit zasobu sektora sprawdza wołający.
@@ -197,7 +209,7 @@ namespace Core
                 return ExpeditionBlockReason.TargetIsBase;
             if (!path.HasValue)
                 return ExpeditionBlockReason.TargetUnreachable;
-            if (plan.Mission == MissionType.Escape && target.Location != SectorLocation.Exit)
+            if (plan.Mission == MissionType.Escape && (target.Location != SectorLocation.Exit || !target.IsKnown))
                 return ExpeditionBlockReason.NotAnExit;
             if (plan.Mission == MissionType.Escape && !EscapeRules.IsExitOpen(state))
                 return ExpeditionBlockReason.ExitClosed;
@@ -207,9 +219,13 @@ namespace Core
                 return ExpeditionBlockReason.NotMappedYet;
             if (plan.Mission == MissionType.Gathering && target.LootRemaining <= 0)
                 return ExpeditionBlockReason.NoLootLeft;
-            if (plan.MemberIds.Count < config.MinCrewSize)
+            // Ucieczka: cała osada niezależnie od limitów ekipy; inne misje: 2-4 osoby.
+            bool escape = plan.Mission == MissionType.Escape;
+            if (escape && !new HashSet<int>(plan.MemberIds).SetEquals(EscapeRules.Crew(state)))
+                return ExpeditionBlockReason.SettlementIncomplete;
+            if (!escape && plan.MemberIds.Count < config.MinCrewSize)
                 return ExpeditionBlockReason.TooFewMembers;
-            if (plan.MemberIds.Count > config.MaxCrewSize)
+            if (!escape && plan.MemberIds.Count > config.MaxCrewSize)
                 return ExpeditionBlockReason.TooManyMembers;
 
             var seen = new HashSet<int>();
@@ -217,7 +233,7 @@ namespace Core
             foreach (int id in plan.MemberIds)
             {
                 if (!seen.Add(id) || !CanJoin(state, id, departureDay, returnDay))
-                    return ExpeditionBlockReason.MemberUnavailable;
+                    return escape ? ExpeditionBlockReason.SettlementNotReady : ExpeditionBlockReason.MemberUnavailable;
             }
 
             if (!EquipmentRules.CanTake(state, plan.EquipmentIds))

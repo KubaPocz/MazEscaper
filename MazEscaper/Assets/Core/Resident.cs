@@ -1,17 +1,18 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Core
 {
     /// <summary>
     /// Rola: konkretny mieszkaniec (dane zmienne w grze).
-    /// Trait może być null (brak cechy, np. w testach). Experience to pole na później (GDD 5.2).
+    /// Cechy: jedna osadowa i jedna labiryntowa (każdej może nie być, np. w testach). Experience to pole na później (GDD 5.2).
     /// Statusy i okres ochronny zmienia tylko StatusSystem.
     /// </summary>
     public class Resident
     {
         public int Id { get; }
         public string Name { get; }
-        public TraitDefinition Trait { get; }
+        public IReadOnlyList<TraitDefinition> Traits { get; }
         public int Experience { get; set; }
         public List<ResidentStatus> Statuses { get; } = new List<ResidentStatus>();
 
@@ -22,18 +23,48 @@ namespace Core
         // Zmienia ToggleRationCommand, czyści Poranek.
         public bool RationReserved { get; set; }
 
-        // Stres 0..MaxStress (StressRules): od 2 gorsze kości, 3 to Strach. Zmienia tylko StressSystem.
+        // Stres w procentach, 0..MaxStress (StressRules). Zmienia tylko StressSystem.
         public int Stress { get; set; }
 
         // Ile dni pracuje bez dnia wolnego (FatigueWorkDaysThreshold = Zmęczenie). Zmienia ActivityStatusSystem.
         public int ConsecutiveWorkDays { get; set; }
 
-        public Resident(int id, string name, TraitDefinition trait)
+        public Resident(int id, string name, params TraitDefinition[] traits)
         {
+            var known = new List<TraitDefinition>();
+            foreach (TraitDefinition trait in traits ?? Array.Empty<TraitDefinition>())
+            {
+                if (trait == null)
+                    continue;
+                if (known.Exists(other => other.Kind == trait.Kind))
+                    throw new ArgumentException($"Osadnik '{name}': dwie cechy tego samego rodzaju ({trait.Kind}).");
+                known.Add(trait);
+            }
             Id = id;
             Name = name;
-            Trait = trait;
+            Traits = known;
             Experience = 0;
+        }
+
+        public bool HasTrait(string traitId)
+        {
+            return traitId != null && FindTrait(trait => trait.Id == traitId) != null;
+        }
+
+        // Cecha tego rodzaju albo null.
+        public TraitDefinition TraitOf(TraitKind kind)
+        {
+            return FindTrait(trait => trait.Kind == kind);
+        }
+
+        private TraitDefinition FindTrait(Predicate<TraitDefinition> match)
+        {
+            foreach (TraitDefinition trait in Traits)
+            {
+                if (match(trait))
+                    return trait;
+            }
+            return null;
         }
     }
 }

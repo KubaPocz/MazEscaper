@@ -16,7 +16,7 @@ MonoBehaviour:
     DicePerResident: 3
     DieFaces: 6
     MazeSize: 5
-    MissionTimeBudget: 8
+    MissionTimeBudget: 9
     FoodPerResidentPerDay: 4
     WaterPerResidentPerDay: 4
     FoodSpoilageRate: 0.05
@@ -35,13 +35,16 @@ MonoBehaviour:
     ForecastRedDays: 1
     ForecastYellowDays: 3
     StartingResidentCount: 5
-    FoodWaterPerDie: 6
-    WoodStonePerDie: 4
-    DieTierMidMin: 3
-    DieTierHighMin: 5
-    DieYieldLowPercent: 50
-    DieYieldHighPercent: 150
-    MinTraitDomainsAtStart: 3
+    YieldThresholds:
+    - Pips: 6
+      Bonus: 3
+    - Pips: 12
+      Bonus: 8
+    - Pips: 18
+      Bonus: 15
+    - Pips: 24
+      Bonus: 22
+    MaxResidentsPerTrait: 2
     RiskChancePerDie: 0.05
     MaxNegativeStatuses: 2
     MaxTotalDicePenalty: 2
@@ -70,6 +73,9 @@ MonoBehaviour:
     ExitDistanceMax: 6
     MaxSectorDistance: 6
     MazeExtraPassageChance: 0.35
+    LandmarkCount: 5
+    LandmarkDistanceMin: 1
+    LandmarkDistanceMax: 4
     ThreatDistancePerLevel: 2
     ThreatBumpChance: 0.3
     SectorLootMin: 20
@@ -80,20 +86,31 @@ MonoBehaviour:
     GatherPerMemberMin: 6
     GatherPerMemberMax: 10
     ExpeditionExperience: 3
-    MinRandomEventsPerExpedition: 2
-    MaxRandomEventsPerExpedition: 4
+    MappingEventsMin: 1
+    MappingEventsMax: 2
+    GatheringEventsMin: 2
+    GatheringEventsMax: 3
+    ChamberEventsMin: 3
+    ChamberEventsMax: 4
     RandomEventsPerExtraDay: 1
+    EscapeEvents: 3
+    HazardsLowThreat: 1
+    HazardsMediumThreat: 2
+    HazardsHighThreat: 3
     CareDicePerPatient: 1
     UntreatedDeathDays: 3
-    MaxStress: 3
-    StressPipPenaltyMin: 2
+    MaxStress: 100
+    StressPipPenaltyMin: 50
     StressPipPenalty: 1
-    StressFearMin: 3
-    ConflictStressMin: 2
-    StressFromShortage: 1
-    StressFromDangerousNight: 1
-    StressFromCompanionDeath: 2
-    StressFromPanic: 1
-    StressReliefDayOff: 1
-    ClosingCounterDays: 26
+    StressFearMin: 80
+    ConflictStressMin: 60
+    StressFromShortage: 20
+    StressFromLabyrinthDay: 15
+    StressLessPerExtraMember: 5
+    StressFromLabyrinthNight: 10
+    StressFromDangerousNight: 20
+    StressFromCompanionDeath: 40
+    StressReliefQuietNight: 5
+    StressReliefDayOff: 30
+    ClosingCounterDays: 28
     EscapeElementsRequired: 1

@@ -4,10 +4,11 @@ using System.Collections.Generic;
 namespace Core
 {
     /// <summary>
-    /// Rola: rzuty i wydawanie kości ekipy (prototyp 2.0, Etap 4). Każdego ranka w labiryncie pula powstaje od nowa:
+    /// Rola: rzuty i wydawanie kości ekipy (prototyp 2.0, Etap 4). Pula powstaje, gdy ekipa dociera do kulminacji
+    /// (zdarzenie rozstrzygane kośćmi: Komora, brama na końcu ucieczki):
     /// członek ekipy wnosi tyle kości co w osadzie (StatusRules.DiceToRoll), z karą oczek (Choroba, stres),
-    /// Wypoczęty przerzut, a wyposażenie dodatkowe kości (Lina).
-    /// Zmienia: Expedition.Dice, zużywa losowania. Używane przez: ExpeditionSystem, ExpeditionEventSystem, RerollPoolDieCommand.
+    /// a Wypoczęty przerzut.
+    /// Zmienia: Expedition.Dice, zużywa losowania. Używane przez: ExpeditionEventSystem, RerollPoolDieCommand.
     /// </summary>
     public static class ExpeditionDiceSystem
     {
@@ -25,9 +26,6 @@ namespace Core
                     rolled.Add(new PoolDie(id, RollFor(state, member)));
                 rerolls += StatusRules.Rerolls(member);
             }
-            int extra = EquipmentRules.ExtraDice(state.Content, expedition.EquipmentIds);
-            for (int i = 0; i < extra; i++)
-                rolled.Add(new PoolDie(null, RollFor(state, null)));
             expedition.Dice.Set(rolled, rerolls);
         }
 

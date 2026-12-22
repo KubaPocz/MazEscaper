@@ -24,7 +24,7 @@ namespace Core
         // Zabrane przedmioty (zużywają się po tej wyprawie) i czas misji, który dają.
         public IReadOnlyList<string> EquipmentIds { get; }
         public int ExtraTime { get; }
-        // Kości ekipy na dziś (prototyp 2.0, Etap 4).
+        // Kości ekipy na bieżącą kulminację (Komora, brama); poza nią puste albo wydane.
         public ExpeditionDicePool Dice { get; } = new ExpeditionDicePool();
 
         public int ReturnDay { get; set; }
@@ -46,6 +46,17 @@ namespace Core
         {
             Finds.TryGetValue(resource, out int current);
             Finds[resource] = current + amount;
+        }
+
+        // Każdy może zająć się jednym zdarzeniem na wyprawę.
+        public bool HasActed(int residentId)
+        {
+            return Events.Exists(instance => instance.ActorId == residentId);
+        }
+
+        public bool HasUsed(string equipmentId)
+        {
+            return Events.Exists(instance => instance.IsResolved && instance.Chosen.EquipmentId == equipmentId);
         }
 
         // Pierwsze zdarzenie czekające na decyzję gracza albo null.

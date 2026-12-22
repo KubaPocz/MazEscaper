@@ -5,9 +5,9 @@ namespace Core
 {
     /// <summary>
     /// Rola: przebieg wysłanej wyprawy (GDD 2.2, 3.4-3.7).
-    /// Każdego ranka poza osadą: nowa pula kości ekipy (ExpeditionDiceSystem) i zdarzenia losowe (ExpeditionEventSystem);
+    /// Każdego ranka poza osadą: zdarzenia dnia (ExpeditionEventSystem);
     /// po decyzjach gracza w dniu powrotu "Zapada noc" sprawdza, czy ekipa zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie i stres).
-    /// Noc w labiryncie daje Zmęczenie, a w sektorze o wysokim zagrożeniu także stres.
+    /// Każdy dzień w labiryncie daje stres, a noc także Zmęczenie i więcej stresu (najwięcej w groźnym sektorze).
     /// Powrót: mapowanie odkrywa sektor, zbieranie przynosi surowiec, niezjedzone zapasy wracają do magazynu,
     /// każdy członek ekipy dostaje XP (GDD 5.2).
     /// Zmienia: Expedition, sektory labiryntu, Storehouse, statusy i XP członków, EventLog.
@@ -21,19 +21,19 @@ namespace Core
             {
                 if (expedition.IsFinished || !expedition.IsAwayOn(state.CurrentDay))
                     continue;
-                ExpeditionDiceSystem.Roll(state, expedition);
                 if (expedition.DepartureDay == state.CurrentDay)
                 {
                     state.EventLog.Add(state.CurrentDay, state.Phase,
-                        $"Wyprawa do {expedition.Target.Label} wyruszyla: {MemberNames(state, expedition)}.");
+                        expedition.Mission == MissionType.Escape
+                            ? $"Cala osada wyruszyla do Wyjscia w {expedition.Target.Label}: {MemberNames(state, expedition)}."
+                            : $"Wyprawa do {expedition.Target.Label} wyruszyla: {MemberNames(state, expedition)}.");
                     ExpeditionEventSystem.RollRandomEvents(state, expedition);
-                    ExpeditionEventSystem.CheckChamberArrival(state, expedition);
                 }
                 else
                 {
                     ExpeditionEventSystem.RollExtraDayEvents(state, expedition);
                 }
-                ExpeditionEventSystem.CheckNightfall(state, expedition);
+                ExpeditionEventSystem.CheckArrival(state, expedition);
             }
         }
 
@@ -54,11 +54,13 @@ namespace Core
         }
 
         // Każdy członek ekipy dostaje całą dawkę z zapasów wyprawy albo nic (jak racje w osadzie, GDD 4.5).
+        // Stres całego dnia (labirynt, brak, noc) rozliczany razem.
         private static void EatSupplies(GameState state, Expedition expedition)
         {
             GameConfig config = state.Config;
             StatusDefinition hunger = state.Content.FindStatus(StatusIds.Hunger);
             StatusDefinition thirst = state.Content.FindStatus(StatusIds.Thirst);
+            int labyrinthDay = StressRules.LabyrinthDay(config, ExpeditionEventRules.CrewSize(state, expedition));
             foreach (Resident member in Members(state, expedition))
             {
                 bool shortage = expedition.FoodLeft < config.ExpeditionFoodPerPersonPerDay
@@ -73,8 +75,12 @@ namespace Core
                 else if (thirst != null)
                     StatusSystem.Grant(state, member, thirst, false);
 
+                var stress = new List<StressFactor> { new StressFactor(StressReason.LabyrinthDay, labyrinthDay) };
                 if (shortage)
-                    StressSystem.Apply(state, member, StressReason.Shortage, config.StressFromShortage);
+                    stress.Add(new StressFactor(StressReason.Shortage, config.StressFromShortage));
+                if (state.CurrentDay != expedition.ReturnDay)
+                    stress.Add(StressRules.LabyrinthNight(state, expedition.Target));
+                StressSystem.Apply(state, member, stress);
             }
         }
 
@@ -82,13 +88,10 @@ namespace Core
         {
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label}: ekipa nocuje w labiryncie.");
             StatusDefinition fatigue = state.Content.FindStatus(StatusIds.Fatigue);
-            bool dangerous = StressRules.IsDangerousNight(state, expedition.Target);
             foreach (Resident member in Members(state, expedition))
             {
                 if (fatigue != null)
                     StatusSystem.Grant(state, member, fatigue, true);
-                if (dangerous)
-                    StressSystem.Apply(state, member, StressReason.DangerousNight, state.Config.StressFromDangerousNight);
             }
         }
 
@@ -146,7 +149,17 @@ namespace Core
             if (expedition.CarriesElement)
                 foundElement = TakeEscapeElement(state, target);
 
+            // Punkt orientacyjny widać dopiero na mapie, więc wskazówkę daje samo zmapowanie.
+            if (mapped && target.Landmark != Landmark.None)
+            {
+                Clue clue = ClueSystem.FromLandmark(state, target);
+                state.EventLog.Add(state.CurrentDay, state.Phase,
+                    $"{ClueWords.Name(target.Landmark)} w sektorze {target.Label}. {ClueWords.Sentence(state.Labyrinth, clue)}");
+            }
+
             StoreFinds(state, expedition);
+            ReturnUnusedEquipment(state, expedition);
+            HazardSystem.Roll(state, target, state.Random);
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
             int waterReturned = state.Storehouse.Water.AddResource(expedition.WaterLeft);
             foreach (Resident member in survivors)
@@ -158,6 +171,17 @@ namespace Core
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
             if (foundElement)
                 LogEscapeElement(state);
+        }
+
+        // Przedmiot do zdarzeń (Lina), którego nikt nie użył, wraca do osady.
+        private static void ReturnUnusedEquipment(GameState state, Expedition expedition)
+        {
+            foreach (string id in expedition.EquipmentIds)
+            {
+                EquipmentDefinition item = state.Content.FindEquipment(id);
+                if (item != null && item.UsedInEvents && !expedition.HasUsed(id))
+                    state.Equipment.Add(id);
+            }
         }
 
         // Znaleziska ze zdarzeń trafiają do magazynu także po przerwanej misji (ekipa je niesie).
@@ -189,7 +213,9 @@ namespace Core
             if (!EscapeRules.IsExitOpen(state))
                 return;
             Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"Otworzylo sie Wyjscie: sektor {exit.Label}. Wyslij tam wyprawe.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, exit.IsKnown
+                ? $"Otworzylo sie Wyjscie w sektorze {exit.Label}. Cala osada moze ruszac."
+                : "Otworzylo sie Wyjscie. Trzeba je znalezc: wskazowki daja punkty orientacyjne i slady.");
         }
 
         private static string ResultText(Expedition expedition)
@@ -199,7 +225,7 @@ namespace Core
             if (result.TurnedBack)
                 return head + ": misja przerwana.";
             if (result.Escaped)
-                return $"Wyprawa dotarla do Wyjscia w {expedition.Target.Label}. Ucieczka!";
+                return $"Osada dotarla do Wyjscia w {expedition.Target.Label}. Ucieczka!";
             if (result.Mapped)
                 return head + ": sektor zmapowany.";
             string text = $"{head}: przyniesiono {result.LootFound} {ResourceWords.Genitive(result.LootResource)}";

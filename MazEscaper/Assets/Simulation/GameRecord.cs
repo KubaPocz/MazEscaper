@@ -7,6 +7,7 @@ namespace Simulation
     /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy). Wounds: rany ze zdarzeń w wyprawach.
     /// Osobowieczory: ResidentEvenings (wszyscy żywi), DaysOff (dzień wolny), StressSum (suma stresu), FearEvenings (Strach).
     /// Gatherings, ItemsUsed, CrewSum: wyprawy po surowce, zabrane przedmioty i suma osób w ekipach (Etap 4).
+    /// TopTwoTrips, CrewTrips: udziały w wyprawach (bez ucieczki) dwóch najczęściej wysyłanych osób i wszystkich.
     /// Conflicts: ile razy dwie osoby się pokłóciły.
     /// </summary>
     public class GameRecord
@@ -22,6 +23,8 @@ namespace Simulation
         public int Gatherings { get; set; }
         public int ItemsUsed { get; set; }
         public int CrewSum { get; set; }
+        public int TopTwoTrips { get; set; }
+        public int CrewTrips { get; set; }
         public int SectorsKnown { get; set; }
         public int ElementDay { get; set; }
         public int HungerDays { get; set; }

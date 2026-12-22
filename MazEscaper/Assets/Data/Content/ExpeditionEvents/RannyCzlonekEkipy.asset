@@ -21,8 +21,8 @@ MonoBehaviour:
   weightPerThreat: 0
   options:
   - id: bandage
-    label: Opatrzyc szybko
-    hint: Misja trwa bez straty czasu.
+    label: Opatrzyc w marszu
+    hint: Ktos z ekipy zajmuje sie rannym.
     effect:
       text: Rana opatrzona w marszu.
       timeCost: 0
@@ -34,17 +34,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 1
-    requirementValue: 5
-    trait: {fileID: 0}
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 140ae6c7318ece4418c2915382388524, type: 2}
     traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 10
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: dress
     label: Opatrzyc spokojnie
-    hint: Bez kosci, ale kosztuje czas.
+    hint: Kosztuje czas.
     effect:
       text: Rana opatrzona (+2 czasu).
       timeCost: 2
@@ -56,17 +59,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: continue
     label: Isc dalej mimo rany
-    hint: Bez kosci i czasu, ale rana sie pogorszy.
+    hint: Bez straty czasu, ale rana sie pogorszy.
     effect:
       text: 'Rana sie pogorszyla: {name} ma ciezka rane.'
       timeCost: 0
@@ -78,14 +84,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: back
     label: Zawrocic
     hint: 'Misja przerwana: bez mapy i lupu.'
@@ -100,11 +109,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

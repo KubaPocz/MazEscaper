@@ -9,10 +9,10 @@ namespace UI
 {
     /// <summary>
     /// Rola: okno decyzji w labiryncie (GDD 7.1): nagłówek "Wyprawa do B2 · zdarzenie 2 z 3" z paskami postępu,
-    /// miejsce na ilustrację, tytuł i opis, pasek czasu misji z ekipą, pula kości ekipy i opcje. Kości przeciąga się
-    /// z puli na opcję (jak w osadzie), skutek widać przed wyborem, wybór potwierdza przycisk Zatwierdz.
+    /// miejsce na ilustrację, tytuł i opis, pasek czasu misji, ekipa i opcje. Na opcję przeciąga się osobę, która się tym
+    /// zajmie, a w kulminacjach (Komora, brama) kości z puli ekipy; skutek widać przed wyborem, wybór potwierdza przycisk Zatwierdz.
     /// Otwiera się samo, gdy ekipa czeka na rozkaz; zamknięte wraca z karty wyprawy.
-    /// Zmienia: tylko własne UI i szkic położenia kości (DicePlacement). Wybór i przerzut wysyła zdarzeniami do GameController.
+    /// Zmienia: tylko własne UI i szkic wyboru: położenie kości (DicePlacement) i osoby. Wybór i przerzut wysyła zdarzeniami do GameController.
     /// </summary>
     public class ExpeditionDecisionView : GameView
     {
@@ -24,22 +24,29 @@ namespace UI
         [SerializeField] private TMP_Text infoText;
         [SerializeField] private TMP_Text poolLabel;
         [SerializeField] private RectTransform poolContainer;
+        [SerializeField] private RectTransform personsContainer;
         [SerializeField] private DieDropZone poolDropZone;
+        [SerializeField] private PersonDropZone personsDropZone;
         [SerializeField] private Image poolBackground;
         [SerializeField] private DieDropZone rerollDropZone;
         [SerializeField] private Image rerollBackground;
         [SerializeField] private TMP_Text rerollLabel;
         [SerializeField] private DieView diePrefab;
+        [SerializeField] private PersonTokenView personPrefab;
         [SerializeField] private RectTransform optionsContainer;
         [SerializeField] private DecisionOptionView optionPrefab;
 
-        /// <summary>Wyprawa, opcja i kości z puli, które na nią idą.</summary>
-        public event Action<int, string, IReadOnlyList<int>> OptionChosen;
+        /// <summary>Wyprawa, opcja, kości z puli, które na nią idą, i osoba, która się tym zajmie.</summary>
+        public event Action<int, string, IReadOnlyList<int>, int?> OptionChosen;
         public event Action<int, int> RerollRequested;
 
         private readonly List<DecisionOptionView> options = new List<DecisionOptionView>();
         private readonly List<DieView> dice = new List<DieView>();
+        private readonly List<PersonTokenView> persons = new List<PersonTokenView>();
         private readonly DicePlacement placement = new DicePlacement();
+        // Osoba położona na opcji (najwyżej jedna naraz); null = nikt.
+        private int? actorId;
+        private string actorOptionId;
         private GameState state;
         private Expedition expedition;
         private ExpeditionEventInstance shown;
@@ -47,12 +54,14 @@ namespace UI
         private void Awake()
         {
             poolDropZone.Dropped += OnPoolDropped;
+            personsDropZone.Dropped += OnPersonReturned;
             rerollDropZone.Dropped += OnRerollDropped;
         }
 
         private void OnDestroy()
         {
             poolDropZone.Dropped -= OnPoolDropped;
+            personsDropZone.Dropped -= OnPersonReturned;
             rerollDropZone.Dropped -= OnRerollDropped;
         }
 
@@ -70,7 +79,10 @@ namespace UI
 
             bool opened = shown != pending;
             if (opened)
+            {
                 placement.Clear();
+                PutPerson(null, null);
+            }
             shown = pending;
             headerText.text = UiExpeditionText.DecisionHeader(expedition);
             steps.Show(expedition);
@@ -93,7 +105,15 @@ namespace UI
         private void Refresh()
         {
             ShowOptions();
-            ShowPool();
+            bool dice = shown.Definition.UsesDice;
+            poolContainer.gameObject.SetActive(dice);
+            personsContainer.gameObject.SetActive(!dice);
+            if (dice)
+                ShowPool();
+            else
+                rerollDropZone.gameObject.SetActive(false);
+            ShowPersons(!dice);
+            UiSkin.PaintSurface(poolBackground, UiColors.PanelBorder, UiSkin.RowScale);
         }
 
         private void ShowOptions()
@@ -105,13 +125,15 @@ namespace UI
                 view.InsertClicked += OnInsertClicked;
                 view.ConfirmClicked += OnConfirmClicked;
                 view.DieDropped += OnOptionDropped;
+                view.PersonDropped += OnOptionPersonDropped;
                 options.Add(view);
             }
             for (int i = 0; i < options.Count; i++)
             {
                 options[i].gameObject.SetActive(i < definitions.Count);
                 if (i < definitions.Count)
-                    options[i].Bind(state, expedition, definitions[i], placement.On(definitions[i].Id));
+                    options[i].Bind(state, expedition, definitions[i], placement.On(definitions[i].Id),
+                        actorOptionId == definitions[i].Id ? AssignmentRules.FindResident(state, actorId.Value) : null);
             }
         }
 
@@ -137,11 +159,90 @@ namespace UI
                 }
                 die.BindPlain(i, pool.Dice[i].Value, pool.IsFree(i));
             }
-            UiSkin.PaintSurface(poolBackground, UiColors.PanelBorder, UiSkin.RowScale);
 
             rerollDropZone.gameObject.SetActive(pool.RerollsLeft > 0);
             rerollLabel.text = $"Przerzuc ({pool.RerollsLeft})";
             UiSkin.PaintSurface(rerollBackground, UiColors.ControlBorder, UiSkin.PillScale);
+        }
+
+        // Żetony osób: na wybranej opcji albo w ekipie; kto już się czymś zajmował (albo sam potrzebuje pomocy), jest przygaszony.
+        private void ShowPersons(bool visible)
+        {
+            if (visible)
+                poolLabel.text = UiExpeditionText.CrewLabel;
+            List<Resident> crew = visible
+                ? state.Residents.FindAll(resident => expedition.Includes(resident.Id))
+                : new List<Resident>();
+            while (persons.Count < crew.Count)
+                persons.Add(CreatePerson());
+            for (int i = 0; i < persons.Count; i++)
+            {
+                PersonTokenView person = persons[i];
+                person.gameObject.SetActive(i < crew.Count);
+                if (i >= crew.Count)
+                    continue;
+                Resident resident = crew[i];
+                if (!person.IsDragging)
+                {
+                    DecisionOptionView option = actorId == resident.Id ? OptionView(actorOptionId) : null;
+                    person.transform.SetParent(option != null ? option.PersonContainer : personsContainer, false);
+                    person.transform.SetAsLastSibling();
+                }
+                bool free = !expedition.HasActed(resident.Id) && shown.SubjectId != resident.Id;
+                person.Bind(resident.Id, UiExpeditionText.PersonToken(state, resident),
+                    UiExpeditionText.PersonTooltip(state, expedition, resident), free);
+            }
+        }
+
+        private PersonTokenView CreatePerson()
+        {
+            PersonTokenView person = Instantiate(personPrefab, personsContainer);
+            person.DragStarted += OnPersonDragStarted;
+            person.DragEnded += OnPersonDragEnded;
+            person.Clicked += OnPersonClicked;
+            return person;
+        }
+
+        private void PutPerson(int? residentId, string optionId)
+        {
+            actorId = residentId;
+            actorOptionId = optionId;
+        }
+
+        private void OnPersonDragStarted(PersonTokenView person)
+        {
+            foreach (DecisionOptionView option in options)
+                option.ShowPersonPreview(person.ResidentId);
+            if (actorId == person.ResidentId)
+                UiSkin.PaintSurface(poolBackground, UiColors.DropTarget, UiSkin.RowScale);
+        }
+
+        private void OnPersonDragEnded(PersonTokenView person)
+        {
+            if (shown != null)
+                Refresh();
+        }
+
+        // Osoba, która nie może się tym zająć, wraca tam, skąd ją wzięto.
+        private void OnOptionPersonDropped(PersonTokenView person, string optionId)
+        {
+            ExpeditionOptionDefinition option = shown != null ? shown.Definition.FindOption(optionId) : null;
+            if (option != null && ExpeditionEventRules.AbleMembers(state, expedition, option).Exists(member => member.Id == person.ResidentId))
+                PutPerson(person.ResidentId, optionId);
+        }
+
+        private void OnPersonReturned(PersonTokenView person)
+        {
+            if (actorId == person.ResidentId)
+                PutPerson(null, null);
+        }
+
+        private void OnPersonClicked(PersonTokenView person)
+        {
+            if (shown == null || actorId != person.ResidentId)
+                return;
+            PutPerson(null, null);
+            Refresh();
         }
 
         private DieView CreateDie()
@@ -215,6 +316,12 @@ namespace UI
         private void OnInsertClicked(string optionId)
         {
             ExpeditionOptionDefinition option = shown.Definition.FindOption(optionId);
+            if (option.NeedsMember)
+            {
+                PutPerson(ExpeditionEventRules.SuggestMember(state, expedition, option)?.Id, optionId);
+                Refresh();
+                return;
+            }
             List<int> best = ExpeditionDiceRules.Suggest(expedition.Dice, ExpeditionDiceRules.Requirement(state, expedition, option));
             if (best == null)
                 return;
@@ -225,8 +332,9 @@ namespace UI
         private void OnConfirmClicked(string optionId)
         {
             var chosen = new List<int>(placement.On(optionId));
-            if (ExpeditionEventRules.BlockReason(state, expedition.Id, optionId, chosen) == ExpeditionChoiceBlockReason.None)
-                OptionChosen?.Invoke(expedition.Id, optionId, chosen);
+            int? member = actorOptionId == optionId ? actorId : null;
+            if (ExpeditionEventRules.BlockReason(state, expedition.Id, optionId, chosen, member) == ExpeditionChoiceBlockReason.None)
+                OptionChosen?.Invoke(expedition.Id, optionId, chosen, member);
         }
     }
 }

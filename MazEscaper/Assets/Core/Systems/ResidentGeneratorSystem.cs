@@ -1,23 +1,24 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Core
 {
     /// <summary>
-    /// Rola: tworzy początkową grupę mieszkańców (imiona, cechy) z regułą trzech dziedzin (GDD 5.7).
-    /// Wejście: liczba osób, treść gry, generator losowości.
+    /// Rola: tworzy początkową grupę mieszkańców (imiona, po jednej cesze osadowej i labiryntowej, GDD 5.7).
+    /// Wejście: liczba osób, treść gry, ile osób może mieć tę samą cechę, generator losowości.
     /// Zmienia: nic poza stanem generatora losowości.
     /// Używane przez: GameState.
     /// </summary>
     public static class ResidentGeneratorSystem
     {
-        public static List<Resident> Generate(int count, GameContent content, IRandom random)
+        public static List<Resident> Generate(int count, GameContent content, int maxPerTrait, IRandom random)
         {
             List<string> names = PickNames(count,content,random);
-            List<TraitDefinition> traits = PickTraits(count, content, random);
+            List<TraitDefinition> settlement = PickTraits(count, TraitKind.Settlement, content, maxPerTrait, random);
+            List<TraitDefinition> labyrinth = PickTraits(count, TraitKind.Labyrinth, content, maxPerTrait, random);
             
             var residents = new List<Resident>();
             for(int i =0; i < count; i++)
-                residents.Add(new Resident(i,names[i],traits[i]));
+                residents.Add(new Resident(i,names[i], settlement[i], labyrinth[i]));
             return residents;
         }
 
@@ -31,47 +32,22 @@ namespace Core
             return names;
         }
 
-        private static List<TraitDefinition> PickTraits(int count, GameContent content, IRandom random)
+        // Cechy jednego rodzaju dla każdej osoby: z talii, w której każda cecha jest MaxResidentsPerTrait razy,
+        // więc zestaw jest zróżnicowany, ale ta sama cecha może się powtórzyć (drugi Wodonosz zastąpi wysłanego).
+        private static List<TraitDefinition> PickTraits(int count, TraitKind kind, GameContent content, int copies, IRandom random)
         {
+            var deck = new List<TraitDefinition>();
+            foreach (TraitDefinition trait in content.Traits)
+            {
+                for (int i = 0; trait.Kind == kind && i < copies; i++)
+                    deck.Add(trait);
+            }
+            Shuffle(deck, random);
+            // Więcej osób niż kart: talia od początku. Pusta talia (treść bez tych cech): bez cechy.
             var result = new List<TraitDefinition>();
-
-            if (content.Traits.Count == 0)
-            {
-                for (int i = 0; i < count; i++)
-                    result.Add(null);
-                return result;
-            }
-
-            var domains = new List<TraitDomain>();
-            foreach (TraitDefinition trait in content.Traits)
-            {
-                if (!domains.Contains(trait.Domain))
-                    domains.Add(trait.Domain);
-            }
-
-            Shuffle(domains, random);
-
-            // Jedna cecha z każdej dziedziny (dopóki starcza osób), reszta losowo z całej puli.
-            for (int i = 0; i < domains.Count && result.Count < count; i++)
-                result.Add(RandomFromDomain(content, domains[i], random));
-
-            while (result.Count < count)
-                result.Add(content.Traits[random.NextInt(0, content.Traits.Count)]);
-
-            Shuffle(result, random);
+            for (int i = 0; i < count; i++)
+                result.Add(deck.Count > 0 ? deck[i % deck.Count] : null);
             return result;
-        }
-
-        private static TraitDefinition RandomFromDomain(GameContent content, TraitDomain domain, IRandom random)
-        {
-            var candidates = new List<TraitDefinition>();
-            foreach (TraitDefinition trait in content.Traits)
-            {
-                if (trait.Domain == domain)
-                    candidates.Add(trait);
-            }
-
-            return candidates[random.NextInt(0, candidates.Count)];
         }
 
         private static void Shuffle<T>(List<T> list, IRandom random)

@@ -62,16 +62,18 @@ namespace Tests
         }
 
         [Test]
-        public void BlindExploration_HeadsForOpenExit()
+        public void BlindExploration_HeadsForSectorsFittingClues()
         {
             GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
-            Sector exit = state.Labyrinth.Get(new GridPosition(4, 2));
-            exit.Location = SectorLocation.Exit;
-            state.EscapeElementsFound = state.Config.EscapeElementsRequired;
+            state.Labyrinth.Get(new GridPosition(4, 2)).Location = SectorLocation.Exit;
             var blind = new BlindExploration();
+            Sector west = state.Labyrinth.Get(new GridPosition(1, 2));
+            Sector east = state.Labyrinth.Get(new GridPosition(3, 2));
+            Assert.AreEqual(blind.Priority(state, west), blind.Priority(state, east), "bez wskazowek bot nie zna strony");
 
-            Assert.Less(blind.Priority(state, state.Labyrinth.Get(new GridPosition(3, 2))),
-                blind.Priority(state, state.Labyrinth.Get(new GridPosition(1, 2))));
+            state.Clues.Add(new Clue(1, SectorLocation.Exit, ClueKind.EastWest, state.Labyrinth.BasePosition, 1, false));
+
+            Assert.Less(blind.Priority(state, east), blind.Priority(state, west));
         }
 
         // Bot ze ściągą to górna granica: na tych samych seedach wygrywa co najmniej tyle co bot z wiedzą gracza.

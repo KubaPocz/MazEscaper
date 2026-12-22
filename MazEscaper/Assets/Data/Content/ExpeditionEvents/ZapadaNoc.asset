@@ -21,10 +21,10 @@ MonoBehaviour:
   weightPerThreat: 0
   options:
   - id: dark
-    label: Wrocic po ciemku
-    hint: Powrot dzis. Tropiciel w ekipie obniza wymaganie.
+    label: Poprowadzic po ciemku
+    hint: Ekipa dojdzie jeszcze dzis.
     effect:
-      text: Ekipa wrocila po ciemku.
+      text: '{name} prowadzi ekipe po ciemku.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -34,19 +34,22 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 2
-    requirementValue: 14
+    requirement: 0
+    requirementValue: 0
     trait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
-    traitPips: 4
+    traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 30
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: camp
     label: Nocowac
-    hint: Powrot jutro wieczorem. Noc daje Zmeczenie i zjada zapasy.
+    hint: Ekipa dojdzie jutro wieczorem. Noc daje Zmeczenie i stres, zjada zapasy.
     effect:
-      text: Ekipa rozbila oboz, wroci jutro.
+      text: Ekipa rozbila oboz, ruszy dalej jutro.
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -56,17 +59,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: blind
     label: Isc na oslep
-    hint: Powrot dzis, ale ktos zostanie ranny.
+    hint: Ekipa dojdzie dzis, ale ktos zostanie ranny.
     effect:
       text: 'Potkniecie w ciemnosci: {name} z rana.'
       timeCost: 0
@@ -78,11 +84,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

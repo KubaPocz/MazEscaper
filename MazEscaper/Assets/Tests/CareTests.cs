@@ -127,7 +127,7 @@ namespace Tests
             Assert.AreEqual(1, state.Fallen.Count);
             Assert.AreEqual(patient.Name, state.Fallen[0].Name);
             foreach (Resident survivor in state.Residents)
-                Assert.AreEqual(state.Config.StressFromCompanionDeath, survivor.Stress, survivor.Name);
+                Assert.AreEqual(state.Config.StressFromCompanionDeath - state.Config.StressReliefQuietNight, survivor.Stress, survivor.Name);
         }
 
         [Test]

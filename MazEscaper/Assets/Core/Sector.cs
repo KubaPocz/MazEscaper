@@ -21,6 +21,11 @@ namespace Core
         // Lokacja fabularna (ustawia generator) i czy Komora ma jeszcze element ucieczki.
         public SectorLocation Location { get; set; }
         public bool HasEscapeElement { get; set; }
+        // Punkt orientacyjny (ustawia generator); gracz widzi go po zmapowaniu.
+        public Landmark Landmark { get; set; }
+
+        // Zapowiedziane zdarzenia (id): spotkają każdą ekipę idącą do tego sektora. Losuje HazardSystem.
+        public List<string> HazardIds { get; } = new List<string>();
 
         public string Label
         {

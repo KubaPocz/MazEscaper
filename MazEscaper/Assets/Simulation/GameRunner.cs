@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core;
 
 namespace Simulation
@@ -101,6 +102,7 @@ namespace Simulation
             record.LastDay = Math.Min(state.CurrentDay, int.MaxValue);
             record.Survivors = state.Residents.Count;
             record.Fallen = state.Fallen.Count;
+            var trips = new Dictionary<int, int>();
             foreach (Expedition expedition in state.Expeditions)
             {
                 if (!expedition.IsFinished)
@@ -108,6 +110,11 @@ namespace Simulation
                 record.Expeditions++;
                 record.CrewSum += expedition.MemberIds.Count;
                 record.ItemsUsed += expedition.EquipmentIds.Count;
+                foreach (int id in expedition.Mission != MissionType.Escape ? expedition.MemberIds : new int[0])
+                {
+                    trips.TryGetValue(id, out int count);
+                    trips[id] = count + 1;
+                }
                 if (expedition.Mission == MissionType.Gathering)
                     record.Gatherings++;
                 foreach (ExpeditionEventInstance instance in expedition.Events)
@@ -117,6 +124,13 @@ namespace Simulation
                 }
                 if (expedition.Result != null && expedition.Result.Lost)
                     record.ExpeditionsLost++;
+            }
+            var counts = new List<int>(trips.Values);
+            counts.Sort((a, b) => b.CompareTo(a));
+            for (int i = 0; i < counts.Count; i++)
+            {
+                record.CrewTrips += counts[i];
+                record.TopTwoTrips += i < 2 ? counts[i] : 0;
             }
             record.SectorsKnown = LabyrinthRules.CountInState(state.Labyrinth, SectorState.Mapped)
                 + LabyrinthRules.CountInState(state.Labyrinth, SectorState.Explored) - 1;

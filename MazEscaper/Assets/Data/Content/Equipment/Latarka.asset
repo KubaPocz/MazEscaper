@@ -15,5 +15,5 @@ MonoBehaviour:
   id: lantern
   displayName: Latarka
   extraTime: 4
-  extraDice: 0
   lootPercent: 0
+  usedInEvents: 0

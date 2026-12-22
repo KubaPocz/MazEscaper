@@ -149,6 +149,8 @@ namespace Core
                 return AssignBlockReason.DayOff;
             if (StatusRules.ConflictPartnerOn(state, resident, targetId) != null)
                 return AssignBlockReason.ConflictWithPartner;
+            if (action != null && action.Kind == ActionKind.Talk && TalkRules.Partner(state, residentId) == null)
+                return AssignBlockReason.NobodyToTalkTo;
             if (FreeDiceCount(state, residentId) <= 0)
                 return AssignBlockReason.NoFreeDice;
             int limit = position != null ? position.DiceLimitPerDay : ActionRules.DiceLimit(state, action);

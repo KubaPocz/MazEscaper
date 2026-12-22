@@ -21,8 +21,8 @@ namespace Tests
 
             AssignThree(state, 0, "farm");
 
-            // 80 + 24 - 20 = 84, psucie 4 -> 80
-            Assert.AreEqual(80, ResourceForecastSystem.ForecastFood(state).TomorrowAmount);
+            // 80 + 20 - 20 = 80, psucie 4 -> 76
+            Assert.AreEqual(76, ResourceForecastSystem.ForecastFood(state).TomorrowAmount);
         }
 
         [Test]

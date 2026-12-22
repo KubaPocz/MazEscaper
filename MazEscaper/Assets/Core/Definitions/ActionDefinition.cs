@@ -7,7 +7,7 @@ namespace Core
     /// z limitem punktów na całą osadę i kosztem w surowcu za każdy punkt (płaconym wieczorem).
     /// AvailableDuringEventId: czynność jest dostępna tylko w dniu tego wydarzenia (null = zawsze).
     /// MinDieValue: najmniejsza wartość kości, którą można tu przydzielić (Opieka: 4; 1 = dowolna kość).
-    /// StressRelief: o tyle spada wieczorem stres każdego w osadzie, gdy leży tu kość (Ognisko: 1).
+    /// StressRelief: o tyle spada wieczorem stres, gdy leży tu kość: każdego w osadzie (Ognisko) albo rozmówcy (Rozmowa).
     /// Tylko dane. Tworzy: GameContent. Używają: AssignmentRules, ActionRules, SettlementEventRules.
     /// </summary>
     public class ActionDefinition

@@ -161,15 +161,51 @@ namespace Tests
         }
 
         [Test]
-        public void Estimate_CrewDice_CountsPeopleAndRope()
+        public void Estimate_CrewDice_CountsPeople()
         {
-            GameState state = EveningState("rope");
-            int rope = state.Content.FindEquipment("rope").ExtraDice;
+            GameState state = EveningState();
 
             Assert.AreEqual(6, ExpeditionRules.Estimate(state, Plan(MissionType.Mapping)).CrewDice);
-            Assert.AreEqual(6 + rope, ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, "rope")).CrewDice);
             Assert.AreEqual(9, ExpeditionRules.Estimate(state,
                 new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1, 2 })).CrewDice);
+        }
+
+        // Lina rozwiązuje jedno zdarzenie; nieużyta wraca do osady.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Rope_SolvesOneEvent_UnusedComesBack(bool use)
+        {
+            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
+                labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Evening;
+            state.Equipment.Add("rope");
+            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, "rope"));
+            command.Execute(state);
+            PhaseSystem.NextPhase(state);
+            int time = command.Expedition.TimeSpent;
+
+            new ResolveExpeditionEventCommand(command.Expedition.Id, use ? "rope" : "around").Execute(state);
+            Assert.AreEqual(use ? time : time + 3, command.Expedition.TimeSpent);
+            Assert.AreEqual(!use, ExpeditionEventRules.HasEquipment(command.Expedition, "rope"));
+            PhaseSystem.NextPhase(state);
+            PhaseSystem.NextPhase(state);
+
+            Assert.IsTrue(command.Expedition.IsFinished);
+            Assert.AreEqual(use ? 0 : 1, state.Equipment.Count("rope"));
+        }
+
+        [Test]
+        public void Rope_NotTaken_OptionBlocked()
+        {
+            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
+                labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Evening;
+            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping));
+            command.Execute(state);
+            PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual(ExpeditionChoiceBlockReason.EquipmentMissing,
+                ExpeditionEventRules.BlockReason(state, command.Expedition.Id, "rope"));
         }
     }
 }

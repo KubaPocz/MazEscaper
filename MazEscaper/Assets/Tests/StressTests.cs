@@ -6,7 +6,7 @@ using UI;
 
 namespace Tests
 {
-    // Stres osadnika (prototyp 2.0, Etap 3): źródła, ulga, skutki progów i Konflikt. Nic tu nie losuje.
+    // Stres osadnika w procentach: źródła, ulga, skutki progów i Konflikt. Nic tu nie losuje.
     public class StressTests
     {
         private static GameState DayState(int food = 400, int water = 400, Labyrinth labyrinth = null)
@@ -45,45 +45,66 @@ namespace Tests
 
             PhaseSystem.NextPhase(state);
 
-            CollectionAssert.AreEqual(new[] { 1, 1, 1, 1, 1 }, Stress(state));
+            CollectionAssert.AreEqual(new[] { 20, 20, 20, 20, 20 }, Stress(state));
         }
 
         [Test]
-        public void DayOff_LowersStress_WorkDoesNot()
+        public void QuietNight_LowersALittle_DayOffMuchMore()
         {
             GameState state = DayState();
-            state.Residents[0].Stress = 2;
-            state.Residents[1].Stress = 2;
+            state.Residents[0].Stress = 60;
+            state.Residents[1].Stress = 60;
             TestHelpers.Assign(state, 0, AssignmentPlan.RestId);
             TestHelpers.Assign(state, 1, "well");
 
             PhaseSystem.NextPhase(state);
 
-            Assert.AreEqual(1, state.Residents[0].Stress);
-            Assert.AreEqual(2, state.Residents[1].Stress);
+            Assert.AreEqual(60 - 5 - 30, state.Residents[0].Stress);
+            Assert.AreEqual(60 - 5, state.Residents[1].Stress);
         }
 
+        // Ognisko jest zawsze dostępne (nie tylko w Mroźną noc).
         [Test]
         public void Campfire_LowersStressOfEveryoneAtHome()
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom());
             state.Phase = Phase.Day;
-            state.SettlementEvents.Add(new SettlementEvent(state.Content.FindEvent("frost"), state.CurrentDay, 1));
             foreach (Resident resident in state.Residents)
-                resident.Stress = 1;
+                resident.Stress = 50;
             state.Residents[4].Stress = 0;
             TestHelpers.Assign(state, 0, "campfire");
 
             PhaseSystem.NextPhase(state);
 
-            CollectionAssert.AreEqual(new[] { 0, 0, 0, 0, 0 }, Stress(state));
+            CollectionAssert.AreEqual(new[] { 30, 30, 30, 30, 0 }, Stress(state));
         }
 
-        // Suma przyczyn, dopiero potem granice skali: głodny na dniu wolnym zostaje przy swoim także na końcach skali.
+        [Test]
+        public void Talk_CalmsMostStressedOtherPerson_NeedsDieFourPlus()
+        {
+            GameState state = TestHelpers.MakeState(random: new FakeRandom());
+            state.Phase = Phase.Day;
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "nikt nie ma stresu");
+            state.Residents[0].Stress = 70;
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "nie ze soba");
+            state.Residents[2].Stress = 40;
+            state.Residents[3].Stress = 60;
+
+            state.Dice.Set(0, new[] { 3 });
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "za niska kosc");
+            TestHelpers.SetTrait(state, 0, "caretaker");
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "talk"), "Opiekun: 3 + 1");
+            TestHelpers.Assign(state, 0, "talk");
+            PhaseSystem.NextPhase(state);
+
+            CollectionAssert.AreEqual(new[] { 0, 0, 35, 35, 0 }, Stress(state));
+        }
+
+        // Suma przyczyn, dopiero potem granice skali: głodny na dniu wolnym (+20 -30) także przy pełnym stresie.
         [TestCase(0, 0)]
-        [TestCase(1, 1)]
-        [TestCase(3, 3)]
-        public void ShortageOnDayOff_CancelsOut(int before, int expected)
+        [TestCase(50, 40)]
+        [TestCase(100, 90)]
+        public void ShortageOnDayOff_SumsBeforeClamping(int before, int expected)
         {
             GameState state = DayState(food: 0);
             state.Residents[0].Stress = before;
@@ -98,16 +119,16 @@ namespace Tests
         public void CompanionDeath_StressesEverySurvivor_UpToMax()
         {
             GameState state = DayState();
-            state.Residents[1].Stress = 2;
+            state.Residents[1].Stress = 70;
 
             MortalitySystem.Kill(state, state.Residents[0], "test");
 
-            CollectionAssert.AreEqual(new[] { 3, 2, 2, 2 }, Stress(state));
+            CollectionAssert.AreEqual(new[] { 100, 40, 40, 40 }, Stress(state));
         }
 
-        [TestCase(ThreatLevel.High, 1)]
-        [TestCase(ThreatLevel.Medium, 0)]
-        public void NightInLabyrinth_StressesOnlyInDangerousSector(ThreatLevel threat, int expected)
+        [TestCase(ThreatLevel.High, 15 + 20)]
+        [TestCase(ThreatLevel.Medium, 15 + 10)]
+        public void NightInLabyrinth_AddsToTheDay_MoreInDangerousSector(ThreatLevel threat, int expected)
         {
             GameState state = DayState(labyrinth: TestHelpers.OpenLabyrinth(threat: threat));
             SendOvernight(state, threat);
@@ -125,14 +146,23 @@ namespace Tests
 
             ExpeditionSystem.Evening(state);
 
-            CollectionAssert.AreEqual(new[] { 0, 1, 0, 0, 0 }, Stress(state));
+            CollectionAssert.AreEqual(new[] { 25, 45, 0, 0, 0 }, Stress(state));
+        }
+
+        // Większa ekipa: każdemu lżej.
+        [TestCase(2, 15)]
+        [TestCase(3, 10)]
+        [TestCase(4, 5)]
+        public void LabyrinthDay_LessStressInLargerCrew(int crew, int expected)
+        {
+            Assert.AreEqual(expected, StressRules.LabyrinthDay(TestHelpers.MakeState().Config, crew));
         }
 
         // ---------- Skutki ----------
 
-        [TestCase(1, 0)]
-        [TestCase(2, 1)]
-        [TestCase(3, 1)]
+        [TestCase(49, 0)]
+        [TestCase(50, 1)]
+        [TestCase(100, 1)]
         public void Stress_TakesPipFromEveryDie(int stress, int expected)
         {
             GameState state = DayState();
@@ -150,20 +180,20 @@ namespace Tests
             TestHelpers.Assign(state, 0, "well");
             int calm = ProductionRules.Produced(state, ResourceType.Water);
 
-            state.Residents[0].Stress = 2;
+            state.Residents[0].Stress = 50;
 
             Assert.Less(ProductionRules.Produced(state, ResourceType.Water), calm);
         }
 
         [Test]
-        public void Fear_AtMaxStress_BlocksExpeditionButNotWork()
+        public void Fear_FromThreshold_BlocksExpeditionButNotWork()
         {
             GameState state = DayState();
             int tomorrow = state.CurrentDay + 1;
-            state.Residents[0].Stress = 2;
+            state.Residents[0].Stress = 79;
             Assert.IsTrue(ExpeditionRules.CanJoin(state, 0, tomorrow, tomorrow));
 
-            state.Residents[0].Stress = 3;
+            state.Residents[0].Stress = 80;
 
             Assert.IsFalse(ExpeditionRules.CanJoin(state, 0, tomorrow, tomorrow));
             Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "well"));
@@ -176,9 +206,9 @@ namespace Tests
         {
             GameState state = DayState();
             state.Phase = Phase.Evening;
-            state.Residents[1].Stress = 2;
-            state.Residents[2].Stress = 2;
-            state.Residents[3].Stress = 3;
+            state.Residents[1].Stress = 70;
+            state.Residents[2].Stress = 70;
+            state.Residents[3].Stress = 90;
 
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
@@ -200,13 +230,13 @@ namespace Tests
         public void Conflict_NeedsTwoTenseResidents_AndNoneOngoing()
         {
             GameState state = DayState();
-            state.Residents[0].Stress = 3;
-            state.Residents[1].Stress = 1;
+            state.Residents[0].Stress = 90;
+            state.Residents[1].Stress = 50;
             Assert.IsNull(ConflictRules.PairOn(state, state.CurrentDay));
 
-            state.Residents[1].Stress = 2;
-            state.Residents[2].Stress = 2;
-            state.Residents[3].Stress = 2;
+            state.Residents[1].Stress = 70;
+            state.Residents[2].Stress = 70;
+            state.Residents[3].Stress = 70;
             Assert.IsNotNull(ConflictRules.PairOn(state, state.CurrentDay));
 
             ConflictSystem.Morning(state);
@@ -217,8 +247,8 @@ namespace Tests
         public void Conflict_IgnoresResidentsOnExpedition()
         {
             GameState state = DayState(labyrinth: TestHelpers.OpenLabyrinth());
-            state.Residents[0].Stress = 2;
-            state.Residents[4].Stress = 2;
+            state.Residents[0].Stress = 70;
+            state.Residents[4].Stress = 70;
             Expedition expedition = SendOvernight(state, ThreatLevel.Low);
 
             Assert.IsNull(ConflictRules.PairOn(state, expedition.DepartureDay));
@@ -233,7 +263,7 @@ namespace Tests
         {
             GameState state = DayState(food: 10);
             for (int i = 0; i < state.Residents.Count; i++)
-                state.Residents[i].Stress = i % 4;
+                state.Residents[i].Stress = i % 4 * 30;
             TestHelpers.Assign(state, 0, AssignmentPlan.RestId);
             TestHelpers.Assign(state, 3, AssignmentPlan.RestId);
             EveningReport report = EveningPhaseSystem.CalculateReport(state);
@@ -257,25 +287,27 @@ namespace Tests
         public void RecentStressChanges_ClearedNextEvening()
         {
             GameState state = DayState();
-            StressSystem.Apply(state, state.Residents[0], StressReason.Panic, 1);
+            StressSystem.Apply(state, state.Residents[0], StressReason.LabyrinthEvent, 20);
             Assert.AreEqual(1, state.RecentStressChanges.Count);
+
+            state.Residents[0].Stress = 0;
 
             PhaseSystem.NextPhase(state);
 
-            Assert.AreEqual(0, state.RecentStressChanges.Count);
+            Assert.AreEqual(0, state.RecentStressChanges.Count, "spokojna noc nie zmienia zera");
         }
 
         [Test]
         public void Save_KeepsStressAndItsChanges()
         {
             GameState state = TestHelpers.MakeState(random: new SeededRandom(5));
-            StressSystem.Apply(state, state.Residents[2], StressReason.CompanionDeath, 2);
+            StressSystem.Apply(state, state.Residents[2], StressReason.CompanionDeath, 40);
 
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), GameContent.CreatePrototype());
 
-            Assert.AreEqual(2, loaded.Residents[2].Stress);
+            Assert.AreEqual(40, loaded.Residents[2].Stress);
             StressChange change = loaded.RecentStressChanges.Single();
-            Assert.AreEqual((2, 0, 2), (change.ResidentId, change.Before, change.After));
+            Assert.AreEqual((2, 0, 40), (change.ResidentId, change.Before, change.After));
             CollectionAssert.AreEqual(new[] { StressReason.CompanionDeath }, change.Reasons);
         }
 
@@ -287,9 +319,9 @@ namespace Tests
         {
             GameConfig config = DayState().Config;
 
-            StringAssert.Contains(UiColors.MutedHex, UiText.Stress(config, 1));
-            StringAssert.Contains(UiColors.WarningHex, UiText.Stress(config, 2));
-            StringAssert.Contains(UiColors.DangerHex, UiText.Stress(config, 3));
+            StringAssert.Contains(UiColors.MutedHex, UiText.Stress(config, 49));
+            StringAssert.Contains(UiColors.WarningHex, UiText.Stress(config, 50));
+            StringAssert.Contains(UiColors.DangerHex, UiText.Stress(config, 80));
         }
     }
 }

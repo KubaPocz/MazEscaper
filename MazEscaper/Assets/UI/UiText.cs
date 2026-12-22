@@ -37,6 +37,8 @@ namespace UI
                 parts.Add($"+{trait.WaterPipBonus} {Resource(ResourceType.Water, "woda")}");
             if (trait.WorkshopPipBonus != 0)
                 parts.Add($"+{trait.WorkshopPipBonus} warsztat");
+            if (trait.CarePipBonus != 0)
+                parts.Add($"+{trait.CarePipBonus} opieka");
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
             return string.Join(", ", parts);
@@ -71,14 +73,14 @@ namespace UI
 
         public const string StressLink = "stress:";
 
-        // Stres osadnika: ikonka i "Stres 2/3", jako link do opisu (UiTooltips.Stress). Wszędzie w grze ten sam zapis.
+        // Stres osadnika: ikonka i "Stres 40%", jako link do opisu (UiTooltips.Stress). Wszędzie w grze ten sam zapis.
         // Od progu gorszych kości żółty, od progu Strachu czerwony; niżej wyciszony.
         public static string Stress(GameConfig config, int stress)
         {
             return StressLabel(config, stress, "Stres ");
         }
 
-        // Najkrócej, do ciasnych miejsc (kafelek ekipy): sama ikonka i "2/3", ten sam kolor i opis.
+        // Najkrócej, do ciasnych miejsc (kafelek ekipy): sama ikonka i "40%", ten sam kolor i opis.
         public static string StressCompact(GameConfig config, int stress)
         {
             return StressLabel(config, stress, "");
@@ -89,7 +91,7 @@ namespace UI
             string color = stress >= config.StressFearMin ? UiColors.DangerHex
                 : stress >= config.StressPipPenaltyMin ? UiColors.WarningHex
                 : UiColors.MutedHex;
-            return $"<link=\"{StressLink}\">{StressIcon}<space=0.15em>{Colored(color, $"{word}{stress}/{config.MaxStress}")}</link>";
+            return $"<link=\"{StressLink}\">{StressIcon}<space=0.15em>{Colored(color, $"{word}{stress}%")}</link>";
         }
 
         public static string StressIcon
@@ -97,10 +99,10 @@ namespace UI
             get { return $"<sprite=\"{StatusSpriteAsset}\" name=\"{UiIconPalette.Stress}\">"; }
         }
 
-        // Zmiana stresu na dziś wieczór, np. "+1 [ikonka]"; spadek na zielono (dobre dla osoby).
+        // Zmiana stresu na dziś wieczór, np. "+20% [ikonka]"; spadek na zielono (dobre dla osoby).
         public static string StressDelta(int delta)
         {
-            string value = delta > 0 ? $"+{delta}" : Colored(UiColors.PositiveStatusHex, delta.ToString());
+            string value = delta > 0 ? $"+{delta}%" : Colored(UiColors.PositiveStatusHex, $"{delta}%");
             return $"<link=\"{StressLink}\">{value} {StressIcon}</link>";
         }
 
@@ -111,7 +113,11 @@ namespace UI
                 case StressReason.Shortage: return "brak jedzenia lub wody";
                 case StressReason.DangerousNight: return "noc w groznym sektorze";
                 case StressReason.CompanionDeath: return "smierc towarzysza";
-                case StressReason.Panic: return "panika";
+                case StressReason.LabyrinthDay: return "dzien w labiryncie";
+                case StressReason.LabyrinthNight: return "noc w labiryncie";
+                case StressReason.LabyrinthEvent: return "zdarzenie w labiryncie";
+                case StressReason.QuietNight: return "spokojna noc w osadzie";
+                case StressReason.Talk: return "Rozmowa";
                 case StressReason.DayOff: return "dzien wolny";
                 case StressReason.Campfire: return "Ognisko";
                 default: return "";
@@ -205,26 +211,37 @@ namespace UI
             return label;
         }
 
-        // Plon jednej kości wg progów, np. "1-2: 3 · 3-4: 6 · 5-6: 9" (bez premii oczek).
-        public static string DieYields(GameConfig config, ResourceType resource)
+        // Progi premii stanowiska, np. "6: +3 · 12: +8 · 18: +15".
+        public static string Thresholds(GameConfig config)
         {
-            int low = ProductionRules.UnitsForValue(config, resource, 1);
-            int mid = ProductionRules.UnitsForValue(config, resource, config.DieTierMidMin);
-            int high = ProductionRules.UnitsForValue(config, resource, config.DieTierHighMin);
-            return $"1-{config.DieTierMidMin - 1}: {low} · {config.DieTierMidMin}-{config.DieTierHighMin - 1}: {mid} · "
-                + $"{config.DieTierHighMin}-{config.DieFaces}: {high}";
+            var parts = new List<string>();
+            foreach (YieldThreshold threshold in config.YieldThresholds)
+                parts.Add($"{threshold.Pips}: +{threshold.Bonus}");
+            return string.Join(" · ", parts);
         }
 
-        // Produkcja osoby na stanowisku: "24" bez premii, "24 +6" z premią (premia w kolorze premii cechy).
-        // Zero kości: pusty tekst.
+        // Plon stanowiska: "14 +8 = 22 zyw" (oczka, premia progu, razem); bez premii samo "4 zyw".
+        public static string StationText(StationYield station)
+        {
+            int extra = station.Bonus + station.EventBonus;
+            return extra == 0
+                ? Amount(station.Total, station.Resource)
+                : $"{station.Pips} {Bonus(extra.ToString("+0;-0"))} = {Amount(station.Total, station.Resource)}";
+        }
+
+        // Ile oczek brakuje do następnego progu, np. "jeszcze 4 do +15".
+        public static string NextThresholdText(StationYield station)
+        {
+            return station.HasNext ? $"jeszcze {station.PipsToNext} do +{station.NextBonus}" : "najwyzszy prog";
+        }
+
+        // Oczka osoby na stanowisku: "9" bez premii, "9 +2" z premią cechy albo statusu. Zero kości: pusty tekst.
         public static string ProductionText(ProductionBreakdown breakdown)
         {
             if (breakdown.Base == 0)
                 return "";
-            if (breakdown.Bonus == 0)
-                return breakdown.Base.ToString();
-            string sign = breakdown.Bonus > 0 ? "+" : "";
-            return $"{breakdown.Base} {Bonus(sign + breakdown.Bonus)}";
+            int bonus = breakdown.Total - breakdown.Base;
+            return bonus == 0 ? $"{breakdown.Base} oczek" : $"{breakdown.Base} {Bonus(bonus.ToString("+0;-0"))} oczek";
         }
 
         // Liczba z jednostką i ikonką, np. "30 [ikonka]zyw".

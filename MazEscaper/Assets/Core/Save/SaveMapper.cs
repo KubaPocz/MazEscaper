@@ -72,8 +72,14 @@ namespace Core
                     EventId = settlementEvent.Definition.Id, StartDay = settlementEvent.StartDay, DurationDays = settlementEvent.DurationDays
                 });
             }
-            foreach (TrailHint hint in state.TrailHints)
-                data.TrailHints.Add(new TrailHintData { Day = hint.Day, OriginX = hint.Origin.X, OriginY = hint.Origin.Y, Goal = hint.Goal });
+            foreach (Clue clue in state.Clues)
+            {
+                data.Clues.Add(new ClueData
+                {
+                    Day = clue.Day, Goal = clue.Goal, Kind = clue.Kind, ReferenceX = clue.Reference.X, ReferenceY = clue.Reference.Y,
+                    Value = clue.Value, FromLandmark = clue.FromLandmark
+                });
+            }
             foreach (EventLogEntry entry in state.EventLog.Entries)
                 data.Log.Add(new LogEntryData { Day = entry.Day, Phase = entry.Phase, Text = entry.Text });
 
@@ -88,8 +94,8 @@ namespace Core
                 {
                     X = sector.Position.X, Y = sector.Position.Y, IsBase = sector.IsBase, Threat = sector.Threat,
                     LootResource = sector.LootResource, LootRemaining = sector.LootRemaining, State = sector.State,
-                    Location = sector.Location, HasEscapeElement = sector.HasEscapeElement,
-                    Passages = new List<Direction>(sector.Passages)
+                    Location = sector.Location, HasEscapeElement = sector.HasEscapeElement, Landmark = sector.Landmark,
+                    Passages = new List<Direction>(sector.Passages), HazardIds = new List<string>(sector.HazardIds)
                 });
             }
 
@@ -104,11 +110,13 @@ namespace Core
         {
             var data = new ResidentData
             {
-                Id = resident.Id, Name = resident.Name, TraitId = resident.Trait != null ? resident.Trait.Id : "",
+                Id = resident.Id, Name = resident.Name,
                 Experience = resident.Experience, ProtectedUntilDay = resident.ProtectedUntilDay,
                 RationReserved = resident.RationReserved, ConsecutiveWorkDays = resident.ConsecutiveWorkDays,
                 Stress = resident.Stress
             };
+            foreach (TraitDefinition trait in resident.Traits)
+                data.TraitIds.Add(trait.Id);
             foreach (ResidentStatus status in resident.Statuses)
             {
                 data.Statuses.Add(new StatusData
@@ -165,7 +173,8 @@ namespace Core
                 {
                     EventId = instance.Definition.Id, Day = instance.Day, SubjectId = instance.SubjectId ?? SaveData.NoValue,
                     ChosenOptionId = instance.Chosen != null ? instance.Chosen.Id : "",
-                    Outcome = instance.Outcome ?? "", WoundedId = instance.WoundedId ?? SaveData.NoValue
+                    Outcome = instance.Outcome ?? "", WoundedId = instance.WoundedId ?? SaveData.NoValue,
+                    ActorId = instance.ActorId ?? SaveData.NoValue
                 });
             }
             ExpeditionResult result = expedition.Result;
@@ -201,7 +210,7 @@ namespace Core
             foreach (ResidentData resident in data.Residents)
                 residents.Add(ToResident(resident, content));
 
-            var state = new GameState(data.Config, random, content, ToLabyrinth(data.Labyrinth), residents)
+            var state = new GameState(data.Config, random, content, ToLabyrinth(data.Labyrinth, content), residents)
             {
                 Phase = data.Phase,
                 CurrentDay = data.CurrentDay,
@@ -236,8 +245,11 @@ namespace Core
                     ?? throw new SaveFormatException($"Nieznane wydarzenie '{settlementEvent.EventId}'.");
                 state.SettlementEvents.Add(new SettlementEvent(definition, settlementEvent.StartDay, settlementEvent.DurationDays));
             }
-            foreach (TrailHintData hint in data.TrailHints)
-                state.TrailHints.Add(new TrailHint(hint.Day, new GridPosition(hint.OriginX, hint.OriginY), hint.Goal));
+            foreach (ClueData clue in data.Clues)
+            {
+                state.Clues.Add(new Clue(clue.Day, clue.Goal, clue.Kind, new GridPosition(clue.ReferenceX, clue.ReferenceY),
+                    clue.Value, clue.FromLandmark));
+            }
             foreach (LogEntryData entry in data.Log)
                 state.EventLog.Add(entry.Day, entry.Phase, entry.Text);
             if (data.HasReport)
@@ -251,10 +263,9 @@ namespace Core
 
         private static Resident ToResident(ResidentData data, GameContent content)
         {
-            TraitDefinition trait = null;
-            if (data.TraitId.Length > 0)
-                trait = content.FindTrait(data.TraitId) ?? throw new SaveFormatException($"Nieznana cecha '{data.TraitId}'.");
-            var resident = new Resident(data.Id, data.Name, trait)
+            List<TraitDefinition> traits = data.TraitIds.ConvertAll(id =>
+                content.FindTrait(id) ?? throw new SaveFormatException($"Nieznana cecha '{id}'."));
+            var resident = new Resident(data.Id, data.Name, traits.ToArray())
             {
                 Experience = data.Experience,
                 ProtectedUntilDay = data.ProtectedUntilDay,
@@ -276,7 +287,7 @@ namespace Core
             return resident;
         }
 
-        private static Labyrinth ToLabyrinth(LabyrinthData data)
+        private static Labyrinth ToLabyrinth(LabyrinthData data, GameContent content)
         {
             var sectors = new List<Sector>();
             foreach (SectorData sector in data.Sectors)
@@ -285,10 +296,13 @@ namespace Core
                     sector.LootRemaining, sector.State)
                 {
                     Location = sector.Location,
-                    HasEscapeElement = sector.HasEscapeElement
+                    HasEscapeElement = sector.HasEscapeElement,
+                    Landmark = sector.Landmark
                 };
                 foreach (Direction direction in sector.Passages)
                     restored.AddPassage(direction);
+                foreach (string hazardId in sector.HazardIds)
+                    restored.HazardIds.Add(FindExpeditionEvent(content, hazardId).Id);
                 sectors.Add(restored);
             }
             return new Labyrinth(data.Size, sectors);
@@ -332,7 +346,7 @@ namespace Core
                 {
                     ExpeditionOptionDefinition option = definition.FindOption(eventData.ChosenOptionId)
                         ?? throw new SaveFormatException($"Nieznana opcja '{eventData.ChosenOptionId}' w '{eventData.EventId}'.");
-                    instance.Resolve(option, eventData.Outcome, Optional(eventData.WoundedId));
+                    instance.Resolve(option, eventData.Outcome, Optional(eventData.WoundedId), Optional(eventData.ActorId));
                 }
                 expedition.Events.Add(instance);
             }
@@ -347,12 +361,7 @@ namespace Core
 
         private static ExpeditionEventDefinition FindExpeditionEvent(GameContent content, string id)
         {
-            foreach (ExpeditionEventDefinition definition in content.ExpeditionEvents)
-            {
-                if (definition.Id == id)
-                    return definition;
-            }
-            throw new SaveFormatException($"Nieznane zdarzenie wyprawy '{id}'.");
+            return content.FindExpeditionEvent(id) ?? throw new SaveFormatException($"Nieznane zdarzenie wyprawy '{id}'.");
         }
 
         // Id przedmiotu, sprawdzone w treści gry.

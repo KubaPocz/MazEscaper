@@ -44,12 +44,13 @@ namespace Simulation
             Line(b, "Wyprawy na gre", Number(summary.AverageExpeditions));
             Line(b, "W tym zbieranie / przedmioty", $"{Number(summary.AverageGatherings)} / {Number(summary.AverageItemsUsed)}");
             Line(b, "Osoby w ekipie (srednio)", Number(summary.AverageCrew));
+            Line(b, "Udzial dwoch najczesciej wysylanych", Percent(summary.TopTwoShare));
             Line(b, "Znane sektory na gre", Number(summary.AverageSectorsKnown));
             return b.ToString();
         }
 
         public const string CsvHeader =
-            "bot,seed,outcome,timed_out,last_day,survivors,fallen,wounds,expeditions,expeditions_lost,gatherings,items_used,crew_sum,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,resident_evenings,days_off,stress_sum,fear_evenings,conflicts,commands";
+            "bot,seed,outcome,timed_out,last_day,survivors,fallen,wounds,expeditions,expeditions_lost,gatherings,items_used,crew_sum,crew_trips,top_two_trips,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,resident_evenings,days_off,stress_sum,fear_evenings,conflicts,commands";
 
         // bot: nazwa w kolumnie, żeby kilka botów dało się zapisać do jednego pliku (nagłówek tylko raz).
         public static string Csv(IEnumerable<GameRecord> records, string bot = "", bool withHeader = true)
@@ -64,7 +65,7 @@ namespace Simulation
                     bot, r.Seed.ToString(Invariant), r.Outcome.ToString(), r.TimedOut ? "1" : "0", r.LastDay.ToString(Invariant),
                     r.Survivors.ToString(Invariant), r.Fallen.ToString(Invariant), r.Wounds.ToString(Invariant), r.Expeditions.ToString(Invariant),
                     r.ExpeditionsLost.ToString(Invariant), r.Gatherings.ToString(Invariant), r.ItemsUsed.ToString(Invariant),
-                    r.CrewSum.ToString(Invariant), r.SectorsKnown.ToString(Invariant), r.ElementDay.ToString(Invariant),
+                    r.CrewSum.ToString(Invariant), r.CrewTrips.ToString(Invariant), r.TopTwoTrips.ToString(Invariant), r.SectorsKnown.ToString(Invariant), r.ElementDay.ToString(Invariant),
                     r.HungerDays.ToString(Invariant), r.ThirstDays.ToString(Invariant), r.FirstShortageDay.ToString(Invariant),
                     r.ResidentEvenings.ToString(Invariant), r.DaysOff.ToString(Invariant), r.StressSum.ToString(Invariant),
                     r.FearEvenings.ToString(Invariant), r.Conflicts.ToString(Invariant), r.Commands.ToString(Invariant)

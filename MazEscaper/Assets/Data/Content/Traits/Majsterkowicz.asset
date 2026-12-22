@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.TraitAsset
   id: handyman
   displayName: Majsterkowicz
-  domain: 1
+  kind: 0
   foodPipBonus: 0
   waterPipBonus: 0
   consumptionPercent: 0
   workshopPipBonus: 1
+  carePipBonus: 0

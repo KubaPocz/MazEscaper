@@ -6,8 +6,8 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: karta "Wskazowki" w prawej kolumnie: ślady prowadzące do obecnego celu etapu (Komora, potem Wyjście),
-    /// żeby wskazówka nie ginęła w historii wyprawy. Bez wskazówek karta jest schowana.
+    /// Rola: karta "Wskazowki" w prawej kolumnie: o każdym szukanym celu (Komora, Wyjście) zebrane wskazówki
+    /// i sektory, które pasują do wszystkich (te same zaznacza mapa). Gdy nic już nie trzeba szukać, karta jest schowana.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class HintsCardView : GameView
@@ -17,12 +17,9 @@ namespace UI
 
         public override void Render(GameState state)
         {
-            List<TrailHint> hints = TrailRules.CurrentHints(state);
-            card.SetActive(hints.Count > 0);
-            var lines = new List<string>();
-            foreach (TrailHint hint in hints)
-                lines.Add(UiExpeditionText.HintText(state, hint));
-            text.text = string.Join("\n", lines);
+            List<Sector> goals = ClueRules.SearchedGoals(state);
+            card.SetActive(goals.Count > 0 && !state.IsOver);
+            text.text = UiClueText.Card(state, goals);
         }
     }
 }

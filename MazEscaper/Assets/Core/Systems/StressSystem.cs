@@ -5,7 +5,7 @@ namespace Core
     /// <summary>
     /// Rola: jedyne miejsce, które zmienia stres osadników (prototyp 2.0, Etap 3). Bez losowania.
     /// Evening: braki, dzień wolny i Ognisko osób w osadzie, rozliczone razem. Apply: pojedyncze źródła
-    /// (noc i brak zapasów w labiryncie, śmierć towarzysza, panika).
+    /// (dzień, noc, zdarzenia i brak zapasów w labiryncie, śmierć towarzysza).
     /// Zmienia: Resident.Stress, GameState.RecentStressChanges, EventLog.
     /// Używane przez: EveningPhaseSystem, ExpeditionSystem, ExpeditionEventSystem, MortalitySystem.
     /// </summary>
@@ -38,7 +38,7 @@ namespace Core
             state.RecentStressChanges.Add(new StressChange(resident.Id, before, after, reasons));
 
             string fear = !wasAfraid && StressRules.IsAfraid(config, resident) ? " Strach: nie pojdzie na wyprawe." : "";
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: stres {before} -> {after}.{fear}");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: stres {before}% -> {after}%.{fear}");
         }
     }
 }

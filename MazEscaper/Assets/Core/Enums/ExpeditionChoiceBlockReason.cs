@@ -11,6 +11,10 @@ namespace Core
         NoPendingDecision,
         UnknownOption,
         CrewTooSmall,
+        EquipmentMissing,
+        NobodyCanDoIt,
+        MemberNotChosen,
+        MemberCannotDoIt,
         InvalidDice,
         DiceNotEnough
     }

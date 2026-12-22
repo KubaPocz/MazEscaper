@@ -99,6 +99,16 @@ namespace Tests
         }
 
         [Test]
+        public void DecisionHeader_Climax_HasNoNumber()
+        {
+            (GameState state, Expedition expedition) = Departed("woodpile");
+            expedition.Events.Clear();
+            expedition.Events.Add(new ExpeditionEventInstance(state.Content.FindExpeditionEvent("chamber"), -1));
+
+            StringAssert.EndsWith("kulminacja", UiExpeditionText.DecisionHeader(expedition));
+        }
+
+        [Test]
         public void MissionInfo_ShowsTimeAndCrew()
         {
             (GameState state, Expedition expedition) = Departed("woodpile");
@@ -117,7 +127,9 @@ namespace Tests
 
             string[] lines = UiExpeditionText.OptionLabel(state, expedition, option).Split('\n');
             StringAssert.StartsWith($"<b>{option.Label}</b>", lines[0]);
-            StringAssert.Contains("kosc 4+", lines[0]);
+            StringAssert.Contains("osoba", lines[0]);
+            StringAssert.Contains("+10%", lines[0]);
+            StringAssert.Contains("Zwinny bez stresu", lines[0]);
             Assert.AreEqual(UiExpeditionText.EffectText(state, expedition, option.Effect), lines[1]);
             StringAssert.Contains($"+{UiText.Amount(8, ResourceType.Wood)}", lines[1]);
         }

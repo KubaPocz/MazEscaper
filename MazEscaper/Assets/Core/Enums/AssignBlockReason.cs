@@ -19,6 +19,7 @@ namespace Core
         ActionUnavailable,
         NotEnoughResources,
         ConflictWithPartner,
+        NobodyToTalkTo,
         NoSuchDie,
         DieAlreadyAssigned,
         DieTooLow

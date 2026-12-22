@@ -13,6 +13,7 @@ namespace Core
     /// </summary>
     public static class LabyrinthGenerator
     {
+        private const int LandmarkAttempts = 200;
         private static readonly ResourceType[] CommonLoot = { ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone };
         private static readonly ResourceType[] RareLoot = { ResourceType.Parts, ResourceType.Medicine };
 
@@ -56,6 +57,7 @@ namespace Core
             foreach ((GridPosition from, Direction direction) in passages)
                 labyrinth.Connect(from, direction);
             PlaceLocations(config, labyrinth, distances, random);
+            PlaceLandmarks(config, labyrinth, distances, random);
             return labyrinth;
         }
 
@@ -70,7 +72,8 @@ namespace Core
             IRandom random)
         {
             int chamberReach = ExpeditionRules.MaxReachDistance(config, MissionType.Gathering);
-            int exitReach = ExpeditionRules.MaxReachDistance(config, MissionType.Escape);
+            // Wyjście trzeba najpierw zmapować i wrócić, więc liczy się zasięg mapowania, nie samej ucieczki.
+            int exitReach = ExpeditionRules.MaxReachDistance(config, MissionType.Mapping);
             int maxDistance = Math.Min(chamberReach, config.ChamberDistanceMax);
             int minDistance = Math.Min(config.ChamberDistanceMin, maxDistance);
             Sector chamber = PickAny(labyrinth, random, s => !s.IsBase
@@ -96,6 +99,34 @@ namespace Core
                 ?? PickFarthest(labyrinth, distances, random, s => !s.IsBase && s != chamber && distances[s.Position] <= exitMax);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
+        }
+
+        // Prototyp 2.0, Etap 5: punkty orientacyjne, każdy innego rodzaju, nie obok siebie. Układ jest losowany od nowa,
+        // dopóki komplet wskazówek nie wskazuje dokładnie jednego sektora dla Komory i dla Wyjścia.
+        private static void PlaceLandmarks(GameConfig config, Labyrinth labyrinth, Dictionary<GridPosition, int> distances,
+            IRandom random)
+        {
+            Sector chamber = EscapeRules.Find(labyrinth, SectorLocation.MechanismChamber);
+            Sector exit = EscapeRules.Find(labyrinth, SectorLocation.Exit);
+            int count = Math.Min(config.LandmarkCount, Enum.GetValues(typeof(Landmark)).Length - 1);
+            for (int attempt = 0; attempt < LandmarkAttempts; attempt++)
+            {
+                var placed = new List<Sector>();
+                while (placed.Count < count)
+                {
+                    Sector sector = PickAny(labyrinth, random, s => !s.IsBase && s.Location == SectorLocation.None
+                        && distances[s.Position] >= config.LandmarkDistanceMin && distances[s.Position] <= config.LandmarkDistanceMax
+                        && placed.TrueForAll(other => ClueRules.GridDistance(other.Position, s.Position) > 1));
+                    if (sector == null)
+                        break;
+                    placed.Add(sector);
+                    sector.Landmark = (Landmark)placed.Count;
+                }
+                if (placed.Count == count && ClueRules.IsComplete(labyrinth, chamber) && ClueRules.IsComplete(labyrinth, exit))
+                    return;
+                if (attempt < LandmarkAttempts - 1)
+                    placed.ForEach(sector => sector.Landmark = Landmark.None);
+            }
         }
 
         // Czy dwa sektory leżą po różnych stronach bazy: kąt między kierunkami z bazy co najmniej 90 stopni.

@@ -7,7 +7,7 @@ namespace Tests
     public class GameContentTests
     {
         private static TraitDefinition Trait(string id) =>
-            new TraitDefinition(id, "Cecha " + id, TraitDomain.Production);
+            new TraitDefinition(id, "Cecha " + id, TraitKind.Settlement);
 
         private static PositionDefinition Position(string id) =>
             new PositionDefinition(id, "Stanowisko " + id, ResourceType.Food, 6);

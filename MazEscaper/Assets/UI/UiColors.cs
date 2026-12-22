@@ -38,8 +38,6 @@ namespace UI
         // (jak premia do produkcji), kara oczek szara (zły status nie ma własnego koloru).
         public static readonly Color DieFace = Text;
         public static readonly Color DieValue = Background;
-        public static readonly Color DieTierOn = ControlBorder;
-        public static readonly Color DieTierOff = TextSoft;
         public static readonly Color Bonus = new Color32(0xFF, 0xB7, 0x4D, 0xFF);
         public static readonly Color PipPenalty = ControlBorder;
         // Miejsce, na które można upuścić przeciąganą kość: niebieska obwódka na półprzezroczystym tle.

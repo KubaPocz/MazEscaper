@@ -20,7 +20,7 @@ namespace UI
                 ? " · wyjscie otwarte"
                 : $" · element {state.EscapeElementsFound}/{state.Config.EscapeElementsRequired}";
             text.text = $"<b>Dzien {state.CurrentDay} z {state.Config.ClosingCounterDays}</b>\n"
-                + UiStyle.Secondary($"{UiText.PhaseName(state.Phase)} · labirynt zamknie sie za {days}{exit}");
+                + UiStyle.Secondary($"{UiText.PhaseName(state.Phase)} · zamkniecie za {days}{exit}");
         }
     }
 }

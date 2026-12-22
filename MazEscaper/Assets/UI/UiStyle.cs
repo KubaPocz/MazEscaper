@@ -32,10 +32,10 @@ namespace UI
             return $"<size={CaptionSize}><b><color={UiColors.MutedHex}>{text.ToUpperInvariant()}</color></b></size>";
         }
 
-        // Wiersz "ETYKIETA   wartość" z wartością wyrównaną do kolumny (tag &lt;pos&gt;).
+        // Wiersz "ETYKIETA   wartość" z wartością wyrównaną do kolumny, także w zawiniętych liniach.
         public static string Row(string caption, string value, int valueColumnPercent = 30)
         {
-            return $"{Caption(caption)}<pos={valueColumnPercent}%>{value}";
+            return $"{Caption(caption)}<indent={valueColumnPercent}%>{value}</indent>";
         }
     }
 }

@@ -6,10 +6,14 @@ namespace Core
     public enum StressReason
     {
         Shortage,
+        LabyrinthDay,
+        LabyrinthNight,
         DangerousNight,
+        LabyrinthEvent,
         CompanionDeath,
-        Panic,
+        QuietNight,
         DayOff,
-        Campfire
+        Campfire,
+        Talk
     }
 }

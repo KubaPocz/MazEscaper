@@ -16,15 +16,15 @@ MonoBehaviour:
   displayName: Apteczka
   description: Pod gruzem widac pogieta apteczke.
   kind: 0
-  condition: 0
+  condition: 3
   weight: 1
   weightPerThreat: 0
   options:
-  - id: pull
-    label: Wyciagnac
-    hint: Leki trafia do magazynu po powrocie.
+  - id: quick
+    label: Zabrac po drodze
+    hint: Znalezisko trafi do magazynu po powrocie.
     effect:
-      text: Ekipa wyciagnela leki (+2 lekow).
+      text: '{name} zabiera znalezisko (+2 lekow).'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -34,19 +34,22 @@ MonoBehaviour:
       hasFind: 1
       findResource: 5
       findAmount: 2
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 1
-    requirementValue: 5
-    trait: {fileID: 0}
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
     traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 10
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: take
-    label: Odkopac
-    hint: Leki trafia do magazynu po powrocie. Kosztuje czas.
+    label: Zabrac bez pospiechu
+    hint: Znalezisko trafi do magazynu po powrocie. Kosztuje czas.
     effect:
-      text: Ekipa odkopala leki (+2 lekow, +1 czasu).
+      text: Ekipa zabrala znalezisko (+2 lekow, +1 czasu).
       timeCost: 1
       woundsMember: 0
       worsensWound: 0
@@ -56,19 +59,22 @@ MonoBehaviour:
       hasFind: 1
       findResource: 5
       findAmount: 2
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: leave
     label: Zostawic
     hint: Bez straty czasu.
     effect:
-      text: Ekipa zostawila apteczke.
+      text: Ekipa zostawila znalezisko.
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -78,11 +84,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

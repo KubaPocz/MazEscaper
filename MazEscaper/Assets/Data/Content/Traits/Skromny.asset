@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.TraitAsset
   id: frugal
   displayName: Skromny
-  domain: 2
+  kind: 0
   foodPipBonus: 0
   waterPipBonus: 0
   consumptionPercent: -25
   workshopPipBonus: 0
+  carePipBonus: 0

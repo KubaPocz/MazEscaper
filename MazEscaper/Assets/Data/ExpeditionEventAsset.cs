@@ -7,7 +7,7 @@ namespace Data
 {
     /// <summary>
     /// Rola: zdarzenie podczas wyprawy (GDD 7.4) do edycji w Inspectorze. ToDefinition daje ExpeditionEventDefinition.
-    /// Opcje i skutki są zagnieżdżone (opcja: wymaganie kości i jeden pewny skutek).
+    /// Opcje i skutki są zagnieżdżone (opcja: czym się płaci i jeden pewny skutek).
     /// </summary>
     [CreateAssetMenu(fileName = "ExpeditionEvent", menuName = "MazEscaper/Expedition Event")]
     public class ExpeditionEventAsset : ScriptableObject
@@ -15,7 +15,7 @@ namespace Data
         [Serializable]
         public class EffectData
         {
-            [Tooltip("Co sie stalo; {name} zastepuje imie rannego.")]
+            [Tooltip("Co sie stalo; {name} zastepuje imie rannego albo osoby, ktora to zrobila.")]
             [TextArea] public string text = "";
             public int timeCost;
             public bool woundsMember;
@@ -27,17 +27,15 @@ namespace Data
             public bool hasFind;
             public ResourceType findResource = ResourceType.Wood;
             public int findAmount;
-            [Tooltip("Losowy czlonek ekipy dostaje stres; {name} zastepuje jego imie.")]
-            public bool frightensMember;
-            [Tooltip("Slad: kierunek do celu etapu i rozpoznanie nastepnego sektora na drodze.")]
-            public bool revealsTrail;
+            [Tooltip("Slad: wskazowka o polozeniu Komory albo Wyjscia.")]
+            public bool givesClue;
             [Tooltip("Komora mechanizmu: ekipa niesie element ucieczki, trafia do osady po powrocie.")]
             public bool takesElement;
 
             public ExpeditionEffect ToEffect()
             {
                 return new ExpeditionEffect(text, timeCost, woundsMember, worsensWound, bonusLootPercent, turnBack, staysNight,
-                    hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, frightensMember, revealsTrail,
+                    hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, givesClue,
                     takesElement);
             }
         }
@@ -52,16 +50,24 @@ namespace Data
             [Tooltip("None: bez kosci. Single: kosc X+, Sum: suma X+, Pair: dwie rowne kosci X+.")]
             public DiceRequirementKind requirement = DiceRequirementKind.None;
             public int requirementValue = 1;
-            [Tooltip("Ta cecha w ekipie obniza wymaganie o traitPips.")]
+            [Tooltip("Przy osobie: ta cecha robi to bez stresu. Przy kosciach: obniza wymaganie o traitPips.")]
             public TraitAsset trait;
             public int traitPips;
             [Tooltip("Opcja tylko dla ekipy co najmniej tylu osob (0 = kazda).")]
             public int minCrew;
+            [Tooltip("Robi to wskazana osoba (raz na wyprawe) i dostaje stress.")]
+            public bool needsMember;
+            public int stress;
+            [Tooltip("Tylko osoba z cecha trait.")]
+            public bool expertOnly;
+            [Tooltip("Zuzywa ten przedmiot (Lina).")]
+            public EquipmentAsset equipment;
 
             public ExpeditionOptionDefinition ToDefinition()
             {
                 return new ExpeditionOptionDefinition(id, label, hint, effect.ToEffect(),
-                    DiceRequirement.Create(requirement, requirementValue), trait != null ? trait.Id : null, traitPips, minCrew);
+                    DiceRequirement.Create(requirement, requirementValue), trait != null ? trait.Id : null, traitPips, minCrew,
+                    needsMember, stress, expertOnly, equipment != null ? equipment.Id : null);
             }
         }
 

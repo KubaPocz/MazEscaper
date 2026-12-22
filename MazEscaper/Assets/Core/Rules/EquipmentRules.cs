@@ -5,7 +5,7 @@ namespace Core
     /// <summary>
     /// Rola: czyste reguły wyposażenia i warsztatu (prototyp 2.0, Etap 4): premie zabranych przedmiotów,
     /// czy osada je ma i który przedmiot robi dziś warsztat.
-    /// Zmienia: nic. Używane przez: ExpeditionRules, ExpeditionDiceSystem, WorkshopSystem, komendy, widoki, boty.
+    /// Zmienia: nic. Używane przez: ExpeditionRules, ExpeditionSystem, WorkshopSystem, komendy, widoki, boty.
     /// </summary>
     public static class EquipmentRules
     {
@@ -14,14 +14,6 @@ namespace Core
             int total = 0;
             foreach (EquipmentDefinition item in Find(content, equipmentIds))
                 total += item.ExtraTime;
-            return total;
-        }
-
-        public static int ExtraDice(GameContent content, IEnumerable<string> equipmentIds)
-        {
-            int total = 0;
-            foreach (EquipmentDefinition item in Find(content, equipmentIds))
-                total += item.ExtraDice;
             return total;
         }
 

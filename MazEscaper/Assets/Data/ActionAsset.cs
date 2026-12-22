@@ -18,11 +18,11 @@ namespace Data
         [SerializeField] private int costPerDie;
         [Tooltip("Czynnosc dostepna tylko w dniu tego wydarzenia. Puste = zawsze.")]
         [SerializeField] private SettlementEventAsset availableDuringEvent;
-        [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki). Workshop: warsztat (kosc i czesci daja wyposazenie).")]
+        [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki). Workshop: warsztat (kosc i czesci daja wyposazenie). Talk: rozmowa z najbardziej zestresowana osoba.")]
         [SerializeField] private ActionKind kind = ActionKind.EventResponse;
         [Tooltip("Najmniejsza wartosc kosci (Opieka: 4; 1 = dowolna kosc).")]
         [SerializeField] private int minDieValue = 1;
-        [Tooltip("O tyle spada wieczorem stres kazdego w osadzie, gdy lezy tu kosc (Ognisko: 1).")]
+        [Tooltip("O tyle procent spada wieczorem stres, gdy lezy tu kosc: kazdego w osadzie (Ognisko) albo rozmowcy (Rozmowa).")]
         [SerializeField] private int stressRelief;
 
         public string Id => id;

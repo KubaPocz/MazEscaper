@@ -184,10 +184,8 @@ namespace Tests
 
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "drought"), state.CurrentDay, 2));
 
-            ProductionBreakdown breakdown = ProductionRules.Breakdown(state, 0, "well");
-            Assert.AreEqual(8, breakdown.Base);
-            Assert.AreEqual(-4, breakdown.EventBonus);
-            Assert.AreEqual(4, breakdown.Total);
+            StationYield well = ProductionRules.Station(state, "well");
+            Assert.AreEqual((4, -2, 2), (well.Pips, well.EventBonus, well.Total));
             Assert.AreEqual(normalNeed * 3 / 2, ConsumptionRules.NeededWater(state));
         }
 
@@ -198,7 +196,8 @@ namespace Tests
             TestHelpers.Assign(state, 0, "farm");
             SettlementEventSystem.Schedule(state, Event(state, "harvest"));
 
-            Assert.AreEqual(10, ProductionRules.Breakdown(state, 0, "farm").Total);
+            Assert.AreEqual((4, 1, 5), (ProductionRules.Station(state, "farm").Pips, ProductionRules.Station(state, "farm").EventBonus,
+                ProductionRules.Produced(state, ResourceType.Food)));
         }
 
         // Prognoza liczy kolejne dni z ich wydarzeniami: zapowiedziana Susza zmienia "starczy na", a nie "jutro".
@@ -242,12 +241,9 @@ namespace Tests
         }
 
         [Test]
-        public void Campfire_OnlyDuringFrost_OnePerSettlement_NeedsWood()
+        public void Campfire_OnePerSettlement_NeedsWood()
         {
             var state = DayState(new FakeRandom());
-            Assert.AreEqual(AssignBlockReason.ActionUnavailable, AssignmentRules.BlockReasonAny(state, 0, "campfire"));
-
-            state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
             Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, "campfire"));
 
             TestHelpers.Assign(state, 0, "campfire");
@@ -259,14 +255,14 @@ namespace Tests
         }
 
         [Test]
-        public void TargetsToday_CampfireColumnOnlyDuringFrost()
+        public void TargetsToday_TalkColumnOnlyWhenSomeoneIsStressed()
         {
             var state = DayState(new FakeRandom());
-            CollectionAssert.AreEqual(new[] { "farm", "well", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
-
-            state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
-
             CollectionAssert.AreEqual(new[] { "farm", "well", "campfire", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
+
+            state.Residents[2].Stress = 10;
+
+            CollectionAssert.AreEqual(new[] { "farm", "well", "campfire", "talk", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
         }
 
         // Choroba (Przeziębienie z GDD wchłonięte): 3 dni, dzień z odpoczynkiem skraca o 1.

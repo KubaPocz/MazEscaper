@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: cały ekran przydziału kości: nagłówki celów (z plonem kości wg progów), wiersze mieszkańców, przycisk Cofnij.
+    /// Rola: cały ekran przydziału kości: nagłówki celów (z sumą oczek i premią progu), wiersze mieszkańców, przycisk Cofnij.
     /// Wejście: stan gry (Render, wołany przez GameController po każdej komendzie i zmianie fazy).
     /// Zmienia: tylko własne UI; kliknięcia przekazuje zdarzeniami do kontrolera.
     /// Używane przez: GameController (lista widoków i zdarzenia).
@@ -143,12 +143,18 @@ namespace UI
                 string targetId = targets[i];
                 PositionDefinition position = state.Content.FindPosition(targetId);
                 ActionDefinition action = position == null ? state.Content.FindAction(targetId) : null;
+                var bar = labelTexts[i].GetComponentInChildren<StationYieldBarView>(true);
+                if (bar != null)
+                    bar.Hide();
                 if (position != null)
                 {
-                    int produced = ProductionRules.ProducedOn(state, position.Id);
+                    StationYield station = ProductionRules.Station(state, position.Id);
                     labelTexts[i].text = $"{position.Name} {state.Assignments.DiceOn(position.Id)}/{position.DiceLimitPerDay}"
-                        + $"\n<size=14>{UiText.Colored(UiColors.MutedHex, UiText.DieYields(state.Config, position.Resource))}</size>"
-                        + $"\n<size=15>{UiText.Amount(produced, position.Resource)}{RiskSuffix(state, position)}</size>";
+                        + $"\n<size=16>{UiText.StationText(station)}</size>"
+                        + $"\n<size=14>{UiText.Colored(UiColors.MutedHex, UiText.NextThresholdText(station))}</size>"
+                        + RiskLine(state, position);
+                    if (bar != null)
+                        bar.Show(state.Config, station);
                     SetTooltip(labelTexts[i], UiTooltips.PositionHeader(state, position));
                 }
                 else if (action != null)
@@ -156,7 +162,8 @@ namespace UI
                     string need = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
                     string cost = action.Kind == ActionKind.Care
                         ? $"{need} · {CareRules.Patients(state).Count} rannych"
-                        : $"{need} · -{UiText.Amount(action.CostPerDie, action.CostResource)}";
+                        : action.CostPerDie > 0 ? $"{need} · -{UiText.Amount(action.CostPerDie, action.CostResource)}"
+                        : $"{need} · {UiText.StressDelta(-action.StressRelief)}";
                     labelTexts[i].text = $"{action.Name} {state.Assignments.DiceOn(action.Id)}/{ActionRules.DiceLimit(state, action)}"
                         + $"\n<size=15>{cost}</size>";
                     if (action.Kind == ActionKind.Workshop)
@@ -195,11 +202,11 @@ namespace UI
             return current.Id;
         }
 
-        // Ryzyko w jednej linii z produkcją (trzy linie nagłówka: nazwa, plon kości, dziś).
-        private static string RiskSuffix(GameState state, PositionDefinition position)
+        // Ryzyko w osobnej linii (linie nagłówka: nazwa, dzisiejszy plon, następny próg, ryzyko).
+        private static string RiskLine(GameState state, PositionDefinition position)
         {
             string risk = UiTooltips.PositionRiskShort(state, position);
-            return risk.Length > 0 ? $" · {risk}" : "";
+            return risk.Length > 0 ? $"\n<size=14>{risk}</size>" : "";
         }
 
         private static void SetTooltip(TMP_Text label, string text)

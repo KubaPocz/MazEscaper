@@ -6,9 +6,8 @@ namespace Core
     /// WorsensWound: ranny w ekipie przechodzi w Ciężko ranny. BonusLootPercent: więcej łupu przy zbieraniu.
     /// TurnBack: misja przerwana (bez mapowania i łupu). StaysNight: ekipa nocuje, wraca dzień później.
     /// FindResource/FindAmount: ekipa znalazła surowiec (sterta drewna, źródło), przynosi go do magazynu po powrocie.
-    /// FrightensMember: losowy członek ekipy dostaje stres (StressFromPanic). RevealsTrail: ślad (GDD 7.4 Notatka lub ślad) mapuje
-    /// następny nieznany sektor na drodze do celu etapu i mówi, w którą stronę on leży.
-    /// Text: co się stało (dziennik i raport); {name} zastępuje imię rannego albo przestraszonego.
+    /// GivesClue: ślad (GDD 7.4) daje wskazówkę o położeniu Komory albo Wyjścia (ClueSystem).
+    /// Text: co się stało (dziennik i raport); {name} zastępuje imię rannego, a bez rannego osoby, która się tym zajęła.
     /// </summary>
     public class ExpeditionEffect
     {
@@ -20,14 +19,13 @@ namespace Core
         public bool StaysNight { get; }
         public ResourceType? FindResource { get; }
         public int FindAmount { get; }
-        public bool FrightensMember { get; }
-        public bool RevealsTrail { get; }
+        public bool GivesClue { get; }
         public bool TakesElement { get; }
         public string Text { get; }
 
         public ExpeditionEffect(string text, int timeCost = 0, bool woundsMember = false, bool worsensWound = false,
             int bonusLootPercent = 0, bool turnBack = false, bool staysNight = false, ResourceType? findResource = null,
-            int findAmount = 0, bool frightensMember = false, bool revealsTrail = false,
+            int findAmount = 0, bool givesClue = false,
             bool takesElement = false)
         {
             if (findResource.HasValue != (findAmount > 0) || findAmount < 0)
@@ -41,8 +39,7 @@ namespace Core
             StaysNight = staysNight;
             FindResource = findResource;
             FindAmount = findAmount;
-            FrightensMember = frightensMember;
-            RevealsTrail = revealsTrail;
+            GivesClue = givesClue;
             TakesElement = takesElement;
         }
     }

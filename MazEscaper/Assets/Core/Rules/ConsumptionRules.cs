@@ -22,8 +22,9 @@ namespace Core
         public static int Need(GameState state, Resident resident, ResourceType resource, int dayOffset = 0)
         {
             int perResident = resource == ResourceType.Food ? state.Config.FoodPerResidentPerDay : state.Config.WaterPerResidentPerDay;
-            int percent = (resident.Trait != null ? resident.Trait.ConsumptionPercent : 0)
-                + SettlementEventRules.ConsumptionPercent(state, resource, dayOffset);
+            int percent = SettlementEventRules.ConsumptionPercent(state, resource, dayOffset);
+            foreach (TraitDefinition trait in resident.Traits)
+                percent += trait.ConsumptionPercent;
             return Math.Max(0, perResident * (100 + percent) / 100);
         }
 

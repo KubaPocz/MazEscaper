@@ -24,6 +24,9 @@ namespace UI
         // Lokacja fabularna (Komora, Wyjście): cel gry, wyróżniony ciepłym tłem, żeby był widoczny na mapie.
         private static readonly Color LocationColor = new Color32(0x4E, 0x46, 0x2E, 0xFF);
 
+        // Sektor zgodny ze wskazówkami: ten sam ciepły odcień, ale przygaszony (cel możliwy, nie znaleziony).
+        private static readonly Color PossibleColor = new Color32(0x39, 0x36, 0x2B, 0xFF);
+
         [SerializeField] private Image background;
         [SerializeField] private Outline selection;
         [SerializeField] private TMP_Text label;
@@ -47,14 +50,16 @@ namespace UI
         public void Show(GameState state, Sector sector, bool selected, Expedition expedition)
         {
             bool frontier = !sector.IsKnown && LabyrinthRules.IsFrontier(state.Labyrinth, sector);
+            bool possible = UiClueText.PossibleGoals(state, sector).Count > 0;
             background.color = sector.IsBase ? BaseColor
-                : EscapeRules.IsLocationVisible(state, sector) ? LocationColor
+                : EscapeRules.IsLocationVisible(sector) ? LocationColor
+                : possible ? PossibleColor
                 : sector.State == SectorState.Explored ? ExploredColor
                 : sector.State == SectorState.Mapped ? MappedColor
                 : frontier ? FrontierColor : HiddenColor;
             selection.enabled = selected;
             label.text = UiExpeditionText.SectorCell(state, sector, expedition);
-            tooltip.Text = sector.IsKnown || frontier ? UiExpeditionText.SectorTooltip(state, sector) : "";
+            tooltip.Text = sector.IsKnown || frontier || possible ? UiExpeditionText.SectorTooltip(state, sector) : "";
             button.interactable = sector.IsKnown || frontier;
         }
     }

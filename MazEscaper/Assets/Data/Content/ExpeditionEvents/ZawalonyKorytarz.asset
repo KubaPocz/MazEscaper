@@ -20,11 +20,11 @@ MonoBehaviour:
   weight: 0
   weightPerThreat: 2
   options:
-  - id: around
-    label: Znalezc obejscie
-    hint: Tropiciel w ekipie obniza wymaganie.
+  - id: squeeze
+    label: Przecisnac sie
+    hint: Ktos przeciska sie pod stropem i odrzuca gruz z drugiej strony.
     effect:
-      text: Obejscie sie udalo.
+      text: '{name} otwiera przejscie od drugiej strony.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -34,14 +34,42 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 2
-    requirementValue: 12
-    trait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
-    traitPips: 3
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
+    traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 25
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: rope
+    label: Odciagnac belke lina
+    hint: Lina wystarczy na jeden raz.
+    effect:
+      text: Lina odciagnela belke. Droga wolna.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
   - id: together
     label: Odgruzowac razem
     hint: Trzy osoby uporaja sie z tym szybciej.
@@ -56,17 +84,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 3
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: clear
     label: Oczyscic
-    hint: Bez kosci, ale kosztuje duzo czasu.
+    hint: Kosztuje duzo czasu.
     effect:
       text: Ekipa odgruzowala przejscie (+4 czasu).
       timeCost: 4
@@ -78,14 +109,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: back
     label: Zawrocic
     hint: 'Misja przerwana: bez mapy i lupu.'
@@ -100,11 +134,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

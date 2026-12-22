@@ -1,9 +1,9 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: produkcja jednej osoby na jednym stanowisku, rozbita na składniki (do wyświetlenia i do sumy).
-    /// Base: plon kości z oczek po karach. TraitBonus i StatusBonus: o ile więcej dają oczka z cechy i ze statusu.
-    /// EventBonus: wydarzenia w osadzie. Total = Base + TraitBonus + StatusBonus + EventBonus.
+    /// Rola: ile oczek jedna osoba dokłada do stanowiska, rozbite na składniki.
+    /// Base: oczka po karach. TraitBonus i StatusBonus: o ile więcej dają cecha i status (Wprawa).
+    /// Premia progu i wydarzenia dotyczą całego stanowiska (StationYield).
     /// Tylko dane. Tworzy: ProductionRules.Breakdown.
     /// </summary>
     public readonly struct ProductionBreakdown
@@ -12,17 +12,13 @@ namespace Core
         public int Base { get; }
         public int TraitBonus { get; }
         public int StatusBonus { get; }
-        // Premia (albo kara, np. Susza) z wydarzeń w osadzie.
-        public int EventBonus { get; }
 
-        public int Bonus => TraitBonus + StatusBonus + EventBonus;
-        public int Total => Base + Bonus;
+        public int Total => Base + TraitBonus + StatusBonus;
 
-        public ProductionBreakdown(ResourceType resource, int baseUnits, int traitBonus, int statusBonus, int eventBonus = 0)
+        public ProductionBreakdown(ResourceType resource, int basePips, int traitBonus, int statusBonus)
         {
-            EventBonus = eventBonus;
             Resource = resource;
-            Base = baseUnits;
+            Base = basePips;
             TraitBonus = traitBonus;
             StatusBonus = statusBonus;
         }

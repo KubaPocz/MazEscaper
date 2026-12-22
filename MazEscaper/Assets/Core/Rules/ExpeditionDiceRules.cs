@@ -19,7 +19,7 @@ namespace Core
 
         public static bool HasTraitRelief(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
-            return option.TraitId != null && option.TraitPips > 0 && ExpeditionEventRules.TeamHasTrait(state, expedition, option.TraitId);
+            return option.TraitPips > 0 && ExpeditionEventRules.TeamHasTrait(state, expedition, option.TraitId);
         }
 
         // Wartości wskazanych kości albo null, gdy któraś jest wydana, nie istnieje lub się powtarza.

@@ -36,7 +36,8 @@ namespace Tests
                 TraitDefinition actual = fromAsset.FindTrait(expected.Id);
                 Assert.IsNotNull(actual, "Brak cechy " + expected.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
-                Assert.AreEqual(expected.Domain, actual.Domain, expected.Id);
+                Assert.AreEqual(expected.Kind, actual.Kind, expected.Id);
+                Assert.AreEqual(expected.CarePipBonus, actual.CarePipBonus, expected.Id);
                 Assert.AreEqual(expected.FoodPipBonus, actual.FoodPipBonus, expected.Id);
                 Assert.AreEqual(expected.WaterPipBonus, actual.WaterPipBonus, expected.Id);
                 Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
@@ -157,6 +158,10 @@ namespace Tests
                     Assert.AreEqual(e.TraitId, a.TraitId, where);
                     Assert.AreEqual(e.TraitPips, a.TraitPips, where);
                     Assert.AreEqual(e.MinCrew, a.MinCrew, where);
+                    Assert.AreEqual(e.NeedsMember, a.NeedsMember, where);
+                    Assert.AreEqual(e.Stress, a.Stress, where);
+                    Assert.AreEqual(e.ExpertOnly, a.ExpertOnly, where);
+                    Assert.AreEqual(e.EquipmentId, a.EquipmentId, where);
                     AssertEffect(e.Effect, a.Effect, where);
                 }
             }
@@ -173,8 +178,7 @@ namespace Tests
             Assert.AreEqual(expected.StaysNight, actual.StaysNight, where);
             Assert.AreEqual(expected.FindResource, actual.FindResource, where);
             Assert.AreEqual(expected.FindAmount, actual.FindAmount, where);
-            Assert.AreEqual(expected.FrightensMember, actual.FrightensMember, where);
-            Assert.AreEqual(expected.RevealsTrail, actual.RevealsTrail, where);
+            Assert.AreEqual(expected.GivesClue, actual.GivesClue, where);
             Assert.AreEqual(expected.TakesElement, actual.TakesElement, where);
         }
 
@@ -192,7 +196,7 @@ namespace Tests
                 Assert.AreEqual(expected.Id, actual.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.ExtraTime, actual.ExtraTime, expected.Id);
-                Assert.AreEqual(expected.ExtraDice, actual.ExtraDice, expected.Id);
+                Assert.AreEqual(expected.UsedInEvents, actual.UsedInEvents, expected.Id);
                 Assert.AreEqual(expected.LootPercent, actual.LootPercent, expected.Id);
             }
         }

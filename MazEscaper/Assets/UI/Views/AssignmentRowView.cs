@@ -59,8 +59,7 @@ namespace UI
         {
             residentId = resident.Id;
             residentName.text = resident.Name;
-            // Cecha bywa null (mieszkaniec bez cechy).
-            residentTrait.text = TraitText(resident.Trait);
+            residentTrait.text = TraitText(resident);
             rationButton.onClick.AddListener(OnRationClicked);
             trayDropZone.Dropped += OnTrayDropped;
             rerollDropZone.Dropped += OnRerollDropped;
@@ -148,7 +147,7 @@ namespace UI
                 string valueTarget = target ?? AssignmentPlan.RestId;
                 int shown = DiceRules.EffectiveValue(state, resident, i, valueTarget);
                 int delta = shown - DiceRules.RawValue(state, residentId, i);
-                die.Bind(residentId, i, shown, DiceRules.Tier(state.Config, shown), delta,
+                die.Bind(residentId, i, shown, delta,
                     day && (target != null || !dayOff), dayOff && target == null);
             }
         }
@@ -246,13 +245,18 @@ namespace UI
             return string.Join("\n", lines);
         }
 
-        // Nazwa cechy, a pod nią mniejszym drukiem jej efekt (cecha bez efektu: sama nazwa).
-        private static string TraitText(TraitDefinition trait)
+        // Cecha osadowa z efektem, a pod nią wyciszona cecha labiryntowa (tu nie działa; opis w podpowiedzi imienia).
+        private static string TraitText(Resident resident)
         {
-            if (trait == null)
-                return "-";
-            string effects = UiText.TraitEffects(trait);
-            return effects.Length == 0 ? trait.Name : $"{trait.Name}\n<size={UiStyle.SecondarySize}>{UiText.Bonus(effects)}</size>";
+            var lines = new List<string>();
+            foreach (TraitDefinition trait in resident.Traits)
+            {
+                string effects = UiText.TraitEffects(trait);
+                lines.Add(trait.Kind == TraitKind.Labyrinth ? UiStyle.Secondary(trait.Name) : trait.Name);
+                if (effects.Length > 0)
+                    lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Bonus(effects)}</size>");
+            }
+            return lines.Count > 0 ? string.Join("\n", lines) : "-";
         }
 
         private void AddCell(string targetId)

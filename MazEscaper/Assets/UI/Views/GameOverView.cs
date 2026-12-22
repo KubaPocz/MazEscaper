@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Core;
 using TMPro;
@@ -35,21 +36,44 @@ namespace UI
             bodyText.text = Body(state);
         }
 
+        // Czego zabrakło do ucieczki i gdzie to leżało (po końcu gry mapa nie jest już tajemnicą).
+        private static string WhatWasMissing(GameState state)
+        {
+            Sector chamber = EscapeRules.Find(state.Labyrinth, SectorLocation.MechanismChamber);
+            Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
+            string exitPlace = exit != null ? $" w sektorze {exit.Label}" : "";
+            if (!EscapeRules.IsExitOpen(state))
+                return $"Element ucieczki czekal w Komorze mechanizmu{(chamber != null ? $" w sektorze {chamber.Label}" : "")}, a Wyjscie{exitPlace}.";
+            if (!EscapeRules.CanPlanEscape(state))
+                return $"Wyjscie bylo otwarte, ale nikt go nie znalazl. Lezalo{exitPlace}.";
+            return $"Wyjscie{exitPlace} bylo otwarte i znane, ale osada nie zdazyla do niego dojsc.";
+        }
+
+        private static string FallenNames(GameState state)
+        {
+            var names = new List<string>();
+            foreach (FallenResident fallen in state.Fallen)
+                names.Add(fallen.Name);
+            return string.Join(", ", names);
+        }
+
         private static string Body(GameState state)
         {
             var b = new StringBuilder();
             switch (state.Outcome)
             {
                 case GameOutcome.Escaped:
-                    b.AppendLine($"Wyprawa dotarla do Wyjscia dnia {state.CurrentDay}. Osada opuszcza labirynt.");
+                    b.AppendLine($"Dnia {state.CurrentDay} osada przeszla przez Wyjscie i opuscila labirynt.");
+                    b.AppendLine(UiStyle.Secondary(state.Fallen.Count == 0
+                        ? "Nikt nie zostal w srodku."
+                        : $"W labiryncie zostali: {FallenNames(state)}."));
                     break;
                 case GameOutcome.AllDead:
                     b.AppendLine($"Dnia {state.CurrentDay} zmarl ostatni mieszkaniec.");
                     break;
                 default:
                     b.AppendLine($"Labirynt zamknal sie dnia {state.CurrentDay}, zanim osada znalazla droge wyjscia.");
-                    if (!EscapeRules.IsExitOpen(state))
-                        b.AppendLine(UiStyle.Secondary("Element ucieczki czekal w Komorze mechanizmu."));
+                    b.AppendLine(UiStyle.Secondary(WhatWasMissing(state)));
                     break;
             }
             b.AppendLine();

@@ -15,5 +15,5 @@ MonoBehaviour:
   id: rope
   displayName: Lina
   extraTime: 0
-  extraDice: 3
   lootPercent: 0
+  usedInEvents: 1

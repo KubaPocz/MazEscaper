@@ -66,13 +66,12 @@ namespace Core
                 if (crew.Count < state.Config.MinCrewSize && ExpeditionRules.CanJoin(state, resident.Id, departure, departure))
                     crew.Add(resident.Id);
             }
-            if (crew.Count < state.Config.MinCrewSize)
-                return false;
             foreach (Sector sector in state.Labyrinth.All)
             {
                 if (sector.IsBase)
                     continue;
-                var plan = new ExpeditionPlan(ExpeditionRules.DefaultMission(state, sector), sector.Position, crew);
+                MissionType mission = ExpeditionRules.DefaultMission(state, sector);
+                var plan = new ExpeditionPlan(mission, sector.Position, mission == MissionType.Escape ? EscapeRules.Crew(state) : crew);
                 if (ExpeditionRules.Estimate(state, plan).CanSend)
                     return true;
             }

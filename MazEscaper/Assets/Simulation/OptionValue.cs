@@ -3,12 +3,14 @@ using Core;
 namespace Simulation
 {
     /// <summary>
-    /// Rola: ocena opcji decyzji w labiryncie dla bota: wartość skutku i wydanych kości.
+    /// Rola: ocena opcji decyzji w labiryncie dla bota: wartość skutku minus czas, stres i zużyty przedmiot.
     /// Wagi są proste i jawne (ROBOCZE): rana jest dużo gorsza od straty czasu, zawrócenie przekreśla cel misji.
     /// </summary>
     public static class OptionValue
     {
-        public const double PerTimeUnit = -1;
+        // Czas w granicach dnia kosztuje mało; przekroczenie go oznacza noc albo drogę po ciemku.
+        public const double PerTimeUnit = -0.6;
+        public const double OutOfTime = -6;
         public const double Wound = -10;
         public const double WorseWound = -15;
         public const double PerBonusLootPercent = 0.2;
@@ -17,17 +19,32 @@ namespace Simulation
         // Element ucieczki to cel etapu: wart każdej rozsądnej straty czasu.
         public const double EscapeElement = 50;
 
-        // Oczko wydane, gdy przed ekipą są jeszcze zdarzenia (na końcu dnia kości i tak przepadają).
-        public const double PerPipKept = -0.15;
-        public const double Stress = -4;
+        public const double PerStress = -0.12;
+        // Osoba, której stres dojdzie do Strachu, wypada z następnych wypraw i wstrzymuje ucieczkę.
+        public const double Fear = -4;
+        // Każdy zajmuje się jednym zdarzeniem na wyprawę.
+        public const double MemberUsed = -0.5;
+        public const double ItemUsed = -1.5;
+        public const double Clue = 5;
         public const double PerPart = 1;
         public const double PerMedicine = 1;
         public const double PerCommonFind = 0.15;
 
-        // Skutek jest pewny (Etap 4), a koszt kości liczy się, dopóki mogą się jeszcze przydać.
-        public static double Net(ExpeditionOptionDefinition option, int pipsSpent, bool moreAhead)
+        // member: kto się tym zajmie (null, gdy opcja nie wymaga osoby); slack: ile czasu zostało do nocy.
+        public static double Net(GameState state, ExpeditionOptionDefinition option, Resident member, int slack)
         {
-            return Of(option.Effect) + (moreAhead ? pipsSpent * PerPipKept : 0);
+            double value = Of(option.Effect);
+            if (option.Effect.TimeCost > 0 && option.Effect.TimeCost > slack)
+                value += OutOfTime;
+            if (option.EquipmentId != null)
+                value += ItemUsed;
+            if (member == null)
+                return value;
+            int stress = ExpeditionEventRules.StressFor(option, member);
+            value += MemberUsed + stress * PerStress;
+            if (stress > 0 && member.Stress + stress >= state.Config.StressFearMin)
+                value += Fear;
+            return value;
         }
 
         public static double Of(ExpeditionEffect effect)
@@ -41,10 +58,10 @@ namespace Simulation
                 value += TurnBack;
             if (effect.StaysNight)
                 value += Night;
-            if (effect.FrightensMember)
-                value += Stress;
             if (effect.FindResource.HasValue)
                 value += effect.FindAmount * PerUnit(effect.FindResource.Value);
+            if (effect.GivesClue)
+                value += Clue;
             if (effect.TakesElement)
                 value += EscapeElement;
             return value;

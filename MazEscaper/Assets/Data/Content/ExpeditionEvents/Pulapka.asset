@@ -18,13 +18,13 @@ MonoBehaviour:
   kind: 0
   condition: 0
   weight: 2
-  weightPerThreat: 2
+  weightPerThreat: 1
   options:
   - id: disarm
     label: Rozbroic
-    hint: Mechanizm da sie rozebrac na czesci. Majsterkowicz w ekipie obniza wymaganie.
+    hint: Mechanizm da sie rozebrac na czesci.
     effect:
-      text: Pulapka rozbrojona (+3 czesci).
+      text: '{name} rozbraja pulapke (+3 czesci).'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -34,19 +34,22 @@ MonoBehaviour:
       hasFind: 1
       findResource: 4
       findAmount: 3
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 1
-    requirementValue: 6
-    trait: {fileID: 11400000, guid: a6b9cb18e045c044d92d11f4be6181bb, type: 2}
-    traitPips: 2
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 2bf605bdaa2dbd74d9a50b67fe6f2473, type: 2}
+    traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 0
+    expertOnly: 1
+    equipment: {fileID: 0}
   - id: run
-    label: Przebiec
-    hint: Szybko. Twardziel w ekipie obniza wymaganie.
+    label: Przebiec pierwszy
+    hint: Ktos uruchamia pulapke i ucieka spod kamieni.
     effect:
-      text: Ekipa przebiegla bez szwanku.
+      text: '{name} przebiega pod kamieniami. Droga wolna.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -56,17 +59,45 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 2
-    requirementValue: 11
-    trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
-    traitPips: 3
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
     minCrew: 0
+    needsMember: 1
+    stress: 20
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: rope
+    label: Przejsc po linie
+    hint: Lina omija pulapke gora.
+    effect:
+      text: Ekipa przeszla nad pulapka po linie.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
   - id: around
     label: Obejsc
-    hint: Bez kosci, ale kosztuje czas.
+    hint: Kosztuje czas.
     effect:
       text: Obejscie zajelo czas (+3).
       timeCost: 3
@@ -78,11 +109,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

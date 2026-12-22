@@ -38,8 +38,10 @@ namespace Simulation
                         options.Add(candidate);
                 }
                 ExpeditionOptionDefinition option = options[random.NextInt(0, options.Count)];
+                List<Resident> able = ExpeditionEventRules.AbleMembers(state, waiting, option);
                 yield return new ResolveExpeditionEventCommand(waiting.Id, option.Id,
-                    ExpeditionDiceRules.Suggest(waiting.Dice, ExpeditionDiceRules.Requirement(state, waiting, option)));
+                    ExpeditionDiceRules.Suggest(waiting.Dice, ExpeditionDiceRules.Requirement(state, waiting, option)),
+                    able.Count > 0 ? able[random.NextInt(0, able.Count)].Id : (int?)null);
             }
 
             if (state.Phase == Phase.Day)
@@ -89,6 +91,8 @@ namespace Simulation
                 return null;
             Sector target = reachable[random.NextInt(0, reachable.Count)];
             MissionType mission = ExpeditionRules.DefaultMission(state, target);
+            if (mission == MissionType.Escape)
+                return new ExpeditionPlan(mission, target.Position, EscapeRules.Crew(state), random.Chance(0.5f));
 
             var candidates = new List<int>();
             int departure = state.CurrentDay + 1;

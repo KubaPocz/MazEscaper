@@ -261,7 +261,7 @@ namespace Tests
             Assert.IsFalse(Has(state, 1, StatusIds.Skill));
         }
 
-        // +1 oczko tylko na stanowisku Wprawy: 3 kości 4 na studni = 24, z Wprawą 5 oczek = 36.
+        // +1 oczko tylko na stanowisku Wprawy: 12 i 15 oczek na studni = 27, najwyższy próg +22.
         [Test]
         public void Skill_AddsPipOnItsPositionOnly()
         {
@@ -271,8 +271,8 @@ namespace Tests
             Assign(state, 1, "well", 3);
             Assign(state, 2, "farm", 3);
 
-            Assert.AreEqual(60, ProductionRules.Produced(state, ResourceType.Water));
-            Assert.AreEqual(24, ProductionRules.Produced(state, ResourceType.Food));
+            Assert.AreEqual(27 + 22, ProductionRules.Produced(state, ResourceType.Water));
+            Assert.AreEqual(12 + 8, ProductionRules.Produced(state, ResourceType.Food));
         }
 
         [Test]

@@ -13,7 +13,8 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [SerializeField] private TraitDomain domain;
+        [Tooltip("Settlement: dziala w osadzie. Labyrinth: w zdarzeniach wyprawy. Osadnik ma po jednej z kazdego rodzaju.")]
+        [SerializeField] private TraitKind kind;
         [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku zywnosci (Rolnik: 1).")]
         [SerializeField] private int foodPipBonus;
         [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku wody (Wodonosz: 1).")]
@@ -21,13 +22,15 @@ namespace Data
         [SerializeField] private int consumptionPercent;
         [Tooltip("Dodatkowe oczka na kosci w warsztacie (Majsterkowicz: 1).")]
         [SerializeField] private int workshopPipBonus;
+        [Tooltip("Dodatkowe oczka na kosci w Opiece i Rozmowie (Opiekun: 1).")]
+        [SerializeField] private int carePipBonus;
 
         public string Id => id;
 
         public TraitDefinition ToDefinition()
         {
-            return new TraitDefinition(id, displayName, domain, foodPipBonus, waterPipBonus, consumptionPercent,
-                workshopPipBonus);
+            return new TraitDefinition(id, displayName, kind, foodPipBonus, waterPipBonus, consumptionPercent,
+                workshopPipBonus, carePipBonus);
         }
     }
 }

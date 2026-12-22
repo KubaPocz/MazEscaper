@@ -220,9 +220,9 @@ namespace UI
         }
 
         // Decyzja w labiryncie nie trafia do historii: skutek może losować (kto ranny), cofnięcie pozwalałoby losować do skutku.
-        private void OnExpeditionOptionChosen(int expeditionId, string optionId, IReadOnlyList<int> dice)
+        private void OnExpeditionOptionChosen(int expeditionId, string optionId, IReadOnlyList<int> dice, int? memberId)
         {
-            new ResolveExpeditionEventCommand(expeditionId, optionId, dice).Execute(state);
+            new ResolveExpeditionEventCommand(expeditionId, optionId, dice, memberId).Execute(state);
             AutoSave();
             RenderViews();
         }

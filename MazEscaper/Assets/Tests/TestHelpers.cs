@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace Tests
 {
@@ -20,8 +20,7 @@ namespace Tests
             config.DicePerResident = 3;
             config.FoodPerResidentPerDay = 4;
             config.WaterPerResidentPerDay = 4;
-            config.FoodWaterPerDie = 8;
-            config.WoodStonePerDie = 4;
+            config.YieldThresholds = new[] { new YieldThreshold(6, 3), new YieldThreshold(12, 8), new YieldThreshold(18, 15), new YieldThreshold(24, 22) };
             config.FoodSpoilageRate = 0.05f;
             config.FoodSpoilageMinStock = 20;
             config.FoodWaterStorageCapacity = 400;
@@ -53,21 +52,25 @@ namespace Tests
             config.SearchLocationTimeCost = 2;
             config.GatherPerMemberMin = 6;
             config.GatherPerMemberMax = 10;
-            config.MinRandomEventsPerExpedition = 1;
-            config.MaxRandomEventsPerExpedition = 3;
+            config.MappingEventsMin = config.GatheringEventsMin = config.ChamberEventsMin = 1;
+            config.MappingEventsMax = config.GatheringEventsMax = config.ChamberEventsMax = 3;
+            config.EscapeEvents = 3;
             config.RandomEventsPerExtraDay = 1;
             config.CareDicePerPatient = 1;
             config.UntreatedDeathDays = 3;
-            config.MaxStress = 3;
-            config.StressPipPenaltyMin = 2;
+            config.MaxStress = 100;
+            config.StressPipPenaltyMin = 50;
             config.StressPipPenalty = 1;
-            config.StressFearMin = 3;
-            config.ConflictStressMin = 2;
-            config.StressFromShortage = 1;
-            config.StressFromDangerousNight = 1;
-            config.StressFromCompanionDeath = 2;
-            config.StressFromPanic = 1;
-            config.StressReliefDayOff = 1;
+            config.StressFearMin = 80;
+            config.ConflictStressMin = 60;
+            config.StressFromShortage = 20;
+            config.StressFromLabyrinthDay = 15;
+            config.StressLessPerExtraMember = 5;
+            config.StressFromLabyrinthNight = 10;
+            config.StressFromDangerousNight = 20;
+            config.StressFromCompanionDeath = 40;
+            config.StressReliefQuietNight = 5;
+            config.StressReliefDayOff = 30;
             config.ClosingCounterDays = 25;
             config.EscapeElementsRequired = 1;
             config.StartingMedicine = 0;
@@ -77,13 +80,13 @@ namespace Tests
 
             state.Residents.Clear();
             for (int i = 0; i < 5; i++)
-                state.Residents.Add(new Resident(i, "Test" + i, trait));
+                state.Residents.Add(trait != null ? new Resident(i, "Test" + i, trait) : new Resident(i, "Test" + i));
             SetDice(state, DefaultDieValue);
 
             return state;
         }
 
-        // Kość ze średniego progu (3-4 oczka): daje dokładnie podstawę plonu, jak dawny punkt akcji.
+        // Trzy takie kości to 12 oczek: drugi próg, plon 12 + 8 = 20.
         public const int DefaultDieValue = 4;
 
         // Każdy mieszkaniec w osadzie dostaje tyle kości, ile daje mu dziś rzut (statusy), wszystkie o tej wartości.
@@ -139,7 +142,7 @@ namespace Tests
             expedition.Dice.Set(dice, 0);
         }
 
-        // Rozstrzyga czekające zdarzenie pierwszą opcją, na którą stać ekipę (kości podpowiada ExpeditionDiceRules).
+        // Rozstrzyga czekające zdarzenie pierwszą opcją, na którą stać ekipę (kości i osobę podpowiadają reguły).
         public static void ChooseFirstPossible(GameState state, Expedition expedition)
         {
             foreach (ExpeditionOptionDefinition option in expedition.PendingEvent.Definition.Options)
@@ -147,12 +150,13 @@ namespace Tests
                 if (ExpeditionEventRules.OptionBlockReason(state, expedition, option) != ExpeditionChoiceBlockReason.None)
                     continue;
                 new ResolveExpeditionEventCommand(expedition.Id, option.Id, ExpeditionDiceRules.Suggest(expedition.Dice,
-                    ExpeditionDiceRules.Requirement(state, expedition, option))).Execute(state);
+                    ExpeditionDiceRules.Requirement(state, expedition, option)),
+                    ExpeditionEventRules.SuggestMember(state, expedition, option)?.Id).Execute(state);
                 return;
             }
         }
 
-        // Cecha z treści prototypu po identyfikatorze (farmer, waterbearer, handyman, frugal, tough, tracker).
+        // Cecha z treści prototypu po identyfikatorze (np. farmer, tracker).
         public static TraitDefinition Trait(string id)
         {
             return GameContent.CreatePrototype().FindTrait(id);
@@ -226,10 +230,10 @@ namespace Tests
             return labyrinth;
         }
 
-        // Podmienia jednego mieszkańca na osobę z podaną cechą.
-        public static void SetTrait(GameState state, int residentId, string traitId)
+        // Podmienia jednego mieszkańca na osobę z podanymi cechami.
+        public static void SetTrait(GameState state, int residentId, params string[] traitIds)
         {
-            state.Residents[residentId] = new Resident(residentId, "Test" + residentId, Trait(traitId));
+            state.Residents[residentId] = new Resident(residentId, "Test" + residentId, System.Array.ConvertAll(traitIds, Trait));
         }
     }
 }

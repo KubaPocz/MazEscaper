@@ -92,7 +92,7 @@ namespace Tests
             Assert.Throws<SaveFormatException>(() => SaveMapper.ToState(data, GameContent.CreatePrototype()));
 
             SaveData broken = SaveMapper.ToData(state);
-            broken.Residents[0].TraitId = "wizard";
+            broken.Residents[0].TraitIds.Add("wizard");
             Assert.Throws<SaveFormatException>(() => SaveMapper.ToState(broken, GameContent.CreatePrototype()));
         }
 

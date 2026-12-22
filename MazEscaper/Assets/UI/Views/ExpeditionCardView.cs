@@ -42,7 +42,9 @@ namespace UI
             bool pending = waiting != null && waiting == active && state.Phase != Phase.Evening;
             bool away = active != null && active.DepartureDay <= state.CurrentDay;
 
-            titleText.text = active == null ? "Nikt nie jest w labiryncie" : away ? "Ekipa w labiryncie" : "Wyprawa zaplanowana";
+            titleText.text = active == null ? "Nikt nie jest w labiryncie" : away
+                ? (active.Mission == MissionType.Escape ? "Osada w labiryncie" : "Ekipa w labiryncie")
+                : (active.Mission == MissionType.Escape ? "Ucieczka zaplanowana" : "Wyprawa zaplanowana");
             missionText.text = active != null
                 ? $"{UiExpeditionText.MissionName(active.Mission).ToLowerInvariant()} {active.Target.Label}"
                 : "";

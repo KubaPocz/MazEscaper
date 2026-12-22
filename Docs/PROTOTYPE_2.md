@@ -126,7 +126,14 @@ Ustalone na starcie etapu (2026-12-22):
 | 4.6 | Łup sektorów przeliczony: części i leki są głównym powodem zbierania, żywność i woda pomocą przy kryzysie. | Symulacja: bot zbiera, gdy się opłaca. |
 | 4.7 | Bot i symulacja. | Wyniki w PROJECT_STATE. |
 
-### Etap 5: ucieczka
+### Etap 5: ucieczka, zrobiony 2026-12-22
+
+Ustalone na starcie etapu (2026-12-22):
+- Ranni: osada czeka. Ucieczka jest zablokowana, dopóki ktoś nie może iść (Rana, Ciężka rana, Silne zmęczenie, Strach).
+- Komora i Wyjście są ukryte do zmapowania, także po otwarciu Wyjścia. Szuka się obu, a wskazówki o Wyjściu można zbierać od początku.
+- Źródła wskazówek: zdarzenie Ślad i zmapowanie punktu orientacyjnego. Ślad nie mapuje już sektora na drodze.
+- Ucieczka to wyprawa całej osady ze zdarzeniami: wspólna pula kości, zapasy dla każdego, droga w jedną stronę.
+- Wynik symulacji: rozsądny bot 41,6%, wyrocznia 96,0%, losowy 0%.
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|
@@ -135,6 +142,15 @@ Ustalone na starcie etapu (2026-12-22):
 | 5.3 | Mapa zaznacza sektory zgodne ze wszystkimi wskazówkami, a panel je wypisuje. | Akceptacja czytelności. |
 | 5.4 | Wyjście całej osady: misja Ucieczka bierze wszystkich żyjących, z zapasami na drogę. Szczegół do decyzji na starcie etapu: co z rannymi i chorymi (niesienie, czekanie, pozostawienie). | Testy wygranej. |
 | 5.5 | Teksty wskazówek i zakończeń, bot i symulacja. | Wyniki w PROJECT_STATE. |
+
+### Poprawki po partii testowej Etapu 5, zrobione 2026-12-23
+
+Ustalone z graczem (zastępują ustalenia z etapów 2-4 w tych punktach):
+- Produkcja: suma oczek wszystkich kości na stanowisku i premia z progów (6 / 12 / 18 / 24 oczka: +3 / +8 / +15 / +22).
+- Stres w procentach, różny dla różnych wydarzeń; obniżają go dzień wolny, Ognisko i Rozmowa.
+- Zwykłe zdarzenia bez kości: osoba, przedmiot albo czas. Kości tylko w Komorze i przy bramie do Wyjścia.
+- Każdy osadnik ma cechę osadową i labiryntową. Zagrożenia sektora są znane przed wymarszem.
+- Cel: ma być ważne, kto idzie i ile osób. Wynik: bot dobierający ekipę 41,1% wygranych, bot wysyłający zawsze tę samą dwójkę 28,3%.
 
 ### Etap 6: balans i zamknięcie 2.0
 

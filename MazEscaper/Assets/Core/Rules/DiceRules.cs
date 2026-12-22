@@ -7,7 +7,6 @@ namespace Core
     /// Rola: czyste reguły kości (prototyp 2.0, Etap 2).
     /// - wartość kości na celu: wyrzucone oczka minus kary (Choroba, stres) plus premie stanowiska (cecha, Wprawa),
     ///   w granicach 1..DieFaces;
-    /// - próg oczek (niski, średni, wysoki) i procent plonu z progu;
     /// - wymaganie celu (Opieka 4+) i wybór kości do celu (wysoka do produkcji, najniższa wystarczająca do reszty).
     /// Zmienia: nic. Używane przez: AssignmentRules, ProductionRules, DiceSystem, widoki, boty.
     /// </summary>
@@ -48,7 +47,7 @@ namespace Core
             return StatusRules.PipPenalty(resident) + StressRules.PipPenalty(config, resident);
         }
 
-        // Premia oczek na celu: cecha (Rolnik, Wodonosz, Majsterkowicz w warsztacie) i status na tym stanowisku (Wprawa).
+        // Premia oczek na celu: cecha (Rolnik, Wodonosz, Majsterkowicz, Opiekun) i status na tym stanowisku (Wprawa).
         public static int PipBonus(GameState state, Resident resident, string targetId)
         {
             return TraitPipBonus(state, resident, targetId) + StatusRules.PipBonus(resident, targetId);
@@ -56,18 +55,31 @@ namespace Core
 
         public static int TraitPipBonus(GameState state, Resident resident, string targetId)
         {
-            if (resident.Trait == null)
-                return 0;
             ActionDefinition action = state.Content.FindAction(targetId);
-            if (action != null)
-                return action.Kind == ActionKind.Workshop ? resident.Trait.WorkshopPipBonus : 0;
-            PositionDefinition position = state.Content.FindPosition(targetId);
-            if (position == null)
-                return 0;
-            switch (position.Resource)
+            PositionDefinition position = action == null ? state.Content.FindPosition(targetId) : null;
+            int bonus = 0;
+            foreach (TraitDefinition trait in resident.Traits)
+                bonus += action != null ? ActionPips(trait, action.Kind) : position != null ? ResourcePips(trait, position.Resource) : 0;
+            return bonus;
+        }
+
+        private static int ActionPips(TraitDefinition trait, ActionKind kind)
+        {
+            switch (kind)
             {
-                case ResourceType.Food: return resident.Trait.FoodPipBonus;
-                case ResourceType.Water: return resident.Trait.WaterPipBonus;
+                case ActionKind.Workshop: return trait.WorkshopPipBonus;
+                case ActionKind.Care:
+                case ActionKind.Talk: return trait.CarePipBonus;
+                default: return 0;
+            }
+        }
+
+        private static int ResourcePips(TraitDefinition trait, ResourceType resource)
+        {
+            switch (resource)
+            {
+                case ResourceType.Food: return trait.FoodPipBonus;
+                case ResourceType.Water: return trait.WaterPipBonus;
                 default: return 0;
             }
         }
@@ -77,27 +89,10 @@ namespace Core
             return Math.Max(1, Math.Min(config.DieFaces, value));
         }
 
-        // Wartość kości liczona na tym celu (wymaganie, próg plonu).
+        // Wartość kości liczona na tym celu (wymaganie czynności, suma stanowiska).
         public static int EffectiveValue(GameState state, Resident resident, int dieIndex, string targetId)
         {
             return Clamp(state.Config, RawValue(state, resident.Id, dieIndex) + PipModifier(state, resident, targetId));
-        }
-
-        public static DieTier Tier(GameConfig config, int value)
-        {
-            if (value >= config.DieTierHighMin)
-                return DieTier.High;
-            return value >= config.DieTierMidMin ? DieTier.Mid : DieTier.Low;
-        }
-
-        public static int YieldPercent(GameConfig config, DieTier tier)
-        {
-            switch (tier)
-            {
-                case DieTier.Low: return config.DieYieldLowPercent;
-                case DieTier.High: return config.DieYieldHighPercent;
-                default: return 100;
-            }
         }
 
         // Najmniejsza wartość kości dla celu: wymaganie czynności, inaczej dowolna kość.

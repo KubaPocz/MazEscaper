@@ -15,8 +15,9 @@ namespace Core
     {
         // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). 3: stres osadników zamiast morale osady (Etap 3).
         // 4: kości ekipy i wyposażenie (Etap 4).
+        // 5: wskazówki i punkty orientacyjne (Etap 5). 6: dwie cechy, stres w procentach, zagrożenia sektorów.
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 6;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -39,7 +40,7 @@ namespace Core
         public List<StatusChangeData> RecentStatusChanges = new List<StatusChangeData>();
         public List<StressChangeData> RecentStressChanges = new List<StressChangeData>();
         public List<SettlementEventData> SettlementEvents = new List<SettlementEventData>();
-        public List<TrailHintData> TrailHints = new List<TrailHintData>();
+        public List<ClueData> Clues = new List<ClueData>();
         public List<LogEntryData> Log = new List<LogEntryData>();
         public bool HasReport;
         public ReportData Report = new ReportData();
@@ -53,7 +54,7 @@ namespace Core
     {
         public int Id;
         public string Name = "";
-        public string TraitId = "";
+        public List<string> TraitIds = new List<string>();
         public int Experience;
         public int ProtectedUntilDay;
         public bool RationReserved;
@@ -110,12 +111,15 @@ namespace Core
     }
 
     [Serializable]
-    public class TrailHintData
+    public class ClueData
     {
         public int Day;
-        public int OriginX;
-        public int OriginY;
         public SectorLocation Goal;
+        public ClueKind Kind;
+        public int ReferenceX;
+        public int ReferenceY;
+        public int Value;
+        public bool FromLandmark;
     }
 
     [Serializable]
@@ -169,6 +173,8 @@ namespace Core
         public SectorState State;
         public SectorLocation Location;
         public bool HasEscapeElement;
+        public Landmark Landmark;
+        public List<string> HazardIds = new List<string>();
         public List<Direction> Passages = new List<Direction>();
     }
 
@@ -234,6 +240,7 @@ namespace Core
         public string ChosenOptionId = "";
         public string Outcome = "";
         public int WoundedId = SaveData.NoValue;
+        public int ActorId = SaveData.NoValue;
     }
 
     [Serializable]

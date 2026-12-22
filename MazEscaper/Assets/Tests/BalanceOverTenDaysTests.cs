@@ -45,8 +45,9 @@ namespace Tests
             return state.Storehouse.Get(type).CurrentAmount;
         }
 
+        // Dwie osoby z samymi czwórkami: 12 oczek + 8 = 20, dokładnie dzienne zużycie; żywność powoli się psuje.
         [Test]
-        public void GoodPlan_TenDays_NoShortageAndStableStock()
+        public void GoodPlan_TenDays_NoShortage()
         {
             GameState state = TestHelpers.MakeState(80, 80, null, content: TestHelpers.EconomyContent());
 
@@ -56,15 +57,14 @@ namespace Tests
 
                 Assert.AreEqual(0, report.MissingFood, "zywnosc, dzien " + day);
                 Assert.AreEqual(0, report.MissingWater, "woda, dzien " + day);
-                Assert.AreEqual(80, Stock(state, ResourceType.Food), "zapas zywnosci, dzien " + day);
-                Assert.AreEqual(80 + 4 * day, Stock(state, ResourceType.Water), "zapas wody, dzien " + day);
+                Assert.AreEqual(80, Stock(state, ResourceType.Water), "zapas wody, dzien " + day);
             }
         }
 
         [Test]
         public void NoPlan_Food_RunsShortOnFourthEvening()
         {
-            GameState state = TestHelpers.MakeState(80, 80, null);
+            GameState state = TestHelpers.MakeState(80, 80, null, content: TestHelpers.EconomyContent());
 
             RunDay(state);
             Assert.AreEqual(57, Stock(state, ResourceType.Food));
@@ -84,7 +84,7 @@ namespace Tests
         [Test]
         public void NoPlan_Water_RunsShortOnFifthEvening()
         {
-            GameState state = TestHelpers.MakeState(80, 80, null);
+            GameState state = TestHelpers.MakeState(80, 80, null, content: TestHelpers.EconomyContent());
 
             for (int day = 1; day <= 4; day++)
             {
@@ -98,18 +98,13 @@ namespace Tests
             Assert.AreEqual(20, fifth.MissingWater);
         }
 
+        // Utrzymanie pięciu osób zajmuje dwie z nich przy przeciętnych kościach (3-4 oczka).
         [Test]
-        public void Maintenance_FiveResidents_CostsOneThirdOfActionPoints()
+        public void Maintenance_ThreeAverageDicePerStation()
         {
             GameState state = TestHelpers.MakeState(80, 80, null);
 
-            int needed = ConsumptionRules.NeededFood(state) + ConsumptionRules.NeededWater(state);
-            int perPoint = ProductionRules.UnitsPerDie(state.Config, ResourceType.Food);
-            int maintenancePoints = needed / perPoint;
-            int allPoints = state.ResidentCount * state.Config.DicePerResident;
-
-            Assert.AreEqual(5, maintenancePoints);
-            Assert.AreEqual(allPoints, maintenancePoints * 3);
+            Assert.AreEqual(ConsumptionRules.NeededFood(state), 12 + ProductionRules.BonusFor(state.Config, 12));
         }
     }
 }

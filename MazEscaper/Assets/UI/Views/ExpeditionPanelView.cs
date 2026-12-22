@@ -199,7 +199,7 @@ namespace UI
             SetPlanningControlsVisible(true);
             summaryCaption.text = UiStyle.Caption("Ocena wyprawy");
             RefreshEquipment();
-            ExpeditionPlan plan = selected.HasValue ? new ExpeditionPlan(mission, selected.Value, members, reserve, equipment) : null;
+            ExpeditionPlan plan = selected.HasValue ? new ExpeditionPlan(mission, selected.Value, Crew(), reserve, equipment) : null;
             ExpeditionEstimate estimate = plan != null ? ExpeditionRules.Estimate(state, plan) : null;
             int departure = state.CurrentDay + 1;
             int lastDay = estimate != null ? departure + estimate.Days - 1 : departure;
@@ -207,10 +207,12 @@ namespace UI
             RefreshMembers(departure, lastDay);
             SetLabel(reserveButton, $"Zapas na dodatkowy dzien: {(reserve ? "tak" : "nie")}", reserve);
             reserveButton.interactable = state.Phase == Phase.Evening;
-            SetSendButton("Wyslij wyprawe", estimate != null && estimate.CanSend);
+            SetSendButton(IsEscape ? "Wyruszamy cala osada" : "Wyslij wyprawe", estimate != null && estimate.CanSend);
 
-            membersTitle.text = UiStyle.Caption($"Ekipa {members.Count}/{state.Config.MaxCrewSize}")
-                + "  " + UiStyle.Secondary($"(co najmniej {state.Config.MinCrewSize})");
+            membersTitle.text = IsEscape
+                ? UiStyle.Caption("Ekipa: cala osada") + "  " + UiStyle.Secondary($"({state.Residents.Count})")
+                : UiStyle.Caption($"Ekipa {members.Count}/{state.Config.MaxCrewSize}")
+                    + "  " + UiStyle.Secondary($"(co najmniej {state.Config.MinCrewSize})");
 
             if (plan == null)
             {
@@ -230,10 +232,9 @@ namespace UI
             targetText.text = UiExpeditionText.TargetHeader(state, target);
             mappingButton.interactable = !target.IsKnown;
             gatheringButton.interactable = target.IsKnown && target.LootRemaining > 0;
-            bool escape = mission == MissionType.Escape;
-            SetLabel(mappingButton, escape ? "Ucieczka" : "Mapowanie", mission == MissionType.Mapping || escape);
+            SetLabel(mappingButton, IsEscape ? "Ucieczka" : "Mapowanie", mission == MissionType.Mapping || IsEscape);
             SetLabel(gatheringButton, "Zbieranie", mission == MissionType.Gathering);
-            if (escape)
+            if (IsEscape)
                 mappingButton.interactable = false;
 
             bool routeKnown = estimate.BlockReason != ExpeditionBlockReason.TargetUnreachable
@@ -276,31 +277,30 @@ namespace UI
             foreach ((int residentId, CrewTileView tile) in memberTiles)
             {
                 Resident resident = AssignmentRules.FindResident(state, residentId);
-                bool chosen = members.Contains(residentId);
+                bool chosen = IsEscape || members.Contains(residentId);
                 bool canJoin = ExpeditionRules.CanJoin(state, residentId, departure, lastDay);
-                tile.Show(resident.Name, MemberDetail(state, resident, canJoin), chosen, evening && (chosen || canJoin),
+                tile.Show(resident.Name, MemberDetail(state, resident, canJoin), chosen, evening && !IsEscape && (chosen || canJoin),
                     UiTooltips.Resident(state, resident));
             }
         }
 
-        // Pod imieniem na kafelku: cecha, stres i statusy; na wygaszonym kafelku zamiast cechy powód, dla którego osoba nie może iść.
+        // Pod imieniem na kafelku: cechy, stres i statusy; na wygaszonym kafelku zamiast cech powód, dla którego osoba nie może iść.
         private static string MemberDetail(GameState state, Resident resident, bool canJoin)
         {
             var parts = new List<string>();
             // Kafelek mieści imię i dwie krótkie linie, więc powód to samo słowo (szczegóły w podpowiedzi).
-            if (canJoin && resident.Trait != null)
-                parts.Add(UiStyle.Secondary(resident.Trait.Name));
+            if (canJoin)
+            {
+                foreach (TraitDefinition trait in resident.Traits)
+                    parts.Add(UiStyle.Secondary(trait.Name));
+            }
             var statuses = new List<string> { UiText.StressCompact(state.Config, resident.Stress) };
             foreach (ResidentStatus status in resident.Statuses)
                 statuses.Add(UiText.StatusCompact(status));
             parts.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", statuses)}</size>");
             if (!canJoin)
             {
-                StatusDefinition blocking = ExpeditionRules.BlockingStatus(resident);
-                string reason = blocking != null ? blocking.Name
-                    : StressRules.IsAfraid(state.Config, resident) ? "Strach"
-                    : "na wyprawie";
-                parts.Add(UiStyle.Secondary(reason));
+                parts.Add(UiStyle.Secondary(UiExpeditionText.UnavailableReason(state, resident)));
             }
             return string.Join("\n", parts);
         }
@@ -343,10 +343,24 @@ namespace UI
             selected = plan.Target;
             mission = plan.Mission;
             members.Clear();
-            members.AddRange(plan.MemberIds);
+            // Skład ucieczki wynika z misji, więc nie zostaje jako wybór do zwykłej wyprawy.
+            if (plan.Mission != MissionType.Escape)
+                members.AddRange(plan.MemberIds);
             reserve = plan.ExtraSupplyDay;
             equipment.Clear();
             equipment.AddRange(plan.EquipmentIds);
+        }
+
+        // Ucieczka jest możliwa tylko przy zaznaczonym Wyjściu.
+        private bool IsEscape
+        {
+            get { return selected.HasValue && mission == MissionType.Escape; }
+        }
+
+        // Ucieka cała osada; na inne misje idą osoby wybrane na kafelkach.
+        private List<int> Crew()
+        {
+            return IsEscape ? EscapeRules.Crew(state) : members;
         }
 
         private void SetMission(MissionType value)
@@ -378,7 +392,7 @@ namespace UI
             if (!selected.HasValue)
                 return;
 
-            var plan = new ExpeditionPlan(mission, selected.Value, members, reserve, equipment);
+            var plan = new ExpeditionPlan(mission, selected.Value, Crew(), reserve, equipment);
             if (!ExpeditionRules.Estimate(state, plan).CanSend)
                 return;
             members.Clear();

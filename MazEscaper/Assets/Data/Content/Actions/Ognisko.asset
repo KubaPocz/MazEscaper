@@ -17,7 +17,7 @@ MonoBehaviour:
   diceLimitPerDay: 1
   costResource: 2
   costPerDie: 4
-  availableDuringEvent: {fileID: 11400000, guid: d6f1b1a6bda948149992811e8d49a256, type: 2}
+  availableDuringEvent: {fileID: 0}
   kind: 0
   minDieValue: 1
-  stressRelief: 1
+  stressRelief: 15

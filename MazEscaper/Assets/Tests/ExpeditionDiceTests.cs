@@ -5,7 +5,7 @@ using UI;
 
 namespace Tests
 {
-    // Pula kości ekipy (prototyp 2.0, Etap 4): wymagania, podpowiadany zestaw, rzut rano, przerzut, szkic w oknie decyzji.
+    // Pula kości ekipy w kulminacjach (Komora, brama): wymagania, podpowiadany zestaw, rzut, przerzut, szkic w oknie decyzji.
     // FakeRandom rzuca same jedynki (albo same szóstki z NextIntReturnsMax).
     public class ExpeditionDiceTests
     {
@@ -23,12 +23,16 @@ namespace Tests
 
         private static GameState EveningState(IRandom random)
         {
-            GameState state = TestHelpers.MakeState(random: random, content: TestHelpers.WoundContent(),
+            GameState state = TestHelpers.MakeState(random: random, content: TestHelpers.WoundContent("none"),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
+            Sector chamber = state.Labyrinth.Get(North);
+            chamber.Location = SectorLocation.MechanismChamber;
+            chamber.HasEscapeElement = true;
             return state;
         }
 
+        // Cel to Komora z elementem, a treść nie ma zdarzeń losowych: ekipa rano od razu staje przed mechanizmem i rzuca.
         private static Expedition Depart(GameState state, params string[] equipment)
         {
             var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }, false, equipment));
@@ -87,7 +91,7 @@ namespace Tests
         // ---------- rzut ----------
 
         [Test]
-        public void Departure_RollsThreeDicePerMember()
+        public void Chamber_RollsThreeDicePerMember()
         {
             Expedition expedition = Depart(EveningState(new FakeRandom()));
 
@@ -97,29 +101,30 @@ namespace Tests
         }
 
         [Test]
-        public void Departure_StatusesLowerPool()
+        public void Chamber_StatusesLowerPool()
         {
             GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true });
             state.Residents[0].Statuses.Add(new ResidentStatus(state.Content.FindStatus(StatusIds.Fatigue), null));
-            state.Residents[1].Stress = 2;
+            state.Residents[1].Stress = 50;
 
             Expedition expedition = Depart(state);
 
             Assert.AreEqual(5, expedition.Dice.Dice.Count, "Zmeczenie: kosc mniej");
             Assert.AreEqual(6, expedition.Dice.Dice[0].Value);
-            Assert.AreEqual(5, expedition.Dice.Dice[4].Value, "stres 2: oczko mniej");
+            Assert.AreEqual(5, expedition.Dice.Dice[4].Value, "stres 50%: oczko mniej");
         }
 
+        // Zwykłe zdarzenia są bez kości: pula powstaje dopiero w kulminacji.
         [Test]
-        public void Rope_AddsDiceWithoutOwner()
+        public void OrdinaryEvent_HasNoDice()
         {
             GameState state = EveningState(new FakeRandom());
-            state.Equipment.Add("rope");
+            state.Labyrinth.Get(North).HasEscapeElement = false;
 
-            Expedition expedition = Depart(state, "rope");
-
-            Assert.AreEqual(6 + state.Content.FindEquipment("rope").ExtraDice, expedition.Dice.Dice.Count);
-            Assert.IsNull(expedition.Dice.Dice[6].OwnerId);
+            Assert.AreEqual(0, Depart(state).Dice.Dice.Count);
+            foreach (ExpeditionEventDefinition definition in GameContent.CreatePrototype().ExpeditionEvents)
+                Assert.AreEqual(definition.Kind == ExpeditionEventKind.MechanismChamber || definition.Kind == ExpeditionEventKind.FinalGate,
+                    definition.UsesDice, definition.Id);
         }
 
         [Test]
@@ -190,13 +195,14 @@ namespace Tests
         [Test]
         public void OptionStatus_SaysWhatIsMissing()
         {
+            GameState state = TestHelpers.MakeState();
             var option = new ExpeditionOptionDefinition("o", "O", "", new ExpeditionEffect(""), DiceRequirement.Sum(11));
-            const ExpeditionChoiceBlockReason ok = ExpeditionChoiceBlockReason.None;
+            string Status(int[] values, ExpeditionChoiceBlockReason reason) =>
+                UiExpeditionText.OptionStatus(state, option, option.Requirement, values, null, reason);
 
-            Assert.AreEqual("brakuje 4", UiExpeditionText.OptionStatus(option, option.Requirement, new[] { 5, 2 }, ok));
-            Assert.AreEqual("wystarczy", UiExpeditionText.OptionStatus(option, option.Requirement, new[] { 5, 6 }, ok));
-            Assert.AreEqual("za slabe kosci w puli", UiExpeditionText.OptionStatus(option, option.Requirement, new int[0],
-                ExpeditionChoiceBlockReason.DiceNotEnough));
+            Assert.AreEqual("brakuje 4", Status(new[] { 5, 2 }, ExpeditionChoiceBlockReason.None));
+            Assert.AreEqual("wystarczy", Status(new[] { 5, 6 }, ExpeditionChoiceBlockReason.None));
+            Assert.AreEqual("za slabe kosci w puli", Status(new int[0], ExpeditionChoiceBlockReason.DiceNotEnough));
         }
     }
 }

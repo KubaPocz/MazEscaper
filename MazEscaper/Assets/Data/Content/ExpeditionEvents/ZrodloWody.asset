@@ -16,15 +16,15 @@ MonoBehaviour:
   displayName: Zrodlo wody
   description: Ze szczeliny w scianie saczy sie czysta woda.
   kind: 0
-  condition: 0
+  condition: 3
   weight: 2
   weightPerThreat: 0
   options:
   - id: quick
-    label: Napelnic po drodze
-    hint: Woda trafi do magazynu po powrocie.
+    label: Zabrac po drodze
+    hint: Znalezisko trafi do magazynu po powrocie.
     effect:
-      text: Ekipa nabrala wody (+15 wody).
+      text: '{name} zabiera znalezisko (+15 wody).'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -34,19 +34,22 @@ MonoBehaviour:
       hasFind: 1
       findResource: 1
       findAmount: 15
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
-    requirement: 1
-    requirementValue: 4
-    trait: {fileID: 0}
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
     traitPips: 0
     minCrew: 0
-  - id: fill
-    label: Napelnic buklaki
-    hint: Woda trafi do magazynu po powrocie. Kosztuje czas.
+    needsMember: 1
+    stress: 10
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: take
+    label: Zabrac bez pospiechu
+    hint: Znalezisko trafi do magazynu po powrocie. Kosztuje czas.
     effect:
-      text: Ekipa nabrala wody (+15 wody, +1 czasu).
+      text: Ekipa zabrala znalezisko (+15 wody, +1 czasu).
       timeCost: 1
       woundsMember: 0
       worsensWound: 0
@@ -56,19 +59,22 @@ MonoBehaviour:
       hasFind: 1
       findResource: 1
       findAmount: 15
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
-  - id: go
-    label: Isc dalej
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: leave
+    label: Zostawic
     hint: Bez straty czasu.
     effect:
-      text: Ekipa poszla dalej.
+      text: Ekipa zostawila znalezisko.
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -78,11 +84,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

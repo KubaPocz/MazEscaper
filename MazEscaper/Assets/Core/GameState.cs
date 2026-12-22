@@ -30,8 +30,8 @@ namespace Core
         // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
         public Labyrinth Labyrinth { get; }
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
-        // Wskazówki ze śladów (TrailRules.CurrentHints: tylko te o obecnym celu etapu).
-        public List<TrailHint> TrailHints { get; } = new List<TrailHint>();
+        // Wskazówki o położeniu Komory i Wyjścia, w kolejności znalezienia (dopisuje ClueSystem).
+        public List<Clue> Clues { get; } = new List<Clue>();
         // Zmiany stresu od ostatniego wieczoru (do raportu); czyści EveningPhaseSystem.
         public List<StressChange> RecentStressChanges { get; } = new List<StressChange>();
         public List<FallenResident> Fallen { get; } = new List<FallenResident>();
@@ -50,6 +50,7 @@ namespace Core
         // Układ labiryntu ma własny strumień losowości z seeda gry: mapa nie zależy od tego, ile razy
         // losowano wcześniej, a losowania rozgrywki nie zależą od wielkości mapy.
         private const int LabyrinthSeedSalt = 0x4D415A45;
+        private const int HazardSeedSalt = 0x48415A44;
 
         public GameState(GameConfig config, IRandom random, GameContent content = null, Labyrinth labyrinth = null)
         {
@@ -62,8 +63,11 @@ namespace Core
             EventLog = new EventLog();
             ClosingDaysLeft = config.ClosingCounterDays;
             Content = content ?? GameContent.CreatePrototype();
-            Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);
+            Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, config.MaxResidentsPerTrait, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
+            // Gotowy labirynt (testy) ma tylko te zagrożenia, które mu nadano.
+            if (labyrinth == null)
+                HazardSystem.RollAll(this, new SeededRandom(random.Seed ^ HazardSeedSalt));
             DiceSystem.RollMorning(this);
         }
 

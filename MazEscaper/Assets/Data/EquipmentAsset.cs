@@ -14,16 +14,16 @@ namespace Data
         [SerializeField] private string displayName = "";
         [Tooltip("Dodatkowy czas misji (Latarka).")]
         [SerializeField] private int extraTime;
-        [Tooltip("Dodatkowe kosci w puli ekipy przy kazdym rzucie (Lina).")]
-        [SerializeField] private int extraDice;
         [Tooltip("Wiekszy lup z przeszukania: 50 = +50% (Plecak).")]
         [SerializeField] private int lootPercent;
+        [Tooltip("Rozwiazuje jedno zdarzenie w labiryncie (Lina); nieuzyty wraca do osady.")]
+        [SerializeField] private bool usedInEvents;
 
         public string Id => id;
 
         public EquipmentDefinition ToDefinition()
         {
-            return new EquipmentDefinition(id, displayName, extraTime, extraDice, lootPercent);
+            return new EquipmentDefinition(id, displayName, extraTime, lootPercent, usedInEvents);
         }
     }
 }

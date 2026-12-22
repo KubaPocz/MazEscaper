@@ -7,6 +7,9 @@ namespace Core
     {
         Any,
         MappingMission,
-        GatheringMission
+        GatheringMission,
+        // Każda misja, z której ekipa wraca do osady (znaleziska nie mają sensu w ucieczce).
+        ReturningMission,
+        EscapeMission
     }
 }

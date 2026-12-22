@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.TraitAsset
   id: tracker
   displayName: Tropiciel
-  domain: 2
+  kind: 1
   foodPipBonus: 0
   waterPipBonus: 0
   consumptionPercent: 0
   workshopPipBonus: 0
+  carePipBonus: 0

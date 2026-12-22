@@ -15,5 +15,5 @@ MonoBehaviour:
   id: backpack
   displayName: Plecak
   extraTime: 0
-  extraDice: 0
   lootPercent: 50
+  usedInEvents: 0

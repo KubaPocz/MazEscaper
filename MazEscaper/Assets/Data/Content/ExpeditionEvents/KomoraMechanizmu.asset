@@ -23,7 +23,7 @@ MonoBehaviour:
   options:
   - id: skill
     label: Wyjac sprawnie
-    hint: Element trafi do osady po powrocie ekipy.
+    hint: Element trafi do osady po powrocie ekipy. Saper w ekipie obniza wymaganie.
     effect:
       text: Ekipa sprawnie wyjela element z mechanizmu.
       timeCost: 0
@@ -35,20 +35,23 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 1
-    requirement: 3
-    requirementValue: 3
-    trait: {fileID: 0}
-    traitPips: 0
+    requirement: 2
+    requirementValue: 24
+    trait: {fileID: 11400000, guid: 2bf605bdaa2dbd74d9a50b67fe6f2473, type: 2}
+    traitPips: 6
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: take
-    label: Wyjac element
-    hint: Kosztuje czas. Element trafi do osady po powrocie ekipy.
+    label: Rozebrac mechanizm
+    hint: Bez kosci, ale kosztuje czas. Element trafi do osady po powrocie ekipy.
     effect:
-      text: Ekipa wyjela element z mechanizmu (+2 czasu).
-      timeCost: 2
+      text: Ekipa rozebrala mechanizm i wyjela element (+4 czasu).
+      timeCost: 4
       woundsMember: 0
       worsensWound: 0
       bonusLootPercent: 0
@@ -57,14 +60,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 1
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
   - id: later
     label: Wrocic po niego pozniej
     hint: Bez straty czasu. Komora zostaje na mapie.
@@ -79,11 +85,14 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
+      givesClue: 0
       takesElement: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

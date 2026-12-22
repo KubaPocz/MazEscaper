@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text;
 using Core;
 
@@ -251,9 +251,8 @@ namespace UI
         {
             var b = new StringBuilder();
             b.AppendLine($"<b>{resident.Name}</b>");
-            string trait = TraitLine(state, resident.Trait);
-            if (trait.Length > 0)
-                b.AppendLine(trait);
+            foreach (TraitDefinition trait in resident.Traits)
+                b.AppendLine(TraitLine(state, trait));
             b.AppendLine($"{UiText.Stress(state.Config, resident.Stress)}{StressEffectNow(state.Config, resident)}");
             if (resident.Statuses.Count == 0)
                 b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusow."));
@@ -275,8 +274,8 @@ namespace UI
             return b.ToString().TrimEnd();
         }
 
-        // Cecha pełnym zdaniem: oczka na stanowiskach, zużycie i zdarzenia w labiryncie, w których obniża wymagania.
-        private static string TraitLine(GameState state, TraitDefinition trait)
+        // Cecha pełnym zdaniem: oczka na stanowiskach, zużycie i zdarzenia w labiryncie, z którymi radzi sobie lepiej.
+        public static string TraitLine(GameState state, TraitDefinition trait)
         {
             if (trait == null)
                 return "";
@@ -287,25 +286,30 @@ namespace UI
                 parts.Add($"+{trait.WaterPipBonus} oczko na kosciach przy wodzie");
             if (trait.WorkshopPipBonus > 0)
                 parts.Add($"+{trait.WorkshopPipBonus} oczko na kosci w warsztacie");
+            if (trait.CarePipBonus > 0)
+                parts.Add($"+{trait.CarePipBonus} oczko na kosci w Opiece i Rozmowie");
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Signed(trait.ConsumptionPercent)}% zuzycia");
             var events = new List<string>();
+            var relief = new List<string>();
             foreach (ExpeditionEventDefinition definition in state.Content.ExpeditionEvents)
             {
+                if (HazardRules.ExpertTraitIds(definition).Contains(trait.Id))
+                    events.Add(definition.Name);
                 foreach (ExpeditionOptionDefinition option in definition.Options)
                 {
-                    if (option.TraitId != trait.Id || option.TraitPips <= 0)
-                        continue;
-                    events.Add(definition.Name);
-                    break;
+                    if (option.TraitId == trait.Id && option.TraitPips > 0)
+                        relief.Add($"{definition.Name} (-{option.TraitPips} oczek)");
                 }
             }
             if (events.Count > 0)
-                parts.Add("na wyprawie nizsze wymagania: " + string.Join(", ", events));
+                parts.Add("na wyprawie bez stresu: " + string.Join(", ", events));
+            if (relief.Count > 0)
+                parts.Add("nizsze wymaganie kosci: " + string.Join(", ", relief));
             return parts.Count > 0 ? $"<b>{trait.Name}</b>: {string.Join("; ", parts)}." : "";
         }
 
-        // Statusy i zmiana stresu przewidziane na wieczór, np. "+Wypoczety -Zmeczenie -1 stresu" (+ dojdzie, - zniknie). Pusty, gdy nic.
+        // Statusy i zmiana stresu przewidziane na wieczór, np. "+Wypoczety -Zmeczenie -10% stresu" (+ dojdzie, - zniknie). Pusty, gdy nic.
         public static string TonightText(GameState state, Resident resident)
         {
             if (state.Phase != Phase.Day)
@@ -414,10 +418,11 @@ namespace UI
 
             PositionDefinition position = state.Content.FindPosition(targetId);
             if (position != null)
-                return UiText.Bonus("+") + UiText.Amount(ProductionRules.DieUnits(state, resident, dieIndex, targetId), position.Resource);
+                return UiText.Bonus("+") + UiText.Amount(ProductionRules.DieGain(state, resident, dieIndex, targetId), position.Resource);
             ActionDefinition action = state.Content.FindAction(targetId);
             if (action != null)
-                return action.CostPerDie > 0 ? $"-{UiText.Amount(action.CostPerDie, action.CostResource)}" : action.Name.ToLowerInvariant();
+                return action.Kind == ActionKind.Talk ? $"z: {TalkRules.Partner(state, residentId).Name}"
+                    : action.CostPerDie > 0 ? $"-{UiText.Amount(action.CostPerDie, action.CostResource)}" : action.Name.ToLowerInvariant();
             return "caly dzien wolny";
         }
 
@@ -433,6 +438,8 @@ namespace UI
                     return "ma wolne";
                 case AssignBlockReason.HasWork:
                     return "juz pracuje";
+                case AssignBlockReason.NobodyToTalkTo:
+                    return "nie ma z kim";
                 case AssignBlockReason.NotEnoughResources:
                     return "brak zapasu";
                 case AssignBlockReason.BlockedByStatus:
@@ -467,21 +474,19 @@ namespace UI
                 b.AppendLine(BlockReasonText(state, resident, targetId, reason));
 
             ProductionBreakdown breakdown = ProductionRules.Breakdown(state, residentId, targetId);
-            b.AppendLine(UiText.DieYields(state.Config, position.Resource));
             var parts = new List<string>();
             foreach (int index in state.Assignments.DiceIndexes(residentId, targetId))
-                parts.Add($"{DiceRules.EffectiveValue(state, resident, index, targetId)} ({ProductionRules.DieUnits(state, resident, index, targetId)})");
+                parts.Add(DiceRules.EffectiveValue(state, resident, index, targetId).ToString());
             if (parts.Count > 0)
                 b.AppendLine($"Kosci: {string.Join(", ", parts)}");
-            b.AppendLine($"Baza (bez premii): {UiText.Amount(breakdown.Base, position.Resource)}");
-            if (breakdown.TraitBonus != 0 && resident.Trait != null)
-                b.AppendLine($"{resident.Trait.Name}: {UiText.Bonus(Signed(breakdown.TraitBonus))}");
-            if (breakdown.EventBonus != 0)
-                b.AppendLine($"Wydarzenia ({EventNamesAffecting(state, position.Resource)}): {UiText.Bonus(Signed(breakdown.EventBonus))}");
+            foreach (TraitDefinition trait in resident.Traits)
+            {
+                if (breakdown.TraitBonus != 0 && (position.Resource == ResourceType.Food ? trait.FoodPipBonus : trait.WaterPipBonus) != 0)
+                    b.AppendLine($"{trait.Name}: {UiText.Bonus(Signed(breakdown.TraitBonus))} oczek");
+            }
             if (breakdown.StatusBonus != 0)
-                b.AppendLine($"Statusy ({UiText.Status(state.Content, StatusIds.Skill)}): {UiText.Bonus(Signed(breakdown.StatusBonus))}");
-            if (breakdown.Bonus != 0)
-                b.AppendLine($"Razem: {UiText.Amount(breakdown.Total, position.Resource)}");
+                b.AppendLine($"Statusy ({UiText.Status(state.Content, StatusIds.Skill)}): {UiText.Bonus(Signed(breakdown.StatusBonus))} oczek");
+            AppendStation(b, state, position);
 
             StatusDefinition riskStatus = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
             if (riskStatus != null)
@@ -514,6 +519,7 @@ namespace UI
                 case AssignBlockReason.DieAlreadyAssigned: return "Ta kosc jest juz przydzielona.";
                 case AssignBlockReason.NoSuchDie: return "Nie ma takiej kosci.";
                 case AssignBlockReason.ActionUnavailable: return "Ta czynnosc nie jest dzis potrzebna.";
+                case AssignBlockReason.NobodyToTalkTo: return "Nikt inny w osadzie nie ma stresu.";
                 case AssignBlockReason.NotEnoughResources: return "Za malo surowcow na te czynnosc.";
                 case AssignBlockReason.ConflictWithPartner:
                     return $"Konflikt: {StatusRules.ConflictPartnerOn(state, resident, targetId).Name} juz tu pracuje.";
@@ -572,9 +578,10 @@ namespace UI
         {
             var b = new StringBuilder();
             b.AppendLine($"<b>{position.Name}</b>");
-            b.AppendLine($"Plon z kosci: {UiText.DieYields(state.Config, position.Resource)}.");
+            b.AppendLine($"1 oczko = {UiText.Amount(1, position.Resource)}. Oczka wszystkich kosci sie sumuja.");
+            b.AppendLine($"Premia za sume oczek: {UiText.Thresholds(state.Config)}.");
             b.AppendLine($"Limit: {position.DiceLimitPerDay} kosci dziennie (wszyscy razem).");
-            b.AppendLine($"Dzis: {state.Assignments.DiceOn(position.Id)} kosci, {UiText.Amount(ProductionRules.ProducedOn(state, position.Id), position.Resource)}.");
+            AppendStation(b, state, position);
             StatusDefinition risk = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
             if (risk != null)
             {
@@ -582,6 +589,16 @@ namespace UI
                 b.Append($"{UiText.Colored(UiColors.DangerHex, "Ryzyko")}: {UiText.Status(risk)}, {perPoint}% za kazda kosc ({StatusEffects(state, risk)}).");
             }
             return b.ToString().TrimEnd();
+        }
+
+        // Całe stanowisko: oczka wszystkich razem, premia progu, wydarzenia i co dalej.
+        private static void AppendStation(StringBuilder b, GameState state, PositionDefinition position)
+        {
+            StationYield station = ProductionRules.Station(state, position.Id);
+            b.AppendLine($"Razem na stanowisku: {station.Pips} oczek{(station.Bonus > 0 ? $", premia {UiText.Bonus("+" + station.Bonus)}" : "")}");
+            if (station.EventBonus != 0)
+                b.AppendLine($"Wydarzenia ({EventNamesAffecting(state, position.Resource)}): {UiText.Bonus(Signed(station.EventBonus))}");
+            b.AppendLine($"Plon: <b>{UiText.Amount(station.Total, position.Resource)}</b> ({UiText.NextThresholdText(station)})");
         }
 
         // ---------- Czynności (np. Ognisko) ----------
@@ -605,7 +622,7 @@ namespace UI
         // Co można zrobić w warsztacie, ile sztuk czeka i co powstanie dziś.
         private static void AppendWorkshop(StringBuilder b, GameState state)
         {
-            b.AppendLine("Przedmiot na wyprawe, gotowy wieczorem, zuzywa sie po jednej wyprawie. Kliknij naglowek, zeby zmienic.");
+            b.AppendLine("Przedmiot na wyprawe, gotowy wieczorem, starcza na jedna wyprawe (nieuzyta Lina wraca). Kliknij naglowek, zeby zmienic.");
             EquipmentDefinition today = EquipmentRules.WorkshopItem(state);
             foreach (EquipmentDefinition item in state.Content.Equipment)
             {
@@ -627,11 +644,15 @@ namespace UI
                 if (settlementEvent.CounterActionId == action.Id)
                     b.AppendLine($"Chroni osade przed skutkami: {EventName(settlementEvent)}.");
             }
-            if (action.StressRelief > 0)
+            if (action.Kind == ActionKind.Talk)
+                b.AppendLine($"{UiText.StressDelta(-action.StressRelief)} stresu najbardziej zestresowanej innej osobie w osadzie.");
+            else if (action.StressRelief > 0)
                 b.AppendLine($"{UiText.StressDelta(-action.StressRelief)} stresu kazdemu w osadzie.");
             int stock = state.Storehouse.Get(action.CostResource).CurrentAmount;
             string min = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
-            b.AppendLine($"Koszt: {min} i {UiText.Amount(action.CostPerDie, action.CostResource)} (w magazynie {stock}).");
+            b.AppendLine(action.CostPerDie > 0
+                ? $"Koszt: {min} i {UiText.Amount(action.CostPerDie, action.CostResource)} (w magazynie {stock})."
+                : $"Koszt: {min}.");
             b.Append($"Najwyzej {action.DiceLimitPerDay} kosci dziennie na cala osade.");
             return b.ToString();
         }
@@ -696,18 +717,19 @@ namespace UI
         {
             GameConfig config = state.Config;
             var b = new StringBuilder();
-            b.AppendLine($"{UiText.StressIcon} <b>Stres 0-{config.MaxStress}</b>");
-            b.AppendLine($"Od {config.StressPipPenaltyMin}: -{config.StressPipPenalty} oczko na kazdej kosci.");
-            b.AppendLine($"Od {config.StressFearMin}: <b>Strach</b>, nie pojdzie na wyprawe.");
-            b.AppendLine($"Dwie osoby z {config.ConflictStressMin}+ rano w osadzie: {UiText.Status(state.Content, StatusIds.Conflict)}.");
+            b.AppendLine($"{UiText.StressIcon} <b>Stres 0-{config.MaxStress}%</b>");
+            b.AppendLine($"Od {config.StressPipPenaltyMin}%: -{config.StressPipPenalty} oczko na kazdej kosci.");
+            b.AppendLine($"Od {config.StressFearMin}%: <b>Strach</b>, nie pojdzie na wyprawe.");
+            b.AppendLine($"Dwie osoby z {config.ConflictStressMin}%+ rano w osadzie: {UiText.Status(state.Content, StatusIds.Conflict)}.");
             b.AppendLine(UiText.Colored(UiColors.MutedHex, "Rosnie: ")
-                + $"smierc towarzysza +{config.StressFromCompanionDeath}, wieczor bez jedzenia lub wody +{config.StressFromShortage}, "
-                + $"noc w groznym sektorze +{config.StressFromDangerousNight}, panika w labiryncie +{config.StressFromPanic}.");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"dzien wolny -{config.StressReliefDayOff}");
+                + $"dzien w labiryncie +{config.StressFromLabyrinthDay} (o {config.StressLessPerExtraMember} mniej za kazda osobe ponad {config.MinCrewSize}), "
+                + $"noc tam +{config.StressFromLabyrinthNight} (w groznym sektorze +{config.StressFromDangerousNight}), zajecie sie zdarzeniem, "
+                + $"wieczor bez jedzenia lub wody +{config.StressFromShortage}, smierc towarzysza +{config.StressFromCompanionDeath}.");
+            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzien wolny -{config.StressReliefDayOff}");
             foreach (ActionDefinition action in state.Content.Actions)
             {
                 if (action.StressRelief > 0)
-                    b.Append($", {action.Name} -{action.StressRelief} (cala osada)");
+                    b.Append($", {action.Name} -{action.StressRelief} ({(action.Kind == ActionKind.Talk ? "jedna osoba" : "cala osada")})");
             }
             return b.Append(".").ToString();
         }

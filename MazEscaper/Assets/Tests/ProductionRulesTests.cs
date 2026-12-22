@@ -1,9 +1,9 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Core;
 
 namespace Tests
 {
-    // Plon z kości (prototyp 2.0, Etap 2). Test ustawia FoodWaterPerDie = 8: próg niski 4, średni 8, wysoki 12.
+    // Plon stanowiska: suma oczek wszystkich kości plus premia najwyższego progu (6: +3, 12: +8, 18: +15, 24: +22).
     public class ProductionRulesTests
     {
         private static void AddDice(GameState state, int residentId, string target, int count)
@@ -12,54 +12,60 @@ namespace Tests
                 TestHelpers.AddDie(state, residentId, target);
         }
 
+        [TestCase(0, 0)]
+        [TestCase(5, 0)]
+        [TestCase(6, 3)]
+        [TestCase(11, 3)]
+        [TestCase(12, 8)]
+        [TestCase(18, 15)]
+        [TestCase(36, 22)]
+        public void BonusFor_HighestReachedThresholdOnly(int pips, int expected)
+        {
+            Assert.AreEqual(expected, ProductionRules.BonusFor(TestHelpers.MakeState().Config, pips));
+        }
+
+        // Przykład z ustaleń: trzy osoby po jednej szóstce = 18 oczek, trzeci próg.
         [Test]
-        public void Produced_ThreeMidDiceOnFarm_GiveTwentyFourFood()
+        public void Station_SumsDiceOfDifferentResidents()
         {
             var state = TestHelpers.MakeState();
-            AddDice(state, 0, "farm", 3);
+            TestHelpers.SetDice(state, 6);
+            for (int id = 0; id < 3; id++)
+                AddDice(state, id, "farm", 1);
 
-            Assert.AreEqual(24, ProductionRules.Produced(state, ResourceType.Food));
+            StationYield farm = ProductionRules.Station(state, "farm");
+
+            Assert.AreEqual((18, 15, 33), (farm.Pips, farm.Bonus, farm.Total));
+            Assert.AreEqual((24, 22, 6), (farm.NextPips, farm.NextBonus, farm.PipsToNext));
+            Assert.AreEqual(33, ProductionRules.Produced(state, ResourceType.Food));
             Assert.AreEqual(0, ProductionRules.Produced(state, ResourceType.Water));
         }
 
-        [TestCase(1, 4)]
-        [TestCase(2, 4)]
-        [TestCase(3, 8)]
-        [TestCase(4, 8)]
-        [TestCase(5, 12)]
-        [TestCase(6, 12)]
-        public void Produced_EachDieByItsTier(int value, int expected)
-        {
-            var state = TestHelpers.MakeState();
-            state.Dice.Set(0, new[] { value });
-            AddDice(state, 0, "farm", 1);
-
-            Assert.AreEqual(expected, ProductionRules.Produced(state, ResourceType.Food));
-        }
-
         [Test]
-        public void Produced_Farmer_PipLiftsLowAndMidDice_SixStaysSix()
+        public void Station_AboveLastThreshold_HasNoNext()
         {
             var state = TestHelpers.MakeState();
-            TestHelpers.SetTrait(state, 0, "farmer");
-            state.Dice.Set(0, new[] { 2, 4, 6 });
             AddDice(state, 0, "farm", 3);
+            AddDice(state, 1, "farm", 3);
 
-            // 2+1=3 (8), 4+1=5 (12), 6+1 -> 6 (12); bez cechy 4 + 8 + 12 = 24.
-            Assert.AreEqual(32, ProductionRules.Produced(state, ResourceType.Food));
+            StationYield farm = ProductionRules.Station(state, "farm");
+
+            Assert.AreEqual(24 + 22, farm.Total);
+            Assert.IsFalse(farm.HasNext);
+            Assert.AreEqual(0, farm.PipsToNext);
         }
 
         [Test]
-        public void Produced_Waterbearer_PipOnlyForWater()
+        public void Produced_TraitPip_OnlyOnItsResource()
         {
             var state = TestHelpers.MakeState();
             TestHelpers.SetTrait(state, 0, "waterbearer");
+            TestHelpers.SetTrait(state, 1, "waterbearer");
             AddDice(state, 0, "farm", 3);
             AddDice(state, 1, "well", 3);
-            TestHelpers.SetTrait(state, 1, "waterbearer");
 
-            Assert.AreEqual(24, ProductionRules.Produced(state, ResourceType.Food)); // brak premii przy uprawie
-            Assert.AreEqual(36, ProductionRules.Produced(state, ResourceType.Water));
+            Assert.AreEqual(12 + 8, ProductionRules.Produced(state, ResourceType.Food));
+            Assert.AreEqual(15 + 8, ProductionRules.Produced(state, ResourceType.Water));
         }
 
         [Test]
@@ -70,18 +76,8 @@ namespace Tests
             state.Dice.Set(0, new[] { 3, 5, 1 });
             AddDice(state, 0, "farm", 3);
 
-            // 3-1=2 (4), 5-1=4 (8), 1 -> 1 (4).
-            Assert.AreEqual(16, ProductionRules.Produced(state, ResourceType.Food));
-        }
-
-        [Test]
-        public void Produced_SumsDiceOfDifferentResidents()
-        {
-            var state = TestHelpers.MakeState();
-            AddDice(state, 0, "farm", 3);
-            AddDice(state, 1, "farm", 2);
-
-            Assert.AreEqual(40, ProductionRules.Produced(state, ResourceType.Food));
+            // 2 + 4 + 1 = 7 oczek, pierwszy próg.
+            Assert.AreEqual(7 + 3, ProductionRules.Produced(state, ResourceType.Food));
         }
 
         [Test]
@@ -94,20 +90,23 @@ namespace Tests
             Assert.AreEqual(0, ProductionRules.Produced(state, ResourceType.Water));
         }
 
+        // Podgląd przeciąganej kości liczy też próg, który ta kość przekroczy.
         [Test]
-        public void DieUnits_PreviewMatchesProductionOfAssignedDie()
+        public void DieGain_IncludesCrossedThreshold_AndMatchesRealGain()
         {
             var state = TestHelpers.MakeState();
             state.Phase = Phase.Day;
-            TestHelpers.SetTrait(state, 0, "farmer");
-            state.Dice.Set(0, new[] { 2, 5, 3 });
-            Resident farmer = state.Residents[0];
-
-            int preview = ProductionRules.DieUnits(state, farmer, 0, "farm");
+            state.Dice.Set(0, new[] { 4, 2, 3 });
             new AssignDieCommand(0, 0, "farm").Execute(state);
+            Resident resident = state.Residents[0];
 
-            Assert.AreEqual(8, preview);
-            Assert.AreEqual(preview, ProductionRules.Produced(state, ResourceType.Food));
+            Assert.AreEqual(3 + 3, ProductionRules.DieGain(state, resident, 2, "farm"), "4 + 3 = 7: prog 6");
+            int before = ProductionRules.Produced(state, ResourceType.Food);
+            int preview = ProductionRules.DieGain(state, resident, 1, "farm");
+            new AssignDieCommand(0, 1, "farm").Execute(state);
+
+            Assert.AreEqual(2 + 3, preview);
+            Assert.AreEqual(before + preview, ProductionRules.Produced(state, ResourceType.Food));
         }
     }
 }

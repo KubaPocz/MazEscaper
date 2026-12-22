@@ -9,7 +9,7 @@ namespace Tests
     public class RationRulesTests
     {
         private static readonly TraitDefinition Frugal =
-            new TraitDefinition("frugal", "Skromny", TraitDomain.Survival, consumptionPercent: -25);
+            new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionPercent: -25);
 
         private static void ToEvening(GameState state)
         {
@@ -70,7 +70,9 @@ namespace Tests
             var state = DayState(food: 12, water: 80);
             Assert.IsTrue(RationRules.IsShortage(state));
 
-            TestHelpers.AddDie(state, 0, "farm"); // +8 -> 20, tyle ile trzeba
+            TestHelpers.AddDie(state, 0, "farm"); // +4 -> 16, za malo
+            Assert.IsTrue(RationRules.IsShortage(state));
+            TestHelpers.AddDie(state, 0, "farm"); // 8 oczek + 3 za prog -> 23
             Assert.IsFalse(RationRules.IsShortage(state));
         }
 

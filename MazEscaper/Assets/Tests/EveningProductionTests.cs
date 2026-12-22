@@ -20,16 +20,16 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            // 80 + 24 = 104, zużycie 20 -> 84, psucie 4 -> 80
-            Assert.AreEqual(80, state.Storehouse.Food.CurrentAmount);
+            // 80 + 20 = 100, zużycie 20 -> 80, psucie 4 -> 76
+            Assert.AreEqual(76, state.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(60, state.Storehouse.Water.CurrentAmount);
-            Assert.AreEqual(24, state.EveningReport.ProducedFood);
+            Assert.AreEqual(20, state.EveningReport.ProducedFood);
             Assert.AreEqual(20, state.EveningReport.UsedFood);
             Assert.AreEqual(4, state.EveningReport.SpoiledFood);
         }
 
         [Test]
-        public void ApplyPhase_FarmerProducesThirtySix()
+        public void ApplyPhase_FarmerAddsPipToEveryDie()
         {
             var state = TestHelpers.MakeState(80, 80);
             TestHelpers.SetTrait(state, 0, "farmer");
@@ -37,7 +37,7 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            Assert.AreEqual(36, state.EveningReport.ProducedFood); // kości 4 + Rolnik = 5: 3 x 12
+            Assert.AreEqual(15 + 8, state.EveningReport.ProducedFood);
         }
 
         [Test]
@@ -48,8 +48,8 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            // 395 + 24 -> przycięte do 400 (przepadło 19), zużycie 20 -> 380, psucie 19 -> 361
-            Assert.AreEqual(19, state.EveningReport.LostFood);
+            // 395 + 20 -> przycięte do 400 (przepadło 15), zużycie 20 -> 380, psucie 19 -> 361
+            Assert.AreEqual(15, state.EveningReport.LostFood);
             Assert.AreEqual(361, state.Storehouse.Food.CurrentAmount);
         }
 
@@ -77,8 +77,8 @@ namespace Tests
             foreach (EventLogEntry entry in state.EventLog.Entries)
                 texts.Add(entry.Text);
 
-            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 24 zywnosci")));
-            Assert.IsTrue(texts.Exists(t => t.Contains("przepadlo 19 zywnosci")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 20 zywnosci")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("przepadlo 15 zywnosci")));
         }
 
         [Test]

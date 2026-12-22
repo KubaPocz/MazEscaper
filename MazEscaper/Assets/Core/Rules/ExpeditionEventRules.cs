@@ -5,7 +5,9 @@ namespace Core
     /// <summary>
     /// Rola: czyste reguły zdarzeń na wyprawie (GDD 7.3, 7.4).
     /// - Candidates/Weight: które zdarzenia losowe pasują do misji i jak często (zagrożenie celu podbija wagę).
-    /// - PendingDecision, OptionBlockReason i BlockReason: na co czeka gra i czy wybór (z tymi kośćmi) jest dozwolony.
+    /// - EventCount: ile zdarzeń czeka na misji (gracz widzi zakres przed wymarszem).
+    /// - AbleMembers, StressFor, SuggestMember: kto może się zająć opcją i ile go to kosztuje.
+    /// - PendingDecision, OptionBlockReason i BlockReason: na co czeka gra i czy wybór (z tą osobą i kośćmi) jest dozwolony.
     /// Używane przez: ExpeditionEventSystem, ResolveExpeditionEventCommand, PhaseRules, UI.
     /// </summary>
     public static class ExpeditionEventRules
@@ -20,6 +22,10 @@ namespace Core
                     return mission == MissionType.Mapping;
                 case ExpeditionEventCondition.GatheringMission:
                     return mission == MissionType.Gathering;
+                case ExpeditionEventCondition.ReturningMission:
+                    return mission != MissionType.Escape;
+                case ExpeditionEventCondition.EscapeMission:
+                    return mission == MissionType.Escape;
                 default:
                     return true;
             }
@@ -41,12 +47,73 @@ namespace Core
             return definition.Weight + definition.WeightPerThreat * ((int)threat - 1);
         }
 
+        // Losuje do count różnych definicji, ważonych zagrożeniem; wybrane znikają z listy kandydatów.
+        public static List<ExpeditionEventDefinition> PickWeighted(IRandom random, List<ExpeditionEventDefinition> candidates,
+            ThreatLevel threat, int count)
+        {
+            var picked = new List<ExpeditionEventDefinition>();
+            while (picked.Count < count)
+            {
+                int total = 0;
+                foreach (ExpeditionEventDefinition candidate in candidates)
+                    total += Weight(candidate, threat);
+                if (total <= 0)
+                    break;
+                int roll = random.NextInt(0, total);
+                foreach (ExpeditionEventDefinition candidate in candidates)
+                {
+                    roll -= Weight(candidate, threat);
+                    if (roll >= 0)
+                        continue;
+                    picked.Add(candidate);
+                    candidates.Remove(candidate);
+                    break;
+                }
+            }
+            return picked;
+        }
+
+        // Ile zdarzeń (bez systemowych) spotka wyprawę trwającą days dni: w dniu wymarszu zakres misji, ale nie mniej
+        // niż zapowiedziane zagrożenia, i stała liczba za każdy kolejny dzień.
+        public static void EventCount(GameState state, MissionType mission, Sector target, int days, out int min, out int max)
+        {
+            DepartureEvents(state, mission, target, out min, out max);
+            int hazards = HazardRules.Of(state.Content, target).Count;
+            int extra = (days - 1) * state.Config.RandomEventsPerExtraDay;
+            min = System.Math.Max(min, hazards) + extra;
+            max = System.Math.Max(max, hazards) + extra;
+        }
+
+        public static void DepartureEvents(GameState state, MissionType mission, Sector target, out int min, out int max)
+        {
+            GameConfig config = state.Config;
+            if (mission == MissionType.Escape)
+            {
+                min = max = config.EscapeEvents;
+            }
+            else if (target.IsKnown && target.Location == SectorLocation.MechanismChamber && target.HasEscapeElement)
+            {
+                min = config.ChamberEventsMin;
+                max = config.ChamberEventsMax;
+            }
+            else if (mission == MissionType.Mapping)
+            {
+                min = config.MappingEventsMin;
+                max = config.MappingEventsMax;
+            }
+            else
+            {
+                min = config.GatheringEventsMin;
+                max = config.GatheringEventsMax;
+            }
+        }
+
         public static bool TeamHasTrait(GameState state, Expedition expedition, string traitId)
         {
             foreach (int id in expedition.MemberIds)
             {
                 Resident member = AssignmentRules.FindResident(state, id);
-                if (member != null && member.Trait != null && member.Trait.Id == traitId)
+                if (member != null && member.HasTrait(traitId))
                     return true;
             }
             return false;
@@ -75,18 +142,75 @@ namespace Core
             return count;
         }
 
-        // Czy ekipa może w ogóle wybrać tę opcję: wystarczy ludzi i kości w puli (bez wskazywania, które kości).
+        // Czy ta osoba zna się na tym, co robi opcja (cecha), więc nie dostaje stresu.
+        public static bool IsExpert(ExpeditionOptionDefinition option, Resident resident)
+        {
+            return option.NeedsMember && resident.HasTrait(option.TraitId);
+        }
+
+        public static int StressFor(ExpeditionOptionDefinition option, Resident resident)
+        {
+            return IsExpert(option, resident) ? 0 : option.Stress;
+        }
+
+        // Kto może się zająć tą opcją w czekającym zdarzeniu: żywy, jeszcze nic nie robił na tej wyprawie, nie jest tym,
+        // komu trzeba pomóc, a opcja specjalisty wymaga cechy.
+        public static List<Resident> AbleMembers(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            var able = new List<Resident>();
+            if (!option.NeedsMember)
+                return able;
+            int? subject = expedition.PendingEvent != null ? expedition.PendingEvent.SubjectId : null;
+            foreach (int id in expedition.MemberIds)
+            {
+                Resident member = AssignmentRules.FindResident(state, id);
+                if (member != null && id != subject && !expedition.HasActed(id) && (!option.ExpertOnly || IsExpert(option, member)))
+                    able.Add(member);
+            }
+            return able;
+        }
+
+        // Podpowiedź: kto zrobi to najtaniej (specjalista, potem najmniej zestresowany) albo null.
+        public static Resident SuggestMember(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            Resident best = null;
+            foreach (Resident member in AbleMembers(state, expedition, option))
+            {
+                if (best == null || StressFor(option, member) < StressFor(option, best)
+                    || (StressFor(option, member) == StressFor(option, best) && member.Stress < best.Stress))
+                    best = member;
+            }
+            return best;
+        }
+
+        // Czy ekipa może w ogóle wybrać tę opcję: ma ludzi, przedmiot i kości (bez wskazywania, kto i które kości).
         public static ExpeditionChoiceBlockReason OptionBlockReason(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
             if (CrewSize(state, expedition) < option.MinCrew)
                 return ExpeditionChoiceBlockReason.CrewTooSmall;
+            if (option.EquipmentId != null && !HasEquipment(expedition, option.EquipmentId))
+                return ExpeditionChoiceBlockReason.EquipmentMissing;
+            if (option.NeedsMember && AbleMembers(state, expedition, option).Count == 0)
+                return ExpeditionChoiceBlockReason.NobodyCanDoIt;
             return ExpeditionDiceRules.Suggest(expedition.Dice, ExpeditionDiceRules.Requirement(state, expedition, option)) == null
                 ? ExpeditionChoiceBlockReason.DiceNotEnough
                 : ExpeditionChoiceBlockReason.None;
         }
 
-        // dice: indeksy kości z puli, które gracz wydaje (null albo puste: żadna).
-        public static ExpeditionChoiceBlockReason BlockReason(GameState state, int expeditionId, string optionId, IReadOnlyList<int> dice = null)
+        // Ekipa zabrała ten przedmiot i jeszcze go nie zużyła.
+        public static bool HasEquipment(Expedition expedition, string equipmentId)
+        {
+            foreach (string id in expedition.EquipmentIds)
+            {
+                if (id == equipmentId)
+                    return !expedition.HasUsed(equipmentId);
+            }
+            return false;
+        }
+
+        // dice: indeksy kości z puli, które gracz wydaje (null albo puste: żadna); memberId: kto się tym zajmie.
+        public static ExpeditionChoiceBlockReason BlockReason(GameState state, int expeditionId, string optionId,
+            IReadOnlyList<int> dice = null, int? memberId = null)
         {
             Expedition expedition = state.Expeditions.Find(e => e.Id == expeditionId && !e.IsFinished);
             if (expedition == null)
@@ -99,8 +223,14 @@ namespace Core
             ExpeditionOptionDefinition option = pending.Definition.FindOption(optionId);
             if (option == null)
                 return ExpeditionChoiceBlockReason.UnknownOption;
-            if (CrewSize(state, expedition) < option.MinCrew)
-                return ExpeditionChoiceBlockReason.CrewTooSmall;
+            ExpeditionChoiceBlockReason possible = OptionBlockReason(state, expedition, option);
+            if (possible != ExpeditionChoiceBlockReason.None && possible != ExpeditionChoiceBlockReason.DiceNotEnough)
+                return possible;
+            if (option.NeedsMember && !memberId.HasValue)
+                return ExpeditionChoiceBlockReason.MemberNotChosen;
+            if (option.NeedsMember != memberId.HasValue
+                || (memberId.HasValue && !AbleMembers(state, expedition, option).Exists(member => member.Id == memberId.Value)))
+                return ExpeditionChoiceBlockReason.MemberCannotDoIt;
             List<int> values = ExpeditionDiceRules.Values(expedition.Dice, dice);
             if (values == null)
                 return ExpeditionChoiceBlockReason.InvalidDice;

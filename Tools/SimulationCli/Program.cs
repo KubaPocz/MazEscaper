@@ -13,7 +13,7 @@ namespace SimulationCli
     /// Rola: punkt wejścia symulatora (Część 7): rozgrywa wiele gier botem bez Unity i wypisuje statystyki balansu.
     /// Config: domyślny z kodu (test GameConfigAsset_MatchesCodeDefaults pilnuje zgodności z assetem gry)
     /// albo z pliku JSON (pola GameConfig), żeby sprawdzać zmiany balansu bez ruszania gry.
-    /// Boty: blind (rozsądny gracz z wiedzą gracza), oracle (zna położenie Komory i Wyjścia: górna granica),
+    /// Boty: blind (rozsądny gracz z wiedzą gracza), pair (jak blind, ale zawsze ta sama para na wyprawach), oracle (zna położenie Komory i Wyjścia: górna granica),
     /// random (gracz bez planu: dolna granica), all (wszystkie, te same seedy).
     /// Kody wyjścia: 0 ok, 1 złe argumenty lub plik, 2 bot utknął.
     /// </summary>
@@ -89,6 +89,8 @@ namespace SimulationCli
             bool all = bot == "all";
             if (all || bot == "blind")
                 yield return ("blind", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize));
+            if (all || bot == "pair")
+                yield return ("pair", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize, crewPolicy: new FixedPairCrew()));
             if (all || bot == "oracle")
                 yield return ("oracle", _ => new SimpleBot(new OracleExploration(), crewSize: crewSize));
             if (all || bot == "random")

@@ -15,7 +15,7 @@ namespace Core
         public int DicePerResident = 3; // prototyp 2.0, Etap 2: rano 3 kości k6 (jak dawne 3 PA)
         public int DieFaces = 6; // k6
         public int MazeSize = 5; // GDD 13.1 (5x5)
-        public int MissionTimeBudget = 8; // GDD 3.5, ROBOCZE (balans Etapu 4)
+        public int MissionTimeBudget = 9; // GDD 3.5, ROBOCZE
 
         // ---------- Część 1: dzień i surowce ----------
         public int FoodPerResidentPerDay = 4; // GDD 4.5
@@ -38,15 +38,13 @@ namespace Core
 
         // ---------- Część 2: mieszkańcy i kości ----------
         public int StartingResidentCount = 5; // GDD 13.1 (4-6)
-        // Plon z jednej kości: podstawa x procent progu oczek (prototyp 2.0, Etap 2). 1-2 oczka: 50%, 3-4: 100%,
-        // 5-6: 150%, więc żywność i woda 3 / 6 / 9 (średnio 6, jak dawny 1 PA).
-        public int FoodWaterPerDie = 6; // ROBOCZE: podstawa kości 3-4 oczek (1-2: 3, 5-6: 9). Przy 5 dni wolne (Etap 3) zjadały zapas: ślepy bot 12% wygranych
-        public int WoodStonePerDie = 4; // GDD 4.6
-        public int DieTierMidMin = 3; // ROBOCZE: od tylu oczek kość daje 100% podstawy
-        public int DieTierHighMin = 5; // ROBOCZE: od tylu oczek kość daje DieYieldHighPercent
-        public int DieYieldLowPercent = 50; // ROBOCZE
-        public int DieYieldHighPercent = 150; // ROBOCZE
-        public int MinTraitDomainsAtStart = 3; // GDD 5.7
+        // Stanowisko: 1 oczko = 1 surowca, a suma oczek od progu daje premię (tylko najwyższy osiągnięty próg). ROBOCZE.
+        public YieldThreshold[] YieldThresholds =
+        {
+            new YieldThreshold(6, 3), new YieldThreshold(12, 8), new YieldThreshold(18, 15), new YieldThreshold(24, 22)
+        };
+        // Każdy ma cechę osadową i labiryntową; tę samą cechę mają na starcie najwyżej dwie osoby (GDD 5.7).
+        public int MaxResidentsPerTrait = 2;
 
         // ---------- Część 3: statusy i wydarzenia w osadzie ----------
         public float RiskChancePerDie = 0.05f; // GDD 5.8 (uraz nogi, oparzenie)
@@ -85,6 +83,10 @@ namespace Core
         // potrafił leżeć 8-20 przejść od bazy (partia testowa: zablokowana ćwiartka labiryntu).
         public int MaxSectorDistance = 6;
         public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
+        // ROBOCZE (Etap 5): punkty orientacyjne w tylu przejściach od bazy; każdy daje wskazówkę o Komorze albo Wyjściu.
+        public int LandmarkCount = 5;
+        public int LandmarkDistanceMin = 1;
+        public int LandmarkDistanceMax = 4;
         public int ThreatDistancePerLevel = 2; // ROBOCZE: +1 poziom zagrożenia co 2 przejścia od bazy
         public float ThreatBumpChance = 0.30f; // ROBOCZE: szansa na sektor o poziom groźniejszy
         public int SectorLootMin = 20; // ROBOCZE
@@ -97,31 +99,46 @@ namespace Core
         public int ExpeditionExperience = 3; // GDD 5.2
 
         // ---------- Część 5: zdarzenia w wyprawie i śmierć ----------
-        public int MinRandomEventsPerExpedition = 2; // GDD 7.4
-        public int MaxRandomEventsPerExpedition = 4; // GDD 7.4
+        // Liczba zdarzeń w dniu wymarszu zależy od misji (GDD 7.4), więc od niej zależy, ile osób warto wysłać.
+        public int MappingEventsMin = 1; // ROBOCZE
+        public int MappingEventsMax = 2; // ROBOCZE
+        public int GatheringEventsMin = 2; // ROBOCZE
+        public int GatheringEventsMax = 3; // ROBOCZE
+        public int ChamberEventsMin = 3; // ROBOCZE: znana Komora z elementem
+        public int ChamberEventsMax = 4; // ROBOCZE
         public int RandomEventsPerExtraDay = 1; // ROBOCZE (Etap 4): każdy kolejny dzień w labiryncie
+        public int EscapeEvents = 3; // ROBOCZE: droga całej osady do Wyjścia, na końcu zawsze jeszcze brama
+        // Zapowiedziane zagrożenia sektora: im wyższe zagrożenie, tym więcej, więc groźny cel wymaga większej ekipy.
+        public int HazardsLowThreat = 1; // ROBOCZE
+        public int HazardsMediumThreat = 2; // ROBOCZE
+        public int HazardsHighThreat = 3; // ROBOCZE
         public int CareDicePerPatient = 1; // GDD 4.6
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
 
-        // ---------- Prototyp 2.0, Etap 3: stres osadnika (GDD 5.9) ----------
-        public int MaxStress = 3;
-        public int StressPipPenaltyMin = 2; // od tego stresu gorsze kości
+        // ---------- Stres osadnika w procentach (GDD 5.9). Liczby ROBOCZE. Ile stresu daje zdarzenie w labiryncie, mówi jego opcja ----------
+        public int MaxStress = 100;
+        public int StressPipPenaltyMin = 50; // od tego stresu gorsze kości
         public int StressPipPenalty = 1; // o tyle oczek mniej na każdej kości
-        public int StressFearMin = 3; // od tego stresu Strach: nie idzie na wyprawę
-        public int ConflictStressMin = 2; // dwie takie osoby rano w osadzie kłócą się
-        public int StressFromShortage = 1; // wieczór bez jedzenia lub wody
-        public int StressFromDangerousNight = 1; // noc w sektorze o wysokim zagrożeniu
-        public int StressFromCompanionDeath = 2; // każdy, kto przeżył towarzysza
-        public int StressFromPanic = 1; // ucieczka w panice (zdarzenie w labiryncie)
-        public int StressReliefDayOff = 1; // dzień wolny
+        public int StressFearMin = 80; // od tego stresu Strach: nie idzie na wyprawę
+        public int ConflictStressMin = 60; // dwie takie osoby rano w osadzie kłócą się
+        public int StressFromShortage = 20; // wieczór bez jedzenia lub wody
+        public int StressFromLabyrinthDay = 15; // każdy dzień w labiryncie w najmniejszej ekipie
+        public int StressLessPerExtraMember = 5; // o tyle mniej dla każdego za każdą osobę ponad najmniejszą ekipę
+        public int StressFromLabyrinthNight = 10; // nocleg w labiryncie
+        public int StressFromDangerousNight = 20; // nocleg w sektorze o wysokim zagrożeniu (zamiast zwykłego)
+        public int StressFromCompanionDeath = 40; // każdy, kto przeżył towarzysza
+        public int StressReliefQuietNight = 5; // noc w osadzie bez braków
+        public int StressReliefDayOff = 30; // dzień wolny
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 26; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 28; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()
         {
-            return (GameConfig)MemberwiseClone();
+            var copy = (GameConfig)MemberwiseClone();
+            copy.YieldThresholds = (YieldThreshold[])YieldThresholds.Clone();
+            return copy;
         }
     }
 }

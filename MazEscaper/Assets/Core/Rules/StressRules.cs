@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Core
 {
     /// <summary>
-    /// Rola: reguły stresu osadnika (prototyp 2.0, Etap 3). Skala 0..MaxStress, wszystkie zmiany są przewidywalne
+    /// Rola: reguły stresu osadnika (prototyp 2.0, Etap 3). Skala 0..MaxStress procent, wszystkie zmiany są przewidywalne
     /// (bez losowania), więc ta sama reguła służy wieczorowi (StressSystem) i podpowiedzi na ekranie.
     /// Skutki: od StressPipPenaltyMin -StressPipPenalty oczek na kościach, od StressFearMin Strach (nie idzie na wyprawę),
     /// a dwie osoby od ConflictStressMin w osadzie kłócą się (ConflictRules).
@@ -44,11 +44,16 @@ namespace Core
             // Głód i pragnienie tego samego wieczoru to jeden brak, nie dwa.
             if (Contains(report.HungryResidentIds, resident.Id) || Contains(report.ThirstyResidentIds, resident.Id))
                 factors.Add(new StressFactor(StressReason.Shortage, config.StressFromShortage));
+            else
+                factors.Add(new StressFactor(StressReason.QuietNight, -config.StressReliefQuietNight));
             if (ActivityRules.IsDayOff(state, resident.Id))
                 factors.Add(new StressFactor(StressReason.DayOff, -config.StressReliefDayOff));
             int campfire = ActionRelief(state);
             if (campfire > 0)
                 factors.Add(new StressFactor(StressReason.Campfire, -campfire));
+            int talk = TalkRules.Relief(state, resident);
+            if (talk > 0)
+                factors.Add(new StressFactor(StressReason.Talk, -talk));
             return factors;
         }
 
@@ -58,10 +63,25 @@ namespace Core
             int relief = 0;
             foreach (ActionDefinition action in state.Content.Actions)
             {
-                if (state.Assignments.DiceOn(action.Id) > 0)
+                if (action.Kind != ActionKind.Talk && state.Assignments.DiceOn(action.Id) > 0)
                     relief += action.StressRelief;
             }
             return relief;
+        }
+
+        // Dzień w labiryncie: w większej ekipie każdemu jest raźniej.
+        public static int LabyrinthDay(GameConfig config, int crewSize)
+        {
+            int extra = Math.Max(0, crewSize - config.MinCrewSize);
+            return Math.Max(0, config.StressFromLabyrinthDay - extra * config.StressLessPerExtraMember);
+        }
+
+        // Noc w labiryncie: w sektorze o wysokim zagrożeniu gorsza.
+        public static StressFactor LabyrinthNight(GameState state, GridPosition target)
+        {
+            return IsDangerousNight(state, target)
+                ? new StressFactor(StressReason.DangerousNight, state.Config.StressFromDangerousNight)
+                : new StressFactor(StressReason.LabyrinthNight, state.Config.StressFromLabyrinthNight);
         }
 
         public static bool IsDangerousNight(GameState state, GridPosition target)

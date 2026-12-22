@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 383 zielonych, stan 2026-12-17)
+## 7. Testy (EditMode, 503 zielone, stan 2026-12-23)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -530,6 +530,51 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - trzecia osoba w ekipie nie podnosi wygranych (45,8% przy ekipie do 3), daje mniej ran (0,4 zamiast 0,6), ale więcej braków (4,9%);
   - bot zbierający części wygrywał w próbie mniej więcej tyle samo co niezbierający (52,9% i 54,2% przy 28 dniach);
   - rozsądny bot nie traci ludzi (0% gier z poległym).
+
+**Etap 5 zrobiony (2026-12-22): wskazówki i ucieczka całej osady.** Zastępuje opisane wyżej `TrailRules` i `TrailHint` (usunięte) oraz Wyjście widoczne od razu po otwarciu.
+- Punkty orientacyjne (`Landmark`, `Sector.Landmark`): pięć różnych, 1-4 przejścia od bazy, nie obok siebie. `LabyrinthGenerator.PlaceLandmarks` losuje układ od nowa, dopóki `ClueRules.IsComplete` nie potwierdzi, że komplet wskazówek daje jeden sektor dla Komory i jeden dla Wyjścia.
+- Wskazówka (`Clue`: cel, rodzaj, punkt odniesienia, wartość) to ograniczenie liczone z prawdziwego położenia celu. Rodzaje (`ClueKind`): odległość w polach bez skosów, północ/południe, wschód/zachód, brzeg mapy.
+- `ClueRules.Candidates`: nieznane sektory zgodne ze wszystkimi wskazówkami. `ClueSystem` daje tylko wskazówki, które coś wykluczają: najpierw o Komorze, potem o Wyjściu. Źródła: zmapowany punkt orientacyjny i zdarzenie Ślad (`ExpeditionEffect.GivesClue`).
+- Wyjście jest ukryte do zmapowania (`EscapeRules.IsLocationVisible`, `CanPlanEscape`).
+- Ucieczka: ekipa to `EscapeRules.Crew` (wszyscy żyjący) bez limitu 4 osób, czas bez powrotu (`ExpeditionRules.ReturnTime`), zapasy dla każdego, 4 zdarzenia (`EscapeEvents`). Blokady: `SettlementIncomplete`, `SettlementNotReady`.
+- Zdarzenia tylko dla ucieczki: Ruchome ściany, Osada opada z sił, Zardzewiała brama. Znaleziska mają warunek `ReturningMission`, więc nie wypadają w ucieczce.
+- UI: `UiClueText`, `HintsCardView` (cele, pasujące sektory, wskazówki), „Komora?” i „Wyjscie?” na mapie, zablokowane kafelki ekipy przy ucieczce, ekran końca mówi, czego zabrakło i gdzie to leżało.
+- Zapis w wersji 5; starsze zapisy są odrzucane i gra zaczyna się od nowa.
+- Bot (`BlindExploration`) mapuje najbliżej sektorów pasujących do wskazówek, a przy znanym, otwartym Wyjściu czeka na komplet osady.
+- Testy: 484 (nowe: `ClueTests`; rozszerzone: `EscapeTests`).
+- Symulacja 2000 gier (liczby w configu bez zmian względem Etapu 4):
+  - rozsądny bot 41,6% wygranych, element w 94,4% gier (średnio dzień 13,7), braki w 3,0%, 0,6 rany, 13,9 wyprawy;
+  - wyrocznia 96,0%;
+  - losowy bot 0%, braki w 59,5% gier, poległy w 5,6%.
+- Do sprawdzenia przy dalszym balansie:
+  - powody przegranych bota (1169 z 2000): Wyjście nieznalezione 838, Wyjście znane, ale za późno 218, brak elementu 113. Od znalezienia Wyjścia do wygranej mijają średnio 2,1 dnia, a ucieczkę najczęściej wstrzymuje ktoś, kto nie może iść;
+  - ekipa do 3 osób nadal się nie opłaca (38,9% wygranych, braki w 6,6%).
+
+**Po Etapie 5 (2026-12-23): suma oczek na stanowisku, stres w procentach, wyprawy bez kości, dwie cechy.** Zmiany po partii testowej gracza. Zastępuje opisane wyżej: progi pojedynczej kości (`DieTier`, usunięty), stres 0-3, pulę kości w zwykłych zdarzeniach, jedną cechę na osobę, Linę jako +3 kości, Ognisko tylko w Mroźną noc.
+- Produkcja (`ProductionRules.Station`, `StationYield`, `YieldThreshold`): 1 oczko = 1 surowca, suma ze wszystkich kości stanowiska, premia tylko z najwyższego progu: 6 → +3, 12 → +8, 18 → +15, 24 → +22. `Breakdown` pokazuje oczka jednej osoby, `DieGain` zysk z przeciąganej kości (razem z progiem, który przekroczy).
+- Stres 0-100% (`StressRules`, liczby w `GameConfig`): od 50% -1 oczko, od 60% dwie osoby dają Konflikt, od 80% Strach.
+  - Rośnie: dzień w labiryncie 15% minus 5% za każdą osobę ponad dwie, nocleg 10% (groźny sektor 20%), brak jedzenia lub wody 20%, śmierć towarzysza 40%, zajęcie się zdarzeniem 10-30%.
+  - Maleje: spokojna noc 5%, dzień wolny 30%, Ognisko 15% każdemu (codziennie, 4 drewna), Rozmowa 20% najbardziej zestresowanej osobie (`talk`, `TalkRules`, kość 4+).
+- Dwie cechy (`TraitKind`): osadowa (Rolnik, Wodonosz, Majsterkowicz, Opiekun, Skromny) i labiryntowa (Tropiciel, Twardziel, Saper, Zwinny), każda najwyżej u dwóch osób. Próba na 40 000 rozdań: przy dwóch zupełnie losowych cechach ok. 70% osad ma kogoś nieprzydatnego w labiryncie. Przy jednej z każdego rodzaju obsłużenie obu zagrożeń zabiera z osady kogoś od żywności lub wody w ok. 73% przypadków.
+- Zdarzenia: opcja kosztuje osobę, przedmiot (Lina) albo czas (`ExpeditionOptionDefinition`: `NeedsMember`, `Stress`, `ExpertOnly`, `EquipmentId`). Osoba działa raz na wyprawę (`Expedition.HasActed`), a z pasującą cechą bez stresu.
+- Kości ekipy tylko w kulminacjach (`ExpeditionEventDefinition.UsesDice`): Komora mechanizmu i brama (`ExpeditionEventKind.FinalGate`, zawsze na końcu ucieczki). Pula powstaje dopiero wtedy.
+- Zagrożenia sektorów (`Sector.HazardIds`, `HazardRules`, `HazardSystem`): 1 / 2 / 3 przy niskim / średnim / wysokim zagrożeniu, znane przed wymarszem, na pewno na drodze ekipy, po powrocie losowane od nowa. Nowa gra losuje je osobnym strumieniem z ziarna, więc układ labiryntu dla danego ziarna się nie zmienił.
+- UI:
+  - `DragToken` i `DropZone<T>` jako wspólna baza przeciągania kości i osób (`PersonTokenView`, `PersonDropZone`);
+  - nagłówek stanowiska: suma + premia, ile brakuje do progu, ryzyko i pasek progów (`StationYieldBarView`);
+  - plan wyprawy: zagrożenia celu, kto sobie poradzi i jakiej cechy brakuje.
+- Zapis w wersji 6; starsze zapisy są odrzucane i gra zaczyna się od nowa.
+- Boty: `ICrewPolicy` (`MatchedCrew` dobiera ludzi do zagrożeń, `FixedPairCrew` zawsze wysyła tę samą dwójkę); w konsoli `--bot pair`.
+- Balans: `MissionTimeBudget` 8 → 9, `ClosingCounterDays` 26 → 28; zdarzenia: mapowanie 1-2, zbieranie 2-3, Komora 3-4, ucieczka 3 i brama.
+- Testy: 503 (nowe: `HazardTests`; przepisane: `ProductionRulesTests`, `ProductionBreakdownTests`, `ExpeditionEventTests`, `StressTests`).
+- Symulacja 2000 gier:
+  - rozsądny bot 41,1% wygranych, element w 93,1% gier, braki w 33,5% gier (średnio niecały 1 wieczór na grę), stres średnio 13,5%, dwie najczęściej wysyłane osoby to 52,6% składu ekip;
+  - ta sama dwójka na każdej wyprawie 28,3%, stres średnio 19,3%, w Strachu 10,0% czasu;
+  - wyrocznia 97,6%, losowy bot 0% (braki w 94,3% gier, poległy w 26,0%).
+- Wielkość ekipy (700 gier, te same liczby): dobierana 40,7%, zawsze dwie osoby 33,3%, zawsze trzy 26,0%.
+- Do sprawdzenia przy dalszym balansie:
+  - rozsądny bot nie ma ran (0,0 na grę), bo prawie zawsze wybiera osobę albo czas;
+  - wyrocznia, która zna położenie celów, wygrywa prawie zawsze: trudność leży głównie w szukaniu Komory i Wyjścia.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
