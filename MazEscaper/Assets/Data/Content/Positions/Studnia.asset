@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Studnia
   resource: 1
   diceLimitPerDay: 6
+  riskStatus: {fileID: 0}

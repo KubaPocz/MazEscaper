@@ -31,7 +31,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 831f8557d9e7f93498df598f48bf33d2, type: 2}
   - {fileID: 11400000, guid: d2d628bbd496e484fb3e750919414ff4, type: 2}
   - {fileID: 11400000, guid: 4ccf2147f63528b49aaf6e9aefb2efcd, type: 2}
-  - {fileID: 11400000, guid: a5af53ee5a5ebbb49949e03c11dd00de, type: 2}
   - {fileID: 11400000, guid: a9f97c9273582b1478004d7f028957fc, type: 2}
   - {fileID: 11400000, guid: 22031cc675ed4744d9473ab36d7eea81, type: 2}
   - {fileID: 11400000, guid: 240da4679b6521b4f87e725ea1087e1c, type: 2}
@@ -44,7 +43,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0316178d3b8da0245b7a48f13ebf1cdb, type: 2}
   - {fileID: 11400000, guid: f430ddf225ccee944939600e5062e688, type: 2}
   - {fileID: 11400000, guid: f3f21d744725fb240822e38b85d94a67, type: 2}
-  - {fileID: 11400000, guid: e6b050d64dba96e44831de967bde3467, type: 2}
   expeditionEvents:
   - {fileID: 11400000, guid: 03491ff64682e7b46a55c5d2cd8dcd27, type: 2}
   - {fileID: 11400000, guid: 9cc527368b4f2ee468d001539871f909, type: 2}

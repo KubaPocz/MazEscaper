@@ -116,7 +116,7 @@ namespace Core
                 $"Wyprawa do {expedition.Target.Label}: zabraklo czasu, ekipa nie wroci na noc.");
         }
 
-        // Zwraca id członka ekipy, który został ranny (albo null); frightenedId: kto dostał Strach.
+        // Zwraca id członka ekipy, który został ranny (albo null); frightenedId: kto spanikował (stres).
         private static int? Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect,
             out int? frightenedId)
         {
@@ -138,20 +138,17 @@ namespace Core
 
         private static int? FrightenRandomMember(GameState state, Expedition expedition)
         {
-            StatusDefinition fear = state.Content.FindStatus(StatusIds.Fear);
-            if (fear == null)
-                return null;
-            var eligible = new List<Resident>();
+            var members = new List<Resident>();
             foreach (int id in expedition.MemberIds)
             {
                 Resident member = AssignmentRules.FindResident(state, id);
-                if (member != null && StatusRules.CanReceive(state, member, fear, false))
-                    eligible.Add(member);
+                if (member != null)
+                    members.Add(member);
             }
-            if (eligible.Count == 0)
+            if (members.Count == 0)
                 return null;
-            Resident victim = eligible[state.Random.NextInt(0, eligible.Count)];
-            StatusSystem.Grant(state, victim, fear, false);
+            Resident victim = members[state.Random.NextInt(0, members.Count)];
+            StressSystem.Apply(state, victim, StressReason.Panic, state.Config.StressFromPanic);
             return victim.Id;
         }
 

@@ -27,10 +27,8 @@ namespace Core
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
         // Wskazówki ze śladów (TrailRules.CurrentHints: tylko te o obecnym celu etapu).
         public List<TrailHint> TrailHints { get; } = new List<TrailHint>();
-        // Morale osady (GDD 5.9, wersja najprostsza: spada po śmierci towarzysza) i polegli.
-        public int Morale { get; set; }
-        // Spokojne wieczory z rzędu (bez braków i śmierci), liczone do odbudowy morale (MoraleSystem).
-        public int MoraleCalmDays { get; set; }
+        // Zmiany stresu od ostatniego wieczoru (do raportu); czyści EveningPhaseSystem.
+        public List<StressChange> RecentStressChanges { get; } = new List<StressChange>();
         public List<FallenResident> Fallen { get; } = new List<FallenResident>();
         // Zamknięcie pętli (GDD 1.6, 6.4, 8.1): dni do zamknięcia labiryntu (łącznie z dzisiejszym),
         // zebrane elementy ucieczki i wynik gry.
@@ -57,7 +55,6 @@ namespace Core
             Storehouse = new Storehouse(config);
             EveningReport = null;
             EventLog = new EventLog();
-            Morale = config.StartingMorale;
             ClosingDaysLeft = config.ClosingCounterDays;
             Content = content ?? GameContent.CreatePrototype();
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, random);

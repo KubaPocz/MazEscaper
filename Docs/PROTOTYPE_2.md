@@ -88,7 +88,14 @@ Ustalone na starcie etapu (2026-12-21):
 | 2.6 | Ekran przydziału: kości osadnika jako żetony, stanowisko z paskiem sumy i progami, podpowiedzi. Projekt ekranu do akceptacji przed budową. | Akceptacja czytelności przez gracza. |
 | 2.7 | Bot przydziela kości, symulacja, strojenie progów. | Wyniki zbliżone do celów z GDD 9.2. |
 
-### Etap 3: stres i odpoczynek
+### Etap 3: stres i odpoczynek, zrobiony 2026-12-22
+
+Ustalone na starcie etapu (2026-12-22):
+- Odpoczynek: jedna dowolna kość zajmuje cały dzień, pozostałe kości osoby przepadają.
+- Stres 2: -1 oczko na każdej kości. Stres 3: Strach.
+- Konflikt: dwie osoby w osadzie ze stresem 2+ rano, bez losowania.
+- Ognisko: nadal tylko w Mroźną noc, dodatkowo -1 stresu każdemu w osadzie.
+- Balans (3.5): żywność i woda 6 na kość średniego progu (3 / 6 / 9), Zmęczenie po 4 dniach pracy. Rozsądny bot 40,8%, wyrocznia 99,7%, losowy 0%.
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|

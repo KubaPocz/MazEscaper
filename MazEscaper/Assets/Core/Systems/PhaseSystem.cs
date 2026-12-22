@@ -21,6 +21,7 @@ namespace Core
                     RationRules.ClearReservations(state);
                     SettlementEventSystem.Morning(state);
                     ExpeditionSystem.Morning(state);
+                    ConflictSystem.Morning(state);
                     // Po wydarzeniach i wymarszu: statusy z poranka już działają, ekipa w drodze nie rzuca.
                     DiceSystem.RollMorning(state);
                     break;

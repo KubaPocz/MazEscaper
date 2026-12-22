@@ -238,26 +238,29 @@ namespace UI
                 Resident resident = AssignmentRules.FindResident(state, residentId);
                 bool chosen = members.Contains(residentId);
                 bool canJoin = ExpeditionRules.CanJoin(state, residentId, departure, lastDay);
-                tile.Show(resident.Name, MemberDetail(resident, canJoin), chosen, evening && (chosen || canJoin),
+                tile.Show(resident.Name, MemberDetail(state, resident, canJoin), chosen, evening && (chosen || canJoin),
                     UiTooltips.Resident(state, resident));
             }
         }
 
-        // Pod imieniem na kafelku: cecha i statusy albo powód, dla którego osoba nie może iść.
-        private static string MemberDetail(Resident resident, bool canJoin)
+        // Pod imieniem na kafelku: cecha, stres i statusy; na wygaszonym kafelku zamiast cechy powód, dla którego osoba nie może iść.
+        private static string MemberDetail(GameState state, Resident resident, bool canJoin)
         {
             var parts = new List<string>();
-            if (resident.Trait != null)
+            // Kafelek mieści imię i dwie krótkie linie, więc powód to samo słowo (szczegóły w podpowiedzi).
+            if (canJoin && resident.Trait != null)
                 parts.Add(UiStyle.Secondary(resident.Trait.Name));
-            var statuses = new List<string>();
+            var statuses = new List<string> { UiText.StressCompact(state.Config, resident.Stress) };
             foreach (ResidentStatus status in resident.Statuses)
                 statuses.Add(UiText.StatusCompact(status));
-            if (statuses.Count > 0)
-                parts.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", statuses)}</size>");
+            parts.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", statuses)}</size>");
             if (!canJoin)
             {
                 StatusDefinition blocking = ExpeditionRules.BlockingStatus(resident);
-                parts.Add(UiStyle.Secondary(blocking != null ? $"nie moze: {blocking.Name}" : "na wyprawie"));
+                string reason = blocking != null ? blocking.Name
+                    : StressRules.IsAfraid(state.Config, resident) ? "Strach"
+                    : "na wyprawie";
+                parts.Add(UiStyle.Secondary(reason));
             }
             return string.Join("\n", parts);
         }

@@ -35,6 +35,12 @@ MonoBehaviour:
       bonusLootPercent: 25
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -43,6 +49,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: force
     label: Wywazyc
     hint: Szybko, ale ryzykownie. Twardziel w ekipie zwieksza szanse.
@@ -58,6 +70,12 @@ MonoBehaviour:
       bonusLootPercent: 25
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Wieko przytrzasnelo reke: {name} z rana.'
       timeCost: 0
@@ -66,6 +84,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: skip
     label: Zostawic
     hint: Bez straty czasu i bez lupu.
@@ -81,6 +105,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -89,3 +119,9 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0

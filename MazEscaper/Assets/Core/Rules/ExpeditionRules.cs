@@ -142,7 +142,7 @@ namespace Core
         public static bool CanJoin(GameState state, int residentId, int firstDay, int lastDay)
         {
             Resident resident = AssignmentRules.FindResident(state, residentId);
-            if (resident == null || BlockingStatus(resident) != null)
+            if (resident == null || BlockingStatus(resident) != null || StressRules.IsAfraid(state.Config, resident))
                 return false;
             for (int day = firstDay; day <= lastDay; day++)
             {
@@ -197,8 +197,6 @@ namespace Core
                 return ExpeditionBlockReason.NotEveningPhase;
             if (ActiveCount(state) >= config.MaxActiveExpeditions)
                 return ExpeditionBlockReason.TooManyExpeditions;
-            if (state.Morale <= config.MoraleRefusesExpeditions)
-                return ExpeditionBlockReason.LowMorale;
             if (target == null)
                 return ExpeditionBlockReason.UnknownTarget;
             if (target.IsBase)

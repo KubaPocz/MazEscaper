@@ -20,6 +20,9 @@ namespace UI
             ["water"] = new Color32(47, 128, 237, 255)
         };
 
+        // Stres to nie status, tylko skala osadnika, ale jego ikonka stoi obok statusów i jest w tym samym atlasie.
+        public const string Stress = "stress";
+
         public static readonly IReadOnlyDictionary<string, Color32> Statuses = new Dictionary<string, Color32>
         {
             [StatusIds.Hunger] = new Color32(0xFF, 0xA7, 0x26, 0xFF),     // pomarańcz
@@ -27,11 +30,11 @@ namespace UI
             [StatusIds.Fatigue] = new Color32(0xB0, 0xBE, 0xC5, 0xFF),    // jasnoszary
             [StatusIds.Rested] = new Color32(0x66, 0xBB, 0x6A, 0xFF),     // zieleń (dobry status)
             [StatusIds.Skill] = new Color32(0x26, 0xA6, 0x9A, 0xFF),      // morski
-            [StatusIds.Fear] = new Color32(0xAB, 0x47, 0xBC, 0xFF),       // fiolet
+            [Stress] = new Color32(0xAB, 0x47, 0xBC, 0xFF),               // fiolet
             [StatusIds.Wounded] = new Color32(0xF4, 0x8F, 0xB1, 0xFF),    // róż
             ["burn"] = new Color32(0xFF, 0xEB, 0x3B, 0xFF),               // żółty
             ["sickness"] = new Color32(0x82, 0x77, 0x17, 0xFF),           // oliwka
-            ["conflict"] = new Color32(0x5C, 0x6B, 0xC0, 0xFF)            // indygo
+            [StatusIds.Conflict] = new Color32(0x5C, 0x6B, 0xC0, 0xFF)            // indygo
         };
     }
 }

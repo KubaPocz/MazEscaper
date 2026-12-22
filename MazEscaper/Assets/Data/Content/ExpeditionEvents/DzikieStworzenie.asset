@@ -40,6 +40,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -53,6 +54,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
   - id: flee
     label: Uciekac
     hint: Szybko, ale mozna sie przestraszyc. Tropiciel w ekipie zwieksza szanse.
@@ -73,8 +75,9 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
-      text: 'Ucieczka w panice: {name} ze Strachem.'
+      text: 'Ucieczka w panice: {name} (+1 stresu).'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -86,6 +89,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 1
       revealsTrail: 0
+      takesElement: 0
   - id: fight
     label: Odpedzic
     hint: Ryzykowne. Twardziel w ekipie zwieksza szanse.
@@ -106,6 +110,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Stworzenie zaatakowalo: {name} z rana.'
       timeCost: 0
@@ -119,3 +124,4 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0

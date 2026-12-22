@@ -42,11 +42,13 @@ namespace UI
         private void OnEnable()
         {
             LinkTooltips.Register(UiText.StatusLinkPrefix, StatusTooltip);
+            LinkTooltips.Register(UiText.StressLink, StressTooltip);
         }
 
         private void OnDisable()
         {
             LinkTooltips.Unregister(UiText.StatusLinkPrefix);
+            LinkTooltips.Unregister(UiText.StressLink);
         }
 
         public override void Render(GameState gameState)
@@ -61,6 +63,11 @@ namespace UI
         {
             StatusDefinition definition = state != null ? state.Content.FindStatus(statusId) : null;
             return definition != null ? UiTooltips.StatusCard(state, definition) : null;
+        }
+
+        private string StressTooltip(string unused)
+        {
+            return state != null ? UiTooltips.Stress(state) : null;
         }
 
         private void ShowNextCard()

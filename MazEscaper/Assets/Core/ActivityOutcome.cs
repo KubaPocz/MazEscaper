@@ -10,18 +10,18 @@ namespace Core
     public class ActivityOutcome
     {
         public int ResidentId { get; }
-        public int RestDice { get; }
-        public bool FullWorkDay { get; }
+        public bool DayOff { get; }
+        public bool Worked { get; }
         public bool Rested { get; }
         public string SkillPositionId { get; }
         public IReadOnlyList<string> RiskStatusIds { get; }
 
-        public ActivityOutcome(int residentId, int restDice, bool fullWorkDay, bool rested,
+        public ActivityOutcome(int residentId, bool dayOff, bool worked, bool rested,
             string skillPositionId, IReadOnlyList<string> riskStatusIds)
         {
             ResidentId = residentId;
-            RestDice = restDice;
-            FullWorkDay = fullWorkDay;
+            DayOff = dayOff;
+            Worked = worked;
             Rested = rested;
             SkillPositionId = skillPositionId;
             RiskStatusIds = riskStatusIds ?? new string[0];

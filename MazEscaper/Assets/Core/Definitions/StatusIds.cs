@@ -15,8 +15,8 @@ namespace Core
         public const string Skill = "skill";
         public const string Wounded = "wounded";
         public const string SevereWound = "severe_wound";
-        public const string Fear = "fear";
+        public const string Conflict = "conflict";
 
-        public static readonly string[] UsedByCode = { Hunger, Thirst, Fatigue, Exhaustion, Rested, Skill, Wounded, SevereWound, Fear };
+        public static readonly string[] UsedByCode = { Hunger, Thirst, Fatigue, Exhaustion, Rested, Skill, Wounded, SevereWound, Conflict };
     }
 }

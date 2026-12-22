@@ -178,7 +178,6 @@ namespace UI
                 case ExpeditionBlockReason.ExitClosed: return "Wyjscie jest zamkniete: najpierw element ucieczki z Komory mechanizmu.";
                 case ExpeditionBlockReason.NotEveningPhase: return "Wyprawy planuje sie wieczorem (ekipa wyrusza rano).";
                 case ExpeditionBlockReason.TooManyExpeditions: return "Jedna wyprawa naraz: poczekaj na powrot ekipy.";
-                case ExpeditionBlockReason.LowMorale: return $"Morale {state.Morale}: nikt nie chce isc do labiryntu. Spokojne dni bez brakow je odbuduja.";
                 case ExpeditionBlockReason.UnknownTarget: return "Wybierz sektor na mapie.";
                 case ExpeditionBlockReason.TargetIsBase: return "To baza: wybierz sektor labiryntu.";
                 case ExpeditionBlockReason.TargetUnreachable: return "Brak znanej drogi: najpierw zmapuj sektor obok.";
@@ -209,7 +208,7 @@ namespace UI
             b.AppendLine(UiStyle.Row("Czas", $"{UiStyle.Key(estimate.TotalTime.ToString())} / {limit}   {marginText}"));
 
             string back = estimate.Days > 1
-                ? $"dzien {estimate.ReturnDay} {UiStyle.Secondary($"(nocleg: {UiText.Status(state.Content, StatusIds.Fatigue)})")}"
+                ? $"dzien {estimate.ReturnDay} {UiStyle.Secondary($"(nocleg: {NightCost(state, plan)})")}"
                 : $"dzien {estimate.ReturnDay} {UiStyle.Secondary("wieczorem")}";
             b.AppendLine(UiStyle.Row("Powrot", back));
 
@@ -241,6 +240,16 @@ namespace UI
             b.Append(UiStyle.Secondary($"Czas: dojscie {estimate.TravelTime} + {action} {estimate.ActionTime} + powrot {estimate.TravelTime}. "
                 + $"Zgubienie drogi zabiera {accident}."));
             return b.ToString();
+        }
+
+        // Co kosztuje planowany nocleg: Zmęczenie, a w znanym groźnym sektorze także stres.
+        private static string NightCost(GameState state, ExpeditionPlan plan)
+        {
+            string cost = UiText.Status(state.Content, StatusIds.Fatigue);
+            Sector target = state.Labyrinth.Get(plan.Target);
+            if (target != null && target.IsKnown && StressRules.IsDangerousNight(state, plan.Target))
+                cost += $", {UiText.StressDelta(state.Config.StressFromDangerousNight)}";
+            return cost;
         }
 
         // Nagłówek planu: sektor dużo, pod nim drobno to, co o nim wiadomo.

@@ -19,6 +19,7 @@ namespace UI
     public class DieView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private const float DraggedAlpha = 0.9f;
+        private const float WastedAlpha = 0.35f;
 
         [SerializeField] private Image face;
         [SerializeField] private TMP_Text value;
@@ -29,6 +30,7 @@ namespace UI
 
         private Transform homeParent;
         private int homeIndex;
+        private float restAlpha = 1f;
         private Canvas rootCanvas;
 
         public int ResidentId { get; private set; }
@@ -40,8 +42,9 @@ namespace UI
         public event Action<DieView> DragEnded;
         public event Action<DieView> Clicked;
 
-        // shownValue: oczka po premiach i karach; pipDelta: różnica względem rzutu (znaczek).
-        public void Bind(int residentId, int dieIndex, int shownValue, DieTier tier, int pipDelta, bool draggable)
+        // shownValue: oczka po premiach i karach; pipDelta: różnica względem rzutu (znaczek);
+        // wasted: kość dziś przepada (dzień wolny), więc jest przygaszona.
+        public void Bind(int residentId, int dieIndex, int shownValue, DieTier tier, int pipDelta, bool draggable, bool wasted = false)
         {
             ResidentId = residentId;
             DieIndex = dieIndex;
@@ -59,7 +62,8 @@ namespace UI
                 badgeText.color = pipDelta > 0 ? UiColors.DieValue : UiColors.DieFace;
                 badgeText.text = pipDelta > 0 ? $"+{pipDelta}" : pipDelta.ToString();
             }
-            canvasGroup.alpha = 1f;
+            restAlpha = wasted ? WastedAlpha : 1f;
+            canvasGroup.alpha = restAlpha;
         }
 
         public void OnBeginDrag(PointerEventData eventData)
@@ -98,7 +102,7 @@ namespace UI
                 return;
             IsDragging = false;
             canvasGroup.blocksRaycasts = true;
-            canvasGroup.alpha = 1f;
+            canvasGroup.alpha = restAlpha;
             if (rootCanvas != null && transform.parent == rootCanvas.transform)
             {
                 if (homeParent == null)

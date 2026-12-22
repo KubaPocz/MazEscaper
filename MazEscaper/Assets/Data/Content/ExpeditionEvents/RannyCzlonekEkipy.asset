@@ -35,6 +35,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Rana sie pogorszyla: {name} ciezko ranny.'
       timeCost: 0
@@ -43,6 +49,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: dress
     label: Opatrzyc i isc dalej
     hint: Pewne, ale kosztuje czas.
@@ -58,6 +70,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -66,6 +84,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: back
     label: Zawrocic
     hint: 'Bezpiecznie, ale misja przerwana: bez mapy i lupu.'
@@ -81,6 +105,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 1
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -89,3 +119,9 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0

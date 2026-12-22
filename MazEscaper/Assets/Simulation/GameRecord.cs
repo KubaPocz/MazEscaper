@@ -5,6 +5,8 @@ namespace Simulation
     /// LastDay: dzień, w którym gra się skończyła (albo limit dni). ElementDay: dzień zdobycia elementu ucieczki
     /// (0 = nie zdobyty). HungerDays / ThirstDays: wieczory, w których ktoś nie dostał jedzenia / wody.
     /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy). Wounds: rany ze zdarzeń w wyprawach.
+    /// Osobowieczory: ResidentEvenings (wszyscy żywi), DaysOff (dzień wolny), StressSum (suma stresu), FearEvenings (Strach).
+    /// Conflicts: ile razy dwie osoby się pokłóciły.
     /// </summary>
     public class GameRecord
     {
@@ -22,6 +24,11 @@ namespace Simulation
         public int ThirstDays { get; set; }
         public int FirstShortageDay { get; set; }
         public int Wounds { get; set; }
+        public int ResidentEvenings { get; set; }
+        public int DaysOff { get; set; }
+        public int StressSum { get; set; }
+        public int FearEvenings { get; set; }
+        public int Conflicts { get; set; }
         public int Commands { get; set; }
     }
 }

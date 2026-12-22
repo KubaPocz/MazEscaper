@@ -20,6 +20,8 @@ MonoBehaviour:
   family: {fileID: 0}
   level: 2
   dicePenalty: 0
+  pipPenalty: 0
+  rerolls: 0
   hasDuration: 1
   durationDays: 1
   hasDurationRange: 1
@@ -40,6 +42,5 @@ MonoBehaviour:
   leadsAfterDays: 2
   causes: {fileID: 0}
   causesChancePercent: 25
-  moraleLossOnGrant: 0
   expeditionChancePenaltyPercent: 0
   blocksWorkWithTarget: 0

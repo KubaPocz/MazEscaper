@@ -15,10 +15,13 @@ MonoBehaviour:
   id: conflict
   displayName: Konflikt
   isNegative: 1
-  description: Klotnia dwojga osadnikow. Nie stana razem do jednej pracy.
+  description: Klotnia dwojga zestresowanych osadnikow. Nie stana razem do jednej
+    pracy.
   family: {fileID: 0}
   level: 2
   dicePenalty: 0
+  pipPenalty: 0
+  rerolls: 0
   hasDuration: 1
   durationDays: 2
   hasDurationRange: 0
@@ -38,6 +41,5 @@ MonoBehaviour:
   leadsAfterDays: 2
   causes: {fileID: 0}
   causesChancePercent: 25
-  moraleLossOnGrant: 0
   expeditionChancePenaltyPercent: 0
   blocksWorkWithTarget: 1

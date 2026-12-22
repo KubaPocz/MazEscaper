@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Data::GameConfigAsset
   config:
     DicePerResident: 3
-  DieFaces: 6
+    DieFaces: 6
     MazeSize: 5
     MissionTimeBudget: 10
     FoodPerResidentPerDay: 4
@@ -35,31 +35,27 @@ MonoBehaviour:
     ForecastRedDays: 1
     ForecastYellowDays: 3
     StartingResidentCount: 5
-    FoodWaterPerDie: 5
+    FoodWaterPerDie: 6
     WoodStonePerDie: 4
-  DieTierMidMin: 3
-  DieTierHighMin: 5
-  DieYieldLowPercent: 50
-  DieYieldHighPercent: 150
-      MinTraitDomainsAtStart: 3
-    StartingMorale: 3
-    MinMorale: 0
-    MaxMorale: 5
+    DieTierMidMin: 3
+    DieTierHighMin: 5
+    DieYieldLowPercent: 50
+    DieYieldHighPercent: 150
+    MinTraitDomainsAtStart: 3
     RiskChancePerDie: 0.05
     MaxNegativeStatuses: 2
     MaxTotalDicePenalty: 2
     MinDiceForAbleResident: 1
     ProtectionPeriodDays: 1
-    FatigueWorkDaysThreshold: 3
+    FatigueWorkDaysThreshold: 4
     ExhaustionDaysThreshold: 2
     SkillMinDice: 3
-    RestDicePerResident: 1
     RatsFoodFillPercent: 75
     PoisoningSpoiledFoodThreshold: 15
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
     FoodPoisoningSpoiledThreshold: 15
-        MinCrewSize: 2
+    MinCrewSize: 2
     MaxCrewSize: 4
     ExpeditionFoodPerPersonPerDay: 4
     ExpeditionWaterPerPersonPerDay: 4
@@ -91,15 +87,16 @@ MonoBehaviour:
     MaxRandomEventsPerExpedition: 3
     CareDicePerPatient: 1
     UntreatedDeathDays: 3
-    MoraleLossOnCompanionDeath: 1
-    MoraleLossOnShortage: 1
-    MoraleRecoveryCalmDays: 3
-    MoraleRefusesExpeditions: 0
-    ConflictMoraleMax: 1
-    FearLowMoraleMax: 1
-    FearHighMoraleMin: 4
-    FearOnCompanionDeathPercent: 40
-    FearOnDangerousNightPercent: 40
+    MaxStress: 3
+    StressPipPenaltyMin: 2
+    StressPipPenalty: 1
+    StressFearMin: 3
+    ConflictStressMin: 2
+    StressFromShortage: 1
+    StressFromDangerousNight: 1
+    StressFromCompanionDeath: 2
+    StressFromPanic: 1
+    StressReliefDayOff: 1
     ChanceLevelLowMax: 0.35
     ChanceLevelHighMin: 0.65
     ClosingCounterDays: 28

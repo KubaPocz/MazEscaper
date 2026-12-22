@@ -161,7 +161,7 @@ namespace UI
                 }
                 else
                 {
-                    labelTexts[i].text = $"{RestLabel}\n<size=13>{UiText.Colored(UiColors.MutedHex, "dowolna kosc")}</size>";
+                    labelTexts[i].text = $"{RestLabel}\n<size=13>{UiText.Colored(UiColors.MutedHex, "caly dzien wolny")}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.RestHeader(state));
                 }
             }

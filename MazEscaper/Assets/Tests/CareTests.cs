@@ -108,7 +108,7 @@ namespace Tests
         }
 
         [Test]
-        public void SevereWound_WithoutCare_DiesAfterThreeDays_MoraleDrops()
+        public void SevereWound_WithoutCare_DiesAfterThreeDays_SurvivorsStressed()
         {
             GameState state = MakeState();
             Resident patient = state.Residents[0];
@@ -126,7 +126,8 @@ namespace Tests
             Assert.IsFalse(state.Residents.Contains(patient));
             Assert.AreEqual(1, state.Fallen.Count);
             Assert.AreEqual(patient.Name, state.Fallen[0].Name);
-            Assert.AreEqual(2, state.Morale, "3 - 1");
+            foreach (Resident survivor in state.Residents)
+                Assert.AreEqual(state.Config.StressFromCompanionDeath, survivor.Stress, survivor.Name);
         }
 
         [Test]

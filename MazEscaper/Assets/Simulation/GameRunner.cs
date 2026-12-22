@@ -49,6 +49,8 @@ namespace Simulation
                 new AdvancePhaseCommand().Execute(state);
                 if (intoEvening)
                     RecordEvening(state, record);
+                else if (state.Phase == Phase.Morning)
+                    RecordMorning(state, record);
             }
 
             Finish(state, record);
@@ -68,6 +70,28 @@ namespace Simulation
                 record.FirstShortageDay = state.CurrentDay;
             if (state.EscapeElementsFound > 0 && record.ElementDay == 0)
                 record.ElementDay = state.CurrentDay;
+            foreach (Resident resident in state.Residents)
+            {
+                record.ResidentEvenings++;
+                record.StressSum += resident.Stress;
+                if (ActivityRules.IsDayOff(state, resident.Id))
+                    record.DaysOff++;
+                if (StressRules.IsAfraid(state.Config, resident))
+                    record.FearEvenings++;
+            }
+        }
+
+        // Konflikt wybucha rano i dotyczy pary, więc świeże statusy liczymy po dwa.
+        private static void RecordMorning(GameState state, GameRecord record)
+        {
+            int fresh = 0;
+            foreach (Resident resident in state.Residents)
+            {
+                ResidentStatus conflict = StatusRules.Find(resident, StatusIds.Conflict);
+                if (conflict != null && conflict.DaysActive == 0)
+                    fresh++;
+            }
+            record.Conflicts += fresh / ConflictRules.PairSize;
         }
 
         private static void Finish(GameState state, GameRecord record)

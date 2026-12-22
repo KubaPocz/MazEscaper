@@ -49,6 +49,7 @@ namespace Core
         {
             EveningReport report = CalculateReport(state);
             state.RecentStatusChanges.Clear();
+            state.RecentStressChanges.Clear();
 
             state.Storehouse.Food.AddResource(report.ProducedFood);
             state.Storehouse.Water.AddResource(report.ProducedWater);
@@ -66,12 +67,11 @@ namespace Core
             // Opieka przed końcem dnia: oznacza, czyje rany dziś się goją; potem śmierć nieleczonych.
             CareSystem.Evening(state);
             StatusSystem.EndOfDay(state);
-            int fallenBefore = state.Fallen.Count;
             MortalitySystem.Evening(state);
             ApplyRations(state, StatusIds.Hunger, report.HungryResidentIds);
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
             StatusSystem.RollCausedStatuses(state);
-            MoraleSystem.Evening(state, report, state.Fallen.Count > fallenBefore);
+            StressSystem.Evening(state, report);
             ActivityStatusSystem.Apply(state, outcomes);
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
             ExpeditionSystem.Evening(state);

@@ -1,12 +1,10 @@
-using System;
-
 namespace Core
 {
     /// <summary>
     /// Rola: śmierć mieszkańców (GDD 5.8, 5.9). Status wymagający opieki (Ciężko ranny), który przez
     /// UntreatedDeathDays dni z rzędu nie dostał opieki, zabija. Śmierć: mieszkaniec znika z osady,
-    /// trafia do listy poległych, morale spada o MoraleLossOnCompanionDeath (najprostsza wersja, bez przyjaźni).
-    /// Zmienia: GameState.Residents, Fallen, Morale, EventLog.
+    /// trafia do listy poległych, a stres każdego z pozostałych rośnie o StressFromCompanionDeath (bez przyjaźni).
+    /// Zmienia: GameState.Residents, Fallen, EventLog, przez StressSystem stres.
     /// Używane przez: EveningPhaseSystem po końcu dnia statusów.
     /// </summary>
     public static class MortalitySystem
@@ -31,11 +29,9 @@ namespace Core
             if (!state.Residents.Remove(resident))
                 return;
             state.Fallen.Add(new FallenResident(resident.Id, resident.Name, state.CurrentDay, cause));
-            int before = state.Morale;
-            state.Morale = Math.Max(state.Config.MinMorale, state.Morale - state.Config.MoraleLossOnCompanionDeath);
-            state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Nie zyje {resident.Name} ({cause}). Morale {before} -> {state.Morale}.");
-            FearSystem.Roll(state, state.Residents, state.Config.FearOnCompanionDeathPercent);
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Nie zyje {resident.Name} ({cause}).");
+            foreach (Resident survivor in state.Residents)
+                StressSystem.Apply(state, survivor, StressReason.CompanionDeath, state.Config.StressFromCompanionDeath);
         }
     }
 }

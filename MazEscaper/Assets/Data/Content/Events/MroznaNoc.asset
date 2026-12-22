@@ -29,4 +29,3 @@ MonoBehaviour:
   nightStatus: {fileID: 11400000, guid: 4ccf2147f63528b49aaf6e9aefb2efcd, type: 2}
   nightStatusChancePercent: 50
   counterAction: {fileID: 11400000, guid: 879ee5f08388a3147a055e17b6b38484, type: 2}
-  startStatusPaired: 0

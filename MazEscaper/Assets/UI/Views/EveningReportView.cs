@@ -6,7 +6,7 @@ namespace UI
 {
     /// <summary>
     /// Rola: pokazuje ostatni raport wieczorny (produkcja, zużycie, psucie, straty, braki, kto głodny)
-    /// i zmiany statusów z tego wieczoru (state.RecentStatusChanges).
+    /// oraz zmiany statusów i stresu z tego wieczoru, z zapowiedzią porannego Konfliktu.
     /// Wejście: state.EveningReport (null przed pierwszym wieczorem).
     /// Zmienia: tylko własny tekst. Linie z zerem są pomijane, jak we wpisach logu.
     /// Używane przez: GameController (lista widoków).
@@ -49,6 +49,7 @@ namespace UI
             AppendExpeditions(state);
             AppendDeaths(state);
             AppendStatusChanges(state);
+            AppendStressChanges(state);
             text.text = builder.ToString();
         }
 
@@ -62,7 +63,7 @@ namespace UI
             }
         }
 
-        // Śmierci z dzisiejszego wieczoru i spadek morale (GDD 5.9).
+        // Śmierci z dzisiejszego wieczoru (GDD 5.9); stres pozostałych jest niżej.
         private void AppendDeaths(GameState state)
         {
             int deaths = 0;
@@ -75,8 +76,6 @@ namespace UI
                 builder.AppendLine(UiText.Colored(UiColors.DangerHex, $"<b>Nie zyje {fallen.Name}</b>") + $" ({fallen.Cause})");
                 deaths++;
             }
-            if (deaths > 0)
-                builder.AppendLine($"Morale osady: <b>{state.Morale}/{state.Config.MaxMorale}</b>");
         }
 
         // Nowe, zakończone i pogorszone statusy, po jednej linii na zmianę.
@@ -92,6 +91,29 @@ namespace UI
                 string name = resident != null ? resident.Name : "?";
                 builder.AppendLine($"{name}: {ChangeText(change)}");
             }
+        }
+
+        // Komu zmienił się stres i dlaczego; wieczorem także kto pokłóci się rano (da się jeszcze wysłać go na wyprawę).
+        private void AppendStressChanges(GameState state)
+        {
+            IReadOnlyList<Resident> quarrel = state.Phase == Phase.Evening ? ConflictRules.PairOn(state, state.CurrentDay + 1) : null;
+            if (state.RecentStressChanges.Count == 0 && quarrel == null)
+                return;
+            builder.AppendLine();
+            builder.AppendLine("<b>Stres</b>");
+            foreach (StressChange change in state.RecentStressChanges)
+            {
+                Resident resident = AssignmentRules.FindResident(state, change.ResidentId);
+                if (resident == null)
+                    continue;
+                var reasons = new List<string>();
+                foreach (StressReason reason in change.Reasons)
+                    reasons.Add(UiText.StressReasonText(reason));
+                builder.AppendLine($"{resident.Name}: {UiText.StressDelta(change.After - change.Before)} "
+                    + $"{UiText.Colored(UiColors.MutedHex, $"({string.Join(", ", reasons)})")}, teraz {UiText.Stress(state.Config, change.After)}");
+            }
+            if (quarrel != null)
+                builder.AppendLine($"Rano {UiText.Status(state.Content, StatusIds.Conflict)}: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie).");
         }
 
         private static string ChangeText(StatusChange change)

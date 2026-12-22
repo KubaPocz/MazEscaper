@@ -45,32 +45,33 @@ namespace Tests
             Assert.AreEqual(AssignBlockReason.NotDayPhase, AssignmentRules.BlockReasonAny(state, 0, "well"));
         }
 
-        // Odpoczynek: najwyżej RestDicePerResident punktów na osobę (GDD: odpoczynek to 1 punkt).
+        // Dzień wolny zajmuje cały dzień: reszta kości przepada, a kto już pracuje, nie odpoczywa.
         [Test]
-        public void BlockReason_RestLimitPerResident()
+        public void BlockReason_DayOffTakesTheWholeDay()
         {
             var state = DayState();
             Assign(state, 0, AssignmentPlan.RestId, 1);
 
             Assert.Throws<System.InvalidOperationException>(() => new AssignDieCommand(0, 1, AssignmentPlan.RestId).Execute(state));
             Assert.AreEqual(1, state.Assignments.DiceCount(0, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.RestLimitReached, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.DayOff, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
             Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 1, AssignmentPlan.RestId));
-            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, "well"));
+            Assert.AreEqual(AssignBlockReason.DayOff, AssignmentRules.BlockReasonAny(state, 0, "well"));
+
+            Assign(state, 1, "well", 1);
+            Assert.AreEqual(AssignBlockReason.HasWork, AssignmentRules.BlockReasonAny(state, 1, AssignmentPlan.RestId));
         }
 
-        // Status ma pierwszeństwo przed brakiem punktów: gracz ma zobaczyć trwałą przyczynę.
+        // Status ma pierwszeństwo przed dniem wolnym: gracz ma zobaczyć trwałą przyczynę.
         [Test]
-        public void BlockReason_StatusBeforeNoFreePoints_RestNeverBlockedByStatus()
+        public void BlockReason_StatusBeforeDayOff_RestNeverBlockedByStatus()
         {
             var state = DayState();
             StatusSystem.Grant(state, state.Residents[0], Status(state, StatusIds.Exhaustion), false);
-            // Wszystkie PA zajęte (z pominięciem limitu odpoczynku, żeby sprawdzić samą kolejność przyczyn).
-            for (int i = 0; i < 3; i++)
-                TestHelpers.AddDie(state, 0, AssignmentPlan.RestId);
+            Assert.AreEqual(AssignBlockReason.None, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
+            TestHelpers.AddDie(state, 0, AssignmentPlan.RestId);
 
             Assert.AreEqual(AssignBlockReason.BlockedByStatus, AssignmentRules.BlockReasonAny(state, 0, "farm"));
-            Assert.AreEqual(AssignBlockReason.NoFreeDice, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
         }
 
         [Test]
@@ -98,7 +99,7 @@ namespace Tests
         // ---------- Przewidywanie na wieczór ----------
 
         [Test]
-        public void ForecastTonight_FatigueOnThirdFullWorkDay()
+        public void ForecastTonight_FatigueOnThirdWorkDay()
         {
             var state = DayState();
             state.Residents[0].ConsecutiveWorkDays = 2;
@@ -186,23 +187,24 @@ namespace Tests
             }
         }
 
-        [TestCase(true, 2, 3)]
-        [TestCase(false, 2, 0)]
-        public void WorkStreakAfterToday(bool fullWorkDay, int before, int expected)
+        [TestCase(true, false, 2, 3)]
+        [TestCase(false, true, 2, 0)]
+        [TestCase(false, false, 2, 2)]
+        public void WorkStreakAfterToday(bool worked, bool dayOff, int before, int expected)
         {
             var resident = new Resident(0, "A", null) { ConsecutiveWorkDays = before };
 
-            Assert.AreEqual(expected, ActivityRules.WorkStreakAfterToday(resident, fullWorkDay));
+            Assert.AreEqual(expected, ActivityRules.WorkStreakAfterToday(resident, worked, dayOff));
         }
 
-        [TestCase(2, 0, true)]
-        [TestCase(1, 0, false)]
-        [TestCase(2, 1, false)]
-        public void ExhaustionDue(int fatigueDays, int rest, bool expected)
+        [TestCase(2, false, true)]
+        [TestCase(1, false, false)]
+        [TestCase(2, true, false)]
+        public void ExhaustionDue(int fatigueDays, bool dayOff, bool expected)
         {
             var state = TestHelpers.MakeState();
 
-            Assert.AreEqual(expected, ActivityRules.ExhaustionDue(state.Config, fatigueDays, rest));
+            Assert.AreEqual(expected, ActivityRules.ExhaustionDue(state.Config, fatigueDays, dayOff));
         }
 
         // ---------- Zmiany statusów do raportu ----------

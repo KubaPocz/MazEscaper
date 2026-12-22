@@ -4,7 +4,7 @@ using Core;
 
 namespace Tests
 {
-    // Statusy z czynności (GDD 5.6, 5.8). Mieszkańcy po 3 PA, uprawa ma ryzyko Oparzenia 5% za punkt.
+    // Statusy z czynności (GDD 5.6, 5.8). Mieszkańcy po 3 kości, uprawa ma ryzyko Oparzenia 5% za kość.
     public class ActivityStatusTests
     {
         private static GameState DayState(FakeRandom random = null)
@@ -100,26 +100,24 @@ namespace Tests
         // ---------- Zmęczenie i Wyczerpanie ----------
 
         [Test]
-        public void IsFullWorkDay_OnlyWhenAllPointsOnPositions()
+        public void IsWorkDay_AnyWorkDie_NotDayOffOrIdle()
         {
             var state = DayState();
-            Assign(state, 0, "farm", 3);
-            Assign(state, 1, "farm", 2);
+            Assign(state, 0, "farm", 1);
             Assign(state, 1, AssignmentPlan.RestId, 1);
-            Assign(state, 2, "well", 2);
 
-            Assert.IsTrue(ActivityRules.IsFullWorkDay(state, state.Residents[0]));
-            Assert.IsFalse(ActivityRules.IsFullWorkDay(state, state.Residents[1]));
-            Assert.IsFalse(ActivityRules.IsFullWorkDay(state, state.Residents[2]));
+            Assert.IsTrue(ActivityRules.IsWorkDay(state, state.Residents[0]));
+            Assert.IsFalse(ActivityRules.IsWorkDay(state, state.Residents[1]));
+            Assert.IsFalse(ActivityRules.IsWorkDay(state, state.Residents[2]));
         }
 
         [Test]
-        public void Fatigue_AfterThreeFullWorkDaysInARow()
+        public void Fatigue_AfterThreeWorkDaysInARow()
         {
             var state = DayState();
             for (int day = 0; day < 3; day++)
             {
-                Assign(state, 0, "well", 3);
+                Assign(state, 0, "well", 1);
                 Assert.IsFalse(Has(state, 0, StatusIds.Fatigue), "dzien " + (day + 1));
                 NextDay(state);
             }
@@ -129,14 +127,13 @@ namespace Tests
         }
 
         [Test]
-        public void Fatigue_DayWithRestBreaksTheStreak()
+        public void Fatigue_DayOffResetsTheStreak()
         {
             var state = DayState();
             Assign(state, 0, "well", 3);
             NextDay(state);
             Assign(state, 0, "well", 3);
             NextDay(state);
-            Assign(state, 0, "well", 2);
             Assign(state, 0, AssignmentPlan.RestId, 1);
             NextDay(state);
             Assign(state, 0, "well", 3);
@@ -147,11 +144,10 @@ namespace Tests
         }
 
         [Test]
-        public void Fatigue_RemovedByOneRestPoint()
+        public void Fatigue_RemovedByOneDayOff()
         {
             var state = DayState();
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Fatigue), false);
-            Assign(state, 0, "well", 1);
             Assign(state, 0, AssignmentPlan.RestId, 1);
 
             NextDay(state);
@@ -206,7 +202,7 @@ namespace Tests
         // ---------- Wypoczęty ----------
 
         [Test]
-        public void Rested_RestPointAndFullRations_ActiveNextDayOnly()
+        public void Rested_DayOffAndFullRations_ActiveNextDayOnly()
         {
             var state = DayState();
             Assign(state, 0, AssignmentPlan.RestId, 1);

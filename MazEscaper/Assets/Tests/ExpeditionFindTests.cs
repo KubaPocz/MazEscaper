@@ -194,7 +194,7 @@ namespace Tests
         }
 
         [Test]
-        public void Creature_FailedFlight_FrightensMember()
+        public void Creature_FailedFlight_StressesMember()
         {
             GameState state = EveningState("creature", chance: false, threat: ThreatLevel.High);
             Expedition expedition = SendAndDepart(state);
@@ -202,7 +202,8 @@ namespace Tests
 
             Choose(state, expedition, "flee");
 
-            Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Fear));
+            Assert.AreEqual(1, state.Residents[0].Stress);
+            Assert.AreEqual(0, state.Residents[1].Stress);
             StringAssert.Contains(state.Residents[0].Name, expedition.Events[0].Outcome);
         }
 

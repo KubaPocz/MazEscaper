@@ -31,8 +31,6 @@ namespace Core
                 RandomState = random.State.ToString(CultureInfo.InvariantCulture),
                 Phase = state.Phase,
                 CurrentDay = state.CurrentDay,
-                Morale = state.Morale,
-                MoraleCalmDays = state.MoraleCalmDays,
                 ClosingDaysLeft = state.ClosingDaysLeft,
                 EscapeElementsFound = state.EscapeElementsFound,
                 Outcome = state.Outcome
@@ -53,6 +51,14 @@ namespace Core
                     ResidentId = change.ResidentId, Kind = change.Kind, StatusId = change.Status.Id,
                     PreviousStatusId = change.PreviousStatus != null ? change.PreviousStatus.Id : "",
                     DaysLeft = change.DaysLeft ?? SaveData.NoValue
+                });
+            }
+            foreach (StressChange change in state.RecentStressChanges)
+            {
+                data.RecentStressChanges.Add(new StressChangeData
+                {
+                    ResidentId = change.ResidentId, Before = change.Before, After = change.After,
+                    Reasons = new List<StressReason>(change.Reasons)
                 });
             }
             foreach (SettlementEvent settlementEvent in state.SettlementEvents)
@@ -96,7 +102,8 @@ namespace Core
             {
                 Id = resident.Id, Name = resident.Name, TraitId = resident.Trait != null ? resident.Trait.Id : "",
                 Experience = resident.Experience, ProtectedUntilDay = resident.ProtectedUntilDay,
-                RationReserved = resident.RationReserved, ConsecutiveWorkDays = resident.ConsecutiveWorkDays
+                RationReserved = resident.RationReserved, ConsecutiveWorkDays = resident.ConsecutiveWorkDays,
+                Stress = resident.Stress
             };
             foreach (ResidentStatus status in resident.Statuses)
             {
@@ -191,8 +198,6 @@ namespace Core
             {
                 Phase = data.Phase,
                 CurrentDay = data.CurrentDay,
-                Morale = data.Morale,
-                MoraleCalmDays = data.MoraleCalmDays,
                 ClosingDaysLeft = data.ClosingDaysLeft,
                 EscapeElementsFound = data.EscapeElementsFound,
                 Outcome = data.Outcome
@@ -212,6 +217,8 @@ namespace Core
                 state.RecentStatusChanges.Add(new StatusChange(change.ResidentId, change.Kind, Status(content, change.StatusId),
                     Optional(change.DaysLeft), change.PreviousStatusId.Length > 0 ? Status(content, change.PreviousStatusId) : null));
             }
+            foreach (StressChangeData change in data.RecentStressChanges)
+                state.RecentStressChanges.Add(new StressChange(change.ResidentId, change.Before, change.After, new List<StressReason>(change.Reasons)));
             foreach (SettlementEventData settlementEvent in data.SettlementEvents)
             {
                 SettlementEventDefinition definition = content.FindEvent(settlementEvent.EventId)
@@ -241,7 +248,8 @@ namespace Core
                 Experience = data.Experience,
                 ProtectedUntilDay = data.ProtectedUntilDay,
                 RationReserved = data.RationReserved,
-                ConsecutiveWorkDays = data.ConsecutiveWorkDays
+                ConsecutiveWorkDays = data.ConsecutiveWorkDays,
+                Stress = data.Stress
             };
             foreach (StatusData status in data.Statuses)
             {

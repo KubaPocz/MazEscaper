@@ -35,6 +35,12 @@ MonoBehaviour:
       bonusLootPercent: 10
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Pulapka zadzialala: {name} z rana.'
       timeCost: 1
@@ -43,6 +49,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: run
     label: Przebiec
     hint: Szybko. Twardziel w ekipie zwieksza szanse.
@@ -58,6 +70,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Kamienie spadly: {name} z rana.'
       timeCost: 0
@@ -66,6 +84,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: around
     label: Obejsc
     hint: Pewne, ale kosztuje czas.
@@ -81,6 +105,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -89,3 +119,9 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0

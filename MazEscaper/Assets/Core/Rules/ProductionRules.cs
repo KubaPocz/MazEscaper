@@ -55,7 +55,7 @@ namespace Core
                 return new ProductionBreakdown(position != null ? position.Resource : default, 0, 0, 0);
 
             GameConfig config = state.Config;
-            int penalty = StatusRules.PipPenalty(resident);
+            int penalty = DiceRules.PipPenalty(config, resident);
             int traitPips = DiceRules.TraitPipBonus(state, resident, positionId);
             int statusPips = StatusRules.PipBonus(resident, positionId);
             int baseUnits = 0;

@@ -27,8 +27,8 @@ namespace Core
 
                 outcomes.Add(new ActivityOutcome(
                     resident.Id,
-                    ActivityRules.RestDice(state, resident.Id),
-                    ActivityRules.IsFullWorkDay(state, resident),
+                    ActivityRules.IsDayOff(state, resident.Id),
+                    ActivityRules.IsWorkDay(state, resident),
                     ActivityRules.QualifiesForRested(state, resident, report),
                     ActivityRules.SkillPositionId(state, resident),
                     risks));
@@ -47,7 +47,7 @@ namespace Core
                 if (resident == null)
                     continue;
 
-                if (outcome.RestDice > 0)
+                if (outcome.DayOff)
                     StatusSystem.CountRestDay(state, resident);
 
                 foreach (string statusId in outcome.RiskStatusIds)
@@ -62,14 +62,13 @@ namespace Core
             }
         }
 
-        // Licznik dni pełnej pracy: rośnie przy pełnej pracy, każdy inny dzień go zeruje (GDD: "3 dni z rzędu").
-        // Zmęczenie bez odpoczynku przez ExhaustionDaysThreshold dni przechodzi w Wyczerpanie.
+        // Licznik dni pracy rośnie aż do dnia wolnego (GDD 5.8). Zmęczenie bez dnia wolnego przez ExhaustionDaysThreshold dni przechodzi w Wyczerpanie.
         private static void ApplyFatigue(GameState state, Resident resident, ActivityOutcome outcome)
         {
-            resident.ConsecutiveWorkDays = ActivityRules.WorkStreakAfterToday(resident, outcome.FullWorkDay);
+            resident.ConsecutiveWorkDays = ActivityRules.WorkStreakAfterToday(resident, outcome.Worked, outcome.DayOff);
 
             ResidentStatus fatigue = StatusRules.Find(resident, StatusIds.Fatigue);
-            if (fatigue != null && ActivityRules.ExhaustionDue(state.Config, fatigue.DaysActive, outcome.RestDice))
+            if (fatigue != null && ActivityRules.ExhaustionDue(state.Config, fatigue.DaysActive, outcome.DayOff))
             {
                 StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
                 if (exhaustion != null)

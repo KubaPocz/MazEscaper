@@ -7,8 +7,8 @@ namespace Core
     /// Rola: przebieg wysłanej wyprawy (GDD 2.2, 3.4-3.7).
     /// Rano w dniu wymarszu: wpis do dziennika i zdarzenia losowe (ExpeditionEventSystem). Rano w dniu powrotu:
     /// raz losowany wypadek (zgubienie drogi) zabiera czas; po decyzjach gracza "Zapada noc" sprawdza, czy ekipa
-    /// zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie).
-    /// Noc w labiryncie daje Zmęczenie.
+    /// zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie i stres).
+    /// Noc w labiryncie daje Zmęczenie, a w sektorze o wysokim zagrożeniu także stres.
     /// Powrót: mapowanie odkrywa sektor, zbieranie przynosi surowiec, niezjedzone zapasy wracają do magazynu,
     /// każdy członek ekipy dostaje XP (GDD 5.2).
     /// Zmienia: Expedition, sektory labiryntu, Storehouse, statusy i XP członków, EventLog.
@@ -59,6 +59,8 @@ namespace Core
             StatusDefinition thirst = state.Content.FindStatus(StatusIds.Thirst);
             foreach (Resident member in Members(state, expedition))
             {
+                bool shortage = expedition.FoodLeft < config.ExpeditionFoodPerPersonPerDay
+                    || expedition.WaterLeft < config.ExpeditionWaterPerPersonPerDay;
                 if (expedition.FoodLeft >= config.ExpeditionFoodPerPersonPerDay)
                     expedition.FoodLeft -= config.ExpeditionFoodPerPersonPerDay;
                 else if (hunger != null)
@@ -68,6 +70,9 @@ namespace Core
                     expedition.WaterLeft -= config.ExpeditionWaterPerPersonPerDay;
                 else if (thirst != null)
                     StatusSystem.Grant(state, member, thirst, false);
+
+                if (shortage)
+                    StressSystem.Apply(state, member, StressReason.Shortage, config.StressFromShortage);
             }
         }
 
@@ -89,12 +94,14 @@ namespace Core
         {
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label}: ekipa nocuje w labiryncie.");
             StatusDefinition fatigue = state.Content.FindStatus(StatusIds.Fatigue);
-            if (fatigue == null)
-                return;
+            bool dangerous = StressRules.IsDangerousNight(state, expedition.Target);
             foreach (Resident member in Members(state, expedition))
-                StatusSystem.Grant(state, member, fatigue, true);
-            if (FearRules.IsDangerousNight(state, expedition))
-                FearSystem.Roll(state, Members(state, expedition), state.Config.FearOnDangerousNightPercent);
+            {
+                if (fatigue != null)
+                    StatusSystem.Grant(state, member, fatigue, true);
+                if (dangerous)
+                    StressSystem.Apply(state, member, StressReason.DangerousNight, state.Config.StressFromDangerousNight);
+            }
         }
 
         private static void Resolve(GameState state, Expedition expedition)

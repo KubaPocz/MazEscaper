@@ -233,7 +233,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fear
+      name: stress
       rect:
         serializedVersion: 2
         x: 160
@@ -361,7 +361,7 @@ TextureImporter:
       conflict: 4965955025794348082
       exhaustion: -1390298066823249947
       fatigue: 668616553761689648
-      fear: -995346770887799540
+      stress: -995346770887799540
       hunger: 6079314412532375612
       rested: 6766419466818537576
       severe_wound: 8134046466016319881

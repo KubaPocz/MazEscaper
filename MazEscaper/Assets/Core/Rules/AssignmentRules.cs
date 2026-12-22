@@ -129,11 +129,12 @@ namespace Core
 
             if (targetId == AssignmentPlan.RestId)
             {
-                if (FreeDiceCount(state, residentId) <= 0)
-                    return AssignBlockReason.NoFreeDice;
-                if (state.Assignments.DiceCount(residentId, targetId) >= state.Config.RestDicePerResident)
-                    return AssignBlockReason.RestLimitReached;
-                return AssignBlockReason.None;
+                if (ActivityRules.IsDayOff(state, residentId))
+                    return AssignBlockReason.DayOff;
+                // Dzień wolny to cały dzień: kto ma już kość na pracy, nie odpoczywa.
+                if (state.Assignments.DiceUsedBy(residentId) > 0)
+                    return AssignBlockReason.HasWork;
+                return FreeDiceCount(state, residentId) <= 0 ? AssignBlockReason.NoFreeDice : AssignBlockReason.None;
             }
 
             PositionDefinition position = state.Content.FindPosition(targetId);
@@ -144,6 +145,8 @@ namespace Core
                 return AssignBlockReason.ActionUnavailable;
             if (StatusRules.IsBlocked(resident, targetId))
                 return AssignBlockReason.BlockedByStatus;
+            if (ActivityRules.IsDayOff(state, residentId))
+                return AssignBlockReason.DayOff;
             if (StatusRules.ConflictPartnerOn(state, resident, targetId) != null)
                 return AssignBlockReason.ConflictWithPartner;
             if (FreeDiceCount(state, residentId) <= 0)

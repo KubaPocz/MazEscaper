@@ -13,8 +13,9 @@ namespace Core
     [Serializable]
     public class SaveData
     {
-        // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). Zapisy w wersji 1 nie są wczytywane.
-        public const int CurrentVersion = 2;
+        // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). 3: stres osadników zamiast morale osady (Etap 3).
+        // Zapisy w starszych wersjach nie są wczytywane.
+        public const int CurrentVersion = 3;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -23,8 +24,6 @@ namespace Core
         public string RandomState = "";
         public Phase Phase;
         public int CurrentDay;
-        public int Morale;
-        public int MoraleCalmDays;
         public int ClosingDaysLeft;
         public int EscapeElementsFound;
         public GameOutcome Outcome;
@@ -34,6 +33,7 @@ namespace Core
         public List<AssignmentData> Assignments = new List<AssignmentData>();
         public List<AssignmentData> PreviousAssignments = new List<AssignmentData>();
         public List<StatusChangeData> RecentStatusChanges = new List<StatusChangeData>();
+        public List<StressChangeData> RecentStressChanges = new List<StressChangeData>();
         public List<SettlementEventData> SettlementEvents = new List<SettlementEventData>();
         public List<TrailHintData> TrailHints = new List<TrailHintData>();
         public List<LogEntryData> Log = new List<LogEntryData>();
@@ -54,6 +54,7 @@ namespace Core
         public int ProtectedUntilDay;
         public bool RationReserved;
         public int ConsecutiveWorkDays;
+        public int Stress;
         public List<StatusData> Statuses = new List<StatusData>();
     }
 
@@ -83,6 +84,15 @@ namespace Core
         public int ResidentId;
         public string TargetId = "";
         public int DieIndex;
+    }
+
+    [Serializable]
+    public class StressChangeData
+    {
+        public int ResidentId;
+        public int Before;
+        public int After;
+        public List<StressReason> Reasons = new List<StressReason>();
     }
 
     [Serializable]

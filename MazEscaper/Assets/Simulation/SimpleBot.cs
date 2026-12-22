@@ -58,6 +58,10 @@ namespace Simulation
 
         private static IEnumerable<ICommand> Assign(GameState state)
         {
+            // Dzień wolny najpierw: zajmuje cały dzień, więc nie da się go dodać po położeniu kości na pracy.
+            foreach (Resident resident in DaysOff(state))
+                yield return Suggested(state, resident, AssignmentPlan.RestId);
+
             ActionDefinition care = CareRules.CareAction(state.Content);
             foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
@@ -78,8 +82,8 @@ namespace Simulation
 
             foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
-                if (NeedsRest(state, resident) && AssignmentRules.CanAssignAny(state, resident.Id, AssignmentPlan.RestId))
-                    yield return Suggested(state, resident, AssignmentPlan.RestId);
+                if (ActivityRules.IsDayOff(state, resident.Id))
+                    continue;
 
                 int low;
                 while ((low = LowRerollableDie(state, resident)) >= 0)
@@ -112,18 +116,52 @@ namespace Simulation
             return -1;
         }
 
-        // Odpoczynek dzień przed progiem zmęczenia (pełny dzień pracy podtrzymuje serię) albo gdy ma status,
-        // który odpoczynek usuwa lub skraca (Zmęczenie, Wyczerpanie, przeziębienie...).
+        // Kto ma dziś wolne: kto i tak nie może pracować, a z potrzebujących najwyżej tylu, żeby osada pracowała na zmiany
+        // (wszyscy naraz na dniu wolnym = dzień bez produkcji).
+        private static List<Resident> DaysOff(GameState state)
+        {
+            var off = new List<Resident>();
+            var waiting = new List<Resident>();
+            int home = 0;
+            foreach (Resident resident in ExpeditionRules.AtHome(state))
+            {
+                home++;
+                if (!AssignmentRules.CanAssignAny(state, resident.Id, AssignmentPlan.RestId))
+                    continue;
+                if (BestPosition(state, resident) == null)
+                    off.Add(resident);
+                else if (NeedsRest(state, resident))
+                    waiting.Add(resident);
+            }
+            waiting.Sort((a, b) => RestUrgency(state, a) != RestUrgency(state, b)
+                ? RestUrgency(state, b).CompareTo(RestUrgency(state, a))
+                : a.Id.CompareTo(b.Id));
+            int shift = (home + state.Config.FatigueWorkDaysThreshold - 1) / state.Config.FatigueWorkDaysThreshold;
+            for (int i = 0; i < waiting.Count && off.Count < shift; i++)
+                off.Add(waiting[i]);
+            return off;
+        }
+
+        // Dzień wolny kosztuje cały dzień produkcji, więc dopiero gdy coś naprawia: Zmęczenie i Wyczerpanie (zmęczony
+        // traci przez to o kość mniej niż wypoczęty) albo stres, który już psuje kości.
         private static bool NeedsRest(GameState state, Resident resident)
         {
-            return resident.ConsecutiveWorkDays >= state.Config.FatigueWorkDaysThreshold - 1 || HealsByRest(resident);
+            return StressRules.PipPenalty(state.Config, resident) > 0
+                || HealsByRest(resident);
+        }
+
+        // Więcej = pilniej: Zmęczenie grozi Wyczerpaniem, stres psuje kości i zamyka wyprawy, potem seria pracy.
+        private static int RestUrgency(GameState state, Resident resident)
+        {
+            int urgency = resident.ConsecutiveWorkDays + 2 * resident.Stress;
+            return HealsByRest(resident) ? urgency + 5 : urgency;
         }
 
         private static bool HealsByRest(Resident resident)
         {
             foreach (ResidentStatus status in resident.Statuses)
             {
-                if (status.Definition.RestDaysToRemove.HasValue || status.Definition.RestShortensDays > 0)
+                if (status.Definition.RestDaysToRemove.HasValue)
                     return true;
             }
             return false;

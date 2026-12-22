@@ -95,7 +95,6 @@ namespace Tests
                 Assert.AreEqual(expected.LeadsAfterDays, actual.LeadsAfterDays, expected.Id);
                 Assert.AreEqual(expected.CausesStatusId, actual.CausesStatusId, expected.Id);
                 Assert.AreEqual(expected.CausesChancePercent, actual.CausesChancePercent, expected.Id);
-                Assert.AreEqual(expected.MoraleLossOnGrant, actual.MoraleLossOnGrant, expected.Id);
                 Assert.AreEqual(expected.ExpeditionChancePenaltyPercent, actual.ExpeditionChancePenaltyPercent, expected.Id);
                 Assert.AreEqual(expected.BlocksWorkWithTarget, actual.BlocksWorkWithTarget, expected.Id);
                 Assert.AreEqual(expected.FamilyId, actual.FamilyId, expected.Id);
@@ -121,6 +120,7 @@ namespace Tests
                 Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);
                 Assert.AreEqual(expected.CostPerDie, actual.CostPerDie, expected.Id);
                 Assert.AreEqual(expected.MinDieValue, actual.MinDieValue, expected.Id);
+                Assert.AreEqual(expected.StressRelief, actual.StressRelief, expected.Id);
                 Assert.AreEqual(expected.AvailableDuringEventId, actual.AvailableDuringEventId, expected.Id);
                 Assert.AreEqual(expected.Kind, actual.Kind, expected.Id);
             }
@@ -207,7 +207,6 @@ namespace Tests
                 Assert.AreEqual(expected.NightStatusId, actual.NightStatusId, expected.Id);
                 Assert.AreEqual(expected.NightStatusChancePercent, actual.NightStatusChancePercent, expected.Id);
                 Assert.AreEqual(expected.CounterActionId, actual.CounterActionId, expected.Id);
-                Assert.AreEqual(expected.StartStatusPaired, actual.StartStatusPaired, expected.Id);
             }
         }
 

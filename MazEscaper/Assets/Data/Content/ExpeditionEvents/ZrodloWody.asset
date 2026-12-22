@@ -40,6 +40,7 @@ MonoBehaviour:
       findAmount: 15
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -53,6 +54,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
   - id: go
     label: Isc dalej
     hint: Bez straty czasu.
@@ -73,6 +75,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -86,3 +89,4 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0

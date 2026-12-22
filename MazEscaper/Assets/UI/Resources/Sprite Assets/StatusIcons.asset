@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Unicode: 65534
     m_GlyphIndex: 5
     m_Scale: 1
-    m_Name: fear
+    m_Name: stress
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 6

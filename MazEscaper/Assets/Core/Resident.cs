@@ -22,7 +22,10 @@ namespace Core
         // Zmienia ToggleRationCommand, czyści Poranek.
         public bool RationReserved { get; set; }
 
-        // Ile dni z rzędu wydał wszystkie PA na pracę (GDD 5.8: 3 dni = Zmęczenie). Zmienia ActivityStatusSystem.
+        // Stres 0..MaxStress (StressRules): od 2 gorsze kości, 3 to Strach. Zmienia tylko StressSystem.
+        public int Stress { get; set; }
+
+        // Ile dni pracuje bez dnia wolnego (FatigueWorkDaysThreshold = Zmęczenie). Zmienia ActivityStatusSystem.
         public int ConsecutiveWorkDays { get; set; }
 
         public Resident(int id, string name, TraitDefinition trait)

@@ -5,17 +5,18 @@ namespace Core
     /// <summary>
     /// Rola: reguły statusów z czynności (GDD 5.6, 5.8) liczone z planu dnia.
     /// - ryzyko: RiskChancePerDie za każdą kość na stanowisku z ryzykiem, zmieniane przez statusy (Wypoczęty);
-    /// - dzień pełnej pracy: wszystkie dzisiejsze kości na stanowiskach i czynnościach, zero odpoczynku;
-    /// - Wypoczęty: kość na odpoczynku i pełna dawka jedzenia i wody;
+    /// - dzień wolny: kość na odpoczynku zajmuje cały dzień (reszta kości przepada, pilnuje AssignmentRules);
+    /// - dzień pracy: choć jedna kość na stanowisku lub czynności albo dzień na wyprawie;
+    /// - Wypoczęty: dzień wolny i pełna dawka jedzenia i wody;
     /// - Wprawa: co najmniej SkillMinDice kości na to samo stanowisko dziś i wczoraj.
     /// Te same reguły służą wieczorowi (ActivityStatusSystem) i podpowiedzi na ekranie (ForecastTonight).
     /// Zmienia: nic (czyste funkcje). Używane przez: ActivityStatusSystem, widoki (ostrzeżenia).
     /// </summary>
     public static class ActivityRules
     {
-        public static int RestDice(GameState state, int residentId)
+        public static bool IsDayOff(GameState state, int residentId)
         {
-            return state.Assignments.DiceCount(residentId, AssignmentPlan.RestId);
+            return state.Assignments.DiceCount(residentId, AssignmentPlan.RestId) > 0;
         }
 
         // Szansa (0..1) na status ryzyka stanowiska przy dzisiejszych kościach mieszkańca na nim.
@@ -29,17 +30,15 @@ namespace Core
             return Math.Max(0f, Math.Min(1f, chance));
         }
 
-        public static bool IsFullWorkDay(GameState state, Resident resident)
+        public static bool IsWorkDay(GameState state, Resident resident)
         {
-            int available = AssignmentRules.AvailableDice(state, resident);
-            return available > 0
-                && RestDice(state, resident.Id) == 0
-                && state.Assignments.DiceUsedBy(resident.Id) >= available;
+            return ExpeditionRules.IsAwayToday(state, resident.Id)
+                || (!IsDayOff(state, resident.Id) && state.Assignments.DiceUsedBy(resident.Id) > 0);
         }
 
         public static bool QualifiesForRested(GameState state, Resident resident, EveningReport report)
         {
-            return RestDice(state, resident.Id) > 0
+            return IsDayOff(state, resident.Id)
                 && !Contains(report.HungryResidentIds, resident.Id)
                 && !Contains(report.ThirstyResidentIds, resident.Id);
         }
@@ -57,27 +56,30 @@ namespace Core
             return null;
         }
 
-        // Licznik dni pełnej pracy po dzisiejszym wieczorze (każdy inny dzień go zeruje).
-        public static int WorkStreakAfterToday(Resident resident, bool fullWorkDay)
+        // Licznik dni pracy po dzisiejszym wieczorze: zeruje go tylko dzień wolny. Dzień bez przydziału
+        // ani nie męczy, ani nie jest odpoczynkiem.
+        public static int WorkStreakAfterToday(Resident resident, bool worked, bool dayOff)
         {
-            return fullWorkDay ? resident.ConsecutiveWorkDays + 1 : 0;
+            if (dayOff)
+                return 0;
+            return worked ? resident.ConsecutiveWorkDays + 1 : resident.ConsecutiveWorkDays;
         }
 
         // Czy Zmęczenie przechodzi w Wyczerpanie. fatigueDaysActive: ile dni trwa po dzisiejszym upływie czasu.
-        public static bool ExhaustionDue(GameConfig config, int fatigueDaysActive, int restDice)
+        public static bool ExhaustionDue(GameConfig config, int fatigueDaysActive, bool dayOff)
         {
-            return restDice == 0 && fatigueDaysActive >= config.ExhaustionDaysThreshold;
+            return !dayOff && fatigueDaysActive >= config.ExhaustionDaysThreshold;
         }
 
-        // Co pewnego stanie się dziś wieczorem z plany dnia (bez losowania). Liczone przed upływem czasu,
+        // Co pewnego stanie się dziś wieczorem z planu dnia (bez losowania). Liczone przed upływem czasu,
         // więc dni trwania i dni odpoczynku są przesuwane o dzisiejszy wieczór.
         public static System.Collections.Generic.List<StatusForecast> ForecastTonight(GameState state, Resident resident)
         {
             var result = new System.Collections.Generic.List<StatusForecast>();
             GameContent content = state.Content;
-            int rest = RestDice(state, resident.Id);
+            bool dayOff = IsDayOff(state, resident.Id);
 
-            if (rest > 0)
+            if (dayOff)
             {
                 foreach (ResidentStatus status in resident.Statuses)
                 {
@@ -93,14 +95,13 @@ namespace Core
 
             ResidentStatus fatigue = StatusRules.Find(resident, StatusIds.Fatigue);
             StatusDefinition exhaustion = content.FindStatus(StatusIds.Exhaustion);
-            if (fatigue != null && exhaustion != null && ExhaustionDue(state.Config, fatigue.DaysActive + 1, rest))
+            if (fatigue != null && exhaustion != null && ExhaustionDue(state.Config, fatigue.DaysActive + 1, dayOff))
                 result.Add(new StatusForecast(exhaustion));
             else
             {
                 StatusDefinition fatigueDefinition = content.FindStatus(StatusIds.Fatigue);
-                bool fullWorkDay = IsFullWorkDay(state, resident);
                 if (fatigue == null && fatigueDefinition != null
-                    && WorkStreakAfterToday(resident, fullWorkDay) >= state.Config.FatigueWorkDaysThreshold
+                    && WorkStreakAfterToday(resident, IsWorkDay(state, resident), dayOff) >= state.Config.FatigueWorkDaysThreshold
                     && StatusRules.CanReceive(state, resident, fatigueDefinition, true))
                     result.Add(new StatusForecast(fatigueDefinition));
             }

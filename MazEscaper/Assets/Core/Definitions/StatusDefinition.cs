@@ -54,8 +54,6 @@ namespace Core
         // Każdego wieczoru z tym statusem szansa na inny (GDD 5.8: Pragnienie, większa szansa na chorobę).
         public string CausesStatusId { get; }
         public int CausesChancePercent { get; }
-        // Nadanie obniża morale osady (GDD 5.8: Strach -1 do morale).
-        public int MoraleLossOnGrant { get; }
         // Członek wyprawy z tym statusem obniża szansę opcji z rzutem o tyle punktów procentowych
         // (GDD 5.8: Zmęczenie, wyższa szansa na urazy).
         public int ExpeditionChancePenaltyPercent { get; }
@@ -73,7 +71,7 @@ namespace Core
             int pipBonus = 0, int negativeChancePercent = 0, int restShortensDays = 0,
             bool blocksExpedition = false, int careShortensDays = 0, bool requiresCare = false,
             string leadsToStatusId = null, int? leadsAfterDays = null, string causesStatusId = null,
-            int causesChancePercent = 0, int moraleLossOnGrant = 0, int expeditionChancePenaltyPercent = 0,
+            int causesChancePercent = 0, int expeditionChancePenaltyPercent = 0,
             bool blocksWorkWithTarget = false, string familyId = null, int level = 1, string description = "",
             int pipPenalty = 0, int rerolls = 0)
         {
@@ -83,8 +81,8 @@ namespace Core
                 throw new ArgumentException($"Status '{id}': wywolanie innego statusu wymaga celu i szansy 1-100%.");
             if (causesStatusId == id)
                 throw new ArgumentException($"Status '{id}': nie moze wywolywac sam siebie.");
-            if (moraleLossOnGrant < 0 || expeditionChancePenaltyPercent < 0 || expeditionChancePenaltyPercent > 100)
-                throw new ArgumentException($"Status '{id}': kara morale i kara szansy w wyprawie nie moga byc ujemne (kara szansy do 100).");
+            if (expeditionChancePenaltyPercent < 0 || expeditionChancePenaltyPercent > 100)
+                throw new ArgumentException($"Status '{id}': kara szansy w wyprawie musi byc od 0 do 100.");
             if ((leadsToStatusId == null) != !leadsAfterDays.HasValue || (leadsAfterDays.HasValue && leadsAfterDays.Value < 1))
                 throw new ArgumentException($"Status '{id}': przejscie w inny status wymaga celu i liczby dni (co najmniej 1).");
             if (leadsToStatusId == id)
@@ -127,7 +125,6 @@ namespace Core
             LeadsAfterDays = leadsAfterDays;
             CausesStatusId = causesStatusId;
             CausesChancePercent = causesChancePercent;
-            MoraleLossOnGrant = moraleLossOnGrant;
             ExpeditionChancePenaltyPercent = expeditionChancePenaltyPercent;
             BlocksWorkWithTarget = blocksWorkWithTarget;
         }

@@ -18,3 +18,4 @@ MonoBehaviour:
   foodPipBonus: 1
   waterPipBonus: 0
   consumptionPercent: 0
+  expeditionAccidentPercent: 0

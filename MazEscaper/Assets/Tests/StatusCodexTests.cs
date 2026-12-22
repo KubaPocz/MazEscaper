@@ -26,9 +26,9 @@ namespace Tests
         public void Codex_PersistsThroughStore()
         {
             var store = new InMemoryStatusCodexStore();
-            new StatusCodex(store).MarkKnown(StatusIds.Fear);
+            new StatusCodex(store).MarkKnown(StatusIds.Conflict);
 
-            Assert.IsTrue(new StatusCodex(store).IsKnown(StatusIds.Fear));
+            Assert.IsTrue(new StatusCodex(store).IsKnown(StatusIds.Conflict));
             Assert.IsFalse(new StatusCodex(store).IsKnown(StatusIds.Hunger));
         }
 

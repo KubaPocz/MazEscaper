@@ -6,7 +6,7 @@ namespace Core
     /// WorsensWound: ranny w ekipie przechodzi w Ciężko ranny. BonusLootPercent: więcej łupu przy zbieraniu.
     /// TurnBack: misja przerwana (bez mapowania i łupu). StaysNight: ekipa nocuje, wraca dzień później.
     /// FindResource/FindAmount: ekipa znalazła surowiec (sterta drewna, źródło), przynosi go do magazynu po powrocie.
-    /// FrightensMember: losowy członek ekipy dostaje Strach. RevealsTrail: ślad (GDD 7.4 Notatka lub ślad) mapuje
+    /// FrightensMember: losowy członek ekipy dostaje stres (StressFromPanic). RevealsTrail: ślad (GDD 7.4 Notatka lub ślad) mapuje
     /// następny nieznany sektor na drodze do celu etapu i mówi, w którą stronę on leży.
     /// Text: co się stało (dziennik i raport); {name} zastępuje imię rannego albo przestraszonego.
     /// </summary>

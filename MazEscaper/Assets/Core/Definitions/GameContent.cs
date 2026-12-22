@@ -267,14 +267,10 @@ namespace Core
                 new StatusDefinition("sickness", "Choroba", true, pipPenalty: 1, durationDays: 3, careShortensDays: 1,
                     restShortensDays: 1,
                     description: "Przeziebienie, zatrucie albo goraczka. Chory pracuje wolniej, dopoki nie wyzdrowieje."),
-                // Strach (GDD 5.8): po śmierci towarzysza i nocy w groźnym sektorze; nie idzie na wyprawę, -1 morale,
-                // 2 dni, odpoczynek skraca. Konflikt (GDD 4.9): dwoje nie pracuje razem na jednym stanowisku przez 2 dni.
-                new StatusDefinition(StatusIds.Fear, "Strach", true, durationDays: 2, blocksExpedition: true,
-                    restShortensDays: 1, moraleLossOnGrant: 1,
-                    description: "Smierc towarzysza albo noc w groznym sektorze. Nie wejdzie teraz do labiryntu."),
-                new StatusDefinition("conflict", "Konflikt", true, durationDays: 2, grantsProtection: false,
+                // Konflikt: dwie zestresowane osoby (ConflictRules) nie pracują razem na jednym stanowisku przez 2 dni.
+                new StatusDefinition(StatusIds.Conflict, "Konflikt", true, durationDays: 2, grantsProtection: false,
                     blocksWorkWithTarget: true,
-                    description: "Klotnia dwojga osadnikow. Nie stana razem do jednej pracy."),
+                    description: "Klotnia dwojga zestresowanych osadnikow. Nie stana razem do jednej pracy."),
                 // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
                 // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
                 // Obaj nie mogą iść na wyprawę.
@@ -286,10 +282,10 @@ namespace Core
                     description: "Zaniedbana rana. Zagraza zyciu: bez codziennej opieki osoba umrze.")
             };
 
-            // GDD 4.3: Ognisko to czynność dostępna przy Mroźnej nocy (1 PA, 4 drewna), jedna na osadę.
+            // GDD 4.3: Ognisko to czynność dostępna przy Mroźnej nocy (1 kość, 4 drewna), jedna na osadę; obniża też stres każdego w osadzie.
             var actions = new ActionDefinition[]
             {
-                new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, availableDuringEventId: "frost"),
+                new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, availableDuringEventId: "frost", stressRelief: 1),
                 // GDD 4.6: 1 kość opieki (4+) na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
                 new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care, minDieValue: 4)
             };
@@ -307,9 +303,7 @@ namespace Core
                 new SettlementEventDefinition("poisoning", "Zatrucie", true, EventTiming.Immediate, 3,
                     EventCondition.FoodSpoiledOrWaterMissing, startStatusId: "sickness", startStatusCount: 2),
                 new SettlementEventDefinition("harvest", "Dobre zbiory", false, EventTiming.Immediate, 1,
-                    foodProductionPercent: 25),
-                new SettlementEventDefinition("quarrel", "Konflikt w osadzie", true, EventTiming.Immediate, 4,
-                    EventCondition.LowMoraleOrShortage, startStatusId: "conflict", startStatusCount: 2, startStatusPaired: true)
+                    foodProductionPercent: 25)
             };
 
             return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents());
@@ -436,7 +430,7 @@ namespace Core
                             new ExpeditionEffect("Stworzenie odeszlo (+2 czasu).", timeCost: 2)),
                         new ExpeditionOptionDefinition("flee", "Uciekac", "Szybko, ale mozna sie przestraszyc. Tropiciel w ekipie zwieksza szanse.",
                             new ExpeditionEffect("Ekipa zgubila poscig."), 0.6f,
-                            new ExpeditionEffect("Ucieczka w panice: {name} ze Strachem.", frightensMember: true),
+                            new ExpeditionEffect("Ucieczka w panice: {name} (+1 stresu).", frightensMember: true),
                             bonusTraitId: "tracker", bonusChance: 0.2f),
                         new ExpeditionOptionDefinition("fight", "Odpedzic", "Ryzykowne. Twardziel w ekipie zwieksza szanse.",
                             new ExpeditionEffect("Stworzenie ucieklo."), 0.4f,

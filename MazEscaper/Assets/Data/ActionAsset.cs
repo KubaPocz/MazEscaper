@@ -22,13 +22,15 @@ namespace Data
         [SerializeField] private ActionKind kind = ActionKind.EventResponse;
         [Tooltip("Najmniejsza wartosc kosci (Opieka: 4; 1 = dowolna kosc).")]
         [SerializeField] private int minDieValue = 1;
+        [Tooltip("O tyle spada wieczorem stres kazdego w osadzie, gdy lezy tu kosc (Ognisko: 1).")]
+        [SerializeField] private int stressRelief;
 
         public string Id => id;
 
         public ActionDefinition ToDefinition()
         {
             return new ActionDefinition(id, displayName, diceLimitPerDay, costResource, costPerDie,
-                availableDuringEvent != null ? availableDuringEvent.Id : null, kind, minDieValue);
+                availableDuringEvent != null ? availableDuringEvent.Id : null, kind, minDieValue, stressRelief);
         }
     }
 }

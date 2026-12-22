@@ -20,7 +20,7 @@ Ten plik razem z `ARCHITECTURE.md` (zasady kodu) i GDD (reguły gry) wystarcza, 
 
 ## 1. Gra w skrócie
 
-MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, punkty akcji), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
+MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, kości), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
 
 Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6 mieszkańców, dwa stanowiska produkcji (uprawa, studnia).
 
@@ -488,6 +488,26 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - rozsądny bot 45,8% wygranych, element w 56% gier, braki w 2,6% gier;
   - wyrocznia 99,6%;
   - losowy bot 0%, braki w 49,9% gier, poległy w 4,1%.
+
+**Etap 3 zrobiony (2026-12-22): stres i odpoczynek.** Zastępuje opisane wyżej morale osady, status Strach i wydarzenie „Konflikt w osadzie”.
+- Stres (`Resident.Stress`, 0-3, bez losowania); reguły w `StressRules`, zmienia go tylko `StressSystem`:
+  - rośnie: wieczór bez pełnej dawki jedzenia lub wody +1, noc w sektorze o wysokim zagrożeniu +1, śmierć towarzysza +2, panika w labiryncie +1;
+  - spada: dzień wolny -1, Ognisko -1 każdemu w osadzie (nadal tylko w Mroźną noc);
+  - od 2: -1 oczko na każdej kości (`DiceRules.PipPenalty`); 3 = Strach, nie idzie na wyprawę (`ExpeditionRules.CanJoin`).
+- Konflikt (`ConflictRules`, `ConflictSystem`, rano): dwie najbardziej zestresowane osoby w osadzie ze stresem 2+, najwyżej jeden naraz.
+- Dzień wolny: dowolna kość na Odpoczynku zajmuje cały dzień, reszta kości osoby przepada. Kto ma kość na pracy, nie odpoczywa (`AssignBlockReason.HasWork`, `DayOff`).
+- Zmęczenie po 4 dniach pracy bez dnia wolnego (dzień pracy = choć jedna kość na pracy albo wyprawa).
+- Usunięte: `MoraleSystem`, `FearSystem`, `FearRules`, `MoraleLabelView`, status `fear`, wydarzenie `quarrel`.
+- Zapis w wersji 3; starsze zapisy są odrzucane i gra zaczyna się od nowa.
+- UI: stres przy imieniu i na kafelku ekipy (szary, od 2 żółty, 3 czerwony), wygaszone kości w dniu wolnym, sekcja „Stres” w raporcie wieczornym z zapowiedzią Konfliktu, podpowiedzi.
+- Bot odpoczywa dopiero przy Zmęczeniu albo stresie 2+ i rozkłada dni wolne między ludzi.
+- Balans: `FoodWaterPerDie` 5 → 6 (3 / 6 / 9 na kość), `FatigueWorkDaysThreshold` 3 → 4. Przy starych liczbach ślepy bot wygrywał 12,4% (braki w 37% gier).
+- Testy: 447 (nowe: `StressTests`).
+- Symulacja 2000 gier:
+  - rozsądny bot 40,8% wygranych, element w 51,1% gier, braki w 4,5%, dni wolne 20,1% osobodni, 0,4 Konfliktu na grę;
+  - wyrocznia 99,7%;
+  - losowy bot 0%, braki w 67,9% gier, poległy w 10,5%.
+- Do sprawdzenia przy dalszym balansie: u rozsądnego bota stres jest rzadki (średnio 0,3; w Strachu 0,8% czasu).
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

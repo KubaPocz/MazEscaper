@@ -48,7 +48,7 @@ namespace Tests
             TestHelpers.AddDie(state, 0, "well");
             Assert.AreEqual(1, AssignmentRules.FreeDiceCount(state, 0));
 
-            TestHelpers.AddDie(state, 0, AssignmentPlan.RestId);
+            TestHelpers.AddDie(state, 0, "well");
             Assert.AreEqual(0, AssignmentRules.FreeDiceCount(state, 0));
             Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
         }

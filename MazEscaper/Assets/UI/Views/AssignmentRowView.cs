@@ -128,7 +128,9 @@ namespace UI
             int count = resident != null ? DiceRules.Count(state, residentId) : 0;
             while (dice.Count < count)
                 dice.Add(CreateDie());
-            bool draggable = state.Phase == Phase.Day;
+            // W dzień wolny reszta kości przepada: leżą wyszarzone i nie dają się wziąć.
+            bool dayOff = ActivityRules.IsDayOff(state, residentId);
+            bool day = state.Phase == Phase.Day;
             for (int i = 0; i < dice.Count; i++)
             {
                 DieView die = dice[i];
@@ -146,7 +148,8 @@ namespace UI
                 string valueTarget = target ?? AssignmentPlan.RestId;
                 int shown = DiceRules.EffectiveValue(state, resident, i, valueTarget);
                 int delta = shown - DiceRules.RawValue(state, residentId, i);
-                die.Bind(residentId, i, shown, DiceRules.Tier(state.Config, shown), delta, draggable);
+                die.Bind(residentId, i, shown, DiceRules.Tier(state.Config, shown), delta,
+                    day && (target != null || !dayOff), dayOff && target == null);
             }
         }
 
@@ -223,11 +226,11 @@ namespace UI
             DieMoveRequested?.Invoke(residentId, die.DieIndex, targetId);
         }
 
-        // Imię, a pod nim ikonki statusów z dniami (nazwy i skutki w podpowiedzi imienia) i w osobnej linii po ">" to,
+        // Imię, a pod nim stres i ikonki statusów z dniami (nazwy i skutki w podpowiedzi imienia) i w osobnej linii po ">" to,
         // co pewnie dojdzie albo zniknie dziś wieczorem przy obecnym planie. Szczegóły są w podpowiedzi.
         private static string NameText(GameState state, Resident resident)
         {
-            var parts = new List<string>();
+            var parts = new List<string> { UiText.Stress(state.Config, resident.Stress) };
             foreach (ResidentStatus status in resident.Statuses)
             {
                 parts.Add(UiText.StatusCompact(status));
@@ -236,8 +239,7 @@ namespace UI
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
                 lines.Add(UiStyle.Secondary(UiExpeditionText.AwayLine(away)));
-            if (parts.Count > 0)
-                lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", parts)}</size>");
+            lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", parts)}</size>");
             string tonight = UiTooltips.TonightText(state, resident);
             if (tonight.Length > 0)
                 lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");

@@ -20,3 +20,4 @@ MonoBehaviour:
   availableDuringEvent: {fileID: 0}
   kind: 1
   minDieValue: 4
+  stressRelief: 0

@@ -5,7 +5,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: czyste reguły kości (prototyp 2.0, Etap 2).
-    /// - wartość kości na celu: wyrzucone oczka minus kary (Choroba) plus premie stanowiska (cecha, Wprawa),
+    /// - wartość kości na celu: wyrzucone oczka minus kary (Choroba, stres) plus premie stanowiska (cecha, Wprawa),
     ///   w granicach 1..DieFaces;
     /// - próg oczek (niski, średni, wysoki) i procent plonu z progu;
     /// - wymaganie celu (Opieka 4+) i wybór kości do celu (wysoka do produkcji, najniższa wystarczająca do reszty).
@@ -39,7 +39,13 @@ namespace Core
         // Zmiana oczek na tym celu: premie stanowiska (cecha, status przypisany do stanowiska) minus kary statusów.
         public static int PipModifier(GameState state, Resident resident, string targetId)
         {
-            return PipBonus(state, resident, targetId) - StatusRules.PipPenalty(resident);
+            return PipBonus(state, resident, targetId) - PipPenalty(state.Config, resident);
+        }
+
+        // Kara oczek na każdej kości: statusy (Choroba) i stres.
+        public static int PipPenalty(GameConfig config, Resident resident)
+        {
+            return StatusRules.PipPenalty(resident) + StressRules.PipPenalty(config, resident);
         }
 
         // Premia oczek na stanowisku: cecha zasobu (Rolnik, Wodonosz) i status na tym stanowisku (Wprawa).

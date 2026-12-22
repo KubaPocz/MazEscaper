@@ -30,6 +30,10 @@ namespace Simulation
         public double AverageElementDay { get; }
         public double AverageExpeditions { get; }
         public double AverageSectorsKnown { get; }
+        public double DayOffShare { get; }
+        public double AverageStress { get; }
+        public double FearShare { get; }
+        public double AverageConflicts { get; }
 
         public double WinRate
         {
@@ -48,6 +52,7 @@ namespace Simulation
             int lossDays = 0, losses = 0, winSurvivors = 0, shortageGames = 0, firstShortage = 0, elements = 0, elementDays = 0;
             double wounds = 0;
             int fallenGames = 0;
+            double evenings = 0, daysOff = 0, stress = 0, fear = 0, conflicts = 0;
             double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, sectors = 0, lastDaySum = 0;
             foreach (GameRecord record in records)
             {
@@ -81,6 +86,11 @@ namespace Simulation
                 thirst += record.ThirstDays;
                 expeditions += record.Expeditions;
                 sectors += record.SectorsKnown;
+                evenings += record.ResidentEvenings;
+                daysOff += record.DaysOff;
+                stress += record.StressSum;
+                fear += record.FearEvenings;
+                conflicts += record.Conflicts;
                 if (record.FirstShortageDay > 0)
                 {
                     shortageGames++;
@@ -109,6 +119,10 @@ namespace Simulation
             AverageElementDay = elements == 0 ? 0 : (double)elementDays / elements;
             AverageExpeditions = expeditions / Games;
             AverageSectorsKnown = sectors / Games;
+            DayOffShare = evenings == 0 ? 0 : daysOff / evenings;
+            AverageStress = evenings == 0 ? 0 : stress / evenings;
+            FearShare = evenings == 0 ? 0 : fear / evenings;
+            AverageConflicts = conflicts / Games;
         }
     }
 }

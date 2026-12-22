@@ -36,6 +36,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -44,6 +50,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: shortcut
     label: Ryzykowny skrot
     hint: Tropiciel w ekipie zwieksza szanse.
@@ -59,6 +71,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 'Skrot okazal sie pulapka: {name} z rana (+1 czasu).'
       timeCost: 1
@@ -67,6 +85,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
   - id: back
     label: Zawrocic
     hint: Bez ryzyka, ale sektor zostanie niezmapowany.
@@ -82,6 +106,12 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 1
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -90,3 +120,9 @@ MonoBehaviour:
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0

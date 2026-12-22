@@ -67,6 +67,55 @@ namespace UI
             return $"<sprite=\"{StatusSpriteAsset}\" name=\"{definition.FamilyId}\">{level}";
         }
 
+        public const string StressLink = "stress:";
+
+        // Stres osadnika: ikonka i "Stres 2/3", jako link do opisu (UiTooltips.Stress). Wszędzie w grze ten sam zapis.
+        // Od progu gorszych kości żółty, od progu Strachu czerwony; niżej wyciszony.
+        public static string Stress(GameConfig config, int stress)
+        {
+            return StressLabel(config, stress, "Stres ");
+        }
+
+        // Najkrócej, do ciasnych miejsc (kafelek ekipy): sama ikonka i "2/3", ten sam kolor i opis.
+        public static string StressCompact(GameConfig config, int stress)
+        {
+            return StressLabel(config, stress, "");
+        }
+
+        private static string StressLabel(GameConfig config, int stress, string word)
+        {
+            string color = stress >= config.StressFearMin ? UiColors.DangerHex
+                : stress >= config.StressPipPenaltyMin ? UiColors.WarningHex
+                : UiColors.MutedHex;
+            return $"<link=\"{StressLink}\">{StressIcon}<space=0.15em>{Colored(color, $"{word}{stress}/{config.MaxStress}")}</link>";
+        }
+
+        public static string StressIcon
+        {
+            get { return $"<sprite=\"{StatusSpriteAsset}\" name=\"{UiIconPalette.Stress}\">"; }
+        }
+
+        // Zmiana stresu na dziś wieczór, np. "+1 [ikonka]"; spadek na zielono (dobre dla osoby).
+        public static string StressDelta(int delta)
+        {
+            string value = delta > 0 ? $"+{delta}" : Colored(UiColors.PositiveStatusHex, delta.ToString());
+            return $"<link=\"{StressLink}\">{value} {StressIcon}</link>";
+        }
+
+        public static string StressReasonText(StressReason reason)
+        {
+            switch (reason)
+            {
+                case StressReason.Shortage: return "brak jedzenia lub wody";
+                case StressReason.DangerousNight: return "noc w groznym sektorze";
+                case StressReason.CompanionDeath: return "smierc towarzysza";
+                case StressReason.Panic: return "panika";
+                case StressReason.DayOff: return "dzien wolny";
+                case StressReason.Campfire: return "Ognisko";
+                default: return "";
+            }
+        }
+
         // Sama ikonka jako link (ciasne miejsca: komórki, kary kości); status bez ikonki: nazwa.
         public static string StatusIconOnly(StatusDefinition definition)
         {

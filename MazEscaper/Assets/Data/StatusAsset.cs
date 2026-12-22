@@ -57,8 +57,6 @@ namespace Data
         [Tooltip("Kazdego wieczoru szansa na ten status (Pragnienie -> Choroba). Puste = nic.")]
         [SerializeField] private StatusAsset causes;
         [SerializeField] private int causesChancePercent = 25;
-        [Tooltip("Nadanie obniza morale osady o tyle (Strach: 1).")]
-        [SerializeField] private int moraleLossOnGrant;
         [Tooltip("Kazdy czlonek wyprawy z tym statusem obniza szanse opcji z rzutem o tyle pp (Zmeczenie: 10).")]
         [SerializeField] private int expeditionChancePenaltyPercent;
         [Tooltip("Nie pracuje na jednym stanowisku ze wskazanym mieszkancem (Konflikt).")]
@@ -82,7 +80,7 @@ namespace Data
                 blocksExpedition, careShortensDays, requiresCare,
                 leadsTo != null ? leadsTo.Id : null, leadsTo != null ? leadsAfterDays : (int?)null,
                 causes != null ? causes.Id : null, causes != null ? causesChancePercent : 0,
-                moraleLossOnGrant, expeditionChancePenaltyPercent, blocksWorkWithTarget,
+                expeditionChancePenaltyPercent, blocksWorkWithTarget,
                 family != null ? family.Id : null, family != null ? level : 1, description,
                 pipPenalty, rerolls);
         }

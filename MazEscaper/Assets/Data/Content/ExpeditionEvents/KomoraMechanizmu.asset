@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: chamber
   displayName: Komora mechanizmu
-  description: Ekipa dotarla do komory ze starym mechanizmem. W jego wnetrzu tkwi element potrzebny do ucieczki.
+  description: Ekipa dotarla do komory ze starym mechanizmem. W jego wnetrzu tkwi
+    element potrzebny do ucieczki.
   kind: 3
   condition: 0
   weight: 1

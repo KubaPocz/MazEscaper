@@ -33,8 +33,6 @@ namespace Core
             resident.Statuses.Add(new ResidentStatus(definition, duration, targetId));
             state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, definition, duration));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name}.");
-            if (definition.MoraleLossOnGrant > 0)
-                MoraleSystem.Lower(state, definition.MoraleLossOnGrant, $"{definition.Name}: {resident.Name}");
             return true;
         }
 

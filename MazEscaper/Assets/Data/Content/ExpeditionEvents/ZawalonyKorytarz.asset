@@ -40,6 +40,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -53,6 +54,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
   - id: around
     label: Obejsc
     hint: Krocej, ale mozna sie zgubic. Tropiciel w ekipie zwieksza szanse.
@@ -73,6 +75,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: Ekipa bladzila w bocznych korytarzach (+3 czasu).
       timeCost: 3
@@ -86,6 +89,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
   - id: back
     label: Zawrocic
     hint: Bez ryzyka, ale misja przerwana.
@@ -106,6 +110,7 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0
     failure:
       text: 
       timeCost: 0
@@ -119,3 +124,4 @@ MonoBehaviour:
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
+      takesElement: 0

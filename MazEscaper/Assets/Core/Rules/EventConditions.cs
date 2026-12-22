@@ -20,7 +20,6 @@ namespace Core
         private static readonly IEventCondition Always = new AlwaysCondition();
         private static readonly IEventCondition FoodNearlyFull = new FoodStorageNearlyFullCondition();
         private static readonly IEventCondition SpoiledOrThirsty = new FoodSpoiledOrWaterMissingCondition();
-        private static readonly IEventCondition LowMoraleOrShortage = new LowMoraleOrShortageCondition();
 
         public static IEventCondition For(EventCondition condition)
         {
@@ -29,7 +28,6 @@ namespace Core
                 case EventCondition.None: return Always;
                 case EventCondition.FoodStorageNearlyFull: return FoodNearlyFull;
                 case EventCondition.FoodSpoiledOrWaterMissing: return SpoiledOrThirsty;
-                case EventCondition.LowMoraleOrShortage: return LowMoraleOrShortage;
                 default: throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
             }
         }
@@ -57,18 +55,6 @@ namespace Core
                 EveningReport report = state.EveningReport;
                 return report != null
                     && (report.SpoiledFood >= state.Config.PoisoningSpoiledFoodThreshold || report.MissingWater > 0);
-            }
-        }
-
-        // Konflikt w osadzie (GDD 4.9, 5.9): morale najwyżej ConflictMoraleMax albo ostatniego wieczoru ktoś nie zjadł lub nie wypił.
-        private sealed class LowMoraleOrShortageCondition : IEventCondition
-        {
-            public bool IsMet(GameState state)
-            {
-                if (state.Morale <= state.Config.ConflictMoraleMax)
-                    return true;
-                EveningReport report = state.EveningReport;
-                return report != null && (report.HungryResidentIds.Count > 0 || report.ThirstyResidentIds.Count > 0);
             }
         }
     }
