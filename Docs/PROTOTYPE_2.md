@@ -105,7 +105,16 @@ Ustalone na starcie etapu (2026-12-22):
 | 3.4 | UI: wskaźnik stresu przy osadniku i na kafelku ekipy, podpowiedzi. | Zrzut ekranu. |
 | 3.5 | Bot i symulacja. | Wyniki w PROJECT_STATE. |
 
-### Etap 4: wyprawy na kościach, ekipa, części
+### Etap 4: wyprawy na kościach, ekipa, części, zrobiony 2026-12-22
+
+Ustalone na starcie etapu (2026-12-22):
+- Pula ekipy: 3 kości na osobę, jak w osadzie.
+- Ukryty rzut na zgubienie drogi usunięty; zostaje zdarzenie Zgubiona droga, częstsze w groźnych sektorach.
+- Warsztat: kość 4+ i 4 części w ciągu dnia, wybrany przedmiot gotowy wieczorem, Majsterkowicz +1 oczko.
+- Okno decyzji: kości z puli przeciąga się na opcję i zatwierdza.
+- Balans (4.7): budżet dnia 8, 2-4 zdarzenia i jedno po noclegu, licznik 26 dni. Rozsądny bot 46,7%, wyrocznia 99,5%, losowy 0%.
+- Kroki 4.4 i 4.6 tylko częściowo: trzecia osoba i zbieranie części wychodzą w symulacji mniej więcej na zero, a nie na plus. Do sprawdzenia w partiach testowych (Etap 6).
+
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|

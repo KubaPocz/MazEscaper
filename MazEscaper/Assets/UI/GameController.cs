@@ -38,10 +38,12 @@ namespace UI
             assignmentPanelView.DieMoveRequested += OnDieMoveRequested;
             assignmentPanelView.RerollRequested += OnRerollRequested;
             assignmentPanelView.RationToggled += OnRationToggled;
+            assignmentPanelView.WorkshopItemRequested += OnWorkshopItemRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
+            expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             gameOverView.NewGameRequested += OnNewGameRequested;
         }
 
@@ -93,9 +95,11 @@ namespace UI
             assignmentPanelView.DieMoveRequested -= OnDieMoveRequested;
             assignmentPanelView.RerollRequested -= OnRerollRequested;
             assignmentPanelView.RationToggled -= OnRationToggled;
+            assignmentPanelView.WorkshopItemRequested -= OnWorkshopItemRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
+            expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             gameOverView.NewGameRequested -= OnNewGameRequested;
         }
 
@@ -185,6 +189,12 @@ namespace UI
             RenderViews();
         }
 
+        private void OnWorkshopItemRequested(string equipmentId)
+        {
+            if (SelectWorkshopItemCommand.CanSelect(state, equipmentId))
+                Execute(new SelectWorkshopItemCommand(equipmentId));
+        }
+
         private void OnRationToggled(int residentId)
         {
             var command = new ToggleRationCommand(residentId);
@@ -209,10 +219,18 @@ namespace UI
             RenderViews();
         }
 
-        // Decyzja w labiryncie nie trafia do historii: wynik to rzut, cofnięcie pozwalałoby losować do skutku.
-        private void OnExpeditionOptionChosen(int expeditionId, string optionId)
+        // Decyzja w labiryncie nie trafia do historii: skutek może losować (kto ranny), cofnięcie pozwalałoby losować do skutku.
+        private void OnExpeditionOptionChosen(int expeditionId, string optionId, IReadOnlyList<int> dice)
         {
-            new ResolveExpeditionEventCommand(expeditionId, optionId).Execute(state);
+            new ResolveExpeditionEventCommand(expeditionId, optionId, dice).Execute(state);
+            AutoSave();
+            RenderViews();
+        }
+
+        // Zapis od razu: bez niego wczytanie gry dawałoby przerzut jeszcze raz.
+        private void OnPoolRerollRequested(int expeditionId, int dieIndex)
+        {
+            new RerollPoolDieCommand(expeditionId, dieIndex).Execute(state);
             AutoSave();
             RenderViews();
         }

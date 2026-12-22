@@ -110,14 +110,29 @@ namespace Tests
         }
 
         [Test]
-        public void OptionLabel_NameOnFirstLine_DetailsBelow()
+        public void OptionLabel_NameAndNeedsFirst_EffectBelow()
         {
             (GameState state, Expedition expedition) = Departed("woodpile");
             ExpeditionOptionDefinition option = expedition.PendingEvent.Definition.Options[0];
 
             string[] lines = UiExpeditionText.OptionLabel(state, expedition, option).Split('\n');
-            Assert.AreEqual($"<b>{option.Label}</b>", lines[0]);
-            StringAssert.Contains(UiExpeditionText.OptionDetails(state, expedition, option), lines[1]);
+            StringAssert.StartsWith($"<b>{option.Label}</b>", lines[0]);
+            StringAssert.Contains("kosc 4+", lines[0]);
+            Assert.AreEqual(UiExpeditionText.EffectText(state, expedition, option.Effect), lines[1]);
+            StringAssert.Contains($"+{UiText.Amount(8, ResourceType.Wood)}", lines[1]);
+        }
+
+        // Gracz widzi przy wyborze ekipy, w których zdarzeniach pomaga cecha.
+        [Test]
+        public void ResidentTooltip_ListsEventsHelpedByTrait()
+        {
+            GameState state = TestHelpers.MakeState(content: TestHelpers.WoundContent("lost", "creature"));
+            TestHelpers.SetTrait(state, 0, "tracker");
+
+            string tooltip = UiTooltips.Resident(state, state.Residents[0]);
+
+            StringAssert.Contains("Tropiciel", tooltip);
+            StringAssert.Contains("Zgubiona droga", tooltip);
         }
 
         [Test]

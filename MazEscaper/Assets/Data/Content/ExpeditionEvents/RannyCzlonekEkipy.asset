@@ -14,21 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: wounded
   displayName: Ranny czlonek ekipy
-  description: '{name} jest ranny. Ciezka rana bez opieki w osadzie zabija po 3 dniach.'
+  description: '{name} ma rane. Ciezka rana bez opieki w osadzie zabija po 3 dniach.'
   kind: 2
   condition: 0
   weight: 1
   weightPerThreat: 0
   options:
-  - id: continue
-    label: Isc dalej
-    hint: Misja trwa, ale rana moze sie pogorszyc. Twardziel w ekipie pomaga.
-    hasChance: 1
-    successChance: 0.6
-    bonusTrait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
-    bonusChance: 0.2
-    success:
-      text: '{name} wytrzymuje.'
+  - id: bandage
+    label: Opatrzyc szybko
+    hint: Misja trwa bez straty czasu.
+    effect:
+      text: Rana opatrzona w marszu.
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -41,28 +37,15 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 'Rana sie pogorszyla: {name} ciezko ranny.'
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 1
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 1
+    requirementValue: 5
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: dress
-    label: Opatrzyc i isc dalej
-    hint: Pewne, ale kosztuje czas.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    label: Opatrzyc spokojnie
+    hint: Bez kosci, ale kosztuje czas.
+    effect:
       text: Rana opatrzona (+2 czasu).
       timeCost: 2
       woundsMember: 0
@@ -76,11 +59,19 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+  - id: continue
+    label: Isc dalej mimo rany
+    hint: Bez kosci i czasu, ale rana sie pogorszy.
+    effect:
+      text: 'Rana sie pogorszyla: {name} ma ciezka rane.'
       timeCost: 0
       woundsMember: 0
-      worsensWound: 0
+      worsensWound: 1
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
@@ -90,14 +81,15 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: back
     label: Zawrocic
-    hint: 'Bezpiecznie, ale misja przerwana: bez mapy i lupu.'
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    hint: 'Misja przerwana: bez mapy i lupu.'
+    effect:
       text: Ekipa zawrocila z rannym.
       timeCost: 0
       woundsMember: 0
@@ -111,17 +103,8 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0

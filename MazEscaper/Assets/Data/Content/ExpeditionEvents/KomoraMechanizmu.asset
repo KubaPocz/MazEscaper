@@ -21,14 +21,32 @@ MonoBehaviour:
   weight: 1
   weightPerThreat: 0
   options:
+  - id: skill
+    label: Wyjac sprawnie
+    hint: Element trafi do osady po powrocie ekipy.
+    effect:
+      text: Ekipa sprawnie wyjela element z mechanizmu.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 1
+    requirement: 3
+    requirementValue: 3
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: take
     label: Wyjac element
     hint: Kosztuje czas. Element trafi do osady po powrocie ekipy.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    effect:
       text: Ekipa wyjela element z mechanizmu (+2 czasu).
       timeCost: 2
       woundsMember: 0
@@ -42,28 +60,15 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 1
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: later
     label: Wrocic po niego pozniej
     hint: Bez straty czasu. Komora zostaje na mapie.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    effect:
       text: Ekipa zostawila mechanizm na pozniej.
       timeCost: 0
       woundsMember: 0
@@ -77,17 +82,8 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0

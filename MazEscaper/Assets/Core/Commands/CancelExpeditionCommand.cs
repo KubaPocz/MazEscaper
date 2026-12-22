@@ -3,7 +3,7 @@ using System;
 namespace Core
 {
     /// <summary>
-    /// Rola: odwołuje wyprawę, która jeszcze nie wyruszyła (ten sam wieczór): zapasy wracają do magazynu.
+    /// Rola: odwołuje wyprawę, która jeszcze nie wyruszyła (ten sam wieczór): zapasy i wyposażenie wracają do magazynu.
     /// Cofnięcie przywraca wyprawę i znowu pobiera zapasy.
     /// Widok sprawdza wcześniej CanCancel; niedozwolone wykonanie to błąd programisty.
     /// </summary>
@@ -33,6 +33,8 @@ namespace Core
             state.Expeditions.RemoveAt(index);
             state.Storehouse.Food.AddResource(expedition.FoodPacked);
             state.Storehouse.Water.AddResource(expedition.WaterPacked);
+            foreach (string id in expedition.EquipmentIds)
+                state.Equipment.Add(id);
             removed = expedition;
         }
 
@@ -42,6 +44,8 @@ namespace Core
                 throw new InvalidOperationException("Nie ma czego cofnac.");
             state.Storehouse.Food.RemoveResource(removed.FoodPacked);
             state.Storehouse.Water.RemoveResource(removed.WaterPacked);
+            foreach (string id in removed.EquipmentIds)
+                state.Equipment.Remove(id);
             state.Expeditions.Insert(Math.Min(index, state.Expeditions.Count), removed);
             removed = null;
         }

@@ -106,6 +106,10 @@ namespace Simulation
                 if (!expedition.IsFinished)
                     continue;
                 record.Expeditions++;
+                record.CrewSum += expedition.MemberIds.Count;
+                record.ItemsUsed += expedition.EquipmentIds.Count;
+                if (expedition.Mission == MissionType.Gathering)
+                    record.Gatherings++;
                 foreach (ExpeditionEventInstance instance in expedition.Events)
                 {
                     if (instance.WoundedId.HasValue)

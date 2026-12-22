@@ -38,6 +38,10 @@ namespace Core
 
             foreach (ResourceType type in StoreOrder)
                 data.Storehouse.Add(state.Storehouse.Get(type).CurrentAmount);
+            foreach (KeyValuePair<string, int> item in state.Equipment.All)
+                data.Equipment.Add(new EquipmentData { Id = item.Key, Count = item.Value });
+            data.WorkshopItemId = state.WorkshopItemId ?? "";
+            data.CraftedItemId = state.CraftedItemId ?? "";
             foreach (Resident resident in state.Residents)
                 data.Residents.Add(ToData(resident));
             foreach (ResidentDice dice in state.Dice.All)
@@ -145,11 +149,14 @@ namespace Core
                 FoodPacked = expedition.FoodPacked, WaterPacked = expedition.WaterPacked,
                 ExtraSupplyDay = expedition.ExtraSupplyDay, ReturnDay = expedition.ReturnDay,
                 TimeSpent = expedition.TimeSpent, FoodLeft = expedition.FoodLeft, WaterLeft = expedition.WaterLeft,
-                AccidentRolled = expedition.AccidentRolled, HadAccident = expedition.HadAccident,
+                EquipmentIds = new List<string>(expedition.EquipmentIds), ExtraTime = expedition.ExtraTime,
+                RerollsLeft = expedition.Dice.RerollsLeft,
                 CarriesElement = expedition.CarriesElement,
                 TurnedBack = expedition.TurnedBack, BonusLootPercent = expedition.BonusLootPercent,
                 HasResult = expedition.Result != null
             };
+            foreach (PoolDie die in expedition.Dice.Dice)
+                data.Dice.Add(new PoolDieData { OwnerId = die.OwnerId ?? SaveData.NoValue, Value = die.Value, Spent = die.Spent });
             foreach (KeyValuePair<ResourceType, int> find in expedition.Finds)
                 data.Finds.Add(new FindData { Resource = find.Key, Amount = find.Value });
             foreach (ExpeditionEventInstance instance in expedition.Events)
@@ -157,7 +164,7 @@ namespace Core
                 data.Events.Add(new ExpeditionEventData
                 {
                     EventId = instance.Definition.Id, Day = instance.Day, SubjectId = instance.SubjectId ?? SaveData.NoValue,
-                    ChosenOptionId = instance.Chosen != null ? instance.Chosen.Id : "", Succeeded = instance.Succeeded,
+                    ChosenOptionId = instance.Chosen != null ? instance.Chosen.Id : "",
                     Outcome = instance.Outcome ?? "", WoundedId = instance.WoundedId ?? SaveData.NoValue
                 });
             }
@@ -167,7 +174,7 @@ namespace Core
                 data.Result = new ExpeditionResultData
                 {
                     Mapped = result.Mapped, LootResource = result.LootResource, LootFound = result.LootFound,
-                    LootStored = result.LootStored, Accident = result.Accident, Nights = result.Nights,
+                    LootStored = result.LootStored, Nights = result.Nights,
                     FoodReturned = result.FoodReturned, WaterReturned = result.WaterReturned, LootBonus = result.LootBonus,
                     TurnedBack = result.TurnedBack, Lost = result.Lost, FoundEscapeElement = result.FoundEscapeElement,
                     Escaped = result.Escaped
@@ -208,6 +215,10 @@ namespace Core
             for (int i = 0; i < StoreOrder.Length; i++)
                 state.Storehouse.Get(StoreOrder[i]).SetAmount(data.Storehouse[i]);
 
+            foreach (EquipmentData item in data.Equipment)
+                state.Equipment.Add(Equipment(content, item.Id), item.Count);
+            state.WorkshopItemId = data.WorkshopItemId.Length > 0 ? Equipment(content, data.WorkshopItemId) : null;
+            state.CraftedItemId = data.CraftedItemId.Length > 0 ? Equipment(content, data.CraftedItemId) : null;
             foreach (DiceData dice in data.Dice)
                 state.Dice.Set(dice.ResidentId, dice.Values, dice.RerollsLeft);
             FillAssignments(data.Assignments, state.Assignments);
@@ -300,18 +311,17 @@ namespace Core
         {
             var expedition = new Expedition(data.Id, data.Mission, new GridPosition(data.TargetX, data.TargetY), data.MemberIds,
                 data.DepartureDay, data.PlannedReturnDay, data.PlannedTime, data.FoodPacked, data.WaterPacked,
-                data.ExtraSupplyDay)
+                data.ExtraSupplyDay, data.EquipmentIds.ConvertAll(id => Equipment(content, id)), data.ExtraTime)
             {
                 ReturnDay = data.ReturnDay,
                 TimeSpent = data.TimeSpent,
                 FoodLeft = data.FoodLeft,
                 WaterLeft = data.WaterLeft,
-                AccidentRolled = data.AccidentRolled,
                 CarriesElement = data.CarriesElement,
-                HadAccident = data.HadAccident,
                 TurnedBack = data.TurnedBack,
                 BonusLootPercent = data.BonusLootPercent
             };
+            expedition.Dice.Set(data.Dice.ConvertAll(die => new PoolDie(Optional(die.OwnerId), die.Value, die.Spent)), data.RerollsLeft);
             foreach (FindData find in data.Finds)
                 expedition.AddFind(find.Resource, find.Amount);
             foreach (ExpeditionEventData eventData in data.Events)
@@ -322,14 +332,14 @@ namespace Core
                 {
                     ExpeditionOptionDefinition option = definition.FindOption(eventData.ChosenOptionId)
                         ?? throw new SaveFormatException($"Nieznana opcja '{eventData.ChosenOptionId}' w '{eventData.EventId}'.");
-                    instance.Resolve(option, eventData.Succeeded, eventData.Outcome, Optional(eventData.WoundedId));
+                    instance.Resolve(option, eventData.Outcome, Optional(eventData.WoundedId));
                 }
                 expedition.Events.Add(instance);
             }
             if (data.HasResult)
             {
                 ExpeditionResultData r = data.Result;
-                expedition.Result = new ExpeditionResult(r.Mapped, r.LootResource, r.LootFound, r.LootStored, r.Accident, r.Nights,
+                expedition.Result = new ExpeditionResult(r.Mapped, r.LootResource, r.LootFound, r.LootStored, r.Nights,
                     r.FoodReturned, r.WaterReturned, r.LootBonus, r.TurnedBack, r.Lost, r.FoundEscapeElement, r.Escaped);
             }
             return expedition;
@@ -343,6 +353,12 @@ namespace Core
                     return definition;
             }
             throw new SaveFormatException($"Nieznane zdarzenie wyprawy '{id}'.");
+        }
+
+        // Id przedmiotu, sprawdzone w treści gry.
+        private static string Equipment(GameContent content, string id)
+        {
+            return content.FindEquipment(id) != null ? id : throw new SaveFormatException($"Nieznane wyposazenie '{id}'.");
         }
 
         private static StatusDefinition Status(GameContent content, string id)

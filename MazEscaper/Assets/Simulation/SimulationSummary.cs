@@ -29,6 +29,9 @@ namespace Simulation
         public double ElementShare { get; }
         public double AverageElementDay { get; }
         public double AverageExpeditions { get; }
+        public double AverageGatherings { get; }
+        public double AverageItemsUsed { get; }
+        public double AverageCrew { get; }
         public double AverageSectorsKnown { get; }
         public double DayOffShare { get; }
         public double AverageStress { get; }
@@ -53,7 +56,7 @@ namespace Simulation
             double wounds = 0;
             int fallenGames = 0;
             double evenings = 0, daysOff = 0, stress = 0, fear = 0, conflicts = 0;
-            double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, sectors = 0, lastDaySum = 0;
+            double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, gatherings = 0, items = 0, crew = 0, sectors = 0, lastDaySum = 0;
             foreach (GameRecord record in records)
             {
                 switch (record.Outcome)
@@ -85,6 +88,9 @@ namespace Simulation
                 hunger += record.HungerDays;
                 thirst += record.ThirstDays;
                 expeditions += record.Expeditions;
+                gatherings += record.Gatherings;
+                items += record.ItemsUsed;
+                crew += record.CrewSum;
                 sectors += record.SectorsKnown;
                 evenings += record.ResidentEvenings;
                 daysOff += record.DaysOff;
@@ -118,6 +124,9 @@ namespace Simulation
             ElementShare = (double)elements / Games;
             AverageElementDay = elements == 0 ? 0 : (double)elementDays / elements;
             AverageExpeditions = expeditions / Games;
+            AverageGatherings = gatherings / Games;
+            AverageItemsUsed = items / Games;
+            AverageCrew = expeditions == 0 ? 0 : crew / expeditions;
             AverageSectorsKnown = sectors / Games;
             DayOffShare = evenings == 0 ? 0 : daysOff / evenings;
             AverageStress = evenings == 0 ? 0 : stress / evenings;

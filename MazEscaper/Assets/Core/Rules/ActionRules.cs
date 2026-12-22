@@ -11,6 +11,8 @@ namespace Core
         {
             if (action.Kind == ActionKind.Care)
                 return CareRules.Patients(state).Count > 0;
+            if (action.Kind == ActionKind.Workshop)
+                return state.Content.Equipment.Count > 0 && state.Storehouse.Get(action.CostResource).CurrentAmount >= action.CostPerDie;
             if (action.AvailableDuringEventId == null)
                 return true;
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))

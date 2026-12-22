@@ -5,8 +5,8 @@ namespace Core
 {
     /// <summary>
     /// Rola: zdarzenia w trakcie wyprawy (GDD 7.1-7.4).
-    /// - Rano w dniu wymarszu: losuje 1-3 zdarzenia losowe pasujące do misji, bez powtórzeń, ważone zagrożeniem celu.
-    /// - Choose: wybór gracza; opcja z szansą to rzut (premia za cechę w ekipie). Skutek zmienia czas misji,
+    /// - Rano: losuje zdarzenia pasujące do misji (wymarsz: 2-4, kolejne dni: po jednym), bez powtórzeń, ważone zagrożeniem celu.
+    /// - Choose: wybór gracza; wydaje kości z puli ekipy (Etap 4), a skutek jest pewny: zmienia czas misji,
     ///   rani członka ekipy, pogarsza ranę, dokłada łup, przerywa misję albo każe nocować.
     /// - Systemowe: rana ze zdarzenia losowego wywołuje "Ranny członek ekipy"; gdy po decyzjach czas misji
     ///   przekracza budżet dni do powrotu, "Zapada noc" (bez tej definicji w treści: nocleg automatycznie).
@@ -17,14 +17,27 @@ namespace Core
     {
         public const string NamePlaceholder = "{name}";
 
+        // Dzień wymarszu: 2-4 zdarzenia (GDD 7.4).
         public static void RollRandomEvents(GameState state, Expedition expedition)
         {
-            List<ExpeditionEventDefinition> candidates = ExpeditionEventRules.Candidates(state.Content, expedition.Mission);
-            if (candidates.Count == 0)
-                return;
-
             GameConfig config = state.Config;
-            int count = state.Random.NextInt(config.MinRandomEventsPerExpedition, config.MaxRandomEventsPerExpedition + 1);
+            AddRandomEvents(state, expedition,
+                state.Random.NextInt(config.MinRandomEventsPerExpedition, config.MaxRandomEventsPerExpedition + 1));
+        }
+
+        // Każdy kolejny dzień w labiryncie: nowe zdarzenia na nową pulę kości. Ekipa, która zawróciła, już tylko wraca.
+        public static void RollExtraDayEvents(GameState state, Expedition expedition)
+        {
+            if (!expedition.TurnedBack)
+                AddRandomEvents(state, expedition, state.Config.RandomEventsPerExtraDay);
+        }
+
+        // Zdarzenie nie powtarza się w tej samej wyprawie.
+        private static void AddRandomEvents(GameState state, Expedition expedition, int count)
+        {
+            List<ExpeditionEventDefinition> candidates = ExpeditionEventRules.Candidates(state.Content, expedition.Mission);
+            foreach (ExpeditionEventInstance past in expedition.Events)
+                candidates.Remove(past.Definition);
             ThreatLevel threat = state.Labyrinth.Get(expedition.Target).Threat;
             for (int i = 0; i < count && candidates.Count > 0; i++)
             {
@@ -36,13 +49,13 @@ namespace Core
             }
         }
 
-        public static ExpeditionEventInstance Choose(GameState state, Expedition expedition, string optionId)
+        // Wybór gracza: wydaje kości i stosuje znany z góry skutek. Dozwolenie sprawdza ExpeditionEventRules.BlockReason.
+        public static ExpeditionEventInstance Choose(GameState state, Expedition expedition, string optionId, IReadOnlyList<int> dice)
         {
             ExpeditionEventInstance instance = expedition.PendingEvent;
             ExpeditionOptionDefinition option = instance.Definition.FindOption(optionId);
-            float? chance = ExpeditionEventRules.SuccessChance(state, expedition, option);
-            bool success = !chance.HasValue || state.Random.Chance(chance.Value);
-            ExpeditionEffect effect = success ? option.Success : option.Failure;
+            ExpeditionEffect effect = option.Effect;
+            ExpeditionDiceSystem.Spend(expedition, dice);
 
             int? frightenedId;
             int? woundedId = Apply(state, expedition, instance, effect, out frightenedId);
@@ -50,7 +63,7 @@ namespace Core
             string outcome = effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
             if (effect.RevealsTrail)
                 outcome += " " + FollowTrail(state, expedition);
-            instance.Resolve(option, success, outcome, woundedId);
+            instance.Resolve(option, outcome, woundedId);
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {option.Label.ToLowerInvariant()}. {outcome}");
 
@@ -97,7 +110,7 @@ namespace Core
         {
             if (expedition.PendingEvent != null || expedition.TurnedBack || state.CurrentDay != expedition.ReturnDay)
                 return;
-            if (expedition.TimeSpent <= expedition.TimeBudgetDays * state.Config.MissionTimeBudget)
+            if (expedition.TimeSpent <= ExpeditionRules.TimeBudget(state.Config, expedition))
                 return;
             foreach (ExpeditionEventInstance past in expedition.Events)
             {

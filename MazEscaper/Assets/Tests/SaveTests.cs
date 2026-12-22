@@ -26,7 +26,7 @@ namespace Tests
             {
                 Expedition waiting;
                 while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
-                    new ResolveExpeditionEventCommand(waiting.Id, waiting.PendingEvent.Definition.Options[0].Id).Execute(state);
+                    TestHelpers.ChooseFirstPossible(state, waiting);
 
                 if (state.Phase == Phase.Day)
                 {

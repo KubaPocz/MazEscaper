@@ -509,6 +509,28 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - losowy bot 0%, braki w 67,9% gier, poległy w 10,5%.
 - Do sprawdzenia przy dalszym balansie: u rozsądnego bota stres jest rzadki (średnio 0,3; w Strachu 0,8% czasu).
 
+**Etap 4 zrobiony (2026-12-22): wyprawy na kościach, Warsztat i wyposażenie.** Zastępuje opisane wyżej szanse opcji (niska / średnia / wysoka), wypadek na wyprawie i karę Zmęczenia do szans.
+- Pula ekipy (`Expedition.Dice`, `ExpeditionDicePool`, `PoolDie`): `ExpeditionDiceSystem.Roll` rzuca każdego ranka poza osadą, także w dniu wymarszu. Osoba wnosi tyle kości co w osadzie, z tymi samymi karami. Wydana kość znika.
+- Wymagania opcji (`DiceRequirement`): jedna kość, suma, para albo bez kości; `minCrew` dla opcji od 3 osób. Cecha w ekipie obniża wymaganie (`traitPips`). Skutek jest zawsze pewny. Każde zdarzenie musi mieć opcję bez kości dla każdej ekipy (pilnuje tego konstruktor definicji).
+- `ExpeditionDiceRules.Suggest` podaje najtańszy zestaw; korzystają z niego przycisk „+ wstaw” i bot.
+- Nocleg: nowa pula i jedno nowe zdarzenie (`RandomEventsPerExtraDay`), chyba że ekipa zawraca.
+- Warsztat: czynność `workshop` (1 kość 4+ dziennie, 4 części), wybór przedmiotu w nagłówku kolumny (`SelectWorkshopItemCommand`), wieczorem `WorkshopSystem`.
+- Wyposażenie (`EquipmentDefinition`, `EquipmentStore`, `EquipmentRules`): Latarka +4 czasu, Lina +3 kości, Plecak +50% łupu; po sztuce na wyprawę, zużywa się, wraca przy odwołaniu i cofnięciu.
+- Łup: części albo leki w 60% sektorów od 2 przejść od bazy (`RareLootPercent`, `RareLootMinDistance`).
+- UI: `ExpeditionDecisionView` z pulą kości i opcjami w dwóch kolumnach (`DecisionOptionView`, szkic w `DicePlacement`), wyposażenie i liczba kości w panelu wyprawy, cechy pełnym zdaniem w podpowiedzi osadnika.
+- Zapis w wersji 4; starsze zapisy są odrzucane i gra zaczyna się od nowa.
+- Usunięte: `ChanceLevel`, `ExpeditionAccidentPercent`, `ExpeditionChancePenaltyPercent`, pola `Accident*` w configu.
+- Balans: `MissionTimeBudget` 10 → 8, zdarzenia 1-3 → 2-4, `ClosingCounterDays` 28 → 26. Przy starych liczbach ślepy bot wygrywał 62,6%.
+- Testy: 469 (nowe: `ExpeditionDiceTests`, `WorkshopTests`; przepisane: `ExpeditionEventTests`).
+- Symulacja 2000 gier:
+  - rozsądny bot 46,7% wygranych, element w 57,1% gier, braki w 2,6%, 0,6 rany, 13,1 wyprawy (1,1 zbierania), 6,3 przedmiotu na grę;
+  - wyrocznia 99,5%;
+  - losowy bot 0%, braki w 63% gier, poległy w 7,5%.
+- Do sprawdzenia przy dalszym balansie:
+  - trzecia osoba w ekipie nie podnosi wygranych (45,8% przy ekipie do 3), daje mniej ran (0,4 zamiast 0,6), ale więcej braków (4,9%);
+  - bot zbierający części wygrywał w próbie mniej więcej tyle samo co niezbierający (52,9% i 54,2% przy 28 dniach);
+  - rozsądny bot nie traci ludzi (0% gier z poległym).
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

@@ -4,14 +4,14 @@ using NUnit.Framework;
 namespace Tests
 {
     // Znaleziska, ślad i stworzenie w wyprawie (GDD 6.3, 7.4). Labirynt otwarty 5x5: baza C3, cel wyprawy C2 (północ).
-    // Treść ma jedno zdarzenie losowe, więc to ono wypada; FakeRandom bez wypadku.
+    // Treść ma jedno zdarzenie losowe, więc to ono wypada.
     public class ExpeditionFindTests
     {
         private static readonly GridPosition North = new GridPosition(2, 1);
 
-        private static GameState EveningState(string eventId, bool chance = false, ThreatLevel threat = ThreatLevel.Low)
+        private static GameState EveningState(string eventId, ThreatLevel threat = ThreatLevel.Low)
         {
-            GameState state = TestHelpers.MakeState(random: new FakeRandom { ChanceResult = chance },
+            GameState state = TestHelpers.MakeState(random: new FakeRandom(),
                 content: TestHelpers.WoundContent(eventId), labyrinth: TestHelpers.OpenLabyrinth(threat: threat));
             state.Phase = Phase.Evening;
             return state;
@@ -194,13 +194,14 @@ namespace Tests
         }
 
         [Test]
-        public void Creature_FailedFlight_StressesMember()
+        public void Creature_Waiting_StressesMember()
         {
-            GameState state = EveningState("creature", chance: false, threat: ThreatLevel.High);
+            GameState state = EveningState("creature", threat: ThreatLevel.High);
             Expedition expedition = SendAndDepart(state);
             Assert.AreEqual("creature", expedition.PendingEvent.Definition.Id);
+            TestHelpers.SetPool(expedition, 4);
 
-            Choose(state, expedition, "flee");
+            new ResolveExpeditionEventCommand(expedition.Id, "wait", new[] { 0 }).Execute(state);
 
             Assert.AreEqual(1, state.Residents[0].Stress);
             Assert.AreEqual(0, state.Residents[1].Stress);

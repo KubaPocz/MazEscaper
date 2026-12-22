@@ -6,6 +6,7 @@ namespace Simulation
     /// (0 = nie zdobyty). HungerDays / ThirstDays: wieczory, w których ktoś nie dostał jedzenia / wody.
     /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy). Wounds: rany ze zdarzeń w wyprawach.
     /// Osobowieczory: ResidentEvenings (wszyscy żywi), DaysOff (dzień wolny), StressSum (suma stresu), FearEvenings (Strach).
+    /// Gatherings, ItemsUsed, CrewSum: wyprawy po surowce, zabrane przedmioty i suma osób w ekipach (Etap 4).
     /// Conflicts: ile razy dwie osoby się pokłóciły.
     /// </summary>
     public class GameRecord
@@ -18,6 +19,9 @@ namespace Simulation
         public int Fallen { get; set; }
         public int Expeditions { get; set; }
         public int ExpeditionsLost { get; set; }
+        public int Gatherings { get; set; }
+        public int ItemsUsed { get; set; }
+        public int CrewSum { get; set; }
         public int SectorsKnown { get; set; }
         public int ElementDay { get; set; }
         public int HungerDays { get; set; }

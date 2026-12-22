@@ -40,7 +40,7 @@ namespace Tests
                 Assert.AreEqual(expected.FoodPipBonus, actual.FoodPipBonus, expected.Id);
                 Assert.AreEqual(expected.WaterPipBonus, actual.WaterPipBonus, expected.Id);
                 Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
-                Assert.AreEqual(expected.ExpeditionAccidentPercent, actual.ExpeditionAccidentPercent, expected.Id);
+                Assert.AreEqual(expected.WorkshopPipBonus, actual.WorkshopPipBonus, expected.Id);
             }
         }
 
@@ -95,7 +95,6 @@ namespace Tests
                 Assert.AreEqual(expected.LeadsAfterDays, actual.LeadsAfterDays, expected.Id);
                 Assert.AreEqual(expected.CausesStatusId, actual.CausesStatusId, expected.Id);
                 Assert.AreEqual(expected.CausesChancePercent, actual.CausesChancePercent, expected.Id);
-                Assert.AreEqual(expected.ExpeditionChancePenaltyPercent, actual.ExpeditionChancePenaltyPercent, expected.Id);
                 Assert.AreEqual(expected.BlocksWorkWithTarget, actual.BlocksWorkWithTarget, expected.Id);
                 Assert.AreEqual(expected.FamilyId, actual.FamilyId, expected.Id);
                 Assert.AreEqual(expected.Level, actual.Level, expected.Id);
@@ -153,14 +152,12 @@ namespace Tests
                     Assert.AreEqual(e.Id, a.Id, where);
                     Assert.AreEqual(e.Label, a.Label, where);
                     Assert.AreEqual(e.Hint, a.Hint, where);
-                    Assert.AreEqual(e.SuccessChance, a.SuccessChance, where);
-                    Assert.AreEqual(e.BonusTraitId, a.BonusTraitId, where);
-                    Assert.AreEqual(e.BonusChance, a.BonusChance, 1e-6f, where);
-                    AssertEffect(e.Success, a.Success, where + "/sukces");
-                    if (e.Failure == null)
-                        Assert.IsNull(a.Failure, where);
-                    else
-                        AssertEffect(e.Failure, a.Failure, where + "/porazka");
+                    Assert.AreEqual(e.Requirement.Kind, a.Requirement.Kind, where);
+                    Assert.AreEqual(e.Requirement.Value, a.Requirement.Value, where);
+                    Assert.AreEqual(e.TraitId, a.TraitId, where);
+                    Assert.AreEqual(e.TraitPips, a.TraitPips, where);
+                    Assert.AreEqual(e.MinCrew, a.MinCrew, where);
+                    AssertEffect(e.Effect, a.Effect, where);
                 }
             }
         }
@@ -178,6 +175,26 @@ namespace Tests
             Assert.AreEqual(expected.FindAmount, actual.FindAmount, where);
             Assert.AreEqual(expected.FrightensMember, actual.FrightensMember, where);
             Assert.AreEqual(expected.RevealsTrail, actual.RevealsTrail, where);
+            Assert.AreEqual(expected.TakesElement, actual.TakesElement, where);
+        }
+
+        [Test]
+        public void ToContent_EquipmentMatchesPrototypeInOrder()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Equipment.Count, fromAsset.Equipment.Count);
+            for (int i = 0; i < prototype.Equipment.Count; i++)
+            {
+                EquipmentDefinition expected = prototype.Equipment[i];
+                EquipmentDefinition actual = fromAsset.Equipment[i];
+                Assert.AreEqual(expected.Id, actual.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.ExtraTime, actual.ExtraTime, expected.Id);
+                Assert.AreEqual(expected.ExtraDice, actual.ExtraDice, expected.Id);
+                Assert.AreEqual(expected.LootPercent, actual.LootPercent, expected.Id);
+            }
         }
 
         [Test]

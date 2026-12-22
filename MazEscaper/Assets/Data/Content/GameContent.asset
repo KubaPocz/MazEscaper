@@ -37,6 +37,7 @@ MonoBehaviour:
   actions:
   - {fileID: 11400000, guid: 879ee5f08388a3147a055e17b6b38484, type: 2}
   - {fileID: 11400000, guid: 2a8ba45b089f934498155ee14ab0a367, type: 2}
+  - {fileID: 11400000, guid: 6da510acb409766468ada10ad259fa36, type: 2}
   events:
   - {fileID: 11400000, guid: d6f1b1a6bda948149992811e8d49a256, type: 2}
   - {fileID: 11400000, guid: bb1a6a4c17be42d40b9beec36ded2a19, type: 2}
@@ -58,6 +59,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f3993bab57a4ec8458e0212a5ee713f8, type: 2}
   - {fileID: 11400000, guid: a43f07b10c36a724982371906af61b67, type: 2}
   - {fileID: 11400000, guid: 48fa88a1073542a09b8877c545b338a9, type: 2}
+  equipment:
+  - {fileID: 11400000, guid: 471d62d1b1c511a439c338cfebaceffe, type: 2}
+  - {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
+  - {fileID: 11400000, guid: 6a0a38abbcbaa4c4799869797dadc0cb, type: 2}
   residentNames:
   - Anna
   - Marek

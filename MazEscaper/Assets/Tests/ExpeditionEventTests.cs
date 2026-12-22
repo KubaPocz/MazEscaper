@@ -1,19 +1,21 @@
+using System.Collections.Generic;
 using Core;
 using NUnit.Framework;
 
 namespace Tests
 {
     // Zdarzenia w trakcie wyprawy (GDD 7). Labirynt otwarty: baza C3, sąsiad na północ C2.
-    // FakeRandom: NextInt daje minimum (1 zdarzenie, pierwszy kandydat, pierwszy członek ekipy),
-    // NextIntReturnsMax daje 3 zdarzenia i ostatniego kandydata; ChanceResult rozstrzyga rzuty (także wypadek).
+    // FakeRandom: NextInt daje minimum (1 zdarzenie, pierwszy kandydat, pierwszy członek ekipy, kości po 1 oczku),
+    // NextIntReturnsMax daje 3 zdarzenia i ostatniego kandydata. Kości ekipy test ustawia wprost (SetPool).
     public class ExpeditionEventTests
     {
         private static readonly GridPosition North = new GridPosition(2, 1);
 
-        private static GameState EveningState(FakeRandom random, ThreatLevel threat = ThreatLevel.Low, TraitDefinition trait = null)
+        private static GameState EveningState(FakeRandom random = null, ThreatLevel threat = ThreatLevel.Low,
+            TraitDefinition trait = null, params string[] events)
         {
-            GameState state = TestHelpers.MakeState(random: random, trait: trait, content: TestHelpers.WoundContent(),
-                labyrinth: TestHelpers.OpenLabyrinth(threat: threat));
+            GameState state = TestHelpers.MakeState(random: random ?? new FakeRandom(), trait: trait,
+                content: TestHelpers.WoundContent(events), labyrinth: TestHelpers.OpenLabyrinth(threat: threat));
             state.Phase = Phase.Evening;
             return state;
         }
@@ -29,9 +31,14 @@ namespace Tests
             return command.Expedition;
         }
 
-        private static void Choose(GameState state, Expedition expedition, string optionId)
+        private static void Choose(GameState state, Expedition expedition, string optionId, params int[] dice)
         {
-            new ResolveExpeditionEventCommand(expedition.Id, optionId).Execute(state);
+            new ResolveExpeditionEventCommand(expedition.Id, optionId, dice).Execute(state);
+        }
+
+        private static ExpeditionOptionDefinition Option(Expedition expedition, string id)
+        {
+            return expedition.PendingEvent.Definition.FindOption(id);
         }
 
         // ---------- losowanie ----------
@@ -39,7 +46,7 @@ namespace Tests
         [Test]
         public void Departure_OneEventAtMinimum_MatchingMission()
         {
-            GameState state = EveningState(new FakeRandom());
+            GameState state = EveningState();
             Expedition mapping = SendAndDepart(state, MissionType.Mapping, 0, 1);
 
             Assert.AreEqual(1, mapping.Events.Count);
@@ -59,23 +66,59 @@ namespace Tests
         }
 
         [Test]
+        public void ExtraDay_AddsNewEvent_AndNewPool()
+        {
+            GameState state = EveningState();
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            Choose(state, expedition, "long");
+            expedition.ReturnDay = 3;
+            TestHelpers.SetPool(expedition, 6);
+            PhaseSystem.NextPhase(state);
+            PhaseSystem.NextPhase(state);
+
+            PhaseSystem.NextPhase(state); // rano dnia 3
+
+            Assert.AreEqual(2, expedition.Events.Count);
+            Assert.AreEqual("trap", expedition.PendingEvent.Definition.Id, "bez powtorki rozwidlenia");
+            Assert.AreEqual(4, expedition.Dice.Dice.Count, "po noclegu Zmeczenie: 2 kosci na osobe");
+        }
+
+        [Test]
+        public void ExtraDay_AfterTurningBack_NoNewEvents()
+        {
+            GameState state = EveningState();
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            Choose(state, expedition, "back");
+            expedition.ReturnDay = 3;
+            for (int i = 0; i < 3; i++)
+                PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual(1, expedition.Events.Count);
+        }
+
+        [Test]
         public void Weight_ThreatMakesTrapsMoreLikely()
         {
-            ExpeditionEventDefinition trap = null;
-            foreach (ExpeditionEventDefinition definition in GameContent.CreatePrototype().ExpeditionEvents)
-            {
-                if (definition.Id == "trap")
-                    trap = definition;
-            }
+            ExpeditionEventDefinition trap = Find("trap");
 
             Assert.AreEqual(2, ExpeditionEventRules.Weight(trap, ThreatLevel.Low));
             Assert.AreEqual(6, ExpeditionEventRules.Weight(trap, ThreatLevel.High));
         }
 
+        // Zamiast ukrytego rzutu na zgubienie drogi: zdarzenie, w każdej misji, częstsze w groźnych sektorach.
+        [Test]
+        public void Lost_AnyMission_MoreLikelyWithThreat()
+        {
+            ExpeditionEventDefinition lost = Find("lost");
+
+            Assert.AreEqual(ExpeditionEventCondition.Any, lost.Condition);
+            Assert.Greater(ExpeditionEventRules.Weight(lost, ThreatLevel.High), ExpeditionEventRules.Weight(lost, ThreatLevel.Low));
+        }
+
         [Test]
         public void PendingDecision_BlocksEndOfDay()
         {
-            GameState state = EveningState(new FakeRandom());
+            GameState state = EveningState();
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
             PhaseSystem.NextPhase(state); // Dzień
 
@@ -90,40 +133,103 @@ namespace Tests
         // ---------- wybór ----------
 
         [Test]
-        public void SureOption_AppliesTimeCostWithoutRoll()
+        public void FreeOption_AppliesTimeCost_KeepsDice()
+        {
+            GameState state = EveningState();
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+
+            Choose(state, expedition, "long");
+
+            Assert.AreEqual(5, expedition.TimeSpent, "3 + 2");
+            Assert.IsTrue(expedition.Events[0].IsResolved);
+            Assert.AreEqual(6, expedition.Dice.FreeCount);
+        }
+
+        [Test]
+        public void DiceOption_SpendsDice_EffectIsCertain()
         {
             var random = new FakeRandom();
             GameState state = EveningState(random);
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            int rollsBefore = random.ChanceRequests.Count;
+            TestHelpers.SetPool(expedition, 2, 5, 6);
+            int chances = random.ChanceRequests.Count;
 
-            Choose(state, expedition, "long");
+            Choose(state, expedition, "shortcut", 1);
 
-            Assert.AreEqual(rollsBefore, random.ChanceRequests.Count, "opcja pewna bez rzutu");
-            Assert.AreEqual(4, expedition.TimeSpent, "3 + 1");
-            Assert.IsTrue(expedition.Events[0].IsResolved);
-            Assert.IsTrue(expedition.Events[0].Succeeded);
+            Assert.AreEqual(2, expedition.TimeSpent, "3 - 1");
+            Assert.AreEqual(chances, random.ChanceRequests.Count, "zadnego rzutu na powodzenie");
+            Assert.IsTrue(expedition.Dice.Dice[1].Spent);
+            Assert.AreEqual(2, expedition.Dice.FreeCount);
         }
 
         [Test]
-        public void ChanceOption_Success_SavesTime()
+        public void DiceOption_TooWeakOrSpentOrRepeatedDice_Blocked()
         {
-            GameState state = EveningState(new FakeRandom { ChanceResult = true });
+            GameState state = EveningState();
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            int before = expedition.TimeSpent; // z wypadkiem (ChanceResult = true)
+            TestHelpers.SetPool(expedition, 4, 5, 6);
+            ExpeditionDiceSystem.Spend(expedition, new[] { 2 });
 
-            Choose(state, expedition, "shortcut");
-
-            Assert.AreEqual(before - 1, expedition.TimeSpent);
+            Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "shortcut", new[] { 0 }));
+            Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "shortcut"));
+            Assert.AreEqual(ExpeditionChoiceBlockReason.InvalidDice,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "shortcut", new[] { 2 }), "wydana");
+            Assert.AreEqual(ExpeditionChoiceBlockReason.InvalidDice,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "shortcut", new[] { 1, 1 }));
+            Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "long", new[] { 1 }), "opcja bez kosci nie bierze kosci");
+            Assert.AreEqual(ExpeditionChoiceBlockReason.None,
+                ExpeditionEventRules.BlockReason(state, expedition.Id, "shortcut", new[] { 1 }));
         }
 
         [Test]
-        public void ChanceOption_Failure_WoundsMember_ThenWoundedDecision()
+        public void Trait_InTeam_LowersRequirement()
         {
-            GameState state = EveningState(new FakeRandom());
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            GameState plain = EveningState();
+            Expedition without = SendAndDepart(plain, MissionType.Mapping, 0, 1);
+            Assert.AreEqual(5, ExpeditionDiceRules.Requirement(plain, without, Option(without, "shortcut")).Value);
 
-            Choose(state, expedition, "shortcut");
+            GameState tracked = EveningState();
+            TestHelpers.SetTrait(tracked, 1, "tracker");
+            Expedition with = SendAndDepart(tracked, MissionType.Mapping, 0, 1);
+            Assert.AreEqual(3, ExpeditionDiceRules.Requirement(tracked, with, Option(with, "shortcut")).Value);
+
+            GameState atHome = EveningState();
+            TestHelpers.SetTrait(atHome, 4, "tracker");
+            Expedition other = SendAndDepart(atHome, MissionType.Mapping, 0, 1);
+            Assert.AreEqual(5, ExpeditionDiceRules.Requirement(atHome, other, Option(other, "shortcut")).Value, "Tropiciel w osadzie nie pomaga");
+        }
+
+        [Test]
+        public void MinCrew_OptionOnlyForThree()
+        {
+            GameState two = EveningState(events: "chest");
+            Expedition small = SendAndDepart(two, MissionType.Gathering, 0, 1);
+            Assert.AreEqual(ExpeditionChoiceBlockReason.CrewTooSmall, ExpeditionEventRules.BlockReason(two, small.Id, "together"));
+
+            GameState three = EveningState(events: "chest");
+            Expedition large = SendAndDepart(three, MissionType.Gathering, 0, 1, 2);
+            Assert.AreEqual(ExpeditionChoiceBlockReason.None, ExpeditionEventRules.BlockReason(three, large.Id, "together"));
+            Choose(three, large, "together");
+            Assert.AreEqual(25, large.BonusLootPercent);
+        }
+
+        // ---------- rany ----------
+
+        private static Expedition Wounded(GameState state)
+        {
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            Choose(state, expedition, "push");
+            return expedition;
+        }
+
+        [Test]
+        public void WoundingOption_WoundsMember_ThenWoundedDecision()
+        {
+            GameState state = EveningState(threat: ThreatLevel.High, events: "creature");
+            Expedition expedition = Wounded(state);
 
             Resident victim = state.Residents[0];
             Assert.IsTrue(StatusRules.Has(victim, StatusIds.Wounded));
@@ -134,11 +240,10 @@ namespace Tests
         }
 
         [Test]
-        public void Wounded_ContinueFails_WoundBecomesSevere()
+        public void Wounded_Continue_WoundBecomesSevere()
         {
-            GameState state = EveningState(new FakeRandom());
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            Choose(state, expedition, "shortcut");
+            GameState state = EveningState(threat: ThreatLevel.High, events: "creature");
+            Expedition expedition = Wounded(state);
 
             Choose(state, expedition, "continue");
 
@@ -150,9 +255,8 @@ namespace Tests
         [Test]
         public void Wounded_TurnBack_MissionAborted_NoMap()
         {
-            GameState state = EveningState(new FakeRandom());
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            Choose(state, expedition, "shortcut");
+            GameState state = EveningState(threat: ThreatLevel.High, events: "creature");
+            Expedition expedition = Wounded(state);
             Choose(state, expedition, "back");
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
@@ -176,42 +280,25 @@ namespace Tests
             Assert.AreEqual(25, expedition.Result.LootFound, "2 x 10 + 25%");
             Assert.AreEqual(5, expedition.Result.LootBonus);
             Assert.AreEqual(20, state.Labyrinth.Get(North).LootRemaining, "dodatek nie zuzywa sektora");
-            Assert.AreEqual(8, expedition.TimeSpent, "4 + 2 + 2");
-        }
-
-        // ---------- szansa ----------
-
-        [Test]
-        public void SuccessChance_TraitInTeamRaisesLevel()
-        {
-            GameState plain = EveningState(new FakeRandom());
-            Expedition withoutTracker = SendAndDepart(plain, MissionType.Mapping, 0, 1);
-            ExpeditionOptionDefinition shortcut = withoutTracker.PendingEvent.Definition.FindOption("shortcut");
-
-            float chance = ExpeditionEventRules.SuccessChance(plain, withoutTracker, shortcut).Value;
-            Assert.AreEqual(0.5f, chance, 1e-6f);
-            Assert.AreEqual(ChanceLevel.Medium, ExpeditionEventRules.Level(plain.Config, chance));
-
-            GameState tracked = EveningState(new FakeRandom(), trait: TestHelpers.Trait("tracker"));
-            Expedition withTracker = SendAndDepart(tracked, MissionType.Mapping, 0, 1);
-            float bonus = ExpeditionEventRules.SuccessChance(tracked, withTracker, shortcut).Value;
-            Assert.AreEqual(0.75f, bonus, 1e-6f);
-            Assert.AreEqual(ChanceLevel.High, ExpeditionEventRules.Level(tracked.Config, bonus));
-
-            Assert.AreEqual(ChanceLevel.Low, ExpeditionEventRules.Level(plain.Config, 0.3f));
-            Assert.IsNull(ExpeditionEventRules.SuccessChance(plain, withoutTracker,
-                withoutTracker.PendingEvent.Definition.FindOption("long")), "opcja pewna");
+            Assert.AreEqual(9, expedition.TimeSpent, "4 + 2 + 3");
         }
 
         // ---------- zapada noc ----------
 
+        // 4 + 1 + 4 = 9 i dłuższa droga +2 = 11 > 10.
+        private static Expedition LateExpedition(GameState state)
+        {
+            state.Config.TravelTimePerSector = 4;
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            Choose(state, expedition, "long");
+            return expedition;
+        }
+
         [Test]
         public void Nightfall_OverBudget_CampReturnsNextDay()
         {
-            GameState state = EveningState(new FakeRandom { ChanceResult = true });
-            state.Config.TravelTimePerSector = 4; // 9, z wypadkiem 12 > 10
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            Choose(state, expedition, "long");
+            GameState state = EveningState();
+            Expedition expedition = LateExpedition(state);
 
             Assert.AreEqual("nightfall", expedition.PendingEvent.Definition.Id);
             Choose(state, expedition, "camp");
@@ -225,13 +312,12 @@ namespace Tests
         }
 
         [Test]
-        public void Nightfall_DarkSucceeds_ReturnsToday()
+        public void Nightfall_DarkWithDice_ReturnsToday()
         {
-            GameState state = EveningState(new FakeRandom { ChanceResult = true });
-            state.Config.TravelTimePerSector = 4;
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            Choose(state, expedition, "long");
-            Choose(state, expedition, "dark");
+            GameState state = EveningState();
+            Expedition expedition = LateExpedition(state);
+            TestHelpers.SetPool(expedition, 5, 5, 4);
+            Choose(state, expedition, "dark", 0, 1, 2);
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
@@ -241,28 +327,24 @@ namespace Tests
         }
 
         [Test]
-        public void Nightfall_DarkFails_WoundsWithoutWoundedDecision()
+        public void Nightfall_Blind_WoundsWithoutWoundedDecision()
         {
-            var random = new FakeRandom { ChanceResult = true };
-            GameState state = EveningState(random);
-            state.Config.TravelTimePerSector = 4;
-            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            Choose(state, expedition, "long");
-            random.ChanceResult = false;
+            GameState state = EveningState();
+            Expedition expedition = LateExpedition(state);
 
-            Choose(state, expedition, "dark");
+            Choose(state, expedition, "blind");
 
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Wounded));
             Assert.IsNull(expedition.PendingEvent, "rana w drodze powrotnej: misja i tak skonczona");
             Assert.AreEqual(2, expedition.ReturnDay);
         }
 
-        // ---------- komenda ----------
+        // ---------- komenda i treść ----------
 
         [Test]
         public void Command_BlockReasons()
         {
-            GameState state = EveningState(new FakeRandom());
+            GameState state = EveningState();
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
 
             Assert.AreEqual(ExpeditionChoiceBlockReason.UnknownExpedition, ExpeditionEventRules.BlockReason(state, 99, "long"));
@@ -277,12 +359,35 @@ namespace Tests
         public void Content_RejectsSecondSystemEventOfSameKind()
         {
             GameContent prototype = GameContent.CreatePrototype();
-            var events = new System.Collections.Generic.List<ExpeditionEventDefinition>(prototype.ExpeditionEvents);
+            var events = new List<ExpeditionEventDefinition>(prototype.ExpeditionEvents);
             events.Add(new ExpeditionEventDefinition("night2", "Noc", "", ExpeditionEventKind.Nightfall,
                 new[] { new ExpeditionOptionDefinition("camp", "Nocowac", "", new ExpeditionEffect("")) }));
 
             Assert.Throws<System.ArgumentException>(() => new GameContent(prototype.Traits, prototype.Positions,
                 prototype.ResidentNames, prototype.Statuses, prototype.Actions, prototype.Events, events));
+        }
+
+        // Pusta pula nie może zablokować gry: każde zdarzenie ma opcję bez kości dla każdej ekipy.
+        [Test]
+        public void Definition_RequiresFreeOption()
+        {
+            var effect = new ExpeditionEffect("");
+            Assert.Throws<System.ArgumentException>(() => new ExpeditionEventDefinition("e", "E", "", ExpeditionEventKind.Random, new[]
+            {
+                new ExpeditionOptionDefinition("dice", "Kosci", "", effect, DiceRequirement.Single(4)),
+                new ExpeditionOptionDefinition("crew", "Razem", "", effect, minCrew: 3)
+            }));
+        }
+
+        private static ExpeditionEventDefinition Find(string id)
+        {
+            foreach (ExpeditionEventDefinition definition in GameContent.CreatePrototype().ExpeditionEvents)
+            {
+                if (definition.Id == id)
+                    return definition;
+            }
+            Assert.Fail("Brak zdarzenia " + id);
+            return null;
         }
     }
 }

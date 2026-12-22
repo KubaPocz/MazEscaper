@@ -5,9 +5,8 @@ namespace Core
 {
     /// <summary>
     /// Rola: przebieg wysłanej wyprawy (GDD 2.2, 3.4-3.7).
-    /// Rano w dniu wymarszu: wpis do dziennika i zdarzenia losowe (ExpeditionEventSystem). Rano w dniu powrotu:
-    /// raz losowany wypadek (zgubienie drogi) zabiera czas; po decyzjach gracza "Zapada noc" sprawdza, czy ekipa
-    /// zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie i stres).
+    /// Każdego ranka poza osadą: nowa pula kości ekipy (ExpeditionDiceSystem) i zdarzenia losowe (ExpeditionEventSystem);
+    /// po decyzjach gracza w dniu powrotu "Zapada noc" sprawdza, czy ekipa zdąży przed nocą. Każdy wieczór poza osadą: ekipa je własne zapasy (brak = Głód/Pragnienie i stres).
     /// Noc w labiryncie daje Zmęczenie, a w sektorze o wysokim zagrożeniu także stres.
     /// Powrót: mapowanie odkrywa sektor, zbieranie przynosi surowiec, niezjedzone zapasy wracają do magazynu,
     /// każdy członek ekipy dostaje XP (GDD 5.2).
@@ -22,6 +21,7 @@ namespace Core
             {
                 if (expedition.IsFinished || !expedition.IsAwayOn(state.CurrentDay))
                     continue;
+                ExpeditionDiceSystem.Roll(state, expedition);
                 if (expedition.DepartureDay == state.CurrentDay)
                 {
                     state.EventLog.Add(state.CurrentDay, state.Phase,
@@ -29,8 +29,10 @@ namespace Core
                     ExpeditionEventSystem.RollRandomEvents(state, expedition);
                     ExpeditionEventSystem.CheckChamberArrival(state, expedition);
                 }
-                if (state.CurrentDay == expedition.ReturnDay && !expedition.AccidentRolled)
-                    RollAccident(state, expedition);
+                else
+                {
+                    ExpeditionEventSystem.RollExtraDayEvents(state, expedition);
+                }
                 ExpeditionEventSystem.CheckNightfall(state, expedition);
             }
         }
@@ -76,20 +78,6 @@ namespace Core
             }
         }
 
-        private static void RollAccident(GameState state, Expedition expedition)
-        {
-            expedition.AccidentRolled = true;
-            Sector target = state.Labyrinth.Get(expedition.Target);
-            float chance = ExpeditionRules.AccidentChance(state, target.Threat, expedition.MemberIds);
-            if (!state.Random.Chance(chance))
-                return;
-
-            expedition.HadAccident = true;
-            expedition.TimeSpent += state.Config.AccidentTimeCost;
-            state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {expedition.Target.Label}: ekipa zabladzila (+{state.Config.AccidentTimeCost} czasu).");
-        }
-
         private static void SpendNight(GameState state, Expedition expedition)
         {
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label}: ekipa nocuje w labiryncie.");
@@ -117,7 +105,7 @@ namespace Core
             if (survivors.Count == 0)
             {
                 // Nikt nie wrócił: zapasy i łup zostają w labiryncie.
-                expedition.Result = new ExpeditionResult(false, target.LootResource, 0, 0, expedition.HadAccident,
+                expedition.Result = new ExpeditionResult(false, target.LootResource, 0, 0,
                     expedition.ReturnDay - expedition.DepartureDay, 0, 0, 0, expedition.TurnedBack, true);
                 state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label} nie wrocila.");
                 return;
@@ -146,7 +134,7 @@ namespace Core
             {
                 foreach (int unused in expedition.MemberIds)
                     found += state.Random.NextInt(config.GatherPerMemberMin, config.GatherPerMemberMax + 1);
-                found = Math.Min(found, target.LootRemaining);
+                found = Math.Min(ExpeditionRules.WithLootBonus(state, expedition.EquipmentIds, found), target.LootRemaining);
                 target.LootRemaining -= found;
                 target.State = SectorState.Explored;
                 // Dodatek ze zdarzeń (skrzynia) jest ponad zasób sektora.
@@ -165,7 +153,7 @@ namespace Core
                 member.Experience += config.ExpeditionExperience;
 
             int nights = expedition.ReturnDay - expedition.DepartureDay;
-            expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored, expedition.HadAccident,
+            expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored,
                 nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped);
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
             if (foundElement)

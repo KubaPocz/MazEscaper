@@ -5,7 +5,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: reguły wypraw (GDD 2.2, 3.1-3.5): kto jest poza osadą, ocena planu (czas, dni, zapasy,
-    /// ryzyko, łup) i powód blokady. Planuje się wieczorem, ekipa wyrusza następnego ranka.
+    /// kości, łup) i powód blokady. Planuje się wieczorem, ekipa wyrusza następnego ranka.
     /// Czas misji: dojście i powrót po znanej drodze (TravelTimePerSector za przejście) plus czynność
     /// (mapowanie albo przeszukanie). Ponad budżet dnia = nocleg (2 dni), ponad budżet dwóch dni = za daleko.
     /// Zmienia: nic (czyste funkcje). Używane przez: komendy, ExpeditionSystem, zużycie, prognozę, widoki.
@@ -104,27 +104,10 @@ namespace Core
             return Math.Max(1, budget / (2 * Math.Max(1, config.TravelTimePerSector)));
         }
 
-        // Szansa wypadku (zgubienie drogi, GDD 6.2) wg zagrożenia celu; najlepsza cecha w ekipie ją zmienia
-        // (Tropiciel: o połowę mniej, GDD 5.7).
-        public static float AccidentChance(GameState state, ThreatLevel threat, IEnumerable<int> memberIds)
+        // Ile czasu misji mieści się w dniach do obecnego dnia powrotu, z premią wyposażenia (Latarka).
+        public static int TimeBudget(GameConfig config, Expedition expedition)
         {
-            GameConfig config = state.Config;
-            float chance;
-            switch (threat)
-            {
-                case ThreatLevel.Low: chance = config.AccidentChanceLowThreat; break;
-                case ThreatLevel.Medium: chance = config.AccidentChanceMediumThreat; break;
-                default: chance = config.AccidentChanceHighThreat; break;
-            }
-
-            int bestPercent = 0;
-            foreach (int id in memberIds)
-            {
-                Resident resident = AssignmentRules.FindResident(state, id);
-                if (resident != null && resident.Trait != null)
-                    bestPercent = Math.Min(bestPercent, resident.Trait.ExpeditionAccidentPercent);
-            }
-            return Math.Max(0f, Math.Min(1f, chance * (100 + bestPercent) / 100f));
+            return expedition.TimeBudgetDays * config.MissionTimeBudget + expedition.ExtraTime;
         }
 
         // Status, przez który mieszkaniec nie może iść na wyprawę (np. Wyczerpanie), albo null.
@@ -165,26 +148,37 @@ namespace Core
             int action = ActionTime(config, plan.Mission);
             int total = travel * 2 + action;
             int budget = config.MissionTimeBudget;
-            int days = total <= budget ? 1 : config.ExpeditionDurationWithNightDays;
+            int extraTime = EquipmentRules.ExtraTime(state.Content, plan.EquipmentIds);
+            int days = total <= budget + extraTime ? 1 : config.ExpeditionDurationWithNightDays;
             int supplyDays = days + (plan.ExtraSupplyDay ? 1 : 0);
             int food = members * config.ExpeditionFoodPerPersonPerDay * supplyDays;
             int water = members * config.ExpeditionWaterPerPersonPerDay * supplyDays;
 
-            float? accident = target != null && target.IsKnown && !target.IsBase
-                ? AccidentChance(state, target.Threat, plan.MemberIds)
-                : (float?)null;
+            int crewDice = EquipmentRules.ExtraDice(state.Content, plan.EquipmentIds);
+            foreach (int id in plan.MemberIds)
+            {
+                Resident member = AssignmentRules.FindResident(state, id);
+                if (member != null)
+                    crewDice += StatusRules.DiceToRoll(config, member);
+            }
 
             int lootMin = 0;
             int lootMax = 0;
             if (target != null && target.IsKnown && plan.Mission == MissionType.Gathering)
             {
-                lootMin = Math.Min(target.LootRemaining, members * config.GatherPerMemberMin);
-                lootMax = Math.Min(target.LootRemaining, members * config.GatherPerMemberMax);
+                lootMin = Math.Min(target.LootRemaining, WithLootBonus(state, plan.EquipmentIds, members * config.GatherPerMemberMin));
+                lootMax = Math.Min(target.LootRemaining, WithLootBonus(state, plan.EquipmentIds, members * config.GatherPerMemberMax));
             }
 
             ExpeditionBlockReason reason = BlockReason(state, plan, target, path, total, days, food, water, departureDay);
-            return new ExpeditionEstimate(reason, travel, action, budget, days, supplyDays, food, water, accident,
-                lootMin, lootMax, departureDay);
+            return new ExpeditionEstimate(reason, travel, action, budget, days, supplyDays, food, water,
+                lootMin, lootMax, departureDay, crewDice, extraTime);
+        }
+
+        // Łup z przeszukania z premią wyposażenia (Plecak); limit zasobu sektora sprawdza wołający.
+        public static int WithLootBonus(GameState state, IEnumerable<string> equipmentIds, int loot)
+        {
+            return loot * (100 + EquipmentRules.LootPercent(state.Content, equipmentIds)) / 100;
         }
 
         private static ExpeditionBlockReason BlockReason(GameState state, ExpeditionPlan plan, Sector target, int? path,
@@ -226,7 +220,10 @@ namespace Core
                     return ExpeditionBlockReason.MemberUnavailable;
             }
 
-            if (total > config.MissionTimeBudget * config.ExpeditionDurationWithNightDays)
+            if (!EquipmentRules.CanTake(state, plan.EquipmentIds))
+                return ExpeditionBlockReason.EquipmentMissing;
+            if (total > config.MissionTimeBudget * config.ExpeditionDurationWithNightDays
+                + EquipmentRules.ExtraTime(state.Content, plan.EquipmentIds))
                 return ExpeditionBlockReason.TooFar;
             if (food > state.Storehouse.Food.CurrentAmount || water > state.Storehouse.Water.CurrentAmount)
                 return ExpeditionBlockReason.NotEnoughSupplies;

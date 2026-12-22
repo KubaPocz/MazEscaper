@@ -53,14 +53,9 @@ namespace Tests
             config.SearchLocationTimeCost = 2;
             config.GatherPerMemberMin = 6;
             config.GatherPerMemberMax = 10;
-            config.AccidentChanceLowThreat = 0.10f;
-            config.AccidentChanceMediumThreat = 0.20f;
-            config.AccidentChanceHighThreat = 0.35f;
-            config.AccidentTimeCost = 3;
             config.MinRandomEventsPerExpedition = 1;
             config.MaxRandomEventsPerExpedition = 3;
-            config.ChanceLevelLowMax = 0.35f;
-            config.ChanceLevelHighMin = 0.65f;
+            config.RandomEventsPerExtraDay = 1;
             config.CareDicePerPatient = 1;
             config.UntreatedDeathDays = 3;
             config.MaxStress = 3;
@@ -135,6 +130,28 @@ namespace Tests
             return command;
         }
 
+        // Ustawia pulę kości ekipy wprost (kości pierwszego członka, bez przerzutów).
+        public static void SetPool(Expedition expedition, params int[] values)
+        {
+            var dice = new System.Collections.Generic.List<PoolDie>();
+            foreach (int value in values)
+                dice.Add(new PoolDie(expedition.MemberIds[0], value));
+            expedition.Dice.Set(dice, 0);
+        }
+
+        // Rozstrzyga czekające zdarzenie pierwszą opcją, na którą stać ekipę (kości podpowiada ExpeditionDiceRules).
+        public static void ChooseFirstPossible(GameState state, Expedition expedition)
+        {
+            foreach (ExpeditionOptionDefinition option in expedition.PendingEvent.Definition.Options)
+            {
+                if (ExpeditionEventRules.OptionBlockReason(state, expedition, option) != ExpeditionChoiceBlockReason.None)
+                    continue;
+                new ResolveExpeditionEventCommand(expedition.Id, option.Id, ExpeditionDiceRules.Suggest(expedition.Dice,
+                    ExpeditionDiceRules.Requirement(state, expedition, option))).Execute(state);
+                return;
+            }
+        }
+
         // Cecha z treści prototypu po identyfikatorze (farmer, waterbearer, handyman, frugal, tough, tracker).
         public static TraitDefinition Trait(string id)
         {
@@ -158,7 +175,7 @@ namespace Tests
         {
             GameContent prototype = GameContent.CreatePrototype();
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
-                new ActionDefinition[0], new SettlementEventDefinition[0]);
+                new ActionDefinition[0], new SettlementEventDefinition[0], equipment: prototype.Equipment);
         }
 
         // Jak NoEventsContent, ale z opieką i zdarzeniami wypraw prototypu: testy ran, śmierci i decyzji w labiryncie.
@@ -176,7 +193,7 @@ namespace Tests
                     events.Add(definition);
             }
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
-                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], events);
+                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], events, prototype.Equipment);
         }
 
         // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.

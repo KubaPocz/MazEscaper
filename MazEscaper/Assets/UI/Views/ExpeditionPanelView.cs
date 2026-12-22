@@ -9,9 +9,9 @@ namespace UI
 {
     /// <summary>
     /// Rola: ekran labiryntu i planowania wyprawy (GDD 3, 10.1): mapa sektorów z widocznymi przejściami,
-    /// wybór celu, rodzaju misji, ekipy i zapasu na dodatkowy dzień; ocena planu (czas, dni, zapasy, ryzyko,
+    /// wybór celu, rodzaju misji, ekipy, zapasu na dodatkowy dzień i wyposażenia; ocena planu (czas, dni, zapasy, kości,
     /// łup) i powód blokady z ExpeditionRules. Gdy wyprawa już jest: jej stan i odwołanie przed wymarszem.
-    /// Szkic planu (cel, misja, ekipa) to stan tego widoku, nie gry: liczy i sprawdza go Core.
+    /// Szkic planu (cel, misja, ekipa, wyposażenie) to stan tego widoku, nie gry: liczy i sprawdza go Core.
     /// Decyzje w trakcie wyprawy są w osobnym oknie (ExpeditionDecisionView), nie na mapie.
     /// Zmienia: tylko własne UI. Decyzje wysyła zdarzeniami (PlanRequested, CancelRequested) do GameController.
     /// </summary>
@@ -32,6 +32,8 @@ namespace UI
         [SerializeField] private RectTransform membersContainer;
         [SerializeField] private CrewTileView memberPrefab;
         [SerializeField] private Button reserveButton;
+        [SerializeField] private RectTransform equipmentContainer;
+        [SerializeField] private Button equipmentPrefab;
         [SerializeField] private TMP_Text summaryCaption;
         [SerializeField] private TMP_Text summaryText;
         [SerializeField] private TMP_Text reasonText;
@@ -49,6 +51,8 @@ namespace UI
         private MissionType mission;
         private readonly List<int> members = new List<int>();
         private bool reserve;
+        private readonly List<string> equipment = new List<string>();
+        private readonly List<(string equipmentId, Button button)> equipmentButtons = new List<(string, Button)>();
 
         private void Awake()
         {
@@ -63,6 +67,7 @@ namespace UI
             state = gameState;
             EnsureGrid();
             EnsureMembers();
+            EnsureEquipment();
             Refresh();
         }
 
@@ -139,6 +144,40 @@ namespace UI
             }
         }
 
+        // Jeden przełącznik na przedmiot z treści gry; tworzone raz.
+        private void EnsureEquipment()
+        {
+            if (equipmentButtons.Count == state.Content.Equipment.Count)
+                return;
+            foreach (EquipmentDefinition item in state.Content.Equipment)
+            {
+                Button button = Instantiate(equipmentPrefab, equipmentContainer);
+                string id = item.Id;
+                button.onClick.AddListener(() => ToggleEquipment(id));
+                equipmentButtons.Add((id, button));
+            }
+        }
+
+        private void RefreshEquipment()
+        {
+            equipment.RemoveAll(id => state.Equipment.Count(id) == 0);
+            foreach ((string equipmentId, Button button) in equipmentButtons)
+            {
+                EquipmentDefinition item = state.Content.FindEquipment(equipmentId);
+                int count = state.Equipment.Count(equipmentId);
+                SetLabel(button, $"<b>{item.Name}</b> ({count})\n<size=13>{UiExpeditionText.EquipmentEffect(item)}</size>",
+                    equipment.Contains(equipmentId));
+                button.interactable = state.Phase == Phase.Evening && count > 0;
+            }
+        }
+
+        private void ToggleEquipment(string equipmentId)
+        {
+            if (!equipment.Remove(equipmentId))
+                equipment.Add(equipmentId);
+            Refresh();
+        }
+
         private void Refresh()
         {
             if (state == null)
@@ -159,7 +198,8 @@ namespace UI
 
             SetPlanningControlsVisible(true);
             summaryCaption.text = UiStyle.Caption("Ocena wyprawy");
-            ExpeditionPlan plan = selected.HasValue ? new ExpeditionPlan(mission, selected.Value, members, reserve) : null;
+            RefreshEquipment();
+            ExpeditionPlan plan = selected.HasValue ? new ExpeditionPlan(mission, selected.Value, members, reserve, equipment) : null;
             ExpeditionEstimate estimate = plan != null ? ExpeditionRules.Estimate(state, plan) : null;
             int departure = state.CurrentDay + 1;
             int lastDay = estimate != null ? departure + estimate.Days - 1 : departure;
@@ -220,7 +260,7 @@ namespace UI
             reasonText.text = UiStyle.Secondary(pending
                 ? "Ekipa czeka na rozkaz: decyzja jest w oknie zdarzenia (karta wyprawy po prawej)."
                 : canCancel
-                    ? "Odwolanie oddaje zapasy do magazynu."
+                    ? "Odwolanie oddaje zapasy i wyposazenie do magazynu."
                     : "Kolejna wyprawa po powrocie ekipy.");
             SetSendButton(canCancel ? "Odwolaj wyprawe" : "Wyprawa w toku", canCancel);
         }
@@ -305,6 +345,8 @@ namespace UI
             members.Clear();
             members.AddRange(plan.MemberIds);
             reserve = plan.ExtraSupplyDay;
+            equipment.Clear();
+            equipment.AddRange(plan.EquipmentIds);
         }
 
         private void SetMission(MissionType value)
@@ -336,10 +378,11 @@ namespace UI
             if (!selected.HasValue)
                 return;
 
-            var plan = new ExpeditionPlan(mission, selected.Value, members, reserve);
+            var plan = new ExpeditionPlan(mission, selected.Value, members, reserve, equipment);
             if (!ExpeditionRules.Estimate(state, plan).CanSend)
                 return;
             members.Clear();
+            equipment.Clear();
             reserve = false;
             selected = null;
             PlanRequested?.Invoke(plan);

@@ -9,6 +9,9 @@ namespace Core
         UnknownExpedition,
         NotDuringDay,
         NoPendingDecision,
-        UnknownOption
+        UnknownOption,
+        CrewTooSmall,
+        InvalidDice,
+        DiceNotEnough
     }
 }

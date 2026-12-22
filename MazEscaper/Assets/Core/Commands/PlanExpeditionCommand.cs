@@ -3,8 +3,8 @@ using System;
 namespace Core
 {
     /// <summary>
-    /// Rola: wysyła zaplanowaną wyprawę (GDD 2.2, 3.4): zapasy schodzą z magazynu od razu, ekipa wyrusza
-    /// następnego ranka (wymarsz zapisuje dziennik). Cofnięcie (tego samego wieczoru) oddaje zapasy i usuwa wyprawę.
+    /// Rola: wysyła zaplanowaną wyprawę (GDD 2.2, 3.4): zapasy i wyposażenie schodzą z magazynu od razu, ekipa wyrusza
+    /// następnego ranka (wymarsz zapisuje dziennik). Cofnięcie (tego samego wieczoru) oddaje je i usuwa wyprawę.
     /// Widok sprawdza wcześniej ExpeditionRules.Estimate; niedozwolone wykonanie to błąd programisty.
     /// </summary>
     public class PlanExpeditionCommand : IUndoableCommand
@@ -30,6 +30,8 @@ namespace Core
 
             state.Storehouse.Food.RemoveResource(estimate.Food);
             state.Storehouse.Water.RemoveResource(estimate.Water);
+            foreach (string id in plan.EquipmentIds)
+                state.Equipment.Remove(id);
             expedition = new Expedition(NextId(state), plan, estimate);
             state.Expeditions.Add(expedition);
         }
@@ -40,6 +42,8 @@ namespace Core
                 throw new InvalidOperationException("Nie ma czego cofnac.");
             state.Storehouse.Food.AddResource(expedition.FoodPacked);
             state.Storehouse.Water.AddResource(expedition.WaterPacked);
+            foreach (string id in expedition.EquipmentIds)
+                state.Equipment.Add(id);
             expedition = null;
         }
 

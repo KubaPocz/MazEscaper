@@ -21,6 +21,7 @@ namespace Core
         TooFewMembers,
         TooManyMembers,
         MemberUnavailable,
+        EquipmentMissing,
         TooFar,
         NotEnoughSupplies
     }

@@ -41,8 +41,6 @@ namespace UI
                 parts.Add($"{Signed(definition.NegativeChancePercent)}% szansy na zle statusy z pracy");
             if (definition.CausesStatusId != null)
                 parts.Add($"{definition.CausesChancePercent}% co wieczor na {UiText.Status(state.Content, definition.CausesStatusId)}");
-            if (definition.ExpeditionChancePenaltyPercent > 0)
-                parts.Add($"na wyprawie -{definition.ExpeditionChancePenaltyPercent}% szansy w zdarzeniach");
             if (definition.BlocksWorkWithTarget)
                 parts.Add("nie pracuje na jednym stanowisku z drugim klocacym sie");
             return parts.Count > 0 ? string.Join("; ", parts) : "bez efektu";
@@ -253,6 +251,9 @@ namespace UI
         {
             var b = new StringBuilder();
             b.AppendLine($"<b>{resident.Name}</b>");
+            string trait = TraitLine(state, resident.Trait);
+            if (trait.Length > 0)
+                b.AppendLine(trait);
             b.AppendLine($"{UiText.Stress(state.Config, resident.Stress)}{StressEffectNow(state.Config, resident)}");
             if (resident.Statuses.Count == 0)
                 b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusow."));
@@ -272,6 +273,36 @@ namespace UI
             if (tonight.Length > 0)
                 b.Append("Dzis wieczorem (+ dojdzie, - zniknie): " + tonight);
             return b.ToString().TrimEnd();
+        }
+
+        // Cecha pełnym zdaniem: oczka na stanowiskach, zużycie i zdarzenia w labiryncie, w których obniża wymagania.
+        private static string TraitLine(GameState state, TraitDefinition trait)
+        {
+            if (trait == null)
+                return "";
+            var parts = new List<string>();
+            if (trait.FoodPipBonus > 0)
+                parts.Add($"+{trait.FoodPipBonus} oczko na kosciach przy zywnosci");
+            if (trait.WaterPipBonus > 0)
+                parts.Add($"+{trait.WaterPipBonus} oczko na kosciach przy wodzie");
+            if (trait.WorkshopPipBonus > 0)
+                parts.Add($"+{trait.WorkshopPipBonus} oczko na kosci w warsztacie");
+            if (trait.ConsumptionPercent != 0)
+                parts.Add($"{Signed(trait.ConsumptionPercent)}% zuzycia");
+            var events = new List<string>();
+            foreach (ExpeditionEventDefinition definition in state.Content.ExpeditionEvents)
+            {
+                foreach (ExpeditionOptionDefinition option in definition.Options)
+                {
+                    if (option.TraitId != trait.Id || option.TraitPips <= 0)
+                        continue;
+                    events.Add(definition.Name);
+                    break;
+                }
+            }
+            if (events.Count > 0)
+                parts.Add("na wyprawie nizsze wymagania: " + string.Join(", ", events));
+            return parts.Count > 0 ? $"<b>{trait.Name}</b>: {string.Join("; ", parts)}." : "";
         }
 
         // Statusy i zmiana stresu przewidziane na wieczór, np. "+Wypoczety -Zmeczenie -1 stresu" (+ dojdzie, - zniknie). Pusty, gdy nic.
@@ -571,12 +602,26 @@ namespace UI
             return $"<b>{action.Name}</b>\n{ActionDescription(state, action)}";
         }
 
+        // Co można zrobić w warsztacie, ile sztuk czeka i co powstanie dziś.
+        private static void AppendWorkshop(StringBuilder b, GameState state)
+        {
+            b.AppendLine("Przedmiot na wyprawe, gotowy wieczorem, zuzywa sie po jednej wyprawie. Kliknij naglowek, zeby zmienic.");
+            EquipmentDefinition today = EquipmentRules.WorkshopItem(state);
+            foreach (EquipmentDefinition item in state.Content.Equipment)
+            {
+                string line = $"{item.Name}: {UiExpeditionText.EquipmentEffect(item)} (w osadzie {state.Equipment.Count(item.Id)})";
+                b.AppendLine(item == today ? $"<b>{line}</b>" : line);
+            }
+        }
+
         // Co daje czynność (wydarzenia, które neutralizuje) i ile kosztuje wobec zapasu.
         private static string ActionDescription(GameState state, ActionDefinition action)
         {
             var b = new StringBuilder();
             if (action.Kind == ActionKind.Care)
                 return CareDescription(state, action);
+            if (action.Kind == ActionKind.Workshop)
+                AppendWorkshop(b, state);
             foreach (SettlementEventDefinition settlementEvent in state.Content.Events)
             {
                 if (settlementEvent.CounterActionId == action.Id)

@@ -20,14 +20,32 @@ MonoBehaviour:
   weight: 2
   weightPerThreat: 0
   options:
+  - id: quick
+    label: Napelnic po drodze
+    hint: Woda trafi do magazynu po powrocie.
+    effect:
+      text: Ekipa nabrala wody (+15 wody).
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 1
+      findResource: 1
+      findAmount: 15
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
+    requirement: 1
+    requirementValue: 4
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: fill
     label: Napelnic buklaki
     hint: Woda trafi do magazynu po powrocie. Kosztuje czas.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    effect:
       text: Ekipa nabrala wody (+15 wody, +1 czasu).
       timeCost: 1
       woundsMember: 0
@@ -41,28 +59,15 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 0
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: go
     label: Isc dalej
     hint: Bez straty czasu.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    effect:
       text: Ekipa poszla dalej.
       timeCost: 0
       woundsMember: 0
@@ -71,22 +76,13 @@ MonoBehaviour:
       turnBack: 0
       staysNight: 0
       hasFind: 0
-      findResource: 0
+      findResource: 2
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 0
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0

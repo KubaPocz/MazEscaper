@@ -61,6 +61,7 @@ namespace Core
             state.EveningReport = report;
             WriteLog(state, report);
             PayActionCosts(state);
+            WorkshopSystem.Evening(state);
 
             // Losowanie przed upływem czasu: dzisiejszy Wypoczęty jeszcze zmniejsza ryzyko.
             List<ActivityOutcome> outcomes = ActivityStatusSystem.Roll(state, report);

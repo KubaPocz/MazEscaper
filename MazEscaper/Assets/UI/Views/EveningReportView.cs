@@ -46,6 +46,10 @@ namespace UI
             if (report.ThirstyResidentIds.Count > 0)
                 builder.AppendLine($"Bez {water} ({UiText.Status(state.Content, StatusIds.Thirst)}): {Names(state, report.ThirstyResidentIds)}");
 
+            EquipmentDefinition crafted = state.Content.FindEquipment(state.CraftedItemId);
+            if (crafted != null)
+                builder.AppendLine($"Warsztat: gotowe wyposazenie <b>{crafted.Name}</b> ({UiExpeditionText.EquipmentEffect(crafted)})");
+
             AppendExpeditions(state);
             AppendDeaths(state);
             AppendStatusChanges(state);

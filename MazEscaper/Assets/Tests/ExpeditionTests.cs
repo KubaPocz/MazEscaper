@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace Tests
 {
     // Labirynt otwarty (OpenLabyrinth): baza C3, sąsiad na północ C2 w odległości 1.
-    // Treść bez wydarzeń: FakeRandom.ChanceResult steruje tylko wypadkiem na wyprawie.
+    // Treść bez wydarzeń i zdarzeń w labiryncie (te: ExpeditionEventTests).
     public class ExpeditionTests
     {
         private static readonly GridPosition North = new GridPosition(2, 1);
@@ -60,13 +60,12 @@ namespace Tests
             Assert.AreEqual(1, estimate.Days);
             Assert.AreEqual(8, estimate.Food);
             Assert.AreEqual(8, estimate.Water);
-            Assert.IsNull(estimate.AccidentChance, "zagrozenie nieznanego sektora jest nieznane");
             Assert.AreEqual(2, estimate.DepartureDay);
             Assert.AreEqual(2, estimate.ReturnDay);
         }
 
         [Test]
-        public void Estimate_GatheringKnownSector_RiskAndLootRange()
+        public void Estimate_GatheringKnownSector_TimeAndLootRange()
         {
             GameState state = EveningState(labyrinth: TestHelpers.OpenLabyrinth(threat: ThreatLevel.Medium, lootAmount: 15));
             state.Labyrinth.Get(North).State = SectorState.Mapped;
@@ -75,7 +74,6 @@ namespace Tests
 
             Assert.AreEqual(ExpeditionBlockReason.None, estimate.BlockReason);
             Assert.AreEqual(4, estimate.TotalTime, "1 + 2 przeszukanie + 1");
-            Assert.AreEqual(0.20f, estimate.AccidentChance.Value, 0.0001f);
             Assert.AreEqual(12, estimate.LootMin, "2 osoby x 6");
             Assert.AreEqual(15, estimate.LootMax, "2 x 10 = 20, ale w sektorze zostalo 15");
         }
@@ -183,20 +181,6 @@ namespace Tests
             Send(state, Plan(MissionType.Mapping, North, 0, 1));
             Assert.AreEqual(ExpeditionBlockReason.TooManyExpeditions,
                 ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, new GridPosition(1, 2), 2, 3)).BlockReason);
-        }
-
-        // GDD 6.2, 5.7: szansa wg zagrożenia, Tropiciel w ekipie o połowę mniej.
-        [TestCase(ThreatLevel.Low, false, 0.10f)]
-        [TestCase(ThreatLevel.Medium, false, 0.20f)]
-        [TestCase(ThreatLevel.High, false, 0.35f)]
-        [TestCase(ThreatLevel.High, true, 0.175f)]
-        public void AccidentChance_ByThreat_TrackerHalves(ThreatLevel threat, bool tracker, float expected)
-        {
-            GameState state = EveningState();
-            if (tracker)
-                TestHelpers.SetTrait(state, 1, "tracker");
-
-            Assert.AreEqual(expected, ExpeditionRules.AccidentChance(state, threat, new[] { 0, 1 }), 0.0001f);
         }
 
         // ---------- komendy ----------
@@ -321,36 +305,19 @@ namespace Tests
             Assert.AreEqual(0, state.Labyrinth.Get(North).LootRemaining);
         }
 
-        // Wypadek mieszczący się w zapasie czasu: ekipa i tak wraca tego wieczoru.
+        // Nieplanowany nocleg (zdarzenie Zapada noc przesuwa powrót): Zmęczenie; bez zapasu na dodatkowy dzień
+        // drugiego wieczoru brakuje jedzenia (Głód).
         [Test]
-        public void Accident_WithinBudget_ReturnsSameEvening()
+        public void ExtraNight_HungerWithoutReserve()
         {
-            var random = new FakeRandom { ChanceResult = true };
-            GameState state = EveningState(random);
+            GameState state = EveningState();
             Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
-
-            NextDay(state);
-
-            Assert.IsTrue(expedition.IsFinished);
-            Assert.IsTrue(expedition.Result.Accident);
-            Assert.AreEqual(0, expedition.Result.Nights);
-            Assert.AreEqual(6, expedition.TimeSpent, "3 + 3 za zgubienie drogi");
-        }
-
-        // Wypadek ponad budżet: nieplanowany nocleg (Zmęczenie), powrót dzień później; bez zapasu na dodatkowy
-        // dzień drugiego wieczoru brakuje jedzenia (Głód).
-        [Test]
-        public void Accident_OverBudget_ExtraNight_HungerWithoutReserve()
-        {
-            var random = new FakeRandom { ChanceResult = true };
-            GameState state = EveningState(random);
-            state.Config.TravelTimePerSector = 4; // 4 + 1 + 4 = 9, z wypadkiem 12 > 10
-            Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
-
-            NextDay(state);
+            PhaseSystem.NextPhase(state);
+            expedition.ReturnDay++;
+            PhaseSystem.NextPhase(state);
+            PhaseSystem.NextPhase(state);
 
             Assert.IsFalse(expedition.IsFinished);
-            Assert.AreEqual(3, expedition.ReturnDay);
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Fatigue));
             Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.Hunger), "pierwszy dzien: zapasy byly");
 
@@ -366,14 +333,14 @@ namespace Tests
         }
 
         [Test]
-        public void Accident_OverBudget_ReserveDayPreventsHunger()
+        public void ExtraNight_ReserveDayPreventsHunger()
         {
-            var random = new FakeRandom { ChanceResult = true };
-            GameState state = EveningState(random);
-            state.Config.TravelTimePerSector = 4;
+            GameState state = EveningState();
             Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, North, 0, 1));
-
-            NextDay(state);
+            PhaseSystem.NextPhase(state);
+            expedition.ReturnDay++;
+            PhaseSystem.NextPhase(state);
+            PhaseSystem.NextPhase(state);
             NextDay(state);
 
             Assert.IsTrue(expedition.IsFinished);

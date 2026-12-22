@@ -15,7 +15,7 @@ namespace Core
         public int DicePerResident = 3; // prototyp 2.0, Etap 2: rano 3 kości k6 (jak dawne 3 PA)
         public int DieFaces = 6; // k6
         public int MazeSize = 5; // GDD 13.1 (5x5)
-        public int MissionTimeBudget = 10; // GDD 3.5
+        public int MissionTimeBudget = 8; // GDD 3.5, ROBOCZE (balans Etapu 4)
 
         // ---------- Część 1: dzień i surowce ----------
         public int FoodPerResidentPerDay = 4; // GDD 4.5
@@ -90,18 +90,16 @@ namespace Core
         public int SectorLootMin = 20; // ROBOCZE
         public int SectorLootMax = 40; // ROBOCZE
         public int LootPerDistance = 10; // ROBOCZE: dalej bogaciej
-        public int RareLootMinDistance = 3; // GDD 4.1: części i leki tylko z labiryntu, ROBOCZE: od 3 przejść
+        public int RareLootMinDistance = 2; // GDD 4.1: części i leki tylko z labiryntu, ROBOCZE: od 2 przejść
+        public int RareLootPercent = 60; // ROBOCZE (Etap 4): tyle % sektorów od tej odległości ma części albo leki
         public int GatherPerMemberMin = 6; // ROBOCZE: łup z przeszukania na osobę
         public int GatherPerMemberMax = 10; // ROBOCZE
-        public float AccidentChanceLowThreat = 0.10f; // GDD 6.2 (zgubienie drogi), ROBOCZE
-        public float AccidentChanceMediumThreat = 0.20f; // ROBOCZE
-        public float AccidentChanceHighThreat = 0.35f; // ROBOCZE
-        public int AccidentTimeCost = 3; // GDD 3.5 (czynności nieprzewidziane), ROBOCZE
         public int ExpeditionExperience = 3; // GDD 5.2
 
         // ---------- Część 5: zdarzenia w wyprawie i śmierć ----------
-        public int MinRandomEventsPerExpedition = 1; // GDD 7.4
-        public int MaxRandomEventsPerExpedition = 3; // GDD 7.4
+        public int MinRandomEventsPerExpedition = 2; // GDD 7.4
+        public int MaxRandomEventsPerExpedition = 4; // GDD 7.4
+        public int RandomEventsPerExtraDay = 1; // ROBOCZE (Etap 4): każdy kolejny dzień w labiryncie
         public int CareDicePerPatient = 1; // GDD 4.6
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
 
@@ -117,11 +115,8 @@ namespace Core
         public int StressFromPanic = 1; // ucieczka w panice (zdarzenie w labiryncie)
         public int StressReliefDayOff = 1; // dzień wolny
 
-        public float ChanceLevelLowMax = 0.35f; // ROBOCZE: do tego progu "niska"
-        public float ChanceLevelHighMin = 0.65f; // ROBOCZE: od tego progu "wysoka"
-
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 28; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 26; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

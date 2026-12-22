@@ -40,5 +40,4 @@ MonoBehaviour:
   leadsAfterDays: 2
   causes: {fileID: 11400000, guid: 4ccf2147f63528b49aaf6e9aefb2efcd, type: 2}
   causesChancePercent: 25
-  expeditionChancePenaltyPercent: 0
   blocksWorkWithTarget: 0

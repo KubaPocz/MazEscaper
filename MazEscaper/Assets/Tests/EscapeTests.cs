@@ -47,7 +47,7 @@ namespace Tests
             {
                 Expedition waiting;
                 while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
-                    new ResolveExpeditionEventCommand(waiting.Id, waiting.PendingEvent.Definition.Options[0].Id).Execute(state);
+                    TestHelpers.ChooseFirstPossible(state, waiting);
                 PhaseSystem.NextPhase(state);
             }
             Assert.IsTrue(expedition.IsFinished, "wyprawa wrocila");

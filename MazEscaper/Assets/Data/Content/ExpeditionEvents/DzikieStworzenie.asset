@@ -20,49 +20,32 @@ MonoBehaviour:
   weight: 0
   weightPerThreat: 2
   options:
-  - id: wait
-    label: Przeczekac
-    hint: Pewne, ale kosztuje czas.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
-      text: Stworzenie odeszlo (+2 czasu).
-      timeCost: 2
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 0
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
-    failure:
-      text: 
+  - id: hunt
+    label: Upolowac
+    hint: Mieso trafi do magazynu. Twardziel w ekipie obniza wymaganie.
+    effect:
+      text: Stworzenie upolowane (+10 zywnosci).
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
-      hasFind: 0
+      hasFind: 1
       findResource: 0
-      findAmount: 0
+      findAmount: 10
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
+    requirement: 2
+    requirementValue: 16
+    trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
+    traitPips: 4
+    minCrew: 0
   - id: flee
-    label: Uciekac
-    hint: Szybko, ale mozna sie przestraszyc. Tropiciel w ekipie zwieksza szanse.
-    hasChance: 1
-    successChance: 0.6
-    bonusTrait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
-    bonusChance: 0.2
-    success:
+    label: Zgubic poscig
+    hint: Tropiciel w ekipie obniza wymaganie.
+    effect:
       text: Ekipa zgubila poscig.
       timeCost: 0
       woundsMember: 0
@@ -71,47 +54,42 @@ MonoBehaviour:
       turnBack: 0
       staysNight: 0
       hasFind: 0
-      findResource: 0
+      findResource: 2
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 'Ucieczka w panice: {name} (+1 stresu).'
-      timeCost: 0
+    requirement: 2
+    requirementValue: 12
+    trait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
+    traitPips: 3
+    minCrew: 0
+  - id: wait
+    label: Przeczekac
+    hint: 'Kosztuje czas i nerwy: losowa osoba dostaje stres.'
+    effect:
+      text: Stworzenie odeszlo (+2 czasu). Najgorzej zniosl to {name} (+1 stresu).
+      timeCost: 2
       woundsMember: 0
       worsensWound: 0
       bonusLootPercent: 0
       turnBack: 0
       staysNight: 0
       hasFind: 0
-      findResource: 0
+      findResource: 2
       findAmount: 0
       frightensMember: 1
       revealsTrail: 0
       takesElement: 0
-  - id: fight
-    label: Odpedzic
-    hint: Ryzykowne. Twardziel w ekipie zwieksza szanse.
-    hasChance: 1
-    successChance: 0.4
-    bonusTrait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
-    bonusChance: 0.3
-    success:
-      text: Stworzenie ucieklo.
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 0
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
-    failure:
+    requirement: 1
+    requirementValue: 4
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+  - id: push
+    label: Przedrzec sie
+    hint: Bez kosci, ale ktos zostanie ranny.
+    effect:
       text: 'Stworzenie zaatakowalo: {name} z rana.'
       timeCost: 0
       woundsMember: 1
@@ -120,8 +98,13 @@ MonoBehaviour:
       turnBack: 0
       staysNight: 0
       hasFind: 0
-      findResource: 0
+      findResource: 2
       findAmount: 0
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0

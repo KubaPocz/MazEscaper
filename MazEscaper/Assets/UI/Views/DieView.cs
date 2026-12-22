@@ -13,13 +13,14 @@ namespace UI
     /// kliknięcie kości położonej na polu zgłasza chęć zdjęcia.
     /// Wejście: Bind (wartości policzone przez wiersz z reguł Core).
     /// Zmienia: tylko własne UI i położenie w czasie przeciągania; stan gry zmienia kontroler po upuszczeniu.
-    /// Używane przez: AssignmentRowView (pula kości wiersza), DieDropZone (rozpoznaje upuszczoną kość).
+    /// Używane przez: AssignmentRowView (pula kości wiersza), ExpeditionDecisionView (pula ekipy), DieDropZone (rozpoznaje upuszczoną kość).
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class DieView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private const float DraggedAlpha = 0.9f;
         private const float WastedAlpha = 0.35f;
+        private const int NoResident = -1;
 
         [SerializeField] private Image face;
         [SerializeField] private TMP_Text value;
@@ -64,6 +65,14 @@ namespace UI
             }
             restAlpha = wasted ? WastedAlpha : 1f;
             canvasGroup.alpha = restAlpha;
+        }
+
+        // Kość z puli ekipy: same oczka, bez progu plonu i znaczka; niedostępna (wydana) jest przygaszona.
+        public void BindPlain(int dieIndex, int shownValue, bool available)
+        {
+            Bind(NoResident, dieIndex, shownValue, DieTier.Low, 0, available, !available);
+            foreach (Image bar in tierBars)
+                bar.gameObject.SetActive(false);
         }
 
         public void OnBeginDrag(PointerEventData eventData)

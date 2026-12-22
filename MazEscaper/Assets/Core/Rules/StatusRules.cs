@@ -151,21 +151,6 @@ namespace Core
             return null;
         }
 
-        // Suma kar do szansy opcji z rzutem od statusów członków ekipy, w punktach procentowych (Zmęczenie).
-        public static int ExpeditionChancePenaltyPercent(GameState state, IEnumerable<int> memberIds)
-        {
-            int total = 0;
-            foreach (int id in memberIds)
-            {
-                Resident member = AssignmentRules.FindResident(state, id);
-                if (member == null)
-                    continue;
-                foreach (ResidentStatus status in member.Statuses)
-                    total += status.Definition.ExpeditionChancePenaltyPercent;
-            }
-            return total;
-        }
-
         // Czy status może zostać nadany. fromActivity: status z czynności (podlega okresowi ochronnemu).
         // Pozytywny status, który już jest, można nadać ponownie (odświeża czas trwania).
         public static bool CanReceive(GameState state, Resident resident, StatusDefinition definition, bool fromActivity)

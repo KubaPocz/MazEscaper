@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Zagrożenia z GDD 4.9, 5.8: Pragnienie -> Choroba, Zmęczenie w wyprawie. Stres i Konflikt: StressTests.
+    // Zagrożenia z GDD 4.9, 5.8: Pragnienie -> Choroba. Zmęczenie w wyprawie: ExpeditionDiceTests. Stres i Konflikt: StressTests.
     public class ThreatTests
     {
         private static GameState MakeState(bool chance)
@@ -38,19 +38,6 @@ namespace Tests
             StatusSystem.RollCausedStatuses(state);
 
             Assert.IsFalse(StatusRules.Has(state.Residents[0], "sickness"));
-        }
-
-        [Test]
-        public void FatiguedMembers_LowerExpeditionChance()
-        {
-            GameState state = MakeState(false);
-            Assert.AreEqual(0, StatusRules.ExpeditionChancePenaltyPercent(state, new[] { 0, 1 }));
-
-            Give(state, 0, StatusIds.Fatigue);
-            Give(state, 1, StatusIds.Fatigue);
-
-            Assert.AreEqual(20, StatusRules.ExpeditionChancePenaltyPercent(state, new[] { 0, 1 }));
-            Assert.AreEqual(10, StatusRules.ExpeditionChancePenaltyPercent(state, new[] { 0, 2 }));
         }
     }
 }

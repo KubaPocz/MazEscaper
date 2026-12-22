@@ -14,8 +14,9 @@ namespace Core
     public class SaveData
     {
         // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). 3: stres osadników zamiast morale osady (Etap 3).
+        // 4: kości ekipy i wyposażenie (Etap 4).
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -28,6 +29,9 @@ namespace Core
         public int EscapeElementsFound;
         public GameOutcome Outcome;
         public List<int> Storehouse = new List<int>();
+        public List<EquipmentData> Equipment = new List<EquipmentData>();
+        public string WorkshopItemId = "";
+        public string CraftedItemId = "";
         public List<ResidentData> Residents = new List<ResidentData>();
         public List<DiceData> Dice = new List<DiceData>();
         public List<AssignmentData> Assignments = new List<AssignmentData>();
@@ -182,19 +186,36 @@ namespace Core
         public int FoodPacked;
         public int WaterPacked;
         public bool ExtraSupplyDay;
+        public List<string> EquipmentIds = new List<string>();
+        public int ExtraTime;
+        public List<PoolDieData> Dice = new List<PoolDieData>();
+        public int RerollsLeft;
         public int ReturnDay;
         public int TimeSpent;
         public int FoodLeft;
         public int WaterLeft;
-        public bool AccidentRolled;
         public bool CarriesElement;
-        public bool HadAccident;
         public bool TurnedBack;
         public int BonusLootPercent;
         public List<FindData> Finds = new List<FindData>();
         public List<ExpeditionEventData> Events = new List<ExpeditionEventData>();
         public bool HasResult;
         public ExpeditionResultData Result = new ExpeditionResultData();
+    }
+
+    [Serializable]
+    public class EquipmentData
+    {
+        public string Id = "";
+        public int Count;
+    }
+
+    [Serializable]
+    public class PoolDieData
+    {
+        public int OwnerId = SaveData.NoValue;
+        public int Value;
+        public bool Spent;
     }
 
     [Serializable]
@@ -211,7 +232,6 @@ namespace Core
         public int Day;
         public int SubjectId = SaveData.NoValue;
         public string ChosenOptionId = "";
-        public bool Succeeded;
         public string Outcome = "";
         public int WoundedId = SaveData.NoValue;
     }
@@ -223,7 +243,6 @@ namespace Core
         public ResourceType LootResource;
         public int LootFound;
         public int LootStored;
-        public bool Accident;
         public int Nights;
         public int FoodReturned;
         public int WaterReturned;

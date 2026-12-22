@@ -11,6 +11,9 @@ namespace UI
     /// </summary>
     public static class UiExpeditionText
     {
+        // Mniejszy zapas czasu może zniknąć po jednym zdarzeniu (obejścia kosztują 2-4).
+        private const int ThinMargin = 3;
+
         public static string ThreatName(ThreatLevel threat)
         {
             switch (threat)
@@ -187,24 +190,24 @@ namespace UI
                 case ExpeditionBlockReason.TooFewMembers: return $"Wybierz ekipe: co najmniej {config.MinCrewSize} osoby.";
                 case ExpeditionBlockReason.TooManyMembers: return $"Ekipa: najwyzej {config.MaxCrewSize} osoby.";
                 case ExpeditionBlockReason.MemberUnavailable: return "Ktos z ekipy nie moze isc.";
+                case ExpeditionBlockReason.EquipmentMissing: return "Tego wyposazenia nie ma juz w osadzie.";
                 case ExpeditionBlockReason.TooFar: return "Za daleko: ekipa nie zdazy nawet z noclegiem.";
                 case ExpeditionBlockReason.NotEnoughSupplies: return "Za malo zapasow w magazynie.";
                 default: return "";
             }
         }
 
-        // Ocena planu: najpierw to, od czego zależy decyzja (czas i zapas czasu, powrót, ryzyko, łup, zapasy),
+        // Ocena planu: najpierw to, od czego zależy decyzja (czas i zapas czasu, powrót, kości, łup, zapasy),
         // dużym drukiem w równych kolumnach; pod spodem drobnym druczkiem rozbicie czasu.
         public static string Estimate(GameState state, ExpeditionPlan plan, ExpeditionEstimate estimate)
         {
             var b = new StringBuilder();
-            int limit = estimate.Budget * estimate.Days;
+            int limit = estimate.TimeLimit;
             int margin = limit - estimate.TotalTime;
-            int accident = state.Config.AccidentTimeCost;
 
-            string marginText = margin < accident
-                ? UiText.Colored(UiColors.DangerHex, $"zapas {margin}: wypadek = nocleg")
-                : UiStyle.Secondary($"zapas {margin}");
+            string marginText = margin < ThinMargin
+                ? $"zapas {margin}: {UiText.Colored(UiColors.DangerHex, "zdarzenie grozi noclegiem")}"
+                : UiStyle.Secondary($"zapas {margin} na zdarzenia");
             b.AppendLine(UiStyle.Row("Czas", $"{UiStyle.Key(estimate.TotalTime.ToString())} / {limit}   {marginText}"));
 
             string back = estimate.Days > 1
@@ -212,10 +215,8 @@ namespace UI
                 : $"dzien {estimate.ReturnDay} {UiStyle.Secondary("wieczorem")}";
             b.AppendLine(UiStyle.Row("Powrot", back));
 
-            string risk = estimate.AccidentChance.HasValue
-                ? UiText.Colored(UiColors.DangerHex, UiStyle.Key(Percent(estimate.AccidentChance.Value))) + " " + UiStyle.Secondary("zgubienia drogi")
-                : UiText.Colored(UiColors.DangerHex, "nieznane") + " " + UiStyle.Secondary("(sektor niezmapowany)");
-            b.AppendLine(UiStyle.Row("Ryzyko", risk));
+            b.AppendLine(UiStyle.Row("Kosci", $"{UiStyle.Key(estimate.CrewDice.ToString())} "
+                + UiStyle.Secondary($"w puli ekipy na {state.Config.MinRandomEventsPerExpedition}-{state.Config.MaxRandomEventsPerExpedition} zdarzenia")));
 
             if (plan.Mission == MissionType.Gathering && estimate.LootMax > 0)
             {
@@ -237,8 +238,7 @@ namespace UI
                 + UiStyle.Secondary($"({days})")));
 
             string action = plan.Mission == MissionType.Mapping ? "mapowanie" : "przeszukanie";
-            b.Append(UiStyle.Secondary($"Czas: dojscie {estimate.TravelTime} + {action} {estimate.ActionTime} + powrot {estimate.TravelTime}. "
-                + $"Zgubienie drogi zabiera {accident}."));
+            b.Append(UiStyle.Secondary($"Czas: dojscie {estimate.TravelTime} + {action} {estimate.ActionTime} + powrot {estimate.TravelTime}."));
             return b.ToString();
         }
 
@@ -275,6 +275,7 @@ namespace UI
             return $"{UiStyle.Key(head)}\n"
                 + UiStyle.Row("Misja", $"{mission} {expedition.Target.Label}") + "\n"
                 + UiStyle.Row("Ekipa", team) + "\n"
+                + (expedition.EquipmentIds.Count > 0 ? UiStyle.Row("Sprzet", EquipmentNames(state, expedition.EquipmentIds)) + "\n" : "")
                 + UiStyle.Row("Powrot", $"dzien {expedition.PlannedReturnDay} {UiStyle.Secondary($"wieczorem ({when})")}")
                 + (withProgress && expedition.DepartureDay <= state.CurrentDay ? "\n" + UiStyle.Row("Postep", Progress(state, expedition, null)) : "");
         }
@@ -364,28 +365,109 @@ namespace UI
 
         private static int TimeBudget(GameState state, Expedition expedition)
         {
-            return expedition.TimeBudgetDays * state.Config.MissionTimeBudget;
+            return ExpeditionRules.TimeBudget(state.Config, expedition);
         }
 
-        // Szczegóły opcji: szansa powodzenia orientacyjnie (GDD 7.3: poziom z zakresem, bez dokładnego procentu)
-        // i koszt czasu, np. "pewne · +2 czasu" albo "szansa powodzenia: srednia (35-65%) · +1 czasu / nieudane +3 czasu";
-        // czerwone "nocleg", gdy wybór przekroczy czas misji.
-        public static string OptionDetails(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
-        {
-            float? chance = ExpeditionEventRules.SuccessChance(state, expedition, option);
-            string level = chance.HasValue
-                ? $"szansa powodzenia: <b>{ChanceName(ExpeditionEventRules.Level(state.Config, chance.Value))}</b> {ChanceRange(state.Config, chance.Value)}"
-                : "pewne";
-            string time = TimeText(state, expedition, option.Success);
-            if (option.Failure != null && option.Failure.TimeCost != option.Success.TimeCost)
-                time += " / nieudane " + TimeText(state, expedition, option.Failure);
-            return time.Length > 0 ? $"{level} · {time}" : level;
-        }
-
-        // Przycisk opcji w oknie decyzji: nazwa pogrubiona, pod nią szczegóły (OptionDetails) mniejszym, szarym drukiem.
+        // Opcja w oknie decyzji: nazwa i wymaganie, pod spodem pewny skutek.
         public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
-            return $"<b>{option.Label}</b>\n{UiStyle.Secondary(OptionDetails(state, expedition, option))}";
+            return $"<b>{option.Label}</b>   {UiText.Colored(UiColors.MutedHex, OptionNeeds(state, expedition, option))}\n"
+                + EffectText(state, expedition, option.Effect);
+        }
+
+        // "suma 9+ (Twardziel -3)", "ekipa 3+" albo "bez kosci".
+        public static string OptionNeeds(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            var parts = new List<string>();
+            if (option.MinCrew > 0)
+                parts.Add($"ekipa {option.MinCrew}+");
+            string requirement = RequirementText(ExpeditionDiceRules.Requirement(state, expedition, option));
+            if (ExpeditionDiceRules.HasTraitRelief(state, expedition, option))
+                requirement += $" ({TraitName(state, option.TraitId)} -{option.TraitPips})";
+            parts.Add(requirement);
+            return string.Join(", ", parts);
+        }
+
+        public static string RequirementText(DiceRequirement requirement)
+        {
+            switch (requirement.Kind)
+            {
+                case DiceRequirementKind.Single: return $"kosc {requirement.Value}+";
+                case DiceRequirementKind.Sum: return $"suma {requirement.Value}+";
+                case DiceRequirementKind.Pair: return requirement.Value > 1 ? $"para {requirement.Value}+" : "para";
+                default: return "bez kosci";
+            }
+        }
+
+        // Skutek opcji w kilku słowach. Czerwone tylko to, co zagraża ludziom albo kończy się nocą.
+        public static string EffectText(GameState state, Expedition expedition, ExpeditionEffect effect)
+        {
+            var parts = new List<string>();
+            string time = TimeText(state, expedition, effect);
+            if (time.Length > 0)
+                parts.Add(time);
+            if (effect.TakesElement)
+                parts.Add("<b>element ucieczki</b>");
+            if (effect.RevealsTrail)
+                parts.Add("kierunek celu i kawalek drogi");
+            if (effect.BonusLootPercent != 0)
+                parts.Add($"+{effect.BonusLootPercent}% lupu");
+            if (effect.FindResource.HasValue && effect.FindAmount > 0)
+                parts.Add("+" + UiText.Amount(effect.FindAmount, effect.FindResource.Value));
+            if (effect.FrightensMember)
+                parts.Add($"losowa osoba {UiText.StressDelta(state.Config.StressFromPanic)} stresu");
+            if (effect.WoundsMember)
+                parts.Add(UiText.Colored(UiColors.DangerHex, "ktos zostanie ranny"));
+            if (effect.WorsensWound)
+                parts.Add(UiText.Colored(UiColors.DangerHex, "rana stanie sie ciezka"));
+            if (effect.TurnBack)
+                parts.Add("misja przerwana");
+            return parts.Count > 0 ? string.Join(" · ", parts) : "bez straty czasu";
+        }
+
+        // Czego jeszcze brakuje na opcji; puste, gdy można zatwierdzić bez kości.
+        public static string OptionStatus(ExpeditionOptionDefinition option, DiceRequirement requirement, IReadOnlyList<int> values,
+            ExpeditionChoiceBlockReason possible)
+        {
+            if (possible == ExpeditionChoiceBlockReason.CrewTooSmall)
+                return $"potrzeba {option.MinCrew} osob";
+            if (requirement.Kind == DiceRequirementKind.None)
+                return "";
+            if (values == null || values.Count == 0)
+                return possible == ExpeditionChoiceBlockReason.None ? "" : "za slabe kosci w puli";
+            if (requirement.IsMetBy(values))
+                return "wystarczy";
+            if (requirement.Kind == DiceRequirementKind.Pair)
+                return "brakuje drugiej takiej samej";
+            int sum = 0;
+            foreach (int value in values)
+                sum += value;
+            return $"brakuje {requirement.Value - sum}";
+        }
+
+        // "Pula ekipy" z liczbą wolnych kości.
+        public static string PoolLabel(ExpeditionDicePool pool)
+        {
+            return $"<b>Pula ekipy</b>\n{UiStyle.Secondary($"wolne {pool.FreeCount} z {pool.Dice.Count}")}";
+        }
+
+        // "czas misji +4", "+3 kosci w puli", "+50% lupu".
+        public static string EquipmentEffect(EquipmentDefinition item)
+        {
+            var parts = new List<string>();
+            if (item.ExtraTime > 0)
+                parts.Add($"czas misji +{item.ExtraTime}");
+            if (item.ExtraDice > 0)
+                parts.Add($"+{item.ExtraDice} kosci w puli");
+            if (item.LootPercent > 0)
+                parts.Add($"+{item.LootPercent}% lupu");
+            return string.Join(", ", parts);
+        }
+
+        private static string TraitName(GameState state, string traitId)
+        {
+            TraitDefinition trait = state.Content.FindTrait(traitId);
+            return trait != null ? trait.Name : traitId;
         }
 
         // Nagłówek okna decyzji: "Wyprawa do B2 · zdarzenie 2 z 3".
@@ -416,45 +498,15 @@ namespace UI
             return text;
         }
 
-        // Zakres poziomu szansy z progów configu, np. "(35-65%)".
-        private static string ChanceRange(GameConfig config, float chance)
-        {
-            int low = (int)System.Math.Round(config.ChanceLevelLowMax * 100f);
-            int high = (int)System.Math.Round(config.ChanceLevelHighMin * 100f);
-            switch (ExpeditionEventRules.Level(config, chance))
-            {
-                case ChanceLevel.Low: return $"(do {low}%)";
-                case ChanceLevel.High: return $"(od {high}%)";
-                default: return $"({low}-{high}%)";
-            }
-        }
-
-        public static string OptionTooltip(GameState state, ExpeditionEventInstance pending, ExpeditionOptionDefinition option)
+        // Podpowiedź opcji: komentarz do niej i co się stanie. Kto ucierpi, okaże się dopiero po wyborze.
+        public static string OptionTooltip(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
             var b = new StringBuilder();
-            b.AppendLine($"<b>{option.Label}</b>");
+            b.AppendLine($"<b>{option.Label}</b> ({OptionNeeds(state, expedition, option)})");
             if (option.Hint.Length > 0)
                 b.AppendLine(option.Hint);
-            if (option.Failure == null)
-            {
-                b.Append("Skutek: " + WithName(state, option.Success.Text, pending.SubjectId));
-            }
-            else
-            {
-                b.AppendLine("Udane: " + WithName(state, option.Success.Text, pending.SubjectId));
-                b.Append(UiText.Colored(UiColors.DangerHex, "Nieudane") + ": " + WithName(state, option.Failure.Text, pending.SubjectId));
-            }
+            b.Append("Skutek: " + EffectText(state, expedition, option.Effect));
             return b.ToString();
-        }
-
-        public static string ChanceName(ChanceLevel level)
-        {
-            switch (level)
-            {
-                case ChanceLevel.Low: return "niska";
-                case ChanceLevel.High: return "wysoka";
-                default: return "srednia";
-            }
         }
 
         // Co już się wydarzyło w tej wyprawie, po linii na zdarzenie.
@@ -465,9 +517,9 @@ namespace UI
             {
                 if (!instance.IsResolved)
                     continue;
-                string outcome = instance.Succeeded || instance.Chosen.Failure == null
-                    ? instance.Outcome
-                    : UiText.Colored(UiColors.DangerHex, instance.Outcome);
+                string outcome = instance.WoundedId.HasValue
+                    ? UiText.Colored(UiColors.DangerHex, instance.Outcome)
+                    : instance.Outcome;
                 lines.Add($"<b>{instance.Definition.Name}</b>: {instance.Chosen.Label.ToLowerInvariant()}. {outcome}");
             }
             return string.Join("\n", lines);
@@ -502,9 +554,10 @@ namespace UI
                     loot += UiText.Colored(UiColors.DangerHex, $" (przepadlo {result.LootFound - result.LootStored}: pelny magazyn)");
                 lines.Add(head + loot);
             }
-            if (result.Accident)
-                lines.Add(UiText.Colored(UiColors.DangerHex, "Ekipa zabladzila") + (result.Nights > 0 && expedition.ReturnDay > expedition.PlannedReturnDay
-                    ? ": nieplanowany nocleg" : ", ale zdazyla wrocic"));
+            if (expedition.EquipmentIds.Count > 0)
+                lines.Add(UiText.Colored(UiColors.MutedHex, "Zuzyte wyposazenie: ") + EquipmentNames(state, expedition.EquipmentIds));
+            if (expedition.ReturnDay > expedition.PlannedReturnDay)
+                lines.Add("Powrot po nieplanowanym noclegu.");
             if (result.FoundEscapeElement)
                 lines.Add($"<b>Zdobyto element ucieczki</b> ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired})"
                     + (EscapeRules.IsExitOpen(state) ? ": otworzylo sie Wyjscie." : "."));
@@ -535,9 +588,16 @@ namespace UI
             return string.Join(", ", names);
         }
 
-        private static string Percent(float chance)
+        public static string EquipmentNames(GameState state, IEnumerable<string> equipmentIds)
         {
-            return $"{System.Math.Round(chance * 100f, 1)}%";
+            var names = new List<string>();
+            foreach (string id in equipmentIds)
+            {
+                EquipmentDefinition item = state.Content.FindEquipment(id);
+                if (item != null)
+                    names.Add(item.Name);
+            }
+            return string.Join(", ", names);
         }
     }
 }

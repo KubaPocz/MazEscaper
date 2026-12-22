@@ -3,7 +3,7 @@ namespace Core
     /// <summary>
     /// Rola: zdarzenie, które spotkało konkretną wyprawę: na które czeka decyzja gracza albo już rozstrzygnięte.
     /// SubjectId: członek ekipy, którego dotyczy (ranny w "Ranny członek ekipy"), albo null.
-    /// Po wyborze: opcja, czy się udało, tekst wyniku i kto został ranny (WoundedId).
+    /// Po wyborze: opcja, tekst wyniku i kto został ranny (WoundedId).
     /// </summary>
     public class ExpeditionEventInstance
     {
@@ -12,7 +12,6 @@ namespace Core
         public int? SubjectId { get; }
 
         public ExpeditionOptionDefinition Chosen { get; private set; }
-        public bool Succeeded { get; private set; }
         public string Outcome { get; private set; }
         public int? WoundedId { get; private set; }
 
@@ -28,10 +27,9 @@ namespace Core
             SubjectId = subjectId;
         }
 
-        public void Resolve(ExpeditionOptionDefinition chosen, bool succeeded, string outcome, int? woundedId)
+        public void Resolve(ExpeditionOptionDefinition chosen, string outcome, int? woundedId)
         {
             Chosen = chosen;
-            Succeeded = succeeded;
             Outcome = outcome;
             WoundedId = woundedId;
         }

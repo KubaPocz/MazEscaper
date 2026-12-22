@@ -31,8 +31,15 @@ namespace Simulation
             Expedition waiting;
             while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
             {
-                IReadOnlyList<ExpeditionOptionDefinition> options = waiting.PendingEvent.Definition.Options;
-                yield return new ResolveExpeditionEventCommand(waiting.Id, options[random.NextInt(0, options.Count)].Id);
+                var options = new List<ExpeditionOptionDefinition>();
+                foreach (ExpeditionOptionDefinition candidate in waiting.PendingEvent.Definition.Options)
+                {
+                    if (ExpeditionEventRules.OptionBlockReason(state, waiting, candidate) == ExpeditionChoiceBlockReason.None)
+                        options.Add(candidate);
+                }
+                ExpeditionOptionDefinition option = options[random.NextInt(0, options.Count)];
+                yield return new ResolveExpeditionEventCommand(waiting.Id, option.Id,
+                    ExpeditionDiceRules.Suggest(waiting.Dice, ExpeditionDiceRules.Requirement(state, waiting, option)));
             }
 
             if (state.Phase == Phase.Day)

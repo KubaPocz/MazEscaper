@@ -5,7 +5,7 @@ namespace Core
     /// <summary>
     /// Rola: wysłana wyprawa (GDD 2.2): kto, dokąd, kiedy wraca, ile zapasów niesie.
     /// Ekipa jest poza osadą od DepartureDay do ReturnDay włącznie (bez PA, je własne zapasy, GDD 3.4).
-    /// ReturnDay może przesunąć się o dzień przez wypadek (nieplanowany nocleg, GDD 3.5).
+    /// ReturnDay może przesunąć się o dzień przez nocleg (Zapada noc, GDD 3.5).
     /// Result jest null, dopóki ekipa nie wróci.
     /// Zmienia: ExpeditionSystem (zapasy, czas, powrót, wynik).
     /// </summary>
@@ -21,13 +21,16 @@ namespace Core
         public int FoodPacked { get; }
         public int WaterPacked { get; }
         public bool ExtraSupplyDay { get; }
+        // Zabrane przedmioty (zużywają się po tej wyprawie) i czas misji, który dają.
+        public IReadOnlyList<string> EquipmentIds { get; }
+        public int ExtraTime { get; }
+        // Kości ekipy na dziś (prototyp 2.0, Etap 4).
+        public ExpeditionDicePool Dice { get; } = new ExpeditionDicePool();
 
         public int ReturnDay { get; set; }
         public int TimeSpent { get; set; }
         public int FoodLeft { get; set; }
         public int WaterLeft { get; set; }
-        public bool AccidentRolled { get; set; }
-        public bool HadAccident { get; set; }
         public ExpeditionResult Result { get; set; }
         // Zdarzenia w trakcie wyprawy (GDD 7): rozstrzygnięte i czekające na decyzję, w kolejności.
         public List<ExpeditionEventInstance> Events { get; } = new List<ExpeditionEventInstance>();
@@ -84,13 +87,16 @@ namespace Core
             FoodPacked = estimate.Food;
             WaterPacked = estimate.Water;
             ExtraSupplyDay = plan.ExtraSupplyDay;
+            EquipmentIds = new List<string>(plan.EquipmentIds);
+            ExtraTime = estimate.ExtraTime;
             FoodLeft = estimate.Food;
             WaterLeft = estimate.Water;
         }
 
         // Odtworzenie z zapisu (SaveMapper): pola stałe wprost, zmienne ustawia mapper.
         internal Expedition(int id, MissionType mission, GridPosition target, IEnumerable<int> memberIds, int departureDay,
-            int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked, bool extraSupplyDay)
+            int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked, bool extraSupplyDay,
+            IEnumerable<string> equipmentIds, int extraTime)
         {
             Id = id;
             Mission = mission;
@@ -104,12 +110,14 @@ namespace Core
             FoodPacked = foodPacked;
             WaterPacked = waterPacked;
             ExtraSupplyDay = extraSupplyDay;
+            EquipmentIds = new List<string>(equipmentIds);
+            ExtraTime = extraTime;
         }
 
         // Plan, z którego powstała wyprawa: po odwołaniu gracz może go poprawić i wysłać ponownie.
         public ExpeditionPlan ToPlan()
         {
-            return new ExpeditionPlan(Mission, Target, MemberIds, ExtraSupplyDay);
+            return new ExpeditionPlan(Mission, Target, MemberIds, ExtraSupplyDay, EquipmentIds);
         }
 
         public bool Includes(int residentId)

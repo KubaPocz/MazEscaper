@@ -16,7 +16,7 @@ MonoBehaviour:
     DicePerResident: 3
     DieFaces: 6
     MazeSize: 5
-    MissionTimeBudget: 10
+    MissionTimeBudget: 8
     FoodPerResidentPerDay: 4
     WaterPerResidentPerDay: 4
     FoodSpoilageRate: 0.05
@@ -75,16 +75,14 @@ MonoBehaviour:
     SectorLootMin: 20
     SectorLootMax: 40
     LootPerDistance: 10
-    RareLootMinDistance: 3
+    RareLootMinDistance: 2
+    RareLootPercent: 60
     GatherPerMemberMin: 6
     GatherPerMemberMax: 10
-    AccidentChanceLowThreat: 0.1
-    AccidentChanceMediumThreat: 0.2
-    AccidentChanceHighThreat: 0.35
-    AccidentTimeCost: 3
     ExpeditionExperience: 3
-    MinRandomEventsPerExpedition: 1
-    MaxRandomEventsPerExpedition: 3
+    MinRandomEventsPerExpedition: 2
+    MaxRandomEventsPerExpedition: 4
+    RandomEventsPerExtraDay: 1
     CareDicePerPatient: 1
     UntreatedDeathDays: 3
     MaxStress: 3
@@ -97,7 +95,5 @@ MonoBehaviour:
     StressFromCompanionDeath: 2
     StressFromPanic: 1
     StressReliefDayOff: 1
-    ChanceLevelLowMax: 0.35
-    ChanceLevelHighMin: 0.65
-    ClosingCounterDays: 28
+    ClosingCounterDays: 26
     EscapeElementsRequired: 1

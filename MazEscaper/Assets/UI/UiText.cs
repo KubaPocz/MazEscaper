@@ -32,9 +32,11 @@ namespace UI
 
             var parts = new List<string>();
             if (trait.FoodPipBonus != 0)
-                parts.Add($"+{trait.FoodPipBonus} oczko na kosci {Resource(ResourceType.Food, "zywnosci")}");
+                parts.Add($"+{trait.FoodPipBonus} {Resource(ResourceType.Food, "zywnosc")}");
             if (trait.WaterPipBonus != 0)
-                parts.Add($"+{trait.WaterPipBonus} oczko na kosci {Resource(ResourceType.Water, "wody")}");
+                parts.Add($"+{trait.WaterPipBonus} {Resource(ResourceType.Water, "woda")}");
+            if (trait.WorkshopPipBonus != 0)
+                parts.Add($"+{trait.WorkshopPipBonus} warsztat");
             if (trait.ConsumptionPercent != 0)
                 parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
             return string.Join(", ", parts);

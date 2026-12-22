@@ -7,6 +7,7 @@ namespace Core
     /// Rola: zdarzenie podczas wyprawy z wyborem gracza (GDD 7.1, 7.4). Nie zmienia się w grze.
     /// Weight: waga losowania; WeightPerThreat dokłada wagę za każdy poziom zagrożenia celu
     /// (np. pułapki częstsze w groźnych sektorach). Systemowe (Kind != Random) nie są losowane.
+    /// Co najmniej jedna opcja jest zawsze dostępna (bez kości), żeby pusta pula nie zablokowała gry.
     /// </summary>
     public class ExpeditionEventDefinition
     {
@@ -28,11 +29,15 @@ namespace Core
             if (weight < 0 || weightPerThreat < 0)
                 throw new ArgumentException($"Zdarzenie '{id}': waga nie moze byc ujemna.");
             var ids = new HashSet<string>();
+            bool anyFree = false;
             foreach (ExpeditionOptionDefinition option in options)
             {
                 if (!ids.Add(option.Id))
                     throw new ArgumentException($"Zdarzenie '{id}': powtorzona opcja '{option.Id}'.");
+                anyFree |= option.IsFree;
             }
+            if (!anyFree)
+                throw new ArgumentException($"Zdarzenie '{id}': potrzebna opcja bez kosci, dostepna dla kazdej ekipy.");
 
             Id = id;
             Name = name;

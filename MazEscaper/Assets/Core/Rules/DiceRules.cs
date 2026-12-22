@@ -48,7 +48,7 @@ namespace Core
             return StatusRules.PipPenalty(resident) + StressRules.PipPenalty(config, resident);
         }
 
-        // Premia oczek na stanowisku: cecha zasobu (Rolnik, Wodonosz) i status na tym stanowisku (Wprawa).
+        // Premia oczek na celu: cecha (Rolnik, Wodonosz, Majsterkowicz w warsztacie) i status na tym stanowisku (Wprawa).
         public static int PipBonus(GameState state, Resident resident, string targetId)
         {
             return TraitPipBonus(state, resident, targetId) + StatusRules.PipBonus(resident, targetId);
@@ -56,8 +56,13 @@ namespace Core
 
         public static int TraitPipBonus(GameState state, Resident resident, string targetId)
         {
+            if (resident.Trait == null)
+                return 0;
+            ActionDefinition action = state.Content.FindAction(targetId);
+            if (action != null)
+                return action.Kind == ActionKind.Workshop ? resident.Trait.WorkshopPipBonus : 0;
             PositionDefinition position = state.Content.FindPosition(targetId);
-            if (position == null || resident.Trait == null)
+            if (position == null)
                 return 0;
             switch (position.Resource)
             {

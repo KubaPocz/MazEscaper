@@ -36,6 +36,8 @@ namespace UI
         public event Action<int, int, string> DieMoveRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
+        /// <summary>Kliknięty nagłówek Warsztatu: przedmiot, który ma powstać.</summary>
+        public event Action<string> WorkshopItemRequested;
 
         public override void Render(GameState state)
         {
@@ -157,6 +159,8 @@ namespace UI
                         : $"{need} · -{UiText.Amount(action.CostPerDie, action.CostResource)}";
                     labelTexts[i].text = $"{action.Name} {state.Assignments.DiceOn(action.Id)}/{ActionRules.DiceLimit(state, action)}"
                         + $"\n<size=15>{cost}</size>";
+                    if (action.Kind == ActionKind.Workshop)
+                        ShowWorkshopItem(state, labelTexts[i]);
                     SetTooltip(labelTexts[i], UiTooltips.ActionHeader(state, action));
                 }
                 else
@@ -165,6 +169,30 @@ namespace UI
                     SetTooltip(labelTexts[i], UiTooltips.RestHeader(state));
                 }
             }
+        }
+
+        // Trzecia linia nagłówka Warsztatu: co powstanie; kliknięcie wybiera następny przedmiot.
+        private void ShowWorkshopItem(GameState state, TMP_Text label)
+        {
+            EquipmentDefinition item = EquipmentRules.WorkshopItem(state);
+            label.text += $"\n<size=15>{UiText.Colored(UiColors.PrimaryHex, $"<b>{item.Name}</b> >")}</size>";
+            var button = label.GetComponent<Button>();
+            if (button == null)
+                button = label.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.RemoveAllListeners();
+            string next = NextItem(state.Content.Equipment, item);
+            button.onClick.AddListener(() => WorkshopItemRequested?.Invoke(next));
+        }
+
+        private static string NextItem(IReadOnlyList<EquipmentDefinition> items, EquipmentDefinition current)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] == current)
+                    return items[(i + 1) % items.Count].Id;
+            }
+            return current.Id;
         }
 
         // Ryzyko w jednej linii z produkcją (trzy linie nagłówka: nazwa, plon kości, dziś).

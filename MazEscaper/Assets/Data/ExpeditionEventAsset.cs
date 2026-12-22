@@ -7,7 +7,7 @@ namespace Data
 {
     /// <summary>
     /// Rola: zdarzenie podczas wyprawy (GDD 7.4) do edycji w Inspectorze. ToDefinition daje ExpeditionEventDefinition.
-    /// Opcje i skutki są zagnieżdżone (każda opcja ma skutek sukcesu i, przy rzucie, porażki).
+    /// Opcje i skutki są zagnieżdżone (opcja: wymaganie kości i jeden pewny skutek).
     /// </summary>
     [CreateAssetMenu(fileName = "ExpeditionEvent", menuName = "MazEscaper/Expedition Event")]
     public class ExpeditionEventAsset : ScriptableObject
@@ -27,7 +27,7 @@ namespace Data
             public bool hasFind;
             public ResourceType findResource = ResourceType.Wood;
             public int findAmount;
-            [Tooltip("Losowy czlonek ekipy dostaje Strach; {name} zastepuje jego imie.")]
+            [Tooltip("Losowy czlonek ekipy dostaje stres; {name} zastepuje jego imie.")]
             public bool frightensMember;
             [Tooltip("Slad: kierunek do celu etapu i rozpoznanie nastepnego sektora na drodze.")]
             public bool revealsTrail;
@@ -48,19 +48,20 @@ namespace Data
             public string id = "";
             public string label = "";
             [TextArea] public string hint = "";
-            [Tooltip("Wylaczone: opcja pewna (zawsze sukces).")]
-            public bool hasChance;
-            [Range(0f, 1f)] public float successChance = 0.5f;
-            public TraitAsset bonusTrait;
-            [Range(0f, 1f)] public float bonusChance;
-            public EffectData success = new EffectData();
-            public EffectData failure = new EffectData();
+            public EffectData effect = new EffectData();
+            [Tooltip("None: bez kosci. Single: kosc X+, Sum: suma X+, Pair: dwie rowne kosci X+.")]
+            public DiceRequirementKind requirement = DiceRequirementKind.None;
+            public int requirementValue = 1;
+            [Tooltip("Ta cecha w ekipie obniza wymaganie o traitPips.")]
+            public TraitAsset trait;
+            public int traitPips;
+            [Tooltip("Opcja tylko dla ekipy co najmniej tylu osob (0 = kazda).")]
+            public int minCrew;
 
             public ExpeditionOptionDefinition ToDefinition()
             {
-                return new ExpeditionOptionDefinition(id, label, hint, success.ToEffect(),
-                    hasChance ? successChance : (float?)null, hasChance ? failure.ToEffect() : null,
-                    bonusTrait != null ? bonusTrait.Id : null, bonusChance);
+                return new ExpeditionOptionDefinition(id, label, hint, effect.ToEffect(),
+                    DiceRequirement.Create(requirement, requirementValue), trait != null ? trait.Id : null, traitPips, minCrew);
             }
         }
 

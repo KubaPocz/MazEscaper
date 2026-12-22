@@ -154,10 +154,10 @@ namespace Core
 
         private static ResourceType RollLootResource(GameConfig config, IRandom random, int distance)
         {
-            bool rareAllowed = distance >= config.RareLootMinDistance;
-            int count = CommonLoot.Length + (rareAllowed ? RareLoot.Length : 0);
-            int index = random.NextInt(0, count);
-            return index < CommonLoot.Length ? CommonLoot[index] : RareLoot[index - CommonLoot.Length];
+            // Części i leki to główny powód zbierania (prototyp 2.0, Etap 4); resztę osada wytworzy albo ma od startu.
+            bool rare = distance >= config.RareLootMinDistance && random.NextInt(0, 100) < config.RareLootPercent;
+            ResourceType[] pool = rare ? RareLoot : CommonLoot;
+            return pool[random.NextInt(0, pool.Length)];
         }
 
         private static int RollLootAmount(GameConfig config, IRandom random, int distance)

@@ -22,6 +22,11 @@ namespace Core
         public List<StatusChange> RecentStatusChanges { get; } = new List<StatusChange>();
         // Wydarzenia w osadzie: trwające, zapowiedziane (start w przyszłości) i wczorajsze (do reguły "nie dzień po dniu").
         public List<SettlementEvent> SettlementEvents { get; } = new List<SettlementEvent>();
+        // Wyposażenie na wyprawy (Etap 4): gotowe sztuki, przedmiot wybrany w warsztacie (null = pierwszy z treści)
+        // i to, co powstało ostatniego wieczoru (raport).
+        public EquipmentStore Equipment { get; } = new EquipmentStore();
+        public string WorkshopItemId { get; set; }
+        public string CraftedItemId { get; set; }
         // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
         public Labyrinth Labyrinth { get; }
         public List<Expedition> Expeditions { get; } = new List<Expedition>();

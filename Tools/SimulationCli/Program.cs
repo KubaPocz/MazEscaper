@@ -53,7 +53,7 @@ namespace SimulationCli
 
             var report = new StringBuilder();
             var csv = new StringBuilder();
-            foreach ((string name, Func<int, IBot> factory) in Bots(options.Bot))
+            foreach ((string name, Func<int, IBot> factory) in Bots(options.Bot, options.CrewSize))
             {
                 var runner = new GameRunner(config, GameContent.CreatePrototype(), factory, options.MaxDays);
                 var records = new List<GameRecord>(options.Games);
@@ -84,13 +84,13 @@ namespace SimulationCli
             return 0;
         }
 
-        private static IEnumerable<(string name, Func<int, IBot> factory)> Bots(string bot)
+        private static IEnumerable<(string name, Func<int, IBot> factory)> Bots(string bot, int crewSize)
         {
             bool all = bot == "all";
             if (all || bot == "blind")
-                yield return ("blind", _ => new SimpleBot(new BlindExploration()));
+                yield return ("blind", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize));
             if (all || bot == "oracle")
-                yield return ("oracle", _ => new SimpleBot(new OracleExploration()));
+                yield return ("oracle", _ => new SimpleBot(new OracleExploration(), crewSize: crewSize));
             if (all || bot == "random")
                 yield return ("random", seed => new RandomBot(seed));
         }

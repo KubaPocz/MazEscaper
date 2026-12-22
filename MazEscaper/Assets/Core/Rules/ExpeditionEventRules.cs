@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Core
@@ -6,8 +5,7 @@ namespace Core
     /// <summary>
     /// Rola: czyste reguły zdarzeń na wyprawie (GDD 7.3, 7.4).
     /// - Candidates/Weight: które zdarzenia losowe pasują do misji i jak często (zagrożenie celu podbija wagę).
-    /// - SuccessChance: szansa opcji z premią za cechę w ekipie; Level: niska/średnia/wysoka wg progów configu.
-    /// - PendingDecision i BlockReason: na co czeka gra i czy wybór jest dozwolony.
+    /// - PendingDecision, OptionBlockReason i BlockReason: na co czeka gra i czy wybór (z tymi kośćmi) jest dozwolony.
     /// Używane przez: ExpeditionEventSystem, ResolveExpeditionEventCommand, PhaseRules, UI.
     /// </summary>
     public static class ExpeditionEventRules
@@ -43,27 +41,6 @@ namespace Core
             return definition.Weight + definition.WeightPerThreat * ((int)threat - 1);
         }
 
-        // null: opcja pewna. Premia za cechę liczy się raz, gdy ktokolwiek w ekipie ją ma.
-        public static float? SuccessChance(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
-        {
-            if (!option.SuccessChance.HasValue)
-                return null;
-            float chance = option.SuccessChance.Value;
-            if (option.BonusTraitId != null && TeamHasTrait(state, expedition, option.BonusTraitId))
-                chance += option.BonusChance;
-            chance -= StatusRules.ExpeditionChancePenaltyPercent(state, expedition.MemberIds) / 100f;
-            return Math.Max(0f, Math.Min(1f, chance));
-        }
-
-        public static ChanceLevel Level(GameConfig config, float chance)
-        {
-            if (chance <= config.ChanceLevelLowMax)
-                return ChanceLevel.Low;
-            if (chance >= config.ChanceLevelHighMin)
-                return ChanceLevel.High;
-            return ChanceLevel.Medium;
-        }
-
         public static bool TeamHasTrait(GameState state, Expedition expedition, string traitId)
         {
             foreach (int id in expedition.MemberIds)
@@ -86,7 +63,30 @@ namespace Core
             return null;
         }
 
-        public static ExpeditionChoiceBlockReason BlockReason(GameState state, int expeditionId, string optionId)
+        // Żywi członkowie ekipy.
+        public static int CrewSize(GameState state, Expedition expedition)
+        {
+            int count = 0;
+            foreach (int id in expedition.MemberIds)
+            {
+                if (AssignmentRules.FindResident(state, id) != null)
+                    count++;
+            }
+            return count;
+        }
+
+        // Czy ekipa może w ogóle wybrać tę opcję: wystarczy ludzi i kości w puli (bez wskazywania, które kości).
+        public static ExpeditionChoiceBlockReason OptionBlockReason(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            if (CrewSize(state, expedition) < option.MinCrew)
+                return ExpeditionChoiceBlockReason.CrewTooSmall;
+            return ExpeditionDiceRules.Suggest(expedition.Dice, ExpeditionDiceRules.Requirement(state, expedition, option)) == null
+                ? ExpeditionChoiceBlockReason.DiceNotEnough
+                : ExpeditionChoiceBlockReason.None;
+        }
+
+        // dice: indeksy kości z puli, które gracz wydaje (null albo puste: żadna).
+        public static ExpeditionChoiceBlockReason BlockReason(GameState state, int expeditionId, string optionId, IReadOnlyList<int> dice = null)
         {
             Expedition expedition = state.Expeditions.Find(e => e.Id == expeditionId && !e.IsFinished);
             if (expedition == null)
@@ -96,9 +96,17 @@ namespace Core
             ExpeditionEventInstance pending = expedition.PendingEvent;
             if (pending == null || !expedition.IsAwayOn(state.CurrentDay))
                 return ExpeditionChoiceBlockReason.NoPendingDecision;
-            if (pending.Definition.FindOption(optionId) == null)
+            ExpeditionOptionDefinition option = pending.Definition.FindOption(optionId);
+            if (option == null)
                 return ExpeditionChoiceBlockReason.UnknownOption;
-            return ExpeditionChoiceBlockReason.None;
+            if (CrewSize(state, expedition) < option.MinCrew)
+                return ExpeditionChoiceBlockReason.CrewTooSmall;
+            List<int> values = ExpeditionDiceRules.Values(expedition.Dice, dice);
+            if (values == null)
+                return ExpeditionChoiceBlockReason.InvalidDice;
+            return ExpeditionDiceRules.Requirement(state, expedition, option).IsMetBy(values)
+                ? ExpeditionChoiceBlockReason.None
+                : ExpeditionChoiceBlockReason.DiceNotEnough;
         }
     }
 }

@@ -2,8 +2,8 @@ namespace Core
 {
     /// <summary>
     /// Rola: co gracz widzi przed wysłaniem wyprawy (GDD 3.5, 10.2): czas misji z rozbiciem, liczba dni,
-    /// zapasy z magazynu, szansa wypadku, spodziewany łup i dzień powrotu. Liczy ExpeditionRules.Estimate.
-    /// AccidentChance null: zagrożenie celu nieznane (sektor niezmapowany).
+    /// zapasy z magazynu, spodziewany łup, kości ekipy i dzień powrotu. Liczy ExpeditionRules.Estimate.
+    /// CrewDice: ile kości ekipa rzuci w dniu wymarszu przy dzisiejszych statusach. ExtraTime: czas z wyposażenia (Latarka).
     /// Liczby są policzone także przy blokadzie, jeśli cel i droga są znane (pokazujemy, czego brakuje).
     /// </summary>
     public class ExpeditionEstimate
@@ -16,7 +16,8 @@ namespace Core
         public int SupplyDays { get; }
         public int Food { get; }
         public int Water { get; }
-        public float? AccidentChance { get; }
+        public int CrewDice { get; }
+        public int ExtraTime { get; }
         public int LootMin { get; }
         public int LootMax { get; }
         public int DepartureDay { get; }
@@ -25,6 +26,12 @@ namespace Core
         public int TotalTime
         {
             get { return TravelTime * 2 + ActionTime; }
+        }
+
+        // Ile czasu mieści się w zaplanowanych dniach.
+        public int TimeLimit
+        {
+            get { return Budget * Days + ExtraTime; }
         }
 
         public int ReturnDay
@@ -38,8 +45,8 @@ namespace Core
         }
 
         public ExpeditionEstimate(ExpeditionBlockReason blockReason, int travelTime = 0, int actionTime = 0, int budget = 0,
-            int days = 0, int supplyDays = 0, int food = 0, int water = 0, float? accidentChance = null,
-            int lootMin = 0, int lootMax = 0, int departureDay = 0)
+            int days = 0, int supplyDays = 0, int food = 0, int water = 0, int lootMin = 0, int lootMax = 0,
+            int departureDay = 0, int crewDice = 0, int extraTime = 0)
         {
             BlockReason = blockReason;
             TravelTime = travelTime;
@@ -49,10 +56,11 @@ namespace Core
             SupplyDays = supplyDays;
             Food = food;
             Water = water;
-            AccidentChance = accidentChance;
             LootMin = lootMin;
             LootMax = lootMax;
             DepartureDay = departureDay;
+            CrewDice = crewDice;
+            ExtraTime = extraTime;
         }
     }
 }

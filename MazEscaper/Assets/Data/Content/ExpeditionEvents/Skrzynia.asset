@@ -20,49 +20,10 @@ MonoBehaviour:
   weight: 3
   weightPerThreat: 0
   options:
-  - id: careful
-    label: Otworzyc ostroznie
-    hint: Pewne, ale kosztuje czas.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
-      text: Skrzynia otwarta (+25% lupu, +2 czasu).
-      timeCost: 2
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 25
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
   - id: force
     label: Wywazyc
-    hint: Szybko, ale ryzykownie. Twardziel w ekipie zwieksza szanse.
-    hasChance: 1
-    successChance: 0.3
-    bonusTrait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
-    bonusChance: 0.35
-    success:
+    hint: Szybko. Twardziel w ekipie obniza wymaganie.
+    effect:
       text: Zamek puscil (+25% lupu).
       timeCost: 0
       woundsMember: 0
@@ -76,12 +37,20 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 'Wieko przytrzasnelo reke: {name} z rana.'
+    requirement: 2
+    requirementValue: 12
+    trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
+    traitPips: 3
+    minCrew: 0
+  - id: together
+    label: Podniesc razem
+    hint: 'Wieko jest ciezkie: potrzeba trzech osob.'
+    effect:
+      text: Ekipa podniosla wieko (+25% lupu).
       timeCost: 0
-      woundsMember: 1
+      woundsMember: 0
       worsensWound: 0
-      bonusLootPercent: 0
+      bonusLootPercent: 25
       turnBack: 0
       staysNight: 0
       hasFind: 0
@@ -90,14 +59,37 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 3
+  - id: careful
+    label: Otworzyc ostroznie
+    hint: Bez kosci, ale kosztuje czas.
+    effect:
+      text: Skrzynia otwarta (+25% lupu, +2 czasu).
+      timeCost: 2
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 25
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      frightensMember: 0
+      revealsTrail: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
   - id: skip
     label: Zostawic
     hint: Bez straty czasu i bez lupu.
-    hasChance: 0
-    successChance: 0.5
-    bonusTrait: {fileID: 0}
-    bonusChance: 0
-    success:
+    effect:
       text: Ekipa zostawila skrzynie.
       timeCost: 0
       woundsMember: 0
@@ -111,17 +103,8 @@ MonoBehaviour:
       frightensMember: 0
       revealsTrail: 0
       takesElement: 0
-    failure:
-      text: 
-      timeCost: 0
-      woundsMember: 0
-      worsensWound: 0
-      bonusLootPercent: 0
-      turnBack: 0
-      staysNight: 0
-      hasFind: 0
-      findResource: 2
-      findAmount: 0
-      frightensMember: 0
-      revealsTrail: 0
-      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
