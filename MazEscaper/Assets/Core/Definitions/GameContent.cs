@@ -320,7 +320,7 @@ namespace Core
                 // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
                 // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
                 // Obaj nie mogą iść na wyprawę.
-                new StatusDefinition(StatusIds.Wounded, "Rana", true, dicePenalty: 1, durationDays: 3,
+                new StatusDefinition(StatusIds.Wounded, "Rana", true, dicePenalty: 1, durationDays: 4,
                     blocksExpedition: true, careShortensDays: 1, leadsToStatusId: StatusIds.SevereWound, leadsAfterDays: 2,
                     description: "Uraz z labiryntu albo z wyniszczenia glodem. Bez opieki rana sie pogarsza."),
                 new StatusDefinition(StatusIds.SevereWound, "Ciezka rana", true, dicePenalty: 2, durationDays: 3,
@@ -359,7 +359,7 @@ namespace Core
             // Prototyp 2.0, Etap 4: przedmioty z warsztatu na jedną wyprawę. Liczby ROBOCZE.
             var equipment = new EquipmentDefinition[]
             {
-                new EquipmentDefinition("lantern", "Latarka", extraTime: 4),
+                new EquipmentDefinition("lantern", "Latarka", extraTime: 4, usedInEvents: true),
                 new EquipmentDefinition("rope", "Lina", usedInEvents: true),
                 new EquipmentDefinition("backpack", "Plecak", lootPercent: 50)
             };
@@ -369,8 +369,9 @@ namespace Core
 
         // GDD 7.4, zestaw prototypu. Skutek każdej opcji jest pewny, a płaci się osobą (raz na wyprawę, stres), przedmiotem
         // albo czasem. Kości są tylko w kulminacjach: Komora mechanizmu i brama na końcu ucieczki. Liczby ROBOCZE.
-        // Zdarzenia bez warunku misji (Pułapka, Zawalony korytarz, Dzikie stworzenie, Zgubiona droga) to zagrożenia
-        // sektorów (HazardRules), po jednym na każdą cechę labiryntową.
+        // Zdarzenia bez warunku misji to zagrożenia sektorów (HazardRules), po dwa na każdą cechę labiryntową: jedno wszędzie
+        // (Pułapka, Rozpadlina, Zgubiona droga, Gniazdo), drugie dopiero od średniego zagrożenia (Zamknięte wrota,
+        // Zawalony korytarz, Ciemny korytarz, Dzikie stworzenie). Reszta losowych to niespodzianki.
         public static ExpeditionEventDefinition[] CreatePrototypeExpeditionEvents()
         {
             return new[]
@@ -428,7 +429,7 @@ namespace Core
                             new ExpeditionEffect("Ekipa zbadala znaki (+1 czasu).", timeCost: 1, givesClue: true)),
                         new ExpeditionOptionDefinition("ignore", "Isc dalej", "Bez straty czasu.",
                             new ExpeditionEffect("Ekipa minela znaki."))
-                    }, ExpeditionEventCondition.MappingMission, weight: 3),
+                    }, ExpeditionEventCondition.MappingMission, weight: 2),
                 // GDD 7.4: Zawalony korytarz i Dzikie stworzenie dopiero od średniego zagrożenia, Zgubiona droga wszędzie.
                 new ExpeditionEventDefinition("collapse", "Zawalony korytarz",
                     "Strop sie osunal i zasypal przejscie.",
@@ -469,6 +470,58 @@ namespace Core
                         new ExpeditionOptionDefinition("back", "Wracac po sladach", "Misja przerwana: bez mapy i lupu.",
                             new ExpeditionEffect("Ekipa wrocila po wlasnych sladach.", turnBack: true))
                     }, weight: 2, weightPerThreat: 1),
+                new ExpeditionEventDefinition("chasm", "Rozpadlina",
+                    "Podloga peka w poprzek korytarza. Na dnie slychac wode.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        ByExpert("descend", "Zejsc na dno", "Woda trafi do magazynu.",
+                            new ExpeditionEffect("{name} schodzi na dno i nabiera wody (+10 wody).", findResource: ResourceType.Water, findAmount: 10), "agile"),
+                        ByMember("jump", "Przeskoczyc pierwszy", "Ktos skacze i pomaga reszcie przejsc.",
+                            new ExpeditionEffect("{name} przeskakuje i przeprowadza reszte."), 20),
+                        WithItem("rope", "Przejsc po linie", "Lina wystarczy na jeden raz.",
+                            new ExpeditionEffect("Ekipa przeszla nad rozpadlina po linie."), "rope"),
+                        new ExpeditionOptionDefinition("around", "Obejsc", "Kosztuje czas.",
+                            new ExpeditionEffect("Obejscie zajelo czas (+3).", timeCost: 3))
+                    }, weight: 2, weightPerThreat: 1),
+                new ExpeditionEventDefinition("nest", "Gniazdo",
+                    "Korytarz zagradza wielkie gniazdo z galezi. Cos w nim spi.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        ByExpert("scare", "Przepedzic", "Galezie z gniazda trafia do magazynu.",
+                            new ExpeditionEffect("{name} przepedza stado i rozbiera gniazdo (+8 drewna).", findResource: ResourceType.Wood, findAmount: 8), "tough"),
+                        ByMember("guard", "Oslaniac przejscie", "Ktos stoi przy gniezdzie, az reszta przejdzie.",
+                            new ExpeditionEffect("{name} oslania ekipe. Nic sie nie obudzilo."), 20),
+                        new ExpeditionOptionDefinition("sneak", "Przekrasc sie", "Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa przeszla na palcach (+3 czasu).", timeCost: 3)),
+                        new ExpeditionOptionDefinition("push", "Przebiec obok", "Bez straty czasu, ale ktos zostanie ranny.",
+                            new ExpeditionEffect("Stado sie obudzilo: {name} z rana.", woundsMember: true))
+                    }, weight: 2, weightPerThreat: 1),
+                new ExpeditionEventDefinition("vault", "Zamkniete wrota",
+                    "Przejscie zamykaja kute wrota z zardzewialym zamkiem.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        ByExpert("unlock", "Otworzyc zamek", "Za wrotami jest schowek z lekami.",
+                            new ExpeditionEffect("{name} otwiera wrota i schowek za nimi (+2 lekow).", findResource: ResourceType.Medicine, findAmount: 2), "sapper"),
+                        ByMember("force", "Wywazyc", "Ktos podwaza skrzydlo z zawiasow.",
+                            new ExpeditionEffect("{name} podwaza skrzydlo. Droga wolna."), 25),
+                        new ExpeditionOptionDefinition("together", "Wywazyc razem", "Trzy osoby uporaja sie z tym szybciej.",
+                            new ExpeditionEffect("Ekipa razem wywazyla wrota (+1 czasu).", timeCost: 1), minCrew: 3),
+                        new ExpeditionOptionDefinition("around", "Szukac obejscia", "Kosztuje duzo czasu.",
+                            new ExpeditionEffect("Obejscie zajelo czas (+4).", timeCost: 4))
+                    }, weight: 0, weightPerThreat: 2),
+                new ExpeditionEventDefinition("dark", "Ciemny korytarz",
+                    "Swiatlo tu nie siega. Slychac tylko echo krokow.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        ByExpert("sense", "Isc za echem", "Tropiciel znajdzie krotsza droge.",
+                            new ExpeditionEffect("{name} idzie za echem i znajduje skrot (-1 czasu).", timeCost: -1), "tracker"),
+                        ByMember("lead", "Poprowadzic po omacku", "Ktos idzie pierwszy z reka na scianie.",
+                            new ExpeditionEffect("{name} przeprowadza ekipe po omacku."), 25),
+                        WithItem("lantern", "Poswiecic latarka", "Latarka i tak wypala sie w drodze.",
+                            new ExpeditionEffect("Latarka oswietla korytarz. Droga wolna."), "lantern"),
+                        new ExpeditionOptionDefinition("slow", "Isc powoli", "Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa szla krok za krokiem (+3 czasu).", timeCost: 3))
+                    }, weight: 0, weightPerThreat: 2),
                 // Tylko droga całej osady do Wyjścia.
                 new ExpeditionEventDefinition("walls", "Ruchome sciany",
                     "Sciany korytarza zaczynaja sie zsuwac. Nie wszyscy jeszcze przeszli.",

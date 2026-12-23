@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: Latarka
   extraTime: 4
   lootPercent: 0
-  usedInEvents: 0
+  usedInEvents: 1

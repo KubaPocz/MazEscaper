@@ -160,6 +160,15 @@ Ustalone z graczem (zastępują ustalenia z etapów 2-4 w tych punktach):
 | 6.2 | Partie testowe graczy i poprawki z notatek. | Akceptacja graczy. |
 | 6.3 | Aktualizacja GDD i PROJECT_STATE do stanu gry. | Dokumenty zgodne z grą. |
 
+Stan (2026-12-23): 6.1 i 6.3 zrobione, 6.2 czeka na partie testowe. Decyzje z początku etapu:
+
+- Zdarzenia wyprawy to zapowiedziane zagrożenia sektora i osobno niespodzianki (mapowanie 1, zbieranie 1-2, ucieczka 1, każdy kolejny dzień 1). Niespodzianka nigdy nie jest zagrożeniem.
+- Cztery nowe zagrożenia, razem po dwa na cechę labiryntową: Rozpadlina, Gniazdo, Zamknięte wrota, Ciemny korytarz.
+- Osoba ze Zmęczeniem albo stresem od 50%, która zajmie się zagrożeniem bez pasującej cechy, na pewno odnosi Ranę.
+- Trudność: rozsądny bot ma wygrywać około 40% gier.
+
+Ryzykant ma wygrywać mniej więcej tak samo często jak rozsądny gracz, ale z częstymi brakami i ranami (GDD 9.2). W symulacji: 41,8% i 41,0%.
+
 ## Kolejność i zależności
 
 - Etap 0 i etap 1 są niezależne.

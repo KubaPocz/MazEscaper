@@ -23,6 +23,14 @@ namespace Core
             return resident.Stress >= config.StressFearMin;
         }
 
+        // Nie w formie: zmęczenie albo stres, który już szkodzi. Taka osoba rani się przy zagrożeniu, na którym się nie zna
+        // (ExpeditionEventRules.WoundsActor), więc liczy się, czy ekipa jest wypoczęta.
+        public static bool IsStrained(GameConfig config, Resident resident)
+        {
+            return PipPenalty(config, resident) > 0 || StatusRules.Has(resident, StatusIds.Fatigue)
+                || StatusRules.Has(resident, StatusIds.Exhaustion);
+        }
+
         // Stres po zastosowaniu wszystkich przyczyn naraz (suma, dopiero potem granice skali),
         // więc kolejność przyczyn nie ma znaczenia.
         public static int After(GameConfig config, int stress, IEnumerable<StressFactor> factors)

@@ -76,6 +76,21 @@ namespace UI
             return string.Join(", ", parts);
         }
 
+        // Kto z ekipy nie jest w formie, a cel ma zagrożenia: "Ola, Marek" albo puste.
+        private static string StrainedMembers(GameState state, ExpeditionPlan plan)
+        {
+            var names = new List<string>();
+            if (HazardRules.Of(state.Content, state.Labyrinth.Get(plan.Target)).Count == 0)
+                return "";
+            foreach (int id in plan.MemberIds)
+            {
+                Resident member = AssignmentRules.FindResident(state, id);
+                if (member != null && StressRules.IsStrained(state.Config, member))
+                    names.Add(member.Name);
+            }
+            return string.Join(", ", names);
+        }
+
         private static string ExpertNames(GameState state, ExpeditionEventDefinition definition)
         {
             return string.Join(", ", HazardRules.ExpertTraitIds(definition).ConvertAll(id => TraitName(state, id)));
@@ -271,6 +286,9 @@ namespace UI
                 string count = estimate.EventsMin == estimate.EventsMax ? $"{estimate.EventsMin}" : $"{estimate.EventsMin}-{estimate.EventsMax}";
                 b.AppendLine(UiStyle.Row("Zdarzenia", $"{UiStyle.Key(count)} {HazardsForCrew(state, plan)}"));
             }
+            string strained = StrainedMembers(state, plan);
+            if (strained.Length > 0)
+                b.AppendLine(UiStyle.Row("Ryzyko", $"{UiText.Colored(UiColors.DangerHex, strained)} " + UiStyle.Secondary("rana przy zagrozeniu bez swojej cechy")));
             if (HasClimax(state, plan) && estimate.CrewDice > 0)
                 b.AppendLine(UiStyle.Row("Kosci", $"{UiStyle.Key(estimate.CrewDice.ToString())} "
                     + UiStyle.Secondary(plan.Mission == MissionType.Escape ? "na brame przed Wyjsciem" : "na mechanizm w Komorze")));
@@ -512,7 +530,7 @@ namespace UI
         }
 
         // Czego jeszcze brakuje na opcji albo co kosztuje wybraną osobę; puste, gdy można zatwierdzić od razu.
-        public static string OptionStatus(GameState state, ExpeditionOptionDefinition option, DiceRequirement requirement,
+        public static string OptionStatus(GameState state, ExpeditionEventDefinition pending, ExpeditionOptionDefinition option, DiceRequirement requirement,
             IReadOnlyList<int> values, Resident actor, ExpeditionChoiceBlockReason possible)
         {
             switch (possible)
@@ -527,6 +545,8 @@ namespace UI
                 if (actor == null)
                     return "";
                 int stress = ExpeditionEventRules.StressFor(option, actor);
+                if (ExpeditionEventRules.WoundsActor(state, pending, option, actor))
+                    return $"{UiText.StressDelta(stress)}, {UiText.Colored(UiColors.DangerHex, "rana")}";
                 return stress > 0 ? UiText.StressDelta(stress) : UiText.Colored(UiColors.PositiveStatusHex, "bez stresu");
             }
             if (requirement.Kind == DiceRequirementKind.None)
@@ -552,18 +572,36 @@ namespace UI
         // Osoby z ekipy w oknie decyzji: kto może się zająć zdarzeniem.
         public const string CrewLabel = "<b>Ekipa</b>\n<size=80%>kto sie tym zajmie?</size>";
 
-        // Osoba na żetonie: imię i stres, pod spodem cecha labiryntowa.
-        public static string PersonToken(GameState state, Resident resident)
+        // Osoba na żetonie: imię i stres, pod spodem cecha labiryntowa, a przy zagrożeniu ostrzeżenie, że odniesie ranę.
+        public static string PersonToken(GameState state, Expedition expedition, Resident resident)
         {
             TraitDefinition trait = resident.TraitOf(TraitKind.Labyrinth);
-            return $"<b>{resident.Name}</b> {UiText.StressCompact(state.Config, resident.Stress)}\n{UiStyle.Secondary(trait != null ? trait.Name : "")}";
+            return $"<b>{resident.Name}</b> {UiText.StressCompact(state.Config, resident.Stress)}\n{UiStyle.Secondary(trait != null ? trait.Name : "")}"
+                + (RisksWound(state, expedition, resident) ? " " + UiText.Colored(UiColors.DangerHex, "rana") : "");
+        }
+
+        // Czy w czekającym zdarzeniu jest opcja, którą ta osoba przypłaci raną.
+        private static bool RisksWound(GameState state, Expedition expedition, Resident resident)
+        {
+            ExpeditionEventDefinition pending = expedition.PendingEvent?.Definition;
+            if (pending == null)
+                return false;
+            foreach (ExpeditionOptionDefinition option in pending.Options)
+            {
+                if (ExpeditionEventRules.AbleMembers(state, expedition, option).Contains(resident)
+                    && ExpeditionEventRules.WoundsActor(state, pending, option, resident))
+                    return true;
+            }
+            return false;
         }
 
         public static string PersonTooltip(GameState state, Expedition expedition, Resident resident)
         {
             string note = expedition.HasActed(resident.Id)
                 ? "Ta osoba zajmowala sie juz zdarzeniem na tej wyprawie.\n"
-                : expedition.PendingEvent.SubjectId == resident.Id ? "Tej osobie trzeba pomoc.\n" : "";
+                : expedition.PendingEvent.SubjectId == resident.Id ? "Tej osobie trzeba pomoc.\n"
+                : RisksWound(state, expedition, resident)
+                    ? UiText.Colored(UiColors.DangerHex, "Nie w formie: rana przy zagrozeniu bez swojej cechy.") + "\n" : "";
             return note + UiTooltips.Resident(state, resident);
         }
 
@@ -574,7 +612,7 @@ namespace UI
             if (item.ExtraTime > 0)
                 parts.Add($"czas misji +{item.ExtraTime}");
             if (item.UsedInEvents)
-                parts.Add("rozwiazuje jedno zdarzenie, nieuzyta wraca");
+                parts.Add(item.ComesBackUnused ? "rozwiazuje jedno zdarzenie, nieuzyta wraca" : "rozwiazuje jedno zdarzenie");
             if (item.LootPercent > 0)
                 parts.Add($"+{item.LootPercent}% lupu");
             return string.Join(", ", parts);
@@ -680,7 +718,7 @@ namespace UI
                 lines.Add(head + loot);
             }
             var used = new List<string>(expedition.EquipmentIds);
-            used.RemoveAll(id => state.Content.FindEquipment(id) is EquipmentDefinition item && item.UsedInEvents && !expedition.HasUsed(id));
+            used.RemoveAll(id => state.Content.FindEquipment(id) is EquipmentDefinition item && item.ComesBackUnused && !expedition.HasUsed(id));
             if (used.Count > 0)
                 lines.Add(UiText.Colored(UiColors.MutedHex, "Zuzyte wyposazenie: ") + EquipmentNames(state, used));
             if (expedition.ReturnDay > expedition.PlannedReturnDay)

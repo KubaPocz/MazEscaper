@@ -16,6 +16,12 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(random: random ?? new FakeRandom(), trait: trait,
                 content: TestHelpers.WoundContent(events), labyrinth: TestHelpers.OpenLabyrinth(threat: threat));
+            // Zagrożenia spotyka się tylko tam, gdzie są zapowiedziane.
+            foreach (string id in events)
+            {
+                if (state.Content.FindExpeditionEvent(id) is ExpeditionEventDefinition definition && HazardRules.IsHazard(definition))
+                    state.Labyrinth.Get(North).HazardIds.Add(id);
+            }
             state.Phase = Phase.Evening;
             return state;
         }
@@ -62,18 +68,17 @@ namespace Tests
         [Test]
         public void Departure_UpToThreeEvents_NoRepeats_LimitedByCandidates()
         {
-            GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true });
+            GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true }, events: new[] { "fork", "chest", "spring", "trap" });
             Expedition gathering = SendAndDepart(state, MissionType.Gathering, 0, 1);
 
-            Assert.AreEqual(2, gathering.Events.Count, "3 wylosowane, ale przy zbieraniu pasuja tylko pulapka i skrzynia");
-            Assert.AreEqual("chest", gathering.Events[0].Definition.Id);
-            Assert.AreEqual("trap", gathering.Events[1].Definition.Id);
+            CollectionAssert.AreEqual(new[] { "spring", "chest", "trap" }, gathering.Events.ConvertAll(e => e.Definition.Id),
+                "3 niespodzianki, ale przy zbieraniu pasuja tylko dwie; na koncu zapowiedziana pulapka");
         }
 
         [Test]
         public void ExtraDay_AddsNewEvent()
         {
-            GameState state = EveningState();
+            GameState state = EveningState(events: new[] { "fork", "spring" });
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
             Choose(state, expedition, "long");
             expedition.ReturnDay = 3;
@@ -83,7 +88,7 @@ namespace Tests
             PhaseSystem.NextPhase(state); // rano dnia 3
 
             Assert.AreEqual(2, expedition.Events.Count);
-            Assert.AreEqual("trap", expedition.PendingEvent.Definition.Id, "bez powtorki rozwidlenia");
+            Assert.AreEqual("spring", expedition.PendingEvent.Definition.Id, "bez powtorki rozwidlenia");
         }
 
         [Test]
@@ -216,7 +221,7 @@ namespace Tests
         [Test]
         public void Member_ActsOncePerExpedition()
         {
-            GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true });
+            GameState state = EveningState(events: new[] { "chest", "trap" });
             Expedition expedition = SendAndDepart(state, MissionType.Gathering, 0, 1);
             Assert.AreEqual(2, expedition.Events.Count);
             ChooseBy(state, expedition, "pick", 0);
@@ -258,6 +263,7 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(random: new SeededRandom(5), content: TestHelpers.WoundContent("trap"),
                 labyrinth: TestHelpers.OpenLabyrinth());
+            state.Labyrinth.Get(North).HazardIds.Add("trap");
             state.Phase = Phase.Evening;
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
             ChooseBy(state, expedition, "run", 1);
@@ -366,7 +372,7 @@ namespace Tests
         [Test]
         public void Chest_BonusLootOnTopOfSector()
         {
-            GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true });
+            GameState state = EveningState(new FakeRandom { NextIntReturnsMax = true }, events: new[] { "chest", "trap" });
             Expedition expedition = SendAndDepart(state, MissionType.Gathering, 0, 1);
             Choose(state, expedition, "careful");
             Choose(state, expedition, "around");

@@ -86,14 +86,12 @@ MonoBehaviour:
     GatherPerMemberMin: 6
     GatherPerMemberMax: 10
     ExpeditionExperience: 3
-    MappingEventsMin: 1
-    MappingEventsMax: 2
-    GatheringEventsMin: 2
-    GatheringEventsMax: 3
-    ChamberEventsMin: 3
-    ChamberEventsMax: 4
-    RandomEventsPerExtraDay: 1
-    EscapeEvents: 3
+    MappingSurprisesMin: 1
+    MappingSurprisesMax: 1
+    GatheringSurprisesMin: 1
+    GatheringSurprisesMax: 2
+    EscapeSurprises: 1
+    SurprisesPerExtraDay: 1
     HazardsLowThreat: 1
     HazardsMediumThreat: 2
     HazardsHighThreat: 3
@@ -112,5 +110,5 @@ MonoBehaviour:
     StressFromCompanionDeath: 40
     StressReliefQuietNight: 5
     StressReliefDayOff: 30
-    ClosingCounterDays: 28
+    ClosingCounterDays: 27
     EscapeElementsRequired: 1

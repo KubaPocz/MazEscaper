@@ -22,7 +22,7 @@ MonoBehaviour:
   pipPenalty: 0
   rerolls: 0
   hasDuration: 1
-  durationDays: 3
+  durationDays: 4
   hasDurationRange: 0
   durationMaxDays: 2
   removedByRest: 0

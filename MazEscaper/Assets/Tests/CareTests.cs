@@ -171,7 +171,7 @@ namespace Tests
 
             Assert.AreEqual(0, severe.UntreatedDays);
             Assert.AreEqual(2, severe.DaysLeft);
-            Assert.AreEqual(2, light.DaysLeft, "bez opieki tylko zwykly uplyw");
+            Assert.AreEqual(3, light.DaysLeft, "bez opieki tylko zwykly uplyw");
         }
 
         [Test]

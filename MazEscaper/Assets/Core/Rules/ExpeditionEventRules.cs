@@ -42,6 +42,14 @@ namespace Core
             return candidates;
         }
 
+        // Niespodzianki: to, czego gracz nie zna przed wymarszem. Zagrożeń tu nie ma, bo te są zawsze zapowiedziane.
+        public static List<ExpeditionEventDefinition> Surprises(GameContent content, MissionType mission)
+        {
+            List<ExpeditionEventDefinition> surprises = Candidates(content, mission);
+            surprises.RemoveAll(HazardRules.IsHazard);
+            return surprises;
+        }
+
         public static int Weight(ExpeditionEventDefinition definition, ThreatLevel threat)
         {
             return definition.Weight + definition.WeightPerThreat * ((int)threat - 1);
@@ -73,38 +81,33 @@ namespace Core
             return picked;
         }
 
-        // Ile zdarzeń (bez systemowych) spotka wyprawę trwającą days dni: w dniu wymarszu zakres misji, ale nie mniej
-        // niż zapowiedziane zagrożenia, i stała liczba za każdy kolejny dzień.
+        // Ile zdarzeń (bez systemowych) spotka wyprawę trwającą days dni: wszystkie zapowiedziane zagrożenia, niespodzianki
+        // misji i stała liczba niespodzianek za każdy kolejny dzień. Niespodzianki się nie powtarzają, więc nie więcej, niż ich jest.
         public static void EventCount(GameState state, MissionType mission, Sector target, int days, out int min, out int max)
         {
-            DepartureEvents(state, mission, target, out min, out max);
+            DepartureSurprises(state.Config, mission, out min, out max);
             int hazards = HazardRules.Of(state.Content, target).Count;
-            int extra = (days - 1) * state.Config.RandomEventsPerExtraDay;
-            min = System.Math.Max(min, hazards) + extra;
-            max = System.Math.Max(max, hazards) + extra;
+            int extra = (days - 1) * state.Config.SurprisesPerExtraDay;
+            int available = Surprises(state.Content, mission).Count;
+            min = hazards + System.Math.Min(available, min + extra);
+            max = hazards + System.Math.Min(available, max + extra);
         }
 
-        public static void DepartureEvents(GameState state, MissionType mission, Sector target, out int min, out int max)
+        public static void DepartureSurprises(GameConfig config, MissionType mission, out int min, out int max)
         {
-            GameConfig config = state.Config;
-            if (mission == MissionType.Escape)
+            switch (mission)
             {
-                min = max = config.EscapeEvents;
-            }
-            else if (target.IsKnown && target.Location == SectorLocation.MechanismChamber && target.HasEscapeElement)
-            {
-                min = config.ChamberEventsMin;
-                max = config.ChamberEventsMax;
-            }
-            else if (mission == MissionType.Mapping)
-            {
-                min = config.MappingEventsMin;
-                max = config.MappingEventsMax;
-            }
-            else
-            {
-                min = config.GatheringEventsMin;
-                max = config.GatheringEventsMax;
+                case MissionType.Escape:
+                    min = max = config.EscapeSurprises;
+                    break;
+                case MissionType.Mapping:
+                    min = config.MappingSurprisesMin;
+                    max = config.MappingSurprisesMax;
+                    break;
+                default:
+                    min = config.GatheringSurprisesMin;
+                    max = config.GatheringSurprisesMax;
+                    break;
             }
         }
 
@@ -170,17 +173,37 @@ namespace Core
             return able;
         }
 
-        // Podpowiedź: kto zrobi to najtaniej (specjalista, potem najmniej zestresowany) albo null.
+        // Czy ta osoba przypłaci opcję raną: zmęczona albo mocno zestresowana bierze na siebie zagrożenie, na którym się nie zna.
+        // Skutek jest pewny i znany przed wyborem. pending: zdarzenie, którego dotyczy opcja.
+        public static bool WoundsActor(GameState state, ExpeditionEventDefinition pending, ExpeditionOptionDefinition option, Resident resident)
+        {
+            if (!option.NeedsMember || !HazardRules.IsHazard(pending) || HazardRules.ExpertTraitIds(pending).Exists(resident.HasTrait)
+                || !StressRules.IsStrained(state.Config, resident))
+                return false;
+            StatusDefinition wound = state.Content.FindStatus(StatusIds.Wounded);
+            return wound != null && StatusRules.CanReceive(state, resident, wound, false);
+        }
+
+        // Podpowiedź: kto zrobi to najtaniej (specjalista, potem ktoś, kto nie odniesie rany, potem najmniej zestresowany) albo null.
         public static Resident SuggestMember(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
             Resident best = null;
             foreach (Resident member in AbleMembers(state, expedition, option))
             {
-                if (best == null || StressFor(option, member) < StressFor(option, best)
-                    || (StressFor(option, member) == StressFor(option, best) && member.Stress < best.Stress))
+                if (best == null || IsCheaper(state, expedition, option, member, best))
                     best = member;
             }
             return best;
+        }
+
+        private static bool IsCheaper(GameState state, Expedition expedition, ExpeditionOptionDefinition option, Resident a, Resident b)
+        {
+            if (StressFor(option, a) != StressFor(option, b))
+                return StressFor(option, a) < StressFor(option, b);
+            ExpeditionEventDefinition pending = expedition.PendingEvent?.Definition;
+            bool woundsA = pending != null && WoundsActor(state, pending, option, a);
+            bool woundsB = pending != null && WoundsActor(state, pending, option, b);
+            return woundsA != woundsB ? woundsB : a.Stress < b.Stress;
         }
 
         // Czy ekipa może w ogóle wybrać tę opcję: ma ludzi, przedmiot i kości (bez wskazywania, kto i które kości).

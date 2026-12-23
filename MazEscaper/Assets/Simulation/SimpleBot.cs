@@ -9,7 +9,7 @@ namespace Simulation
     /// - Dzień: opieka nad rannymi (najniższa kość 4+), dni wolne przed zmęczeniem i strachem, rozmowa i ognisko, gdy stres
     ///   zaczyna szkodzić (ognisko zawsze w Mroźną noc), warsztat, przerzut kości 1-3, reszta kości tam, gdzie dadzą
     ///   najwięcej względem zapasu surowca (z progami sumy oczek).
-    /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej ReserveDays dni (ostrożność gracza). Kolejność celów:
+    /// - Wieczór: wyprawa, jeśli zostaje zapas na co najmniej PlayStyle.ReserveDays dni (ostrożność gracza). Kolejność celów:
     ///   ucieczka całą osadą (znane, otwarte Wyjście), Komora z elementem, sektor do zmapowania wg strategii eksploracji,
     ///   na końcu zbieranie surowca, którego brakuje.
     /// - Ekipa: kogo, mówi ICrewPolicy; ile osób, zależy od misji (Komora i zbieranie większa ekipa, jeśli starcza zapasów).
@@ -21,7 +21,6 @@ namespace Simulation
     /// </summary>
     public class SimpleBot : IBot
     {
-        public const int DefaultReserveDays = 2;
         // Poniżej tylu części bot szuka ich w znanych sektorach (jeden przedmiot).
         private const int PartsWanted = 4;
         private const int LargeCrewReserveDays = 1;
@@ -34,21 +33,21 @@ namespace Simulation
 
         private readonly IExplorationPolicy exploration;
         private readonly ICrewPolicy crewPolicy;
-        private readonly int reserveDays;
+        private readonly PlayStyle style;
         private readonly int crewSize;
 
-        public SimpleBot(IExplorationPolicy exploration = null, int reserveDays = DefaultReserveDays, int crewSize = 0,
-            ICrewPolicy crewPolicy = null)
+        public SimpleBot(IExplorationPolicy exploration = null, int crewSize = 0,
+            ICrewPolicy crewPolicy = null, PlayStyle style = null)
         {
             this.exploration = exploration ?? new BlindExploration();
             this.crewPolicy = crewPolicy ?? new MatchedCrew();
-            this.reserveDays = reserveDays;
+            this.style = style ?? PlayStyle.Careful;
             this.crewSize = crewSize;
         }
 
         public string Name
         {
-            get { return $"SimpleBot ({exploration.Name}, {crewPolicy.Name})"; }
+            get { return $"SimpleBot ({exploration.Name}, {crewPolicy.Name}, {style.Name})"; }
         }
 
         public IEnumerable<ICommand> Commands(GameState state)
@@ -159,12 +158,26 @@ namespace Simulation
             var gear = new List<string>();
             foreach (EquipmentDefinition item in state.Content.Equipment)
             {
-                bool useful = item.UsedInEvents || (item.LootPercent > 0 && mission == MissionType.Gathering)
+                bool useful = item.ComesBackUnused || Answers(state, target, item) || (item.LootPercent > 0 && mission == MissionType.Gathering)
                     || (item.ExtraTime > 0 && shortOfTime);
                 if (useful && state.Equipment.Count(item.Id) > 0)
                     gear.Add(item.Id);
             }
             return gear;
+        }
+
+        // Czy przedmiot rozwiązuje któreś z zapowiedzianych zagrożeń celu.
+        private static bool Answers(GameState state, Sector target, EquipmentDefinition item)
+        {
+            foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, target))
+            {
+                foreach (ExpeditionOptionDefinition option in hazard.Options)
+                {
+                    if (option.EquipmentId == item.Id)
+                        return true;
+                }
+            }
+            return false;
         }
 
         private static AssignDieCommand Suggested(GameState state, Resident resident, string targetId)
@@ -295,8 +308,8 @@ namespace Simulation
 
             foreach ((MissionType mission, Sector target) in Candidates(state))
             {
-                ExpeditionPlan plan = Affordable(state, mission, target, WantedCrew(state, target, mission), reserveDays + LargeCrewReserveDays)
-                    ?? Affordable(state, mission, target, state.Config.MinCrewSize, reserveDays);
+                ExpeditionPlan plan = Affordable(state, mission, target, WantedCrew(state, target, mission), style.ReserveDays + LargeCrewReserveDays)
+                    ?? Affordable(state, mission, target, state.Config.MinCrewSize, style.ReserveDays);
                 if (plan != null)
                     return plan;
             }
@@ -408,7 +421,7 @@ namespace Simulation
 
         // ---------- decyzje w labiryncie ----------
 
-        private static ResolveExpeditionEventCommand BestChoice(GameState state, Expedition expedition)
+        private ResolveExpeditionEventCommand BestChoice(GameState state, Expedition expedition)
         {
             ExpeditionEventInstance pending = expedition.PendingEvent;
             int slack = ExpeditionRules.TimeBudget(state.Config, expedition) - expedition.TimeSpent;
@@ -419,7 +432,7 @@ namespace Simulation
                 if (ExpeditionEventRules.OptionBlockReason(state, expedition, option) != ExpeditionChoiceBlockReason.None)
                     continue;
                 Resident member = ExpeditionEventRules.SuggestMember(state, expedition, option);
-                double value = OptionValue.Net(state, option, member, slack);
+                double value = OptionValue.Net(state, pending.Definition, option, member, slack, style);
                 if (value <= bestValue)
                     continue;
                 bestValue = value;

@@ -52,10 +52,10 @@ namespace Tests
             config.SearchLocationTimeCost = 2;
             config.GatherPerMemberMin = 6;
             config.GatherPerMemberMax = 10;
-            config.MappingEventsMin = config.GatheringEventsMin = config.ChamberEventsMin = 1;
-            config.MappingEventsMax = config.GatheringEventsMax = config.ChamberEventsMax = 3;
-            config.EscapeEvents = 3;
-            config.RandomEventsPerExtraDay = 1;
+            config.MappingSurprisesMin = config.GatheringSurprisesMin = 1;
+            config.MappingSurprisesMax = config.GatheringSurprisesMax = 3;
+            config.EscapeSurprises = 3;
+            config.SurprisesPerExtraDay = 1;
             config.CareDicePerPatient = 1;
             config.UntreatedDeathDays = 3;
             config.MaxStress = 100;

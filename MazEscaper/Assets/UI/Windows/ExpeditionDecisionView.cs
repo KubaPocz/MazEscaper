@@ -189,7 +189,7 @@ namespace UI
                     person.transform.SetAsLastSibling();
                 }
                 bool free = !expedition.HasActed(resident.Id) && shown.SubjectId != resident.Id;
-                person.Bind(resident.Id, UiExpeditionText.PersonToken(state, resident),
+                person.Bind(resident.Id, UiExpeditionText.PersonToken(state, expedition, resident),
                     UiExpeditionText.PersonTooltip(state, expedition, resident), free);
             }
         }

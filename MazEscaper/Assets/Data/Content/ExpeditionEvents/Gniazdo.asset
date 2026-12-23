@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: Gniazdo
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: nest
+  displayName: Gniazdo
+  description: Korytarz zagradza wielkie gniazdo z galezi. Cos w nim spi.
+  kind: 0
+  condition: 0
+  weight: 2
+  weightPerThreat: 1
+  options:
+  - id: scare
+    label: Przepedzic
+    hint: Galezie z gniazda trafia do magazynu.
+    effect:
+      text: '{name} przepedza stado i rozbiera gniazdo (+8 drewna).'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 1
+      findResource: 2
+      findAmount: 8
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 1
+    stress: 0
+    expertOnly: 1
+    equipment: {fileID: 0}
+  - id: guard
+    label: Oslaniac przejscie
+    hint: Ktos stoi przy gniezdzie, az reszta przejdzie.
+    effect:
+      text: '{name} oslania ekipe. Nic sie nie obudzilo.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 1
+    stress: 20
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: sneak
+    label: Przekrasc sie
+    hint: Kosztuje czas.
+    effect:
+      text: Ekipa przeszla na palcach (+3 czasu).
+      timeCost: 3
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}
+  - id: push
+    label: Przebiec obok
+    hint: Bez straty czasu, ale ktos zostanie ranny.
+    effect:
+      text: 'Stado sie obudzilo: {name} z rana.'
+      timeCost: 0
+      woundsMember: 1
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      givesClue: 0
+      takesElement: 0
+    requirement: 0
+    requirementValue: 1
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: {fileID: 0}

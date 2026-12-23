@@ -71,7 +71,7 @@ namespace UI
             personContainer.gameObject.SetActive(actor != null);
             bool empty = needsDice ? placed.Count == 0 : option.NeedsMember && actor == null;
             insertButton.gameObject.SetActive(empty && possible == ExpeditionChoiceBlockReason.None);
-            statusText.text = UiExpeditionText.OptionStatus(state, option, requirement,
+            statusText.text = UiExpeditionText.OptionStatus(state, expedition.PendingEvent.Definition, option, requirement,
                 ExpeditionDiceRules.Values(expedition.Dice, placed), actor, possible);
             confirmButton.interactable =
                 ExpeditionEventRules.BlockReason(state, expedition.Id, option.Id, placed, actor?.Id) == ExpeditionChoiceBlockReason.None;

@@ -18,7 +18,7 @@ MonoBehaviour:
     albo do wyjscia.
   kind: 0
   condition: 1
-  weight: 3
+  weight: 2
   weightPerThreat: 0
   options:
   - id: read

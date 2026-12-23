@@ -19,15 +19,13 @@ namespace Core
     {
         public const string NamePlaceholder = "{name}";
 
-        // Dzień wymarszu: liczba z zakresu misji (ExpeditionEventRules.DepartureEvents), w tym zagrożenia sektora.
+        // Dzień wymarszu: niespodzianki (ExpeditionEventRules.DepartureSurprises), a po nich wszystkie zagrożenia sektora.
         public static void RollRandomEvents(GameState state, Expedition expedition)
         {
             Sector target = state.Labyrinth.Get(expedition.Target);
-            ExpeditionEventRules.DepartureEvents(state, expedition.Mission, target, out int min, out int max);
-            int count = state.Random.NextInt(min, max + 1);
-            List<ExpeditionEventDefinition> hazards = HazardRules.Of(state.Content, target);
-            AddRandomEvents(state, expedition, count - hazards.Count, hazards);
-            foreach (ExpeditionEventDefinition hazard in hazards)
+            ExpeditionEventRules.DepartureSurprises(state.Config, expedition.Mission, out int min, out int max);
+            AddSurprises(state, expedition, state.Random.NextInt(min, max + 1));
+            foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, target))
                 expedition.Events.Add(new ExpeditionEventInstance(hazard, state.CurrentDay));
         }
 
@@ -35,14 +33,14 @@ namespace Core
         public static void RollExtraDayEvents(GameState state, Expedition expedition)
         {
             if (!expedition.TurnedBack)
-                AddRandomEvents(state, expedition, state.Config.RandomEventsPerExtraDay, null);
+                AddSurprises(state, expedition, state.Config.SurprisesPerExtraDay);
         }
 
-        // Zdarzenie nie powtarza się w tej samej wyprawie; reserved: te, które ekipa i tak spotka.
-        private static void AddRandomEvents(GameState state, Expedition expedition, int count, List<ExpeditionEventDefinition> reserved)
+        // Niespodzianka nie powtarza się w tej samej wyprawie.
+        private static void AddSurprises(GameState state, Expedition expedition, int count)
         {
-            List<ExpeditionEventDefinition> candidates = ExpeditionEventRules.Candidates(state.Content, expedition.Mission);
-            candidates.RemoveAll(candidate => (reserved != null && reserved.Contains(candidate)) || Met(expedition, candidate));
+            List<ExpeditionEventDefinition> candidates = ExpeditionEventRules.Surprises(state.Content, expedition.Mission);
+            candidates.RemoveAll(candidate => Met(expedition, candidate));
             ThreatLevel threat = state.Labyrinth.Get(expedition.Target).Threat;
             foreach (ExpeditionEventDefinition picked in ExpeditionEventRules.PickWeighted(state.Random, candidates, threat, count))
                 expedition.Events.Add(new ExpeditionEventInstance(picked, state.CurrentDay));
@@ -60,15 +58,23 @@ namespace Core
             ExpeditionEventInstance instance = expedition.PendingEvent;
             ExpeditionOptionDefinition option = instance.Definition.FindOption(optionId);
             ExpeditionEffect effect = option.Effect;
+            Resident actor = memberId.HasValue ? AssignmentRules.FindResident(state, memberId.Value) : null;
+            bool woundsActor = actor != null && ExpeditionEventRules.WoundsActor(state, instance.Definition, option, actor);
             ExpeditionDiceSystem.Spend(expedition, dice);
 
             int? woundedId = Apply(state, expedition, instance, effect);
+            if (woundsActor)
+            {
+                StatusSystem.Grant(state, actor, state.Content.FindStatus(StatusIds.Wounded), false);
+                woundedId = actor.Id;
+            }
             int? namedId = woundedId ?? instance.SubjectId ?? memberId;
             string outcome = effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
             if (effect.GivesClue)
                 outcome += " " + ClueWords.Sentence(state.Labyrinth, ClueSystem.FromTrail(state));
+            if (woundsActor)
+                outcome += $" {actor.Name} nie ma sil i odnosi rane.";
             instance.Resolve(option, outcome, woundedId, memberId);
-            Resident actor = memberId.HasValue ? AssignmentRules.FindResident(state, memberId.Value) : null;
             string who = actor != null ? $" ({actor.Name})" : "";
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {option.Label.ToLowerInvariant()}{who}. {outcome}");

@@ -177,6 +177,7 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
                 labyrinth: TestHelpers.OpenLabyrinth());
+            state.Labyrinth.Get(North).HazardIds.Add("trap");
             state.Phase = Phase.Evening;
             state.Equipment.Add("rope");
             var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, "rope"));
@@ -194,11 +195,22 @@ namespace Tests
             Assert.AreEqual(use ? 0 : 1, state.Equipment.Count("rope"));
         }
 
+        // Latarka świeci całą drogę, więc zużywa się także wtedy, gdy nie rozwiązała zdarzenia.
+        [Test]
+        public void Lantern_NeverComesBack_RopeDoes()
+        {
+            GameContent content = GameContent.CreatePrototype();
+            Assert.IsTrue(content.FindEquipment("lantern").UsedInEvents);
+            Assert.IsFalse(content.FindEquipment("lantern").ComesBackUnused);
+            Assert.IsTrue(content.FindEquipment("rope").ComesBackUnused);
+        }
+
         [Test]
         public void Rope_NotTaken_OptionBlocked()
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
                 labyrinth: TestHelpers.OpenLabyrinth());
+            state.Labyrinth.Get(North).HazardIds.Add("trap");
             state.Phase = Phase.Evening;
             var command = new PlanExpeditionCommand(Plan(MissionType.Mapping));
             command.Execute(state);

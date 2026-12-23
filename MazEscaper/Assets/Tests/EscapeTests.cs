@@ -351,10 +351,12 @@ namespace Tests
         public void Escape_EventCountIsFixed()
         {
             GameState state = EveningState(TestHelpers.WoundContent("walls", "weary", "trap"));
+            state.Config.EscapeSurprises = 2;
+            state.Labyrinth.Get(TwoNorth).HazardIds.Add("trap");
             state.EscapeElementsFound = 1;
             Expedition expedition = Send(state, MissionType.Escape, TwoNorth);
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(state.Config.EscapeEvents, expedition.Events.Count);
+            Assert.AreEqual(3, expedition.Events.Count, "dwie niespodzianki ucieczki i zapowiedziana pulapka");
         }
 
         // Kulminacja ucieczki: po wszystkich zdarzeniach brama, dopiero przy niej cała osada rzuca kośćmi.
@@ -362,7 +364,7 @@ namespace Tests
         public void Escape_EndsWithGate_WholeSettlementRolls()
         {
             GameState state = EveningState(TestHelpers.WoundContent("walls", "weary"));
-            state.Config.EscapeEvents = 2;
+            state.Config.EscapeSurprises = 2;
             state.EscapeElementsFound = 1;
             Expedition expedition = Send(state, MissionType.Escape, TwoNorth);
             PhaseSystem.NextPhase(state);

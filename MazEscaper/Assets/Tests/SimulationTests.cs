@@ -113,7 +113,7 @@ namespace Tests
             Assert.AreEqual(1, state.Assignments.DiceCount(resident.Id, AssignmentPlan.RestId));
         }
 
-        // Ostrożność gracza: bez zapasu na reserveDays dni po spakowaniu wyprawy bot zostaje w osadzie.
+        // Ostrożność gracza: bez zapasu na PlayStyle.ReserveDays dni po spakowaniu wyprawy bot zostaje w osadzie.
         [Test]
         public void SimpleBot_KeepsFoodReserve_BeforeExpedition()
         {
@@ -121,13 +121,13 @@ namespace Tests
             state.Phase = Phase.Evening;
 
             int cautious = 0;
-            foreach (ICommand command in new SimpleBot(reserveDays: 100).Commands(state))
+            foreach (ICommand command in new SimpleBot(style: new PlayStyle("test", 100, -5, -0.12, -4)).Commands(state))
             {
                 if (command is PlanExpeditionCommand)
                     cautious++;
             }
             int bold = 0;
-            foreach (ICommand command in new SimpleBot(reserveDays: 0).Commands(state))
+            foreach (ICommand command in new SimpleBot(style: PlayStyle.Risky).Commands(state))
             {
                 if (command is PlanExpeditionCommand)
                     bold++;
@@ -187,7 +187,7 @@ namespace Tests
         {
             var safe = new ExpeditionEffect("bezpiecznie", timeCost: 2);
             var wound = new ExpeditionEffect("rana", woundsMember: true);
-            Assert.Greater(OptionValue.Of(safe), OptionValue.Of(wound));
+            Assert.Greater(OptionValue.Of(safe, PlayStyle.Careful), OptionValue.Of(wound, PlayStyle.Careful));
         }
 
         // Symulacja poza Unity gra na configu z kodu (new GameConfig()), więc asset gry musi mieć te same wartości.

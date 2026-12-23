@@ -99,15 +99,14 @@ namespace Core
         public int ExpeditionExperience = 3; // GDD 5.2
 
         // ---------- Część 5: zdarzenia w wyprawie i śmierć ----------
-        // Liczba zdarzeń w dniu wymarszu zależy od misji (GDD 7.4), więc od niej zależy, ile osób warto wysłać.
-        public int MappingEventsMin = 1; // ROBOCZE
-        public int MappingEventsMax = 2; // ROBOCZE
-        public int GatheringEventsMin = 2; // ROBOCZE
-        public int GatheringEventsMax = 3; // ROBOCZE
-        public int ChamberEventsMin = 3; // ROBOCZE: znana Komora z elementem
-        public int ChamberEventsMax = 4; // ROBOCZE
-        public int RandomEventsPerExtraDay = 1; // ROBOCZE (Etap 4): każdy kolejny dzień w labiryncie
-        public int EscapeEvents = 3; // ROBOCZE: droga całej osady do Wyjścia, na końcu zawsze jeszcze brama
+        // Zdarzenia wyprawy (GDD 7.4) = zapowiedziane zagrożenia sektora + niespodzianki (ślad, znalezisko, rozwidlenie...).
+        // Niespodzianek jest tyle, ile mówi misja, więc od niej też zależy, ile osób warto wysłać.
+        public int MappingSurprisesMin = 1; // ROBOCZE
+        public int MappingSurprisesMax = 1; // ROBOCZE
+        public int GatheringSurprisesMin = 1; // ROBOCZE: także Komora
+        public int GatheringSurprisesMax = 2; // ROBOCZE
+        public int EscapeSurprises = 1; // ROBOCZE: droga całej osady do Wyjścia, na końcu zawsze jeszcze brama
+        public int SurprisesPerExtraDay = 1; // ROBOCZE: każdy kolejny dzień w labiryncie
         // Zapowiedziane zagrożenia sektora: im wyższe zagrożenie, tym więcej, więc groźny cel wymaga większej ekipy.
         public int HazardsLowThreat = 1; // ROBOCZE
         public int HazardsMediumThreat = 2; // ROBOCZE
@@ -131,7 +130,7 @@ namespace Core
         public int StressReliefDayOff = 30; // dzień wolny
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 28; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 27; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

@@ -198,7 +198,7 @@ namespace Tests
             GameState state = TestHelpers.MakeState();
             var option = new ExpeditionOptionDefinition("o", "O", "", new ExpeditionEffect(""), DiceRequirement.Sum(11));
             string Status(int[] values, ExpeditionChoiceBlockReason reason) =>
-                UiExpeditionText.OptionStatus(state, option, option.Requirement, values, null, reason);
+                UiExpeditionText.OptionStatus(state, null, option, option.Requirement, values, null, reason);
 
             Assert.AreEqual("brakuje 4", Status(new[] { 5, 2 }, ExpeditionChoiceBlockReason.None));
             Assert.AreEqual("wystarczy", Status(new[] { 5, 6 }, ExpeditionChoiceBlockReason.None));

@@ -179,7 +179,7 @@ namespace Core
             foreach (string id in expedition.EquipmentIds)
             {
                 EquipmentDefinition item = state.Content.FindEquipment(id);
-                if (item != null && item.UsedInEvents && !expedition.HasUsed(id))
+                if (item != null && item.ComesBackUnused && !expedition.HasUsed(id))
                     state.Equipment.Add(id);
             }
         }
