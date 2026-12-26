@@ -116,8 +116,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.5739975, y: 0.46, z: 0.53999996}
-  m_Center: {x: 0, y: 0.23, z: 0}
+  m_Size: {x: 0.3, y: 0.27, z: 0.3}
+  m_Center: {x: 0, y: 0.135, z: 0}
 --- !u!1 &1499320502989008587 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -7187094669808718870, guid: c1b6c8a34b4d8ec408af84da8660ab4c, type: 3}
@@ -142,8 +142,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.58797455, y: 0.74, z: 0.5708897}
-  m_Center: {x: 0.002708435, y: 0.37, z: -0.010640502}
+  m_Size: {x: 0.42, y: 0.46, z: 0.4}
+  m_Center: {x: 0, y: 0.23, z: 0}
 --- !u!1 &1946060325139284118 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1408831709893658039, guid: c1b6c8a34b4d8ec408af84da8660ab4c, type: 3}
@@ -168,8 +168,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.40000153, y: 2.2, z: 0.40000004}
-  m_Center: {x: 0, y: 1.1, z: -0.000000029802322}
+  m_Size: {x: 0.4, y: 1.85, z: 0.4}
+  m_Center: {x: 0, y: 0.925, z: 0}
 --- !u!1 &3735327112349291978 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4276848719109492971, guid: c1b6c8a34b4d8ec408af84da8660ab4c, type: 3}
@@ -275,5 +275,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.51999664, y: 0.28, z: 0.52}
+  m_Size: {x: 0.58, y: 0.28, z: 0.44}
   m_Center: {x: 0, y: 0.14, z: 0}
