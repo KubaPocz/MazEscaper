@@ -393,6 +393,7 @@ namespace Core
         public List<string> PartIds = new List<string>();
         public List<int> WornOutItemIds = new List<int>();
         public List<SchematicData> Schematics = new List<SchematicData>();
+        public int DepositGain;
     }
 
     [Serializable]

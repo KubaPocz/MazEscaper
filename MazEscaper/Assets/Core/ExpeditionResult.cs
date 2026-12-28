@@ -8,7 +8,7 @@ namespace Core
     /// LootBonus: część LootFound ze zdarzeń (skrzynia), ponad zasób sektora. TurnedBack: misja przerwana.
     /// Lost: nikt z ekipy nie przeżył (zapasy i łup przepadają).
     /// PartIds: przyniesione części (z sektora, skrzyni i pułapek). WornOutItemIds: przedmioty z Expedition.Items bez użyć.
-    /// Schematics: przyniesione schematy.
+    /// Schematics: przyniesione schematy. DepositGain: o ile zmapowana strefa powiększyła złoże przy osadzie (surowiec: LootResource).
     /// </summary>
     public class ExpeditionResult
     {
@@ -27,14 +27,16 @@ namespace Core
         public IReadOnlyList<string> PartIds { get; }
         public IReadOnlyList<int> WornOutItemIds { get; }
         public IReadOnlyList<Schematic> Schematics { get; }
+        public int DepositGain { get; }
 
         public ExpeditionResult(bool mapped, ResourceType lootResource, int lootFound, int lootStored, int nights,
             int foodReturned, int waterReturned, int lootBonus = 0, bool turnedBack = false, bool lost = false,
             bool foundEscapeElement = false, bool escaped = false,
             IEnumerable<string> partIds = null, IEnumerable<int> wornOutItemIds = null,
-            IEnumerable<Schematic> schematics = null)
+            IEnumerable<Schematic> schematics = null, int depositGain = 0)
         {
             Mapped = mapped;
+            DepositGain = depositGain;
             LootResource = lootResource;
             LootFound = lootFound;
             LootStored = lootStored;

@@ -57,7 +57,7 @@ namespace UI
             AssignBlockReason reason = AssignmentRules.BlockReasonAny(state, residentId, targetId);
             bool open = empty && IsOpen(reason);
             insertButton.gameObject.SetActive(open);
-            note.text = !empty || open ? "" : UiTooltips.CellNote(state, residentId, targetId);
+            SetNote(!empty || open ? "" : UiTooltips.CellNote(state, residentId, targetId));
             preview.text = "";
             tooltip.Text = UiTooltips.Cell(state, residentId, targetId);
             SetHighlight(false);
@@ -75,9 +75,16 @@ namespace UI
                 return;
             AssignBlockReason reason = AssignmentRules.DropBlockReason(state, residentId, dieIndex, targetId);
             insertButton.gameObject.SetActive(false);
-            note.text = "";
+            SetNote("");
             preview.text = UiTooltips.DropPreview(state, residentId, dieIndex, targetId, reason);
             SetHighlight(reason == AssignBlockReason.None);
+        }
+
+        // Pusty tekst też łapie promienie i zasłaniałby środek kości leżących na polu, więc znika cały obiekt.
+        private void SetNote(string text)
+        {
+            note.text = text;
+            note.gameObject.SetActive(text.Length > 0);
         }
 
         private void SetHighlight(bool on)

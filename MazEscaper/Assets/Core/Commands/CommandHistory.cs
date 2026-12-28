@@ -5,6 +5,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: pamięta wykonane komendy możliwe do cofnięcia i cofa je od ostatniej.
+    /// Komendy, których nie da się już cofnąć (CanUndo), pomija.
     /// Wejście: komendy dodawane przez kontroler po ich wykonaniu (historia sama ich nie wykonuje).
     /// Zmienia: stan gry tylko przez Remove (woła Undo komendy); Clear nie dotyka stanu.
     /// Używane przez: GameController.
@@ -13,9 +14,14 @@ namespace Core
     {
         private readonly Stack<IUndoableCommand> commands = new Stack<IUndoableCommand>();
 
-        public bool CanUndo
+        public bool CanUndo(GameState state)
         {
-            get { return commands.Count > 0; }
+            foreach (IUndoableCommand command in commands)
+            {
+                if (command.CanUndo(state))
+                    return true;
+            }
+            return false;
         }
 
         public void Add(IUndoableCommand command)
@@ -23,15 +29,15 @@ namespace Core
             commands.Push(command);
         }
 
-        // Zmienia stan: cofa ostatnio dodaną komendę. Pusty stos rzuca InvalidOperationException.
+        // Zmienia stan: cofa ostatnią komendę, którą da się cofnąć, i zapomina nowsze. Gdy takiej nie ma, rzuca InvalidOperationException.
         public void Remove(GameState state)
         {
-            if (!CanUndo)
-            {
-                throw new InvalidOperationException("Command stack is empty");
-            }
+            if (!CanUndo(state))
+                throw new InvalidOperationException("Nie ma czego cofnac.");
 
             IUndoableCommand command = commands.Pop();
+            while (!command.CanUndo(state))
+                command = commands.Pop();
             command.Undo(state);
         }
 

@@ -265,7 +265,8 @@ namespace Core
                     FoodReturned = result.FoodReturned, WaterReturned = result.WaterReturned, LootBonus = result.LootBonus,
                     TurnedBack = result.TurnedBack, Lost = result.Lost, FoundEscapeElement = result.FoundEscapeElement,
                     Escaped = result.Escaped, PartIds = new List<string>(result.PartIds),
-                    WornOutItemIds = new List<int>(result.WornOutItemIds), Schematics = ToData(result.Schematics)
+                    WornOutItemIds = new List<int>(result.WornOutItemIds), Schematics = ToData(result.Schematics),
+                    DepositGain = result.DepositGain
                 };
             }
             return data;
@@ -510,7 +511,7 @@ namespace Core
                 ExpeditionResultData r = data.Result;
                 expedition.Result = new ExpeditionResult(r.Mapped, r.LootResource, r.LootFound, r.LootStored, r.Nights,
                     r.FoodReturned, r.WaterReturned, r.LootBonus, r.TurnedBack, r.Lost, r.FoundEscapeElement, r.Escaped,
-                    r.PartIds.ConvertAll(id => Part(content, id).Id), r.WornOutItemIds, ToSchematics(r.Schematics, content));
+                    r.PartIds.ConvertAll(id => Part(content, id).Id), r.WornOutItemIds, ToSchematics(r.Schematics, content), r.DepositGain);
             }
             return expedition;
         }

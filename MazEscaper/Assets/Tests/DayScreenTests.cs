@@ -150,9 +150,12 @@ namespace Tests
             StringAssert.Contains("0 oczek, 6 do +2", farm);
             StringAssert.Contains("zuzyje 2 drewna", farm);
             string quarry = UiStationText.Details(state, state.Content.FindPosition("quarry"));
-            StringAssert.Contains($"zloze: {state.Config.DepositStart} z {state.Config.DepositStart}", quarry);
+            StringAssert.Contains($"zloze: {state.Config.DepositStart}", quarry);
+            state.Deposits.Set("quarry", 1);
+            TestHelpers.Assign(state, 0, "quarry");
+            StringAssert.Contains("zloze: 1, dzis sie skonczy", UiStationText.Details(state, state.Content.FindPosition("quarry")));
             state.Deposits.Set("quarry", 0);
-            StringAssert.Contains("wyczerpane", UiStationText.Details(state, state.Content.FindPosition("quarry")));
+            StringAssert.Contains("zloze puste: 50% plonu", UiStationText.Details(state, state.Content.FindPosition("quarry")));
         }
 
         // ---------- księga i raport ----------

@@ -74,18 +74,13 @@ namespace Tests
         }
 
         [Test]
-        public void Select_UndoRestoresPrevious()
+        public void Select_ReplacesPrevious()
         {
             GameState state = DayState("wire", "hook", "cloth", "strap");
             Choose(state, "rope");
-            WorkshopOrder first = state.WorkshopOrder;
-            var command = new SetWorkshopOrderCommand(Order(state, "backpack"));
 
-            command.Execute(state);
+            new SetWorkshopOrderCommand(Order(state, "backpack")).Execute(state);
             Assert.AreEqual("backpack", state.WorkshopOrder.EquipmentId);
-            command.Undo(state);
-
-            Assert.AreSame(first, state.WorkshopOrder);
             Assert.Throws<System.InvalidOperationException>(() => new SetWorkshopOrderCommand(new WorkshopOrder("sword")).Execute(state));
         }
 
@@ -247,20 +242,15 @@ namespace Tests
         // ---------- wybór razem z osobą ----------
 
         [Test]
-        public void OrderWithCrafter_ReplacesOrderAndPerson_UndoRestoresBoth()
+        public void OrderWithCrafter_ReplacesOrderAndPerson()
         {
             GameState state = DayState("wire", "hook", "bulb");
             new SetWorkshopOrderCommand(Order(state, "rope"), 0).Execute(state);
             Assert.AreEqual(0, WorkshopRules.Crafter(state).Id);
 
-            var change = new SetWorkshopOrderCommand(Order(state, "lantern"), 1);
-            change.Execute(state);
+            new SetWorkshopOrderCommand(Order(state, "lantern"), 1).Execute(state);
             Assert.AreEqual((1, "lantern"), (WorkshopRules.Crafter(state).Id, state.WorkshopOrder.EquipmentId));
             Assert.AreEqual(0, state.Assignments.DiceUsedBy(0), "poprzednia osoba odzyskuje kosc");
-
-            change.Undo(state);
-            Assert.AreEqual((0, "rope"), (WorkshopRules.Crafter(state).Id, state.WorkshopOrder.EquipmentId));
-            Assert.AreEqual(0, state.Assignments.DiceUsedBy(1));
         }
 
         [Test]

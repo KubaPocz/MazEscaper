@@ -600,6 +600,11 @@ namespace UI
                 Sector sector = state.Labyrinth.Get(expedition.Target);
                 lines.Add(head + $"strefa zmapowana, zagrozenie {ThreatName(sector.Threat)}, "
                     + (sector.LootRemaining > 0 ? $"do zebrania {Loot(state, sector)}" : "nic wiecej do zebrania"));
+                foreach (PositionDefinition position in state.Content.Positions)
+                {
+                    if (result.DepositGain > 0 && position.HasDeposit && position.Resource == result.LootResource)
+                        lines.Add($"{position.Name}: zloze {UiText.Bonus("+" + result.DepositGain)}, zostalo {state.Deposits.Left(position.Id)}");
+                }
                 if (sector.Landmark != Landmark.None)
                 {
                     Clue clue = state.Clues.Find(c => c.FromLandmark && c.Day == expedition.ReturnDay);

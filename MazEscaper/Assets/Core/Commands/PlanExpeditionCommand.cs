@@ -38,6 +38,11 @@ namespace Core
             state.Expeditions.Add(expedition);
         }
 
+        public bool CanUndo(GameState state)
+        {
+            return expedition != null && state.Expeditions.Contains(expedition);
+        }
+
         public void Undo(GameState state)
         {
             if (expedition == null || !state.Expeditions.Remove(expedition))

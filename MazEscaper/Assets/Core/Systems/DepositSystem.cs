@@ -17,16 +17,20 @@ namespace Core
             }
         }
 
-        public static void SectorMapped(GameState state, Sector sector)
+        // Zwraca, o ile urosło złoże.
+        public static int SectorMapped(GameState state, Sector sector)
         {
+            int total = 0;
             foreach (PositionDefinition position in state.Content.Positions)
             {
-                int? left = state.Deposits.Left(position.Id);
-                if (!left.HasValue || position.Resource != sector.LootResource || sector.LootRemaining <= 0)
+                int gain = DepositRules.GainFrom(state, position, sector);
+                if (gain == 0)
                     continue;
-                state.Deposits.Set(position.Id, left.Value + state.Config.DepositPerSector);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zloze wieksze o {state.Config.DepositPerSector}.");
+                state.Deposits.Set(position.Id, (state.Deposits.Left(position.Id) ?? 0) + gain);
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zloze wieksze o {gain} (zmapowana strefa {sector.Label}).");
+                total += gain;
             }
+            return total;
         }
     }
 }

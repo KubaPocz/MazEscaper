@@ -72,16 +72,70 @@ namespace Tests
         }
 
         [Test]
-        public void Undo_GivesResourcesBack()
+        public void Cancel_BeforeWork_GivesResourcesAndDiceBack()
         {
             GameState state = DayState();
-            var command = new StartConstructionCommand(Farm);
-            command.Execute(state);
-            command.Undo(state);
+            Start(state, Farm);
+            Work(state, 0, 2);
+            new CancelConstructionCommand().Execute(state);
+
+            Assert.AreEqual(0, state.Assignments.DiceUsedBy(0));
 
             Assert.AreEqual(40, state.Storehouse.Wood.CurrentAmount);
             Assert.AreEqual(40, state.Storehouse.Stone.CurrentAmount);
             Assert.IsNull(state.Construction);
+        }
+
+        // Drugi wybór zastępuje pierwszy: surowce z porzuconej budowy liczą się do zapłaty, a kości zostają na Budowie.
+        [Test]
+        public void Start_BeforeWork_ReplacesOtherConstruction()
+        {
+            GameState state = DayState();
+            SetStock(state.Storehouse.Wood, Math.Max(Cost(state, Farm, ResourceType.Wood), Cost(state, Well, ResourceType.Wood)));
+            SetStock(state.Storehouse.Stone, Math.Max(Cost(state, Farm, ResourceType.Stone), Cost(state, Well, ResourceType.Stone)));
+            int wood = state.Storehouse.Wood.CurrentAmount;
+            int stone = state.Storehouse.Stone.CurrentAmount;
+            Start(state, Farm);
+            Work(state, 0, 1);
+
+            Start(state, Well);
+
+            Assert.AreEqual(Well, state.Construction.UpgradeId);
+            Assert.AreEqual(wood - Cost(state, Well, ResourceType.Wood), state.Storehouse.Wood.CurrentAmount);
+            Assert.AreEqual(stone - Cost(state, Well, ResourceType.Stone), state.Storehouse.Stone.CurrentAmount);
+            Assert.AreEqual(1, state.Assignments.DiceOn(Build));
+        }
+
+        [Test]
+        public void Cancel_AfterFirstEvening_IsTooLate()
+        {
+            GameState state = DayState();
+            Start(state, Farm);
+            Work(state, 0, 1);
+            Assert.IsTrue(SettlementUpgradeRules.CanCancel(state));
+            Evening(state);
+            state.Phase = Phase.Day;
+
+            Assert.IsFalse(SettlementUpgradeRules.CanCancel(state));
+            Assert.Throws<InvalidOperationException>(() => new CancelConstructionCommand().Execute(state));
+        }
+
+        [Test]
+        public void RestCorner_ShortensExhaustionToOneDay()
+        {
+            GameState state = DayState();
+            StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
+            Assert.AreEqual(2, SettlementUpgradeRules.RestDaysNeeded(state, exhaustion));
+            state.SettlementUpgrades.Add(Rest);
+
+            Assert.AreEqual(1, SettlementUpgradeRules.RestDaysNeeded(state, exhaustion));
+            Assert.AreEqual(1, SettlementUpgradeRules.RestDaysNeeded(state, state.Content.FindStatus(StatusIds.Fatigue)), "nigdy mniej niz 1");
+            Assert.IsNull(SettlementUpgradeRules.RestDaysNeeded(state, state.Content.FindStatus(StatusIds.Hunger)));
+
+            Resident resident = state.Residents[0];
+            StatusSystem.Grant(state, resident, exhaustion, false);
+            StatusSystem.CountRestDay(state, resident);
+            Assert.IsNull(StatusRules.Find(resident, StatusIds.Exhaustion));
         }
 
         [Test]
@@ -101,6 +155,7 @@ namespace Tests
             Assert.AreEqual(ConstructionBlockReason.AlreadyBuilt, SettlementUpgradeRules.BlockReason(state, Rest));
             Start(state, Farm);
             Assert.AreEqual(ConstructionBlockReason.InProgress, SettlementUpgradeRules.BlockReason(state, Farm));
+            state.Construction.DiceDone = 1;
             Assert.AreEqual(ConstructionBlockReason.OtherInProgress, SettlementUpgradeRules.BlockReason(state, Well));
             Assert.Throws<InvalidOperationException>(() => Start(state, Well));
         }

@@ -136,14 +136,14 @@ namespace Tests
         }
 
         [Test]
-        public void ToggleRationCommand_ExecuteAndUndo()
+        public void ToggleRationCommand_SecondToggleTurnsOff()
         {
             var state = DayState(food: 12, water: 80);
             var command = new ToggleRationCommand(2);
 
             command.Execute(state);
             Assert.IsTrue(state.Residents[2].RationReserved);
-            command.Undo(state);
+            command.Execute(state);
             Assert.IsFalse(state.Residents[2].RationReserved);
         }
 

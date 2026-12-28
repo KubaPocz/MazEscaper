@@ -6,6 +6,7 @@ namespace UI
     /// <summary>
     /// Rola: wspólne przeciąganie myszką (drag and drop) dla kości i osób: element idzie za kursorem na wierzchu płótna,
     /// a upuszczony obok dozwolonego miejsca wraca, skąd go wzięto.
+    /// Puszczony tuż obok miejsca, z którego go wzięto, liczy się jako kliknięcie: ręka często drgnie w czasie klikania.
     /// Zmienia: tylko położenie i przezroczystość elementu; co znaczy upuszczenie, decyduje właściciel (DropZone).
     /// Klasy pochodne: DieView, PersonTokenView.
     /// </summary>
@@ -14,11 +15,13 @@ namespace UI
     {
         private const float DraggedAlpha = 0.9f;
         private const float DimmedAlpha = 0.35f;
+        private const float ClickMargin = 0.5f;
 
         [SerializeField] private CanvasGroup canvasGroup;
 
         private Transform homeParent;
         private int homeIndex;
+        private Rect homeArea;
         private float restAlpha = 1f;
         private Canvas rootCanvas;
 
@@ -44,6 +47,7 @@ namespace UI
             IsDragging = true;
             homeParent = transform.parent;
             homeIndex = transform.GetSiblingIndex();
+            homeArea = ClickArea(eventData.pressEventCamera);
             rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
 
             // Element wychodzi z układu na wierzch płótna i nie łapie promieni, żeby pole pod kursorem dostało upuszczenie.
@@ -85,12 +89,25 @@ namespace UI
                 transform.SetSiblingIndex(homeIndex);
             }
             OnDragEnded();
+            if (eventData.button == PointerEventData.InputButton.Left && homeArea.Contains(eventData.position))
+                OnClicked();
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
             if (!eventData.dragging && eventData.button == PointerEventData.InputButton.Left)
                 OnClicked();
+        }
+
+        // Miejsce elementu na ekranie z marginesem, w którym puszczenie to jeszcze kliknięcie.
+        private Rect ClickArea(Camera eventCamera)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)transform).GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(eventCamera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(eventCamera, corners[2]);
+            Vector2 margin = (max - min) * ClickMargin;
+            return Rect.MinMaxRect(min.x - margin.x, min.y - margin.y, max.x + margin.x, max.y + margin.y);
         }
 
         private void Follow(PointerEventData eventData)

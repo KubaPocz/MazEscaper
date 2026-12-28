@@ -94,7 +94,7 @@ namespace Core
             {
                 foreach (ResidentStatus status in resident.Statuses)
                 {
-                    int? needed = status.Definition.RestDaysToRemove;
+                    int? needed = SettlementUpgradeRules.RestDaysNeeded(state, status.Definition);
                     if (needed.HasValue && status.RestDays + 1 >= needed.Value)
                         result.Add(new StatusForecast(status.Definition, removes: true));
                     // Skracany odpoczynkiem: znika dziś dzięki odpoczynkowi (a nie i tak, bo mija czas).

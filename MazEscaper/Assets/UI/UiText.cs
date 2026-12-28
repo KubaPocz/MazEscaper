@@ -210,7 +210,7 @@ namespace UI
             if (status.DaysLeft.HasValue)
                 label += $" {status.DaysLeft}d";
             else if (definition.RestDaysToRemove.HasValue)
-                label += $" odp {status.RestDays}/{definition.RestDaysToRemove}";
+                label += $" odp {status.RestDays}/{SettlementUpgradeRules.RestDaysNeeded(state, definition)}";
             return label;
         }
 

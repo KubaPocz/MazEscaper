@@ -21,6 +21,7 @@ MonoBehaviour:
   thresholdBonus: 0
   restStressRelief: 0
   restedExtraDays: 0
+  restDaysReduction: 0
   storageResource: 1
   storageBonus: 50
   spoilagePercent: 100

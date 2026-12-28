@@ -173,7 +173,7 @@ namespace Core
                     }
                 }
 
-                int? needed = status.Definition.RestDaysToRemove;
+                int? needed = SettlementUpgradeRules.RestDaysNeeded(state, status.Definition);
                 if (!needed.HasValue)
                     continue;
                 status.RestDays++;

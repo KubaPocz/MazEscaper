@@ -135,7 +135,7 @@ namespace UI
             string effects = StatusEffects(state, definition);
             if (effects.Length > 0)
                 b.Append("\n" + UiText.Colored(UiColors.MutedHex, definition.IsNegative ? "Skutki: " : "Daje: ") + effects);
-            string remedy = StatusRemedy(definition);
+            string remedy = StatusRemedy(state, definition);
             if (remedy.Length > 0)
                 b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Jak zdjac: ") + remedy);
             else if (!definition.IsNegative && definition.DurationDays.HasValue)
@@ -175,7 +175,7 @@ namespace UI
         }
 
         // Jak pozbyć się złego statusu, z jego definicji: dawka, odpoczynek, opieka, czas. Dobry status: pusty tekst.
-        public static string StatusRemedy(StatusDefinition definition)
+        public static string StatusRemedy(GameState state, StatusDefinition definition)
         {
             if (!definition.IsNegative)
                 return "";
@@ -185,7 +185,7 @@ namespace UI
             if (definition.Id == StatusIds.Thirst)
                 parts.Add($"pelna dawka {UiText.Resource(ResourceType.Water, "wody")} wieczorem");
             if (definition.RestDaysToRemove.HasValue)
-                parts.Add($"{definition.RestDaysToRemove} dn. wolnego");
+                parts.Add($"{SettlementUpgradeRules.RestDaysNeeded(state, definition)} dn. wolnego");
             if (definition.RequiresCare)
                 parts.Add("codziennie ktos na Opiece w osadzie, inaczej rana sie pogarsza");
             else if (definition.CareShortensDays > 0)
@@ -202,7 +202,7 @@ namespace UI
         // Jak status zniknie, np. "jeszcze 2 dni", "po 2 dniach z odpoczynkiem (1/2)".
         public static string StatusEnds(GameState state, ResidentStatus status)
         {
-            return Ends(status) + LeadsWarning(state, status);
+            return Ends(state, status) + LeadsWarning(state, status);
         }
 
         // Co grozi zaniedbaniem (GDD 5.8): "bez opieki 1/2 dni -> Ciezko ranny", "2 dni -> Ranny".
@@ -220,7 +220,7 @@ namespace UI
             return "; " + (soon ? UiText.Colored(UiColors.DangerHex, text) : text);
         }
 
-        private static string Ends(ResidentStatus status)
+        private static string Ends(GameState state, ResidentStatus status)
         {
             StatusDefinition definition = status.Definition;
             if (definition.RequiresCare && status.DaysLeft.HasValue)
@@ -233,7 +233,7 @@ namespace UI
             if (status.DaysLeft.HasValue)
                 return status.DaysLeft == 1 ? "jeszcze 1 dzien" : $"jeszcze {status.DaysLeft} dni";
             if (definition.RestDaysToRemove.HasValue)
-                return $"znika po {definition.RestDaysToRemove} dn. z odpoczynkiem (jest {status.RestDays}/{definition.RestDaysToRemove})";
+                return $"znika po {SettlementUpgradeRules.RestDaysNeeded(state, definition)} dn. z odpoczynkiem (jest {status.RestDays}/{SettlementUpgradeRules.RestDaysNeeded(state, definition)})";
             return "znika, gdy minie przyczyna (np. posilek)";
         }
 
@@ -252,7 +252,7 @@ namespace UI
             foreach (ResidentStatus status in resident.Statuses)
             {
                 b.AppendLine($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {StatusEffects(state, status.Definition)}; {StatusEnds(state, status)}");
-                string remedy = StatusRemedy(status.Definition);
+                string remedy = StatusRemedy(state, status.Definition);
                 if (remedy.Length > 0)
                     b.AppendLine(UiText.Colored(UiColors.MutedHex, "   jak zdjac: ") + remedy);
             }
@@ -545,6 +545,13 @@ namespace UI
             return !days.HasValue ? "" : days == 1 ? " na jutro" : $" na {days} dni";
         }
 
+        private static string RestDays(GameState state, string statusId)
+        {
+            StatusDefinition status = state.Content.FindStatus(statusId);
+            int? days = status != null ? SettlementUpgradeRules.RestDaysNeeded(state, status) : null;
+            return !days.HasValue ? "" : days == 1 ? " (1 dzien)" : $" ({days} dni)";
+        }
+
         public static string RestHeader(GameState state)
         {
             GameContent content = state.Content;
@@ -553,7 +560,7 @@ namespace UI
             return $"<b>Odpoczynek</b>\nDowolna kosc = caly dzien wolny osadnika. Pozostale jego kosci przepadaja.\n"
                 + $"{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu, licznik dni pracy od zera.\n"
                 + $"Dzien wolny + pelna dawka = {UiText.Status(content, StatusIds.Rested)}{RestedDays(state)}{restedText}.\n"
-                + $"Zdejmuje {UiText.Status(content, StatusIds.Fatigue)} (1 dzien) i {UiText.Status(content, StatusIds.Exhaustion)} (2 dni).";
+                + $"Zdejmuje {UiText.Status(content, StatusIds.Fatigue)}{RestDays(state, StatusIds.Fatigue)} i {UiText.Status(content, StatusIds.Exhaustion)}{RestDays(state, StatusIds.Exhaustion)}.";
         }
 
         // ---------- Stanowisko (nagłówek kolumny) ----------
@@ -582,8 +589,8 @@ namespace UI
                 b.AppendLine($"Kazda wyrzucona {position.HighDieMin} lub wiecej: {UiText.Bonus("+" + position.HighDieBonus)}.");
             int? deposit = state.Deposits.Left(position.Id);
             if (deposit.HasValue)
-                b.AppendLine($"Zloze: {deposit}. Wyczerpane daje {state.Config.DepletedYieldPercent}% plonu. "
-                    + $"Zmapowana strefa z {UiText.Resource(position.Resource, ResourceWords.Instrumental(position.Resource))} dodaje {state.Config.DepositPerSector}.");
+                b.AppendLine($"Zloze: {deposit}. Praca zabiera z niego tyle, ile daje plonu. Puste nie zamyka stanowiska, ale daje ono {state.Config.DepletedYieldPercent}% plonu.\n"
+                    + $"Samo sie nie odnawia: +{state.Config.DepositPerSector} za kazda zmapowana strefe, w ktorej lezy {UiText.Resource(position.Resource, ResourceWords.Accusative(position.Resource))}.");
             b.AppendLine($"Limit: {position.DiceLimitPerDay} kosci dziennie (wszyscy razem).");
             AppendStation(b, state, position);
             StatusDefinition risk = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;

@@ -63,7 +63,8 @@ namespace UI
                         notes.Add(UiText.Colored(UiColors.WarningHex, $"{position.Name} bez {ResourceWords.Genitive(position.UpkeepResource)}: mniejszy plon"));
                 }
                 if (state.Deposits.Left(position.Id) is int left && left < state.Config.DepositStart / 4)
-                    notes.Add(UiText.Colored(UiColors.WarningHex, $"Zloze: zostalo {left}. Zmapuj strefe z {ResourceWords.Instrumental(resource)}"));
+                    notes.Add(UiText.Colored(UiColors.WarningHex, (left > 0 ? $"Zloze: zostalo {left}." : $"Zloze puste: {state.Config.DepletedYieldPercent}% plonu.")
+                        + $" Powiekszy je zmapowanie strefy z {ResourceWords.Instrumental(resource)}"));
             }
             return string.Join("\n", notes);
         }

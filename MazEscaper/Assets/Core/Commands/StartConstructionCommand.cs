@@ -5,9 +5,9 @@ namespace Core
     /// <summary>
     /// Rola: gracz zaczyna budowę ulepszenia osady (GDD 4.2): surowce schodzą od razu, a w tabeli dnia pojawia się kolumna Budowa.
     /// Widok sprawdza wcześniej SettlementUpgradeRules.BlockReason; niedozwolone wykonanie to błąd programisty.
-    /// Cofnięcie (tego samego dnia) oddaje surowce. Kości położone na budowie historia cofa wcześniej.
+    /// Dopóki nikt nie pracował przy poprzedniej budowie, nowa ją zastępuje, a surowce z tamtej wracają; kości na Budowie zostają.
     /// </summary>
-    public class StartConstructionCommand : IUndoableCommand
+    public class StartConstructionCommand : ICommand
     {
         private readonly string upgradeId;
 
@@ -21,18 +21,12 @@ namespace Core
             ConstructionBlockReason reason = SettlementUpgradeRules.BlockReason(state, upgradeId);
             if (reason != ConstructionBlockReason.None)
                 throw new InvalidOperationException($"Nie mozna zaczac budowy '{upgradeId}': {reason}.");
+            if (state.Construction != null)
+                CancelConstructionCommand.Refund(state);
             SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);
             state.Storehouse.Wood.RemoveResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Wood));
             state.Storehouse.Stone.RemoveResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Stone));
             state.Construction = new Construction(upgradeId);
-        }
-
-        public void Undo(GameState state)
-        {
-            SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);
-            state.Storehouse.Wood.AddResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Wood));
-            state.Storehouse.Stone.AddResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Stone));
-            state.Construction = null;
         }
     }
 }

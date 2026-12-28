@@ -10,7 +10,7 @@ namespace UI
     /// <summary>
     /// Rola: okno Ulepszenia osady (GDD 4.2): z lewej lista ulepszeń w grupach, z prawej opis wybranego i przycisk budowy.
     /// Otwiera je w każdej fazie przycisk w panelu "Dzis w osadzie". Zacząć budowę można tylko w dzień.
-    /// Zmienia: tylko własne UI; decyzję wysyła zdarzeniem BuildRequested do GameController.
+    /// Zmienia: tylko własne UI; decyzję wysyła zdarzeniami BuildRequested i CancelRequested do GameController.
     /// Co wolno, mówi SettlementUpgradeRules, a co napisać, UiSettlementUpgradeText.
     /// </summary>
     public class SettlementUpgradesView : GameView
@@ -30,6 +30,7 @@ namespace UI
         [SerializeField] private TMP_Text buildLabel;
 
         public event Action<string> BuildRequested;
+        public event Action CancelRequested;
 
         private readonly List<SettlementUpgradeRowView> rows = new List<SettlementUpgradeRowView>();
         private readonly List<SettlementUpgradeDefinition> listed = new List<SettlementUpgradeDefinition>();
@@ -39,7 +40,7 @@ namespace UI
         private void Awake()
         {
             window.Opened += OnOpened;
-            buildButton.onClick.AddListener(() => BuildRequested?.Invoke(selected.Id));
+            buildButton.onClick.AddListener(OnBuildClicked);
         }
 
         private void OnDestroy()
@@ -112,11 +113,25 @@ namespace UI
 
             ConstructionBlockReason reason = SettlementUpgradeRules.BlockReason(state, selected.Id);
             messageText.text = reason == ConstructionBlockReason.None
-                ? UiSettlementUpgradeText.LeftoverWarning(state, selected)
+                ? $"{UiSettlementUpgradeText.ReplaceNote(state, selected)} {UiSettlementUpgradeText.LeftoverWarning(state, selected)}".Trim()
                 : UiSettlementUpgradeText.BlockReasonText(state, selected, reason);
             buildButton.gameObject.SetActive(reason != ConstructionBlockReason.AlreadyBuilt);
-            buildButton.interactable = reason == ConstructionBlockReason.None;
+            buildButton.interactable = reason == ConstructionBlockReason.None || IsCancelable();
             buildLabel.text = UiSettlementUpgradeText.BuildButton(state, selected);
+        }
+
+        // Wybrana budowa trwa, ale nikt jeszcze przy niej nie pracował: przycisk pozwala z niej zrezygnować.
+        private bool IsCancelable()
+        {
+            return UiSettlementUpgradeText.IsInProgress(state, selected) && SettlementUpgradeRules.CanCancel(state);
+        }
+
+        private void OnBuildClicked()
+        {
+            if (IsCancelable())
+                CancelRequested?.Invoke();
+            else
+                BuildRequested?.Invoke(selected.Id);
         }
 
         private void OnRowClicked(string upgradeId)

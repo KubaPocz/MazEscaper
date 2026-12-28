@@ -25,6 +25,8 @@ namespace Data
         [SerializeField] private int restStressRelief;
         [Tooltip("O tyle dni dluzej trwa Wypoczety.")]
         [SerializeField] private int restedExtraDays;
+        [Tooltip("O tyle mniej dni wolnych zdejmuje Silne zmeczenie.")]
+        [SerializeField] private int restDaysReduction;
         [Header("Magazyn")]
         [SerializeField] private ResourceType storageResource = ResourceType.Food;
         [SerializeField] private int storageBonus;
@@ -47,7 +49,7 @@ namespace Data
                 position != null ? position.Id : null, thresholdBonus, restStressRelief, restedExtraDays,
                 storageResource, storageBonus, spoilagePercent, immuneEvents.ConvertAll(e => e.Id),
                 softenedEvent != null ? softenedEvent.Id : null, softenPercent,
-                upkeepPosition != null ? upkeepPosition.Id : null, upkeepReduction);
+                upkeepPosition != null ? upkeepPosition.Id : null, upkeepReduction, restDaysReduction);
         }
     }
 }

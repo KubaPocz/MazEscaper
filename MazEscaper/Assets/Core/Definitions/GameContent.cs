@@ -577,7 +577,7 @@ namespace Core
                 new SettlementUpgradeDefinition("deeper_well", "Glebsza Studnia",
                     "Studnia siega nizej, wiec woda szybciej naplywa. Oplaca sie, gdy czesto dobijasz do progow.", 10, 20, "well", 6),
                 new SettlementUpgradeDefinition("rest_corner", "Kat do odpoczynku",
-                    "Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.", 10, 10, restStressRelief: 30, restedExtraDays: 1),
+                    "Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.", 10, 10, restStressRelief: 30, restedExtraDays: 1, restDaysReduction: 1),
                 new SettlementUpgradeDefinition("granary", "Spichlerz",
                     "Suche, szczelne miejsce na zapasy. Oplaca sie, gdy trzymasz duzo jedzenia.", 20, 10,
                     storageResource: ResourceType.Food, storageBonus: 50, spoilagePercent: 50, immuneEventIds: new[] { "rats", "poisoning" }),

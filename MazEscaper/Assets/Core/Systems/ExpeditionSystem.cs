@@ -127,6 +127,7 @@ namespace Core
 
             bool foundElement = false;
             bool escaped = false;
+            int depositGain = 0;
             if (expedition.TurnedBack)
             {
                 // Misja przerwana: bez mapy i łupu.
@@ -143,7 +144,7 @@ namespace Core
                 if (target.State == SectorState.Unknown)
                 {
                     target.State = SectorState.Mapped;
-                    DepositSystem.SectorMapped(state, target);
+                    depositGain = DepositSystem.SectorMapped(state, target);
                     foreach (Resident member in survivors)
                         ChronicleSystem.Add(state, ChronicleKind.Mapped, member, target.Id.ToString());
                     if (target.Location == SectorLocation.Exit)
@@ -207,7 +208,7 @@ namespace Core
             WishSystem.CrewReturned(state, expedition, survivors);
             expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored,
                 nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped,
-                parts, wornOut, expedition.SchematicFinds);
+                parts, wornOut, expedition.SchematicFinds, depositGain);
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(state, expedition));
             if (foundElement)
                 LogEscapeElement(state);

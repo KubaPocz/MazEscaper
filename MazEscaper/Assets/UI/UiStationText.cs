@@ -9,7 +9,7 @@ namespace UI
     /// </summary>
     public static class UiStationText
     {
-        // Od tylu procent pełnego złoża i niżej liczba robi się żółta.
+        // Od tylu procent początkowego złoża i niżej liczba robi się żółta.
         private const int LowDepositPercent = 25;
 
         public static string Yield(StationYield station)
@@ -33,7 +33,7 @@ namespace UI
                 lines.Add(station.EventBonus > 0 ? UiText.Bonus($"wydarzenie +{station.EventBonus}")
                     : UiText.Colored(UiColors.WarningHex, $"wydarzenie {station.EventBonus}"));
             if (state.Deposits.Left(position.Id) is int left)
-                lines.Add(DepositLine(state, left));
+                lines.Add(DepositLine(state, station, left));
             string risk = UiTooltips.PositionRiskShort(state, position);
             if (risk.Length > 0)
                 lines.Add(risk);
@@ -59,13 +59,14 @@ namespace UI
                 : UiText.Colored(UiColors.WarningHex, $"brak {material}");
         }
 
-        private static string DepositLine(GameState state, int left)
+        private static string DepositLine(GameState state, StationYield station, int left)
         {
-            int full = state.Config.DepositStart;
             if (left == 0)
-                return UiText.Colored(UiColors.WarningHex, "zloze wyczerpane");
-            string text = left <= full ? $"zloze: {left} z {full}" : $"zloze: {left}";
-            return left * 100 <= full * LowDepositPercent ? UiText.Colored(UiColors.WarningHex, text) : UiText.Colored(UiColors.SoftHex, text);
+                return UiText.Colored(UiColors.WarningHex, $"zloze puste: {state.Config.DepletedYieldPercent}% plonu");
+            if (state.Phase == Phase.Day && station.FromDeposit == left)
+                return UiText.Colored(UiColors.WarningHex, $"zloze: {left}, dzis sie skonczy");
+            string text = $"zloze: {left}";
+            return left * 100 <= state.Config.DepositStart * LowDepositPercent ? UiText.Colored(UiColors.WarningHex, text) : UiText.Colored(UiColors.SoftHex, text);
         }
     }
 }

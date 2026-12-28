@@ -6,15 +6,12 @@ namespace Core
     /// Rola: gracz wybiera w oknie Warsztatu, co dziś powstanie i kto to zrobi: zlecenie zastępuje poprzednie, dotychczasowy
     /// rzemieślnik odzyskuje kość, a wskazana osoba kładzie swoją (DiceRules.SuggestedDie). Bez osoby zlecenie czeka na kość.
     /// Widok sprawdza wcześniej WorkshopRules.BlockReason i CrafterBlockReason; niedozwolone wykonanie to błąd programisty.
-    /// Cofnięcie przywraca poprzedni wybór i poprzednią osobę.
+    /// Bez cofania: gracz zmienia wybór kolejnym zleceniem albo zdejmuje kość z Warsztatu.
     /// </summary>
-    public class SetWorkshopOrderCommand : IUndoableCommand
+    public class SetWorkshopOrderCommand : ICommand
     {
         private readonly WorkshopOrder order;
         private readonly int? crafterId;
-        private WorkshopOrder previousOrder;
-        private Assignment previousDie;
-        private AssignDieCommand assign;
 
         public SetWorkshopOrderCommand(WorkshopOrder order, int? crafterId = null)
         {
@@ -33,25 +30,15 @@ namespace Core
                 if (crafter != AssignBlockReason.None)
                     throw new InvalidOperationException($"Ta osoba nie zrobi zlecenia: {crafter}.");
             }
-            previousOrder = state.WorkshopOrder;
             state.WorkshopOrder = order;
             if (!crafterId.HasValue)
                 return;
-            previousDie = WorkshopRules.CrafterDie(state);
+            Assignment previousDie = WorkshopRules.CrafterDie(state);
             if (previousDie != null)
                 state.Assignments.Remove(previousDie.ResidentId, previousDie.DieIndex);
             string workshopId = WorkshopRules.Action(state.Content).Id;
             Resident crafterResident = AssignmentRules.FindResident(state, crafterId.Value);
-            assign = new AssignDieCommand(crafterResident.Id, DiceRules.SuggestedDie(state, crafterResident, workshopId), workshopId);
-            assign.Execute(state);
-        }
-
-        public void Undo(GameState state)
-        {
-            assign?.Undo(state);
-            if (previousDie != null)
-                state.Assignments.Add(previousDie.ResidentId, previousDie.DieIndex, previousDie.TargetId);
-            state.WorkshopOrder = previousOrder;
+            new AssignDieCommand(crafterResident.Id, DiceRules.SuggestedDie(state, crafterResident, workshopId), workshopId).Execute(state);
         }
     }
 }

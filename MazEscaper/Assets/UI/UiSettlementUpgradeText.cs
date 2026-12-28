@@ -101,6 +101,8 @@ namespace UI
                 parts.Add($"dzien wolny -{ReliefWith(state, upgrade)}% stresu");
             if (upgrade.RestedExtraDays > 0)
                 parts.Add($"Wypoczety +{upgrade.RestedExtraDays} dzien");
+            if (upgrade.RestDaysReduction > 0)
+                parts.Add($"{state.Content.FindStatus(StatusIds.Exhaustion).Name} mija po {ExhaustionDaysWith(state, upgrade)} dn. wolnym");
             return string.Join(", ", parts);
         }
 
@@ -185,7 +187,17 @@ namespace UI
             }
             if (upgrade.RestedExtraDays > 0 && state.Content.FindStatus(StatusIds.Rested)?.DurationDays is int days)
                 rows.Add(Changed("Wypoczety trwa", Days(days), Days(days + upgrade.RestedExtraDays)));
+            if (upgrade.RestDaysReduction > 0)
+            {
+                StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
+                rows.Add(Changed($"{exhaustion.Name} mija po", Days(exhaustion.RestDaysToRemove.Value) + " wolnych", Days(ExhaustionDaysWith(state, upgrade)) + " wolnym"));
+            }
             return string.Join("\n", rows);
+        }
+
+        private static int ExhaustionDaysWith(GameState state, SettlementUpgradeDefinition upgrade)
+        {
+            return System.Math.Max(1, state.Content.FindStatus(StatusIds.Exhaustion).RestDaysToRemove.Value - upgrade.RestDaysReduction);
         }
 
         private static string Days(int count)
@@ -213,7 +225,7 @@ namespace UI
 
         public static string BuildButton(GameState state, SettlementUpgradeDefinition upgrade)
         {
-            return IsInProgress(state, upgrade) ? "W budowie. Poloz kosci na karcie Budowa" : $"Buduj: {upgrade.Name}";
+            return IsInProgress(state, upgrade) ? SettlementUpgradeRules.CanCancel(state) ? "Zrezygnuj, surowce wroca" : "W budowie. Poloz kosci na karcie Budowa" : $"Buduj: {upgrade.Name}";
         }
 
         // Dlaczego nie można zacząć; pusty, gdy można albo gdy mówi to już przycisk lub opis.
@@ -222,7 +234,7 @@ namespace UI
             switch (reason)
             {
                 case ConstructionBlockReason.OtherInProgress:
-                    return $"Najpierw skoncz: {SettlementUpgradeRules.InProgress(state).Name}.";
+                    return $"Praca juz trwa, najpierw skoncz: {SettlementUpgradeRules.InProgress(state).Name}.";
                 case ConstructionBlockReason.NotDayPhase:
                     return "Budowe zaczyna sie w dzien.";
                 case ConstructionBlockReason.NotEnoughResources:
@@ -230,6 +242,13 @@ namespace UI
                 default:
                     return "";
             }
+        }
+
+        // Co stanie się z budową, którą ta zastąpi; pusty, gdy żadnej nie zastępuje.
+        public static string ReplaceNote(GameState state, SettlementUpgradeDefinition upgrade)
+        {
+            return SettlementUpgradeRules.CanCancel(state) && !IsInProgress(state, upgrade)
+                ? $"Zastapi budowe: {SettlementUpgradeRules.InProgress(state).Name}. Surowce z niej wroca." : "";
         }
 
         // Ostrzeżenie, gdy po zapłacie nie starczy materiału na jutrzejszą pracę stanowiska (dzisiejsza jest już odliczona); pusty, gdy starczy.
@@ -241,7 +260,7 @@ namespace UI
                 int cost = SettlementUpgradeRules.Cost(state, upgrade, position.UpkeepResource);
                 if (upkeep == 0 || cost == 0)
                     continue;
-                int left = state.Storehouse.Get(position.UpkeepResource).CurrentAmount - cost - ActionRules.CostToday(state, position.UpkeepResource);
+                int left = state.Storehouse.Get(position.UpkeepResource).CurrentAmount + SettlementUpgradeRules.Refund(state, upgrade, position.UpkeepResource) - cost - ActionRules.CostToday(state, position.UpkeepResource);
                 if (left < upkeep)
                 {
                     string material = ResourceWords.Genitive(position.UpkeepResource);

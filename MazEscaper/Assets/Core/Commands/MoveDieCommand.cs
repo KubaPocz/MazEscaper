@@ -30,6 +30,12 @@ namespace Core
             state.Assignments.Add(residentId, dieIndex, targetId);
         }
 
+        public bool CanUndo(GameState state)
+        {
+            return state.Assignments.TargetOf(residentId, dieIndex) == targetId
+                && AssignmentRules.CanMove(state, residentId, dieIndex, fromTargetId);
+        }
+
         public void Undo(GameState state)
         {
             state.Assignments.Remove(residentId, dieIndex);

@@ -98,6 +98,17 @@ namespace Core
             return days;
         }
 
+        // Po ilu dniach wolnych znika ten status (Silne zmęczenie z Kątem do odpoczynku szybciej); null, gdy odpoczynek go nie zdejmuje.
+        public static int? RestDaysNeeded(GameState state, StatusDefinition status)
+        {
+            if (!status.RestDaysToRemove.HasValue)
+                return null;
+            int days = status.RestDaysToRemove.Value;
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+                days -= upgrade.RestDaysReduction;
+            return Math.Max(1, days);
+        }
+
         // Ile stresu zdejmuje dzień wolny w tej osadzie.
         public static int DayOffRelief(GameState state)
         {
@@ -137,6 +148,18 @@ namespace Core
             return dice;
         }
 
+        // Budowę, przy której nikt jeszcze nie pracował, można zmienić na inną albo porzucić bez straty.
+        public static bool CanCancel(GameState state)
+        {
+            return state.Phase == Phase.Day && state.Construction != null && state.Construction.DiceDone == 0;
+        }
+
+        // Ile surowca wróci z porzuconej budowy, gdy zastąpi ją ta.
+        public static int Refund(GameState state, SettlementUpgradeDefinition replacement, ResourceType resource)
+        {
+            return CanCancel(state) && state.Construction.UpgradeId != replacement.Id ? Cost(state, InProgress(state), resource) : 0;
+        }
+
         public static ConstructionBlockReason BlockReason(GameState state, string upgradeId)
         {
             SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);
@@ -144,8 +167,10 @@ namespace Core
                 return ConstructionBlockReason.UnknownUpgrade;
             if (IsBuilt(state, upgradeId))
                 return ConstructionBlockReason.AlreadyBuilt;
-            if (state.Construction != null)
-                return state.Construction.UpgradeId == upgradeId ? ConstructionBlockReason.InProgress : ConstructionBlockReason.OtherInProgress;
+            if (state.Construction != null && state.Construction.UpgradeId == upgradeId)
+                return ConstructionBlockReason.InProgress;
+            if (state.Construction != null && state.Construction.DiceDone > 0)
+                return ConstructionBlockReason.OtherInProgress;
             if (state.Phase != Phase.Day)
                 return ConstructionBlockReason.NotDayPhase;
             return Missing(state, upgrade, ResourceType.Wood) > 0 || Missing(state, upgrade, ResourceType.Stone) > 0
@@ -165,7 +190,8 @@ namespace Core
             int cost = Cost(state, upgrade, resource);
             if (cost == 0)
                 return 0;
-            return Math.Max(0, cost + ActionRules.CostToday(state, resource) - state.Storehouse.Get(resource).CurrentAmount);
+            return Math.Max(0, cost + ActionRules.CostToday(state, resource) - state.Storehouse.Get(resource).CurrentAmount
+                - Refund(state, upgrade, resource));
         }
     }
 }

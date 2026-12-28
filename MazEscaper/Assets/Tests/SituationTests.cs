@@ -69,8 +69,8 @@ namespace Tests
             var command = new StartConstructionCommand("cistern");
             command.Execute(state);
             Assert.AreEqual(stone - cistern.StoneCost / 2, state.Storehouse.Stone.CurrentAmount);
-            command.Undo(state);
-            Assert.AreEqual(stone, state.Storehouse.Stone.CurrentAmount, "cofniecie oddaje tyle, ile zabralo");
+            new CancelConstructionCommand().Execute(state);
+            Assert.AreEqual(stone, state.Storehouse.Stone.CurrentAmount, "rezygnacja oddaje tyle, ile zabralo");
         }
 
         [Test]

@@ -51,6 +51,7 @@ namespace UI
             workshopView.SectorRequested += OnSectorRequested;
             settlementDayView.PortionChosen += OnPortionChosen;
             settlementUpgradesView.BuildRequested += OnBuildRequested;
+            settlementUpgradesView.CancelRequested += OnBuildCancelRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
@@ -118,6 +119,7 @@ namespace UI
             workshopView.SectorRequested -= OnSectorRequested;
             settlementDayView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
+            settlementUpgradesView.CancelRequested -= OnBuildCancelRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
@@ -135,7 +137,7 @@ namespace UI
         {
             foreach (GameView view in views)
                 view.Render(state);
-            assignmentPanelView.undoButton.interactable = commandHistory.CanUndo;
+            assignmentPanelView.undoButton.interactable = commandHistory.CanUndo(state);
         }
 
         // Przycisk fazy: gdy zalecane czynności nie są zrobione (PhaseReadiness), najpierw "Na pewno?".
@@ -217,11 +219,18 @@ namespace UI
             RenderViews();
         }
 
+        // Wybór, który zmienia się kolejnym wyborem, więc nie trafia pod przycisk Cofnij.
+        private void Choose(ICommand command)
+        {
+            command.Execute(state);
+            RenderViews();
+        }
+
         private void OnWorkshopOrderRequested(WorkshopOrder order, int crafterId)
         {
             if (WorkshopRules.BlockReason(state, order) == WorkshopBlockReason.None
                 && WorkshopRules.CrafterBlockReason(state, order, crafterId) == AssignBlockReason.None)
-                Execute(new SetWorkshopOrderCommand(order, crafterId));
+                Choose(new SetWorkshopOrderCommand(order, crafterId));
         }
 
         private void OnSectorRequested(int sectorId)
@@ -257,21 +266,24 @@ namespace UI
         private void OnBuildRequested(string upgradeId)
         {
             if (SettlementUpgradeRules.BlockReason(state, upgradeId) == ConstructionBlockReason.None)
-                Execute(new StartConstructionCommand(upgradeId));
+                Choose(new StartConstructionCommand(upgradeId));
+        }
+
+        private void OnBuildCancelRequested()
+        {
+            if (SettlementUpgradeRules.CanCancel(state))
+                Choose(new CancelConstructionCommand());
         }
 
         private void OnPortionChosen(FoodPortion portion)
         {
             if (PortionRules.CanChoose(state, portion))
-                Execute(new SetPortionCommand(portion));
+                Choose(new SetPortionCommand(portion));
         }
 
         private void OnRationToggled(int residentId)
         {
-            var command = new ToggleRationCommand(residentId);
-            command.Execute(state);
-            commandHistory.Add(command);
-            RenderViews();
+            Choose(new ToggleRationCommand(residentId));
         }
 
         private void OnPlanExpeditionRequested(ExpeditionPlan plan)
@@ -308,7 +320,7 @@ namespace UI
 
         private void OnUndoButtonClicked()
         {
-            if(commandHistory.CanUndo)
+            if (commandHistory.CanUndo(state))
                 commandHistory.Remove(state);
             RenderViews();
         }

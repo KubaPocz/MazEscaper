@@ -153,6 +153,7 @@ namespace Tests
                 Assert.AreEqual(expected.PositionId, actual.PositionId, expected.Id);
                 Assert.AreEqual(expected.ThresholdBonus, actual.ThresholdBonus, expected.Id);
                 Assert.AreEqual(expected.RestStressRelief, actual.RestStressRelief, expected.Id);
+                Assert.AreEqual(expected.RestDaysReduction, actual.RestDaysReduction, expected.Id);
             }
         }
 

@@ -71,7 +71,10 @@ namespace Tests
             StringAssert.EndsWith("Czesc zuzyje dzisiejszy plan.", BlockText(state, "better_farm"));
 
             state.Construction = new Construction("deeper_well");
-            Assert.AreEqual("Najpierw skoncz: Glebsza Studnia.", BlockText(state, "better_farm"));
+            Assert.AreEqual("Zastapi budowe: Glebsza Studnia. Surowce z niej wroca.", UiSettlementUpgradeText.ReplaceNote(state, Upgrade(state, "better_farm")));
+            Assert.IsEmpty(UiSettlementUpgradeText.ReplaceNote(state, Upgrade(state, "deeper_well")));
+            state.Construction.DiceDone = 1;
+            Assert.AreEqual("Praca juz trwa, najpierw skoncz: Glebsza Studnia.", BlockText(state, "better_farm"));
         }
 
         [Test]

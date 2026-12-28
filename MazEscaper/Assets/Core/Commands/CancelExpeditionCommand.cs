@@ -38,6 +38,11 @@ namespace Core
             removed = expedition;
         }
 
+        public bool CanUndo(GameState state)
+        {
+            return removed != null;
+        }
+
         public void Undo(GameState state)
         {
             if (removed == null)

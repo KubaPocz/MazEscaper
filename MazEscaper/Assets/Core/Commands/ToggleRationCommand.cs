@@ -7,7 +7,7 @@ namespace Core
     /// pełną dawkę przed innymi. Wybór obowiązuje tylko dziś (czyści go Poranek).
     /// Widok sprawdza wcześniej RationRules.CanToggleRation; niedozwolone wykonanie to błąd programisty.
     /// </summary>
-    public class ToggleRationCommand : IUndoableCommand
+    public class ToggleRationCommand : ICommand
     {
         private readonly int residentId;
 
@@ -20,16 +20,6 @@ namespace Core
         {
             if (!RationRules.CanToggleRation(state, residentId))
                 throw new InvalidOperationException("Zmiana racji niedozwolona.");
-            Toggle(state);
-        }
-
-        public void Undo(GameState state)
-        {
-            Toggle(state);
-        }
-
-        private void Toggle(GameState state)
-        {
             Resident resident = AssignmentRules.FindResident(state, residentId);
             resident.RationReserved = !resident.RationReserved;
         }

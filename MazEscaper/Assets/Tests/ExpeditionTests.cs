@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Core;
 using NUnit.Framework;
+using UI;
 
 namespace Tests
 {
@@ -267,6 +268,8 @@ namespace Tests
             Assert.IsTrue(expedition.Result.Mapped);
             Assert.AreEqual(0, expedition.Result.Nights);
             Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(Near).State);
+            Assert.AreEqual(state.Config.DepositPerSector, expedition.Result.DepositGain);
+            StringAssert.Contains($"zostalo {state.Deposits.Left("quarry")}", UiExpeditionText.Result(state, expedition), "raport mowi, ze zloze uroslo");
             Assert.AreEqual(3, state.Residents[0].Experience);
             Assert.AreEqual(0, state.Residents[2].Experience);
             CollectionAssert.Contains(ExpeditionRules.ReturnedToday(state), expedition);

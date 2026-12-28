@@ -183,6 +183,9 @@ namespace Tests
 
             Assert.AreEqual(state.Config.DepositStart + state.Config.DepositPerSector, state.Deposits.Left("quarry"));
             Assert.AreEqual(state.Config.DepositStart, state.Deposits.Left("lumber"));
+            Assert.AreEqual(state.Config.DepositPerSector, DepositRules.GainFrom(state, state.Content.FindPosition("quarry"), sector));
+            Assert.AreEqual(0, DepositRules.GainFrom(state, state.Content.FindPosition("lumber"), sector));
+            Assert.AreEqual(0, DepositRules.GainFrom(state, state.Content.FindPosition("farm"), sector));
         }
 
         // ---------- porcje ----------
@@ -240,13 +243,13 @@ namespace Tests
         }
 
         [Test]
-        public void Portion_UndoAndMorningReset()
+        public void Portion_ChangesFreelyAndMorningReset()
         {
             GameState state = DayState();
             var command = new SetPortionCommand(FoodPortion.Modest);
             command.Execute(state);
             Assert.AreEqual(FoodPortion.Modest, state.Portion);
-            command.Undo(state);
+            new SetPortionCommand(FoodPortion.Normal).Execute(state);
             Assert.AreEqual(FoodPortion.Normal, state.Portion);
 
             command.Execute(state);
@@ -292,9 +295,16 @@ namespace Tests
             state.EveningReport = new EveningReport(1, 1, 0, 1, 1, 0, 0, 0, 0, eventLostFood: 9, usedWood: 2, usedStone: 3,
                 portion: FoodPortion.Lavish, unsuppliedPositionIds: new[] { "well" });
 
+            var plan = new ExpeditionPlan(MissionType.Mapping, 1, new[] { 0, 1 });
+            state.Expeditions.Add(new Expedition(1, plan, ExpeditionRules.Estimate(state, plan), new EquipmentItem[0])
+            {
+                Result = new ExpeditionResult(true, ResourceType.Stone, 0, 0, 0, 0, 0, depositGain: 40)
+            });
+
             string json = JsonUtility.ToJson(SaveMapper.ToData(state));
             GameState loaded = SaveMapper.ToState(JsonUtility.FromJson<SaveData>(json), GameContent.CreatePrototype());
 
+            Assert.AreEqual(40, loaded.Expeditions[0].Result.DepositGain);
             Assert.AreEqual(state.Storehouse.Food.CurrentAmount, loaded.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(FoodPortion.Modest, loaded.Portion);
             Assert.AreEqual(7, loaded.Deposits.Left("quarry"));
