@@ -54,7 +54,7 @@ namespace Tests
             GameState state = State(Phase.Evening);
             CollectionAssert.AreEqual(new[] { PhaseTodo.ExpeditionNotPlanned }, PhaseReadiness.Pending(state));
 
-            new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, new GridPosition(2, 1), new[] { 0, 1 })).Execute(state);
+            new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, TestHelpers.Near, new[] { 0, 1 })).Execute(state);
 
             Assert.IsTrue(PhaseReadiness.IsReady(state));
         }

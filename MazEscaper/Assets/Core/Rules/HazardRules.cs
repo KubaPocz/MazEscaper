@@ -15,7 +15,13 @@ namespace Core
             return definition.Kind == ExpeditionEventKind.Random && definition.Condition == ExpeditionEventCondition.Any;
         }
 
-        public static int Count(GameConfig config, ThreatLevel threat)
+        public static int Count(GameConfig config, Sector sector)
+        {
+            int count = CountFor(config, sector.Threat) + (sector.IsLarge ? config.LargeSectorExtraHazards : 0);
+            return System.Math.Min(count, config.MaxHazardsPerSector);
+        }
+
+        private static int CountFor(GameConfig config, ThreatLevel threat)
         {
             switch (threat)
             {

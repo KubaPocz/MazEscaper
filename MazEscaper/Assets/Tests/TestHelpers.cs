@@ -40,7 +40,6 @@ namespace Tests
             config.DailyEventChance = 0.30f;
             config.RatsMinFood = 300;
             config.PoisoningSpoiledFoodThreshold = 15;
-            config.MazeSize = 5;
             config.MissionTimeBudget = 10;
             config.MinCrewSize = 2;
             config.MaxCrewSize = 4;
@@ -208,32 +207,42 @@ namespace Tests
                 System.Array.ConvertAll(upgradePartIds, state.Content.FindPart), null);
         }
 
-        // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.
-        // Wszystkie sektory poza bazą nieznane, z tym samym zagrożeniem i surowcem.
-        public static Labyrinth OpenLabyrinth(int size = 5, ThreatLevel threat = ThreatLevel.Low,
-            ResourceType loot = ResourceType.Stone, int lootAmount = 40)
+        // Wszystko, co panel planu mówi o wyprawie: wiersze i ocena.
+        public static string PlanText(GameState state, ExpeditionPlan plan)
         {
-            var basePosition = new GridPosition(size / 2, size / 2);
-            var sectors = new System.Collections.Generic.List<Sector>();
-            for (int y = 0; y < size; y++)
+            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, plan);
+            string rows = string.Join("\n", UI.UiExpeditionPlanText.Rows(state, plan, estimate).ConvertAll(row => $"{row.caption}: {row.value}"));
+            return rows + "\n" + UI.UiExpeditionPlanText.Assessment(state, plan, estimate);
+        }
+
+        // Sektory labiryntu otwartego: Near przy osadzie (1A), Beyond za nim (2A), Outer za Beyond, w ostatnim kręgu (3A),
+        // Opposite przy osadzie po drugiej stronie (1C).
+        public const int Near = 1;
+        public const int Opposite = 3;
+        public const int Beyond = 5;
+        public const int Outer = 13;
+
+        // Trzy kręgi po 4, 8 i 12 równych sektorów, z przejściem w każdej ścianie, więc krąg to odległość od osady.
+        // Wszystkie sektory poza osadą nieznane, z tym samym zagrożeniem i surowcem.
+        public static Labyrinth OpenLabyrinth(ThreatLevel threat = ThreatLevel.Low, ResourceType loot = ResourceType.Stone, int lootAmount = 40)
+        {
+            var sectors = new System.Collections.Generic.List<Sector> { Sector.Settlement() };
+            for (int ring = 1; ring <= RingGeometry.RingCount; ring++)
             {
-                for (int x = 0; x < size; x++)
+                int count = 4 * ring;
+                int sweep = SectorShape.FullCircle / count;
+                for (int i = 0; i < count; i++)
                 {
-                    var position = new GridPosition(x, y);
-                    sectors.Add(new Sector(position, position == basePosition, threat, loot, lootAmount));
+                    sectors.Add(new Sector(sectors.Count, $"{ring}{(char)('A' + i)}", new SectorShape(ring, ring, i * sweep, sweep),
+                        threat, loot, lootAmount));
                 }
             }
 
-            var labyrinth = new Labyrinth(size, sectors);
-            for (int y = 0; y < size; y++)
+            var labyrinth = new Labyrinth(sectors);
+            foreach (Sector sector in sectors)
             {
-                for (int x = 0; x < size; x++)
-                {
-                    if (x + 1 < size)
-                        labyrinth.Connect(new GridPosition(x, y), Direction.East);
-                    if (y + 1 < size)
-                        labyrinth.Connect(new GridPosition(x, y), Direction.South);
-                }
+                foreach (int other in labyrinth.WallsOf(sector.Id))
+                    labyrinth.Connect(sector.Id, other);
             }
             return labyrinth;
         }

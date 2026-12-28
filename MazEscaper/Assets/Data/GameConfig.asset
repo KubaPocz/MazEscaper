@@ -15,7 +15,6 @@ MonoBehaviour:
   config:
     DicePerResident: 3
     DieFaces: 6
-    MazeSize: 5
     MissionTimeBudget: 9
     FoodPerResidentPerDay: 5
     WaterPerResidentPerDay: 5
@@ -72,12 +71,23 @@ MonoBehaviour:
     MaxActiveExpeditions: 1
     TravelTimePerSector: 1
     MappingTimeCost: 1
-    ChamberDistanceMin: 5
+    ChamberDistanceMin: 4
     ChamberDistanceMax: 6
-    ExitDistanceMin: 5
+    ExitDistanceMin: 4
     ExitDistanceMax: 6
     MaxSectorDistance: 6
-    MazeExtraPassageChance: 0.35
+    MazeExtraPassageChance: 0.25
+    SectorCount: 24
+    FirstRingMin: 4
+    FirstRingMax: 5
+    SecondRingMin: 7
+    SecondRingMax: 8
+    LargeSectorPercent: 150
+    LargeSectorLootPercent: 150
+    LargeSectorExtraParts: 1
+    LargeSectorExtraHazards: 1
+    PassageClosingLatestDay: 18
+    PassageClosingInterval: 3
     LandmarkCount: 5
     LandmarkDistanceMin: 1
     LandmarkDistanceMax: 4
@@ -109,6 +119,7 @@ MonoBehaviour:
     HazardsLowThreat: 1
     HazardsMediumThreat: 2
     HazardsHighThreat: 3
+    MaxHazardsPerSector: 3
     CareDicePerPatient: 1
     UntreatedDeathDays: 3
     MaxStress: 100

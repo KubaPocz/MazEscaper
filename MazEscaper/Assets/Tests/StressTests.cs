@@ -24,7 +24,7 @@ namespace Tests
 
         private static Expedition SendOvernight(GameState state, ThreatLevel threat, int food = 100)
         {
-            var target = new GridPosition(2, 1);
+            var target = TestHelpers.Near;
             state.Labyrinth.Get(target).State = SectorState.Mapped;
             state.Phase = Phase.Evening;
             new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Gathering, target, new[] { 0, 1 })).Execute(state);

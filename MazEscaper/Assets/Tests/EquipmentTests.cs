@@ -9,7 +9,7 @@ namespace Tests
     // Przedmioty na wyprawie (GDD 4.10): miejsca, użycia, ulepszenia i rozwiązywanie zdarzeń.
     public class EquipmentTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState EveningState(params string[] events)
         {
@@ -20,7 +20,7 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(random: random, content: TestHelpers.WoundContent(hazards.Length > 0 ? hazards : new[] { "none" }),
                 labyrinth: TestHelpers.OpenLabyrinth());
-            state.Labyrinth.Get(North).HazardIds.AddRange(hazards.Where(id => HazardRules.IsHazard(state.Content.FindExpeditionEvent(id))));
+            state.Labyrinth.Get(Near).HazardIds.AddRange(hazards.Where(id => HazardRules.IsHazard(state.Content.FindExpeditionEvent(id))));
             state.Phase = Phase.Evening;
             return state;
         }
@@ -32,7 +32,7 @@ namespace Tests
 
         private static ExpeditionPlan Plan(MissionType mission, params EquipmentItem[] items)
         {
-            return new ExpeditionPlan(mission, North, new[] { 0, 1 }, false, items.Select(item => item.Id));
+            return new ExpeditionPlan(mission, Near, new[] { 0, 1 }, false, items.Select(item => item.Id));
         }
 
         // Wymarsz: rano ekipa stoi przed pierwszym zdarzeniem.
@@ -117,7 +117,7 @@ namespace Tests
         {
             GameState state = EveningState();
             Assert.AreEqual(6, ExpeditionRules.Estimate(state, Plan()).CrewDice);
-            Assert.AreEqual(9, ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1, 2 })).CrewDice);
+            Assert.AreEqual(9, ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1, 2 })).CrewDice);
         }
 
         // ---------- użycia ----------
@@ -170,7 +170,7 @@ namespace Tests
             GameState state = EveningState();
             EquipmentItem backpack = state.Equipment.Create(state.Content.FindEquipment("backpack"),
                 new[] { state.Content.FindPart("wire") }, state.Content.FindPart("strap"));
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
             Expedition expedition = Depart(state, Plan(MissionType.Gathering, backpack));
             Return(state, expedition);
 
@@ -183,7 +183,7 @@ namespace Tests
         {
             GameState state = EveningState();
             EquipmentItem backpack = TestHelpers.AddItem(state, "backpack");
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
             Assert.AreEqual(18, ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, backpack)).LootMin, "2 x 6 + 50%");
 
             Expedition expedition = Depart(state, Plan(MissionType.Gathering, backpack));
@@ -251,7 +251,7 @@ namespace Tests
             Expedition expedition = Depart(state, Plan(TestHelpers.AddItem(state, "lantern", "glass")));
             Assert.AreEqual(1, expedition.Foreseen.Count + expedition.Events.Count - 1);
             string foreseen = expedition.Foreseen[0].Id;
-            StringAssert.Contains(expedition.Foreseen[0].Name, UiExpeditionText.ActiveExpedition(state, expedition));
+            StringAssert.Contains(expedition.Foreseen[0].Name, string.Join("\n", UiExpeditionText.ActiveRows(state, expedition).ConvertAll(row => row.value)));
             Assert.AreEqual(1, SaveMapper.ToState(SaveMapper.ToData(state), state.Content).Expeditions[0].Foreseen.Count);
 
             while (expedition.PendingEvent != null)
@@ -308,11 +308,11 @@ namespace Tests
             Expedition expedition = Depart(state, Plan(TestHelpers.AddItem(state, "spyglass")));
             Return(state, expedition);
 
-            Sector further = state.Labyrinth.Get(new GridPosition(2, 0));
+            Sector further = state.Labyrinth.Get(TestHelpers.Beyond);
             Assert.IsTrue(further.IsScouted);
             Assert.IsFalse(further.IsKnown);
-            Assert.IsFalse(state.Labyrinth.Get(new GridPosition(0, 0)).IsScouted);
-            StringAssert.Contains("40", UiExpeditionText.SectorCell(state, further, null));
+            Assert.IsFalse(state.Labyrinth.Get(TestHelpers.Outer).IsScouted);
+            StringAssert.Contains("40", UiMapText.Label(state, further, null));
         }
 
         [Test]
@@ -352,8 +352,8 @@ namespace Tests
         {
             GameState state = EveningState("trap");
             ExpeditionPlan with = Plan(TestHelpers.AddItem(state, "rope"));
-            StringAssert.Contains($"{UiColors.PositiveStatusHex}>Lina", UiExpeditionText.Estimate(state, with, ExpeditionRules.Estimate(state, with)));
-            StringAssert.Contains("brak:", UiExpeditionText.Estimate(state, Plan(), ExpeditionRules.Estimate(state, Plan())));
+            StringAssert.Contains($"{UiColors.PositiveStatusHex}>Lina", TestHelpers.PlanText(state, with));
+            StringAssert.Contains("brak:", TestHelpers.PlanText(state, Plan()));
         }
     }
 }

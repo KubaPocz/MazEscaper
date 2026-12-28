@@ -45,6 +45,15 @@ namespace UI
         // Miejsce, na które można upuścić przeciąganą kość: niebieska obwódka na półprzezroczystym tle.
         public static readonly Color DropTarget = new Color(Primary.r, Primary.g, Primary.b, 0.55f);
 
+        // Mapa labiryntu: strefy, ściany (ciemniejsze tam, gdzie nic nie wiadomo) i strefa zgodna ze wskazówkami.
+        public static readonly Color MapUnknown = new Color32(0x1A, 0x20, 0x27, 0xFF);
+        public static readonly Color MapKnown = new Color32(0x2C, 0x36, 0x41, 0xFF);
+        public static readonly Color MapSettlement = new Color32(0x3A, 0x46, 0x53, 0xFF);
+        public static readonly Color MapClue = new Color32(0x4A, 0x33, 0x18, 0xFF);
+        public static readonly Color MapWall = new Color32(0x6E, 0x7A, 0x87, 0xFF);
+        public static readonly Color MapFaintWall = new Color32(0x30, 0x3A, 0x45, 0xFF);
+        public static readonly Color MapGate = TextSoft;
+
         // Kolory w tekście TMP (rich text). Każdy kolor ma jedno znaczenie:
         // - czerwony: zagrożenie (ryzyko stanowiska, niedobór);
         // - zielony: coś dobrego dla osoby (dobry status);
@@ -59,6 +68,8 @@ namespace UI
         public const string PrimaryHex = "#4C8DD6";
         public const string TextHex = "#E6EAEE";
         public const string SoftHex = "#C9D1D8";
+        // Strefa, która pasuje do wskazówek (ten sam ciepły odcień co na mapie).
+        public const string ClueHex = "#F0C78E";
         public const string WarningHex = "#FFD54F";
     }
 }

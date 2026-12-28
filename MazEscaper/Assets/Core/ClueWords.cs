@@ -36,23 +36,19 @@ namespace Core
             return goal == SectorLocation.Exit ? "Wyjscie" : "Komora mechanizmu";
         }
 
-        // Np. "2 pola od Posagu (D2)", "na wschod od bazy", "w tej samej kolumnie co Zrodlo (B3)".
+        // Np. "w trzecim kregu", "2 strefy od Posagu (2H)", "zgodnie z ruchem zegara od Zrodla (1B)".
         public static string Text(Labyrinth labyrinth, Clue clue)
         {
             Sector reference = labyrinth.Get(clue.Reference);
-            bool isBase = reference.Landmark == Landmark.None;
-            string from = isBase ? "bazy" : $"{Genitive(reference.Landmark)} ({reference.Label})";
-            string like = isBase ? "baza" : $"{Name(reference.Landmark)} ({reference.Label})";
+            string from = reference.IsBase ? "osady" : $"{Genitive(reference.Landmark)} ({reference.Label})";
             switch (clue.Kind)
             {
+                case ClueKind.Ring:
+                    return $"w {RingName(clue.Value)} kregu";
                 case ClueKind.Distance:
-                    return $"{Fields(clue.Value)} od {from}";
-                case ClueKind.NorthSouth:
-                    return clue.Value == 0 ? $"w tym samym rzedzie co {like}" : $"na {(clue.Value < 0 ? "polnoc" : "poludnie")} od {from}";
-                case ClueKind.EastWest:
-                    return clue.Value == 0 ? $"w tej samej kolumnie co {like}" : $"na {(clue.Value < 0 ? "zachod" : "wschod")} od {from}";
+                    return $"{Sectors(clue.Value)} od {from}";
                 default:
-                    return clue.Value == 1 ? "przy brzegu mapy" : "nie przy brzegu mapy";
+                    return $"{(clue.Value > 0 ? "zgodnie z ruchem zegara" : "przeciwnie do ruchu zegara")} od {from}";
             }
         }
 
@@ -62,9 +58,14 @@ namespace Core
             return clue != null ? $"Wskazowka: {Goal(clue.Goal)} lezy {Text(labyrinth, clue)}." : "Nic nowego o drodze.";
         }
 
-        private static string Fields(int count)
+        private static string RingName(int ring)
         {
-            return count == 1 ? "1 pole" : count >= 2 && count <= 4 ? $"{count} pola" : $"{count} pol";
+            return ring == 1 ? "pierwszym" : ring == 2 ? "drugim" : "trzecim";
+        }
+
+        private static string Sectors(int count)
+        {
+            return count == 1 ? "1 strefa" : count <= 4 ? $"{count} strefy" : $"{count} stref";
         }
     }
 }

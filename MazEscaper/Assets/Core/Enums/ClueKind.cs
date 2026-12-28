@@ -1,15 +1,14 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: co mówi wskazówka o położeniu celu względem punktu odniesienia (Clue.Value).
-    /// Distance: liczba kratek (bez skosów). NorthSouth: -1 na północ, 0 ten sam rząd, 1 na południe.
-    /// EastWest: -1 na zachód, 0 ta sama kolumna, 1 na wschód. Border: 1 przy brzegu mapy, 0 w głębi.
+    /// Rola: co mówi wskazówka o położeniu celu (Clue.Value).
+    /// Ring: krąg, w którym leży (sektor na dwóch kręgach pasuje do obu). Distance: ile ścian od punktu odniesienia, bez względu
+    /// na przejścia. Side: w którą stronę od punktu orientacyjnego jest bliżej, 1 zgodnie z ruchem zegara, -1 przeciwnie.
     /// </summary>
     public enum ClueKind
     {
+        Ring,
         Distance,
-        NorthSouth,
-        EastWest,
-        Border
+        Side
     }
 }

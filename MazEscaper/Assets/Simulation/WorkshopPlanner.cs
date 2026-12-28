@@ -35,7 +35,7 @@ namespace Simulation
         // Co bierze ekipa: najpierw to, co pomoże na zagrożenia celu, aż do wyczerpania miejsc.
         public static List<int> Gear(GameState state, MissionType mission, Sector target, List<int> crew)
         {
-            ExpeditionEstimate bare = ExpeditionRules.Estimate(state, new ExpeditionPlan(mission, target.Position, crew));
+            ExpeditionEstimate bare = ExpeditionRules.Estimate(state, new ExpeditionPlan(mission, target.Id, crew));
             var wanted = new List<(EquipmentItem item, double value)>();
             foreach (EquipmentItem item in state.Equipment.All)
             {

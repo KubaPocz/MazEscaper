@@ -84,7 +84,7 @@ namespace UI
                 PutPerson(null, null);
             }
             shown = pending;
-            headerText.text = UiExpeditionText.DecisionHeader(expedition);
+            headerText.text = UiExpeditionText.DecisionHeader(state, expedition);
             steps.Show(expedition);
             titleText.text = pending.Definition.Name;
             string history = UiExpeditionText.History(state, expedition);

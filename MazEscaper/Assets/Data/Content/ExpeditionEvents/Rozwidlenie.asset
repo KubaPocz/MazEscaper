@@ -108,7 +108,7 @@ MonoBehaviour:
     upgradePart: {fileID: 0}
   - id: back
     label: Zawrocic
-    hint: 'Misja przerwana: sektor zostanie niezmapowany.'
+    hint: 'Misja przerwana: strefa zostanie niezmapowana.'
     effect:
       text: Ekipa zawrocila.
       timeCost: 0

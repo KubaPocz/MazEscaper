@@ -22,7 +22,7 @@ Ten plik razem z `ARCHITECTURE.md` (zasady kodu) i GDD (reguły gry) wystarcza, 
 
 MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, kości), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
 
-Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 5 mieszkańców, cztery stanowiska produkcji (Uprawa, Studnia, Wyrąb, Kamieniołom), Warsztat i trzy ulepszenia osady. Prototyp 2.0 (sekcja 8) zastępuje liczby i część reguł z wcześniejszych opisów.
+Prototyp: zwykły ekran UI (bez izometrii), okrągły labirynt z 24 stref, 5 mieszkańców, cztery stanowiska produkcji (Uprawa, Studnia, Wyrąb, Kamieniołom), Warsztat i trzy ulepszenia osady. Prototyp 2.0 (sekcja 8) zastępuje liczby i część reguł z wcześniejszych opisów.
 
 ### Plan prototypu (części)
 
@@ -142,11 +142,11 @@ Namespace'y: jeden na assembly: `Core`, `Data`, `UI`, `Tests` (także GameConfig
 - **Prognoza:** horyzont 10 dni, progi 1 / 3 dni, odświeżana na żywo przy zmianie planu.
 - **Zatrucie pokarmowe (4.9):** próg 15 jednostek zepsutej żywności (`FoodPoisoningSpoiledThreshold`), osiągalny od ok. 300 jednostek zapasu po zużyciu. Zaopatrzeniowiec (12.3): 2000 jednostek żywności.
 
-Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `MazeSize` 5, `MissionTimeBudget` 10, `StartingResidentCount` 5, `ForecastHorizonDays` 10, `RiskChancePerPoint` 0,05, `DailyEventChance` 0,30, `MinCrewSize`/`MaxCrewSize` 2/4, `ClosingCounterDays` 25 i pozostałe pola na Części 3–6 (z komentarzem źródła w GDD).
+Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `MissionTimeBudget` 10, `StartingResidentCount` 5, `ForecastHorizonDays` 10, `RiskChancePerPoint` 0,05, `DailyEventChance` 0,30, `MinCrewSize`/`MaxCrewSize` 2/4, `ClosingCounterDays` 25 i pozostałe pola na Części 3–6 (z komentarzem źródła w GDD).
 
 ---
 
-## 7. Testy (EditMode, 671 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 690 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -650,7 +650,19 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Licznik 26 → 32 dni: przy opłatach i złożach rozsądny bot wygrywał 18% gier przy 26 dniach i 31% przy 30. Ostateczna długość w Etapie 12.
 - Otwarte: budowanie ulepszeń nie podnosi wygranych bota (37,3% do 40,3%), do sprawdzenia w Etapie 12.
 
-**Etapy 9-12 (zaprojektowane 2026-12-28, do zrobienia).** Kolejno: okrągły labirynt, Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2, makiety wszystkich ekranów są zaakceptowane. GDD opisuje już stan po Etapie 12, a kod nadal kwadratową mapę 5x5 i Warsztat z Etapu 7.
+**Etapy 10-12 (zaprojektowane 2026-12-28, do zrobienia).** Kolejno: Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2, makiety wszystkich ekranów są zaakceptowane. GDD opisuje już stan po Etapie 12, a kod nadal kwadratową mapę 5x5 i Warsztat z Etapu 7.
+
+**Etap 9 (2026-12-28): okrągły labirynt.** Zastępuje siatkę 5x5 (`GridPosition`, `Direction`, `MazeSize` usunięte).
+
+- Sektor ma numer (`Sector.Id`, 0 = osada), nazwę (`Label`, np. 3A) i kształt (`SectorShape`: kręgi, kąt początku, szerokość). W tekstach gry sektor to "strefa".
+- `RingGeometry`: promienie kręgów, wspólne ściany (`RingWall`), pole. Z tych samych liczb korzysta generator i widok. `Labyrinth.Connect` pozwala na przejście tylko w dość długiej ścianie.
+- `LabyrinthGenerator`: 24 sektory (4-5, 7-8, reszta), nierówne łuki, jeden sektor na dwóch kręgach, drzewo + 25% przejść, najdalej 6. Komora i Wyjście 4-6 przejść od osady, Wyjście w trzecim kręgu i co najmniej 90 stopni od Komory. Zły układ jest losowany od nowa.
+- Duży sektor (od 150% przeciętnego pola): +50% surowca albo +1 część, +1 zagrożenie (najwyżej 3).
+- Wskazówki (`ClueKind`): Ring, Distance (ściany bez względu na przejścia), Side (zgodnie z ruchem zegara albo przeciwnie od punktu orientacyjnego).
+- Zamykanie przejść: `PassageClosingRules`, `PassageClosingSystem` (wieczorem po powrocie wypraw), `GameState.NextClosing` i `ClosedPassages`. Dzień po dostarczeniu elementu, najpóźniej 18. dnia, potem co 3 dni, z zapowiedzią dzień wcześniej (raport, górny pasek, żółta belka na mapie). Nic nie zostaje odcięte, cele zostają w zasięgu, droga ekipy jest bezpieczna.
+- Mapa: `UI/Map/` (`MapGeometry`, `MapLines`, `SectorGraphic`, `MapLinesGraphic`) i `LabyrinthMapView`; panel strefy: `ExpeditionPanelView` z tekstami `UiExpeditionPlanText`. Misja wynika ze strefy, więc nie ma przycisków misji. Mapa zaznacza strefy pasujące do wskazówek, gdy jest ich najwyżej 8.
+- Zapis w wersji 11. Labirynt otwarty w testach: kręgi po 4, 8 i 12 równych sektorów (`TestHelpers.Near`, `Beyond`, `Outer`, `Opposite`).
+- Prefaby `SectorCell` i `EquipmentToggle` nie są już używane; zostały tylko dlatego, że wskazują na nie sceny w `Assets/_Recovery`.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

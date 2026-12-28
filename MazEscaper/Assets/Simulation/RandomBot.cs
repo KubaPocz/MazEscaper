@@ -84,7 +84,7 @@ namespace Simulation
             var reachable = new List<Sector>();
             foreach (Sector sector in state.Labyrinth.All)
             {
-                if (!sector.IsBase && LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Position).HasValue)
+                if (!sector.IsBase && LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Id).HasValue)
                     reachable.Add(sector);
             }
             if (reachable.Count == 0)
@@ -92,7 +92,7 @@ namespace Simulation
             Sector target = reachable[random.NextInt(0, reachable.Count)];
             MissionType mission = ExpeditionRules.DefaultMission(state, target);
             if (mission == MissionType.Escape)
-                return new ExpeditionPlan(mission, target.Position, EscapeRules.Crew(state), random.Chance(0.5f));
+                return new ExpeditionPlan(mission, target.Id, EscapeRules.Crew(state), random.Chance(0.5f));
 
             var candidates = new List<int>();
             int departure = state.CurrentDay + 1;
@@ -111,7 +111,7 @@ namespace Simulation
                 crew.Add(candidates[index]);
                 candidates.RemoveAt(index);
             }
-            return new ExpeditionPlan(mission, target.Position, crew, random.Chance(0.5f));
+            return new ExpeditionPlan(mission, target.Id, crew, random.Chance(0.5f));
         }
     }
 }

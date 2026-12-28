@@ -26,7 +26,7 @@ namespace Core
                     candidates.Add(definition);
             }
             foreach (ExpeditionEventDefinition picked in ExpeditionEventRules.PickWeighted(random, candidates, sector.Threat,
-                HazardRules.Count(state.Config, sector.Threat)))
+                HazardRules.Count(state.Config, sector)))
                 sector.HazardIds.Add(picked.Id);
         }
     }

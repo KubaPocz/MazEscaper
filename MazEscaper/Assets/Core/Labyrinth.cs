@@ -4,93 +4,118 @@ using System.Collections.Generic;
 namespace Core
 {
     /// <summary>
-    /// Rola: siatka sektorów z przejściami (GDD 6.1, prototyp 5x5 z bazą w środku, GDD 13.1).
-    /// Przejścia są dwustronne. Układ tworzy LabyrinthGenerator; testy budują go ręcznie.
-    /// Zmienia: tylko przejścia (Connect, przy budowie). Wiedzę gracza trzyma Sector.State.
+    /// Rola: okrągły labirynt (GDD 6.1): sektory, ich ściany (z kształtów) i przejścia. Numer sektora to jego miejsce na liście,
+    /// 0 to osada. Przejście jest dwustronne i możliwe tylko tam, gdzie sektory mają wspólną ścianę.
+    /// Układ tworzy LabyrinthGenerator; testy budują go ręcznie.
+    /// Zmienia: tylko przejścia (Connect przy budowie, Disconnect: PassageClosingSystem). Wiedzę gracza trzyma Sector.State.
     /// </summary>
     public class Labyrinth
     {
-        private readonly Sector[,] sectors;
-
-        public int Size { get; }
-        public GridPosition BasePosition { get; }
+        private readonly List<Sector> sectors;
+        private readonly List<int>[] walls;
+        // Odległości w sektorach bez względu na przejścia; liczone raz, bo ściany się nie zmieniają.
+        private readonly int[][] wallDistances;
 
         public Sector Base
         {
-            get { return Get(BasePosition); }
+            get { return sectors[Sector.BaseId]; }
         }
 
-        // sectors: dokładnie jeden sektor na każde pole siatki, dokładnie jedna baza.
-        public Labyrinth(int size, IEnumerable<Sector> sectorList)
+        // Od osady, dalej kręgami.
+        public IReadOnlyList<Sector> All
         {
-            if (size < 1)
-                throw new ArgumentOutOfRangeException(nameof(size), "Size must be positive");
-            Size = size;
-            sectors = new Sector[size, size];
+            get { return sectors; }
+        }
 
-            int count = 0;
-            bool hasBase = false;
-            foreach (Sector sector in sectorList)
+        public Labyrinth(IEnumerable<Sector> sectorList)
+        {
+            sectors = new List<Sector>(sectorList);
+            if (sectors.Count == 0)
+                throw new ArgumentException("Labyrinth needs a settlement");
+            var shapes = new List<SectorShape>();
+            for (int i = 0; i < sectors.Count; i++)
             {
-                GridPosition p = sector.Position;
-                if (!Contains(p))
-                    throw new ArgumentException($"Sector {p} is outside the {size}x{size} grid");
-                if (sectors[p.X, p.Y] != null)
-                    throw new ArgumentException($"Duplicate sector {p}");
-                if (sector.IsBase)
-                {
-                    if (hasBase)
-                        throw new ArgumentException("Labyrinth must have exactly one base");
-                    hasBase = true;
-                    BasePosition = p;
-                }
-                sectors[p.X, p.Y] = sector;
-                count++;
+                if (sectors[i].Id != i)
+                    throw new ArgumentException($"Sector at place {i} has id {sectors[i].Id}");
+                shapes.Add(sectors[i].Shape);
             }
-
-            if (count != size * size)
-                throw new ArgumentException($"Expected {size * size} sectors, got {count}");
-            if (!hasBase)
-                throw new ArgumentException("Labyrinth must have exactly one base");
+            walls = RingGeometry.Walls(shapes);
+            wallDistances = new int[sectors.Count][];
+            for (int i = 0; i < sectors.Count; i++)
+                wallDistances[i] = MeasureWalls(i);
         }
 
-        public bool Contains(GridPosition position)
+        public bool Contains(int id)
         {
-            return position.X >= 0 && position.Y >= 0 && position.X < Size && position.Y < Size;
+            return id >= 0 && id < sectors.Count;
         }
 
-        public Sector Get(GridPosition position)
+        public Sector Get(int id)
         {
-            return Contains(position) ? sectors[position.X, position.Y] : null;
+            return Contains(id) ? sectors[id] : null;
         }
 
-        // Wiersz po wierszu, od lewego górnego rogu.
-        public IEnumerable<Sector> All
+        public string LabelOf(int id)
         {
-            get
-            {
-                for (int y = 0; y < Size; y++)
-                {
-                    for (int x = 0; x < Size; x++)
-                        yield return sectors[x, y];
-                }
-            }
+            return Get(id).Label;
         }
 
-        // Sąsiad za przejściem albo null (brak przejścia lub krawędź mapy).
-        public Sector Neighbor(Sector sector, Direction direction)
+        // Sektory za otwartymi przejściami.
+        public IEnumerable<Sector> Neighbors(Sector sector)
         {
-            return sector.HasPassage(direction) ? Get(sector.Position.Step(direction)) : null;
+            foreach (int id in sector.Passages)
+                yield return sectors[id];
+        }
+
+        // Numery sektorów za ścianą dość długą na przejście, także gdy przejścia nie ma.
+        public IReadOnlyList<int> WallsOf(int id)
+        {
+            return walls[id];
+        }
+
+        // Ile ścian trzeba by przejść najkrótszą drogą, bez względu na przejścia (gracz policzy to sam na mapie).
+        public int WallDistance(int from, int to)
+        {
+            return wallDistances[from][to];
         }
 
         // Zmienia stan: otwiera przejście w obie strony.
-        public void Connect(GridPosition from, Direction direction)
+        public void Connect(int a, int b)
         {
-            GridPosition to = from.Step(direction);
-            if (!Contains(from) || !Contains(to))
-                throw new ArgumentException($"Passage {from} -> {direction} leaves the grid");
-            Get(from).AddPassage(direction);
-            Get(to).AddPassage(Directions.Opposite(direction));
+            if (!Contains(a) || !Contains(b) || !walls[a].Contains(b))
+                throw new ArgumentException($"Sectors {a} and {b} do not share a wall");
+            sectors[a].AddPassage(b);
+            sectors[b].AddPassage(a);
+        }
+
+        // Zmienia stan: zamyka przejście w obie strony.
+        public void Disconnect(int a, int b)
+        {
+            if (!Contains(a) || !Contains(b) || !sectors[a].HasPassage(b))
+                throw new ArgumentException($"There is no passage between {a} and {b}");
+            sectors[a].RemovePassage(b);
+            sectors[b].RemovePassage(a);
+        }
+
+        private int[] MeasureWalls(int start)
+        {
+            var distances = new int[sectors.Count];
+            for (int i = 0; i < distances.Length; i++)
+                distances[i] = i == start ? 0 : int.MaxValue;
+            var queue = new Queue<int>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                int current = queue.Dequeue();
+                foreach (int next in walls[current])
+                {
+                    if (distances[next] != int.MaxValue)
+                        continue;
+                    distances[next] = distances[current] + 1;
+                    queue.Enqueue(next);
+                }
+            }
+            return distances;
         }
     }
 }

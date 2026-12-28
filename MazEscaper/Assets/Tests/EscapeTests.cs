@@ -4,19 +4,19 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Zamknięcie pętli (GDD 1.6, 6.4, 8.1). Labirynt otwarty: baza C3, C2 na północ, C1 na brzegu (dwa na północ).
+    // Zamknięcie pętli (GDD 1.6, 6.4, 8.1). Labirynt otwarty: Near przy osadzie, Beyond za nim (dwa przejścia).
     public class EscapeTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
-        private static readonly GridPosition TwoNorth = new GridPosition(2, 0);
+        private const int Near = TestHelpers.Near;
+        private const int Beyond = TestHelpers.Beyond;
 
         private static GameState EveningState(GameContent content = null)
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: content ?? TestHelpers.NoEventsContent(),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
-            Sector exit = state.Labyrinth.Get(TwoNorth);
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
+            Sector exit = state.Labyrinth.Get(Beyond);
             exit.Location = SectorLocation.Exit;
             exit.LootRemaining = 0;
             exit.State = SectorState.Mapped;
@@ -34,7 +34,7 @@ namespace Tests
         private static GameState ChamberState(bool hasElement = true, bool mapped = false)
         {
             GameState state = EveningState(TestHelpers.WoundContent("none"));
-            Sector chamber = state.Labyrinth.Get(North);
+            Sector chamber = state.Labyrinth.Get(Near);
             chamber.State = mapped ? SectorState.Mapped : SectorState.Unknown;
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = hasElement;
@@ -62,10 +62,10 @@ namespace Tests
 
         private static ExpeditionPlan EscapePlan(GameState state)
         {
-            return new ExpeditionPlan(MissionType.Escape, TwoNorth, EscapeRules.Crew(state));
+            return new ExpeditionPlan(MissionType.Escape, Beyond, EscapeRules.Crew(state));
         }
 
-        private static Expedition Send(GameState state, MissionType mission, GridPosition target)
+        private static Expedition Send(GameState state, MissionType mission, int target)
         {
             var command = new PlanExpeditionCommand(mission == MissionType.Escape
                 ? EscapePlan(state)
@@ -75,7 +75,7 @@ namespace Tests
         }
 
         [Test]
-        public void Generator_OneChamberFarAway_OneExitOnBorder()
+        public void Generator_OneChamberFarAway_OneExitInLastRing()
         {
             var config = TestHelpers.MakeState().Config;
             for (int seed = 1; seed <= 100; seed++)
@@ -95,11 +95,10 @@ namespace Tests
                 Assert.AreEqual(1, exits.Count, $"seed {seed}");
                 Assert.IsTrue(chambers[0].HasEscapeElement);
                 Assert.IsFalse(chambers[0].IsBase);
-                GridPosition exit = exits[0].Position;
-                int last = labyrinth.Size - 1;
-                Assert.IsTrue(exit.X == 0 || exit.Y == 0 || exit.X == last || exit.Y == last, $"seed {seed}: wyjscie na brzegu");
+                int exit = exits[0].Id;
+                Assert.AreEqual(RingGeometry.RingCount, exits[0].Shape.OuterRing, $"seed {seed}: wyjscie w ostatnim kregu");
                 Assert.AreEqual(0, exits[0].LootRemaining);
-                Assert.LessOrEqual(Distance(labyrinth, chambers[0].Position), ExpeditionRules.MaxReachDistance(config, MissionType.Gathering),
+                Assert.LessOrEqual(Distance(labyrinth, chambers[0].Id), ExpeditionRules.MaxReachDistance(config, MissionType.Gathering),
                     $"seed {seed}: Komora w zasiegu wyprawy");
                 Assert.LessOrEqual(Distance(labyrinth, exit), ExpeditionRules.MaxReachDistance(config, MissionType.Mapping),
                     $"seed {seed}: Wyjscie w zasiegu wyprawy");
@@ -107,36 +106,19 @@ namespace Tests
             }
         }
 
-        // Odległość po prawdziwych przejściach (BFS od bazy).
-        private static int Distance(Labyrinth labyrinth, GridPosition target)
+        private static int Distance(Labyrinth labyrinth, int target)
         {
-            var distances = new Dictionary<GridPosition, int> { [labyrinth.BasePosition] = 0 };
-            var queue = new Queue<GridPosition>();
-            queue.Enqueue(labyrinth.BasePosition);
-            while (queue.Count > 0)
-            {
-                GridPosition current = queue.Dequeue();
-                foreach (Direction direction in labyrinth.Get(current).Passages)
-                {
-                    GridPosition next = current.Step(direction);
-                    if (labyrinth.Contains(next) && !distances.ContainsKey(next))
-                    {
-                        distances[next] = distances[current] + 1;
-                        queue.Enqueue(next);
-                    }
-                }
-            }
-            return distances[target];
+            return LabyrinthRules.Distances(labyrinth)[target];
         }
 
         [Test]
         public void ChamberMapping_TakeElement_ElementOnReturn_OpensExit()
         {
             GameState state = ChamberState();
-            Sector chamber = state.Labyrinth.Get(North);
+            Sector chamber = state.Labyrinth.Get(Near);
             Assert.IsFalse(EscapeRules.IsExitOpen(state));
 
-            Expedition expedition = Send(state, MissionType.Mapping, North);
+            Expedition expedition = Send(state, MissionType.Mapping, Near);
             PhaseSystem.NextPhase(state);
             int timeBefore = expedition.TimeSpent;
             Choose(state, expedition, "take");
@@ -156,18 +138,18 @@ namespace Tests
         public void ChamberGathering_Later_NoElement_AndNextTeamIsAskedAgain()
         {
             GameState state = ChamberState(mapped: true);
-            Expedition first = Send(state, MissionType.Gathering, North);
+            Expedition first = Send(state, MissionType.Gathering, Near);
             PhaseSystem.NextPhase(state);
             Choose(state, first, "later");
             RunUntilFinished(state, first);
 
             Assert.IsFalse(first.Result.FoundEscapeElement, "samo zbieranie nie zabiera elementu");
             Assert.AreEqual(0, state.EscapeElementsFound);
-            Assert.IsTrue(state.Labyrinth.Get(North).HasEscapeElement);
+            Assert.IsTrue(state.Labyrinth.Get(Near).HasEscapeElement);
 
             while (state.Phase != Phase.Evening)
                 PhaseSystem.NextPhase(state);
-            Expedition second = Send(state, MissionType.Gathering, North);
+            Expedition second = Send(state, MissionType.Gathering, Near);
             PhaseSystem.NextPhase(state);
             Choose(state, second, "take");
             RunUntilFinished(state, second);
@@ -178,7 +160,7 @@ namespace Tests
         public void Chamber_NoDecisionWithoutElement()
         {
             GameState state = ChamberState(hasElement: false);
-            Expedition expedition = Send(state, MissionType.Mapping, North);
+            Expedition expedition = Send(state, MissionType.Mapping, Near);
             PhaseSystem.NextPhase(state);
             Assert.IsNull(expedition.PendingEvent);
         }
@@ -187,7 +169,7 @@ namespace Tests
         public void Chamber_TurnedBackTeamStillBringsTakenElement()
         {
             GameState state = ChamberState();
-            Expedition expedition = Send(state, MissionType.Mapping, North);
+            Expedition expedition = Send(state, MissionType.Mapping, Near);
             PhaseSystem.NextPhase(state);
             Choose(state, expedition, "take");
             expedition.TurnedBack = true;
@@ -201,7 +183,7 @@ namespace Tests
             GameState state = TestHelpers.MakeState(random: new SeededRandom(5), content: TestHelpers.WoundContent("none"),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            Expedition expedition = Send(state, MissionType.Mapping, North);
+            Expedition expedition = Send(state, MissionType.Mapping, Near);
             expedition.CarriesElement = true;
 
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
@@ -219,14 +201,14 @@ namespace Tests
                 Sector exit = null;
                 foreach (Sector sector in labyrinth.All)
                 {
-                    Assert.LessOrEqual(Distance(labyrinth, sector.Position), config.MaxSectorDistance,
+                    Assert.LessOrEqual(Distance(labyrinth, sector.Id), config.MaxSectorDistance,
                         $"seed {seed}: sektor {sector.Label} za daleko od bazy");
                     if (sector.Location == SectorLocation.MechanismChamber)
                         chamber = sector;
                     if (sector.Location == SectorLocation.Exit)
                         exit = sector;
                 }
-                Assert.IsTrue(LabyrinthGenerator.OnDifferentSides(labyrinth.BasePosition, chamber.Position, exit.Position),
+                Assert.IsTrue(LabyrinthGenerator.OnDifferentSides(chamber, exit),
                     $"seed {seed}: Wyjscie po innej stronie bazy niz Komora");
             }
         }
@@ -239,7 +221,7 @@ namespace Tests
             Labyrinth b = LabyrinthGenerator.Generate(config, new SeededRandom(42));
             foreach (Sector sector in a.All)
             {
-                Sector other = b.Get(sector.Position);
+                Sector other = b.Get(sector.Id);
                 CollectionAssert.AreEquivalent(sector.Passages, other.Passages, sector.Label);
                 Assert.AreEqual(sector.Location, other.Location, sector.Label);
                 Assert.AreEqual(sector.Landmark, other.Landmark, sector.Label);
@@ -254,14 +236,14 @@ namespace Tests
             Assert.AreEqual(ExpeditionBlockReason.ExitClosed,
                 ExpeditionRules.Estimate(state, EscapePlan(state)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.NotAnExit,
-                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Escape, North, new[] { 0, 1 })).BlockReason);
-            Assert.AreNotEqual(MissionType.Escape, ExpeditionRules.DefaultMission(state, state.Labyrinth.Get(TwoNorth)));
+                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Escape, Near, new[] { 0, 1 })).BlockReason);
+            Assert.AreNotEqual(MissionType.Escape, ExpeditionRules.DefaultMission(state, state.Labyrinth.Get(Beyond)));
 
             state.EscapeElementsFound = 1;
 
             Assert.AreEqual(ExpeditionBlockReason.None,
                 ExpeditionRules.Estimate(state, EscapePlan(state)).BlockReason);
-            Assert.AreEqual(MissionType.Escape, ExpeditionRules.DefaultMission(state, state.Labyrinth.Get(TwoNorth)));
+            Assert.AreEqual(MissionType.Escape, ExpeditionRules.DefaultMission(state, state.Labyrinth.Get(Beyond)));
         }
 
         // Etap 5: otwarcie Wyjścia nie zdradza jego miejsca.
@@ -270,7 +252,7 @@ namespace Tests
         {
             GameState state = EveningState();
             state.EscapeElementsFound = 1;
-            Sector exit = state.Labyrinth.Get(TwoNorth);
+            Sector exit = state.Labyrinth.Get(Beyond);
             exit.State = SectorState.Unknown;
 
             Assert.IsFalse(EscapeRules.IsLocationVisible(exit));
@@ -285,7 +267,7 @@ namespace Tests
             GameState state = EveningState();
             state.EscapeElementsFound = 1;
             Assert.AreEqual(ExpeditionBlockReason.SettlementIncomplete,
-                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Escape, TwoNorth, new[] { 0, 1, 2, 3 })).BlockReason);
+                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Escape, Beyond, new[] { 0, 1, 2, 3 })).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.None, ExpeditionRules.Estimate(state, EscapePlan(state)).BlockReason,
                 "limit ekipy nie dotyczy ucieczki");
 
@@ -352,9 +334,9 @@ namespace Tests
         {
             GameState state = EveningState(TestHelpers.WoundContent("walls", "weary", "trap"));
             state.Config.EscapeSurprises = 2;
-            state.Labyrinth.Get(TwoNorth).HazardIds.Add("trap");
+            state.Labyrinth.Get(Beyond).HazardIds.Add("trap");
             state.EscapeElementsFound = 1;
-            Expedition expedition = Send(state, MissionType.Escape, TwoNorth);
+            Expedition expedition = Send(state, MissionType.Escape, Beyond);
             PhaseSystem.NextPhase(state);
             Assert.AreEqual(3, expedition.Events.Count, "dwie niespodzianki ucieczki i zapowiedziana pulapka");
         }
@@ -366,7 +348,7 @@ namespace Tests
             GameState state = EveningState(TestHelpers.WoundContent("walls", "weary"));
             state.Config.EscapeSurprises = 2;
             state.EscapeElementsFound = 1;
-            Expedition expedition = Send(state, MissionType.Escape, TwoNorth);
+            Expedition expedition = Send(state, MissionType.Escape, Beyond);
             PhaseSystem.NextPhase(state);
             while (expedition.PendingEvent.Definition.Kind == ExpeditionEventKind.Random)
             {
@@ -388,7 +370,7 @@ namespace Tests
             GameState state = EveningState();
             state.EscapeElementsFound = 1;
             state.ClosingDaysLeft = 1;
-            Expedition expedition = Send(state, MissionType.Escape, TwoNorth);
+            Expedition expedition = Send(state, MissionType.Escape, Beyond);
 
             NextDay(state);
 
@@ -397,7 +379,7 @@ namespace Tests
             Assert.AreEqual(1, state.ClosingDaysLeft, "po ucieczce licznik juz nie liczy");
             Assert.AreEqual(PhaseBlockReason.GameOver, PhaseRules.BlockReason(state));
             Assert.AreEqual(ExpeditionBlockReason.GameOver,
-                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Gathering, North, new[] { 2, 3 })).BlockReason);
+                ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Gathering, Near, new[] { 2, 3 })).BlockReason);
         }
 
         [Test]

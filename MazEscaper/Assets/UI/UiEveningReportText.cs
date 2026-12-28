@@ -63,7 +63,7 @@ namespace UI
                         notes.Add(UiText.Colored(UiColors.WarningHex, $"{position.Name} bez {ResourceWords.Genitive(position.UpkeepResource)}: mniejszy plon"));
                 }
                 if (state.Deposits.Left(position.Id) is int left && left < state.Config.DepositStart / 4)
-                    notes.Add(UiText.Colored(UiColors.WarningHex, $"Zloze: zostalo {left}. Zmapuj sektor z {ResourceWords.Instrumental(resource)}"));
+                    notes.Add(UiText.Colored(UiColors.WarningHex, $"Zloze: zostalo {left}. Zmapuj strefe z {ResourceWords.Instrumental(resource)}"));
             }
             return string.Join("\n", notes);
         }
@@ -188,6 +188,8 @@ namespace UI
                 lines.Add(UiText.Colored(definition.IsNegative ? UiColors.WarningHex : UiColors.PositiveStatusHex,
                     $"<b>{definition.Name}</b>: {UiTooltips.EventHarm(state, definition)}.") + (preparation.Length > 0 ? $" {preparation}." : ""));
             }
+            if (state.NextClosing != null)
+                lines.Add(UiText.Colored(UiColors.WarningHex, $"<b>Zamknie sie przejscie</b> {PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)}."));
             IReadOnlyList<Resident> quarrel = state.Phase == Phase.Evening ? ConflictRules.PairOn(state, state.CurrentDay + 1) : null;
             if (quarrel != null)
                 lines.Add($"Rano {UiText.Status(state.Content, StatusIds.Conflict)}: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie).");

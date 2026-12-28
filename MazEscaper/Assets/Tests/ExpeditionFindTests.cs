@@ -3,11 +3,11 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Znaleziska i stworzenie w wyprawie (GDD 6.3, 7.4). Labirynt otwarty 5x5: baza C3, cel wyprawy C2 (północ).
+    // Znaleziska i stworzenie w wyprawie (GDD 6.3, 7.4). Labirynt otwarty, cel wyprawy Near przy osadzie.
     // Treść ma jedno zdarzenie losowe, więc to ono wypada.
     public class ExpeditionFindTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState EveningState(string eventId, ThreatLevel threat = ThreatLevel.Low)
         {
@@ -19,7 +19,7 @@ namespace Tests
 
         private static Expedition SendAndDepart(GameState state)
         {
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return command.Expedition;

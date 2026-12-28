@@ -4,16 +4,23 @@ using System.Collections.Generic;
 namespace Core
 {
     /// <summary>
-    /// Rola: jeden sektor labiryntu (GDD 6.1): stan wiedzy, zagrożenie, surowiec do zebrania, przejścia.
+    /// Rola: jeden sektor labiryntu (GDD 6.1, w grze "strefa"): kształt, stan wiedzy, zagrożenie, surowiec do zebrania, przejścia.
     /// Zagrożenie i rodzaj surowca są stałe od wygenerowania; gracz poznaje je po zmapowaniu.
-    /// Zmienia: State, IsScouted, LootRemaining i PartIds tylko ExpeditionSystem; przejścia tylko Labyrinth.Connect.
+    /// Zmienia: State, IsScouted, LootRemaining i PartIds tylko ExpeditionSystem; przejścia tylko Labyrinth.Connect i Disconnect.
     /// </summary>
     public class Sector
     {
-        private readonly HashSet<Direction> passages = new HashSet<Direction>();
+        // Osada: zawsze ten sam numer.
+        public const int BaseId = 0;
 
-        public GridPosition Position { get; }
-        public bool IsBase { get; }
+        private readonly SortedSet<int> passages = new SortedSet<int>();
+
+        public int Id { get; }
+        // Nazwa dla gracza: krąg i litera zgodnie z ruchem zegara, np. "3A".
+        public string Label { get; }
+        public SectorShape Shape { get; }
+        // Duży sektor (GDD 6.1): więcej łupu i jedno zagrożenie więcej.
+        public bool IsLarge { get; }
         public ThreatLevel Threat { get; }
         public ResourceType LootResource { get; }
         public int LootRemaining { get; set; }
@@ -31,9 +38,9 @@ namespace Core
         // Zapowiedziane zdarzenia (id): spotkają każdą ekipę idącą do tego sektora. Losuje HazardSystem.
         public List<string> HazardIds { get; } = new List<string>();
 
-        public string Label
+        public bool IsBase
         {
-            get { return Position.Label; }
+            get { return Id == BaseId; }
         }
 
         public bool IsKnown
@@ -41,22 +48,30 @@ namespace Core
             get { return State != SectorState.Unknown; }
         }
 
-        public IReadOnlyCollection<Direction> Passages
+        // Numery sektorów za otwartymi przejściami, rosnąco.
+        public IReadOnlyCollection<int> Passages
         {
             get { return passages; }
         }
 
-        public Sector(GridPosition position, bool isBase, ThreatLevel threat, ResourceType lootResource, int lootRemaining,
-            SectorState state = SectorState.Unknown)
+        public Sector(int id, string label, SectorShape shape, ThreatLevel threat, ResourceType lootResource, int lootRemaining,
+            SectorState state = SectorState.Unknown, bool isLarge = false)
         {
             if (lootRemaining < 0)
                 throw new ArgumentOutOfRangeException(nameof(lootRemaining), "Loot cannot be negative");
-            Position = position;
-            IsBase = isBase;
+            Id = id;
+            Label = label;
+            Shape = shape ?? throw new ArgumentNullException(nameof(shape));
+            IsLarge = isLarge;
             Threat = threat;
             LootResource = lootResource;
-            LootRemaining = isBase ? 0 : lootRemaining;
-            State = isBase ? SectorState.Explored : state;
+            LootRemaining = IsBase ? 0 : lootRemaining;
+            State = IsBase ? SectorState.Explored : state;
+        }
+
+        public static Sector Settlement()
+        {
+            return new Sector(BaseId, "Osada", SectorShape.Settlement, ThreatLevel.Low, ResourceType.Food, 0);
         }
 
         public void SetParts(IEnumerable<string> partIds)
@@ -75,14 +90,19 @@ namespace Core
             return taken;
         }
 
-        public bool HasPassage(Direction direction)
+        public bool HasPassage(int sectorId)
         {
-            return passages.Contains(direction);
+            return passages.Contains(sectorId);
         }
 
-        internal void AddPassage(Direction direction)
+        internal void AddPassage(int sectorId)
         {
-            passages.Add(direction);
+            passages.Add(sectorId);
+        }
+
+        internal void RemovePassage(int sectorId)
+        {
+            passages.Remove(sectorId);
         }
     }
 }

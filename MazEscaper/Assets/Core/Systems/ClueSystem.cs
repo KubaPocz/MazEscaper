@@ -13,7 +13,7 @@ namespace Core
         // null: punkt orientacyjny nie mówi już nic nowego.
         public static Clue FromLandmark(GameState state, Sector landmark)
         {
-            return Give(state, true, new List<GridPosition> { landmark.Position }, ClueRules.KnownReferences(state.Labyrinth));
+            return Give(state, true, new List<int> { landmark.Id }, ClueRules.KnownReferences(state.Labyrinth));
         }
 
         public static Clue FromTrail(GameState state)
@@ -21,11 +21,11 @@ namespace Core
             return Give(state, false, ClueRules.KnownReferences(state.Labyrinth));
         }
 
-        private static Clue Give(GameState state, bool fromLandmark, params List<GridPosition>[] referencesByPriority)
+        private static Clue Give(GameState state, bool fromLandmark, params List<int>[] referencesByPriority)
         {
             foreach (Sector goal in ClueRules.SearchedGoals(state))
             {
-                foreach (List<GridPosition> references in referencesByPriority)
+                foreach (List<int> references in referencesByPriority)
                 {
                     List<Clue> useful = ClueRules.Useful(state, goal, references, fromLandmark);
                     if (useful.Count == 0)

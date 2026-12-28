@@ -48,6 +48,9 @@ namespace Core
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
         // Wskazówki o położeniu Komory i Wyjścia, w kolejności znalezienia (dopisuje ClueSystem).
         public List<Clue> Clues { get; } = new List<Clue>();
+        // Zamykanie przejść labiryntu (GDD 6.4): zapowiedziane (null = nic) i już zamknięte, od najstarszego.
+        public PassageClosing NextClosing { get; set; }
+        public List<PassageClosing> ClosedPassages { get; } = new List<PassageClosing>();
         // Zmiany stresu od ostatniego wieczoru (do raportu); czyści EveningPhaseSystem.
         public List<StressChange> RecentStressChanges { get; } = new List<StressChange>();
         public List<FallenResident> Fallen { get; } = new List<FallenResident>();

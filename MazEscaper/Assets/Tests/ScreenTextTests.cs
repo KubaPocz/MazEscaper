@@ -6,17 +6,17 @@ using UnityEngine;
 namespace Tests
 {
     // Teksty nowego ekranu: karta wyprawy (ile zdarzeń za ekipą, czeka, przed nią; czas misji),
-    // pasek zasobów z prognozą na jutro. Labirynt otwarty 5x5, cel C2 na północ od bazy.
+    // pasek zasobów z prognozą na jutro. Labirynt otwarty, cel Near przy osadzie.
     public class ScreenTextTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static (GameState state, Expedition expedition) Departed(string eventId)
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent(eventId),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return (state, command.Expedition);
@@ -90,10 +90,10 @@ namespace Tests
         [Test]
         public void DecisionHeader_NamesTargetAndEventNumber()
         {
-            (GameState _, Expedition expedition) = Departed("woodpile");
+            (GameState state, Expedition expedition) = Departed("woodpile");
 
-            Assert.AreEqual($"Wyprawa do {expedition.Target.Label} · zdarzenie 1 z {CountRandom(expedition)}",
-                UiExpeditionText.DecisionHeader(expedition));
+            Assert.AreEqual($"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} · zdarzenie 1 z {CountRandom(expedition)}",
+                UiExpeditionText.DecisionHeader(state, expedition));
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace Tests
             expedition.Events.Clear();
             expedition.Events.Add(new ExpeditionEventInstance(state.Content.FindExpeditionEvent("chamber"), -1));
 
-            StringAssert.EndsWith("kulminacja", UiExpeditionText.DecisionHeader(expedition));
+            StringAssert.EndsWith("kulminacja", UiExpeditionText.DecisionHeader(state, expedition));
         }
 
         [Test]
@@ -151,7 +151,7 @@ namespace Tests
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("woodpile"),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
 
             StringAssert.Contains($"wyrusza rano dnia {command.Expedition.DepartureDay}", UiExpeditionText.CrewLine(state, command.Expedition));

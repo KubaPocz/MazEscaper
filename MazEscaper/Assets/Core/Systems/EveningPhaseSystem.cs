@@ -117,6 +117,8 @@ namespace Core
             // Po produkcji i stresie: ulepszenie skończone dziś działa od jutra.
             ConstructionSystem.Evening(state);
             GameEndSystem.Evening(state);
+            // Po powrocie wypraw: element dostarczony dziś zapowiada zamknięcie na jutro.
+            PassageClosingSystem.Evening(state);
 
             state.PreviousAssignments.CopyFrom(state.Assignments);
         }

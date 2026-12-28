@@ -8,7 +8,7 @@ namespace Simulation
     /// Rola: eksploracja z wiedzą gracza (model rozsądnego gracza do balansu). Komory nie widać, więc w głąb
     /// labiryntu (najdłuższa znana droga), także wyprawami z noclegiem: z symulacji to najlepsza strategia
     /// bez wiedzy (wszerz, najpierw wyprawy jednodniowe, dawała ponad dwa razy mniej wygranych).
-    /// Gdy są wskazówki o szukanym celu: tam, gdzie najbliżej (w kratkach) do pasującego sektora, przy remisie głębiej.
+    /// Gdy są wskazówki o szukanym celu: tam, gdzie najbliżej (w sektorach, licząc przez ściany) do pasującego sektora, przy remisie głębiej.
     /// </summary>
     public class BlindExploration : IExplorationPolicy
     {
@@ -26,13 +26,13 @@ namespace Simulation
 
         public double Priority(GameState state, Sector frontier)
         {
-            int depth = LabyrinthRules.KnownPathLength(state.Labyrinth, frontier.Position) ?? 0;
+            int depth = LabyrinthRules.KnownPathLength(state.Labyrinth, frontier.Id) ?? 0;
             List<Sector> goals = ClueRules.SearchedGoals(state);
             if (goals.Count == 0 || ClueRules.About(state, goals[0].Location).Count == 0)
                 return -depth;
             int nearest = int.MaxValue;
             foreach (Sector candidate in ClueRules.Candidates(state, goals[0].Location))
-                nearest = Math.Min(nearest, ClueRules.GridDistance(frontier.Position, candidate.Position));
+                nearest = Math.Min(nearest, state.Labyrinth.WallDistance(frontier.Id, candidate.Id));
             return nearest - depth * DepthTieBreak;
         }
     }

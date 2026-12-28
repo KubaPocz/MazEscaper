@@ -226,7 +226,9 @@ Wynik (1000 gier): rozsądny bot 40,3% wygranych, ryzykant 35,1%, przy liczniku 
 | 8.6 | Panel „Dziś w osadzie” zamiast kolumn Opieka, Ognisko, Rozmowa i Budowa (10.1). | Makieta zaakceptowana przed budową. |
 | 8.7 | Balans etapu. | Rozsądny bot około 40%, ryzykant nie lepszy. |
 
-### Etap 9: okrągły labirynt
+### Etap 9: okrągły labirynt (gotowy 2026-12-28)
+
+Wynik: rozsądny bot 38,8% wygranych, ryzykant 34,4%, losowy 0% (1000 gier). Komora i Wyjście leżą 4-6 przejść od osady; przy 5-6 rozsądny bot wygrywał 18-20%, bo okrągła mapa ma dłuższe drogi, a przejścia się zamykają.
 
 | Krok | Zakres (GDD) | Gotowe, gdy |
 |---|---|---|

@@ -71,7 +71,7 @@ namespace Core
                 if (sector.IsBase)
                     continue;
                 MissionType mission = ExpeditionRules.DefaultMission(state, sector);
-                var plan = new ExpeditionPlan(mission, sector.Position, mission == MissionType.Escape ? EscapeRules.Crew(state) : crew);
+                var plan = new ExpeditionPlan(mission, sector.Id, mission == MissionType.Escape ? EscapeRules.Crew(state) : crew);
                 if (ExpeditionRules.Estimate(state, plan).CanSend)
                     return true;
             }

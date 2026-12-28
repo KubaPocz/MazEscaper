@@ -78,7 +78,7 @@ namespace UI
             if (item.LootPercent > 0)
                 parts.Add($"+{item.LootPercent}% zebranych surowcow");
             if (item.ScoutsNeighbours)
-                parts.Add("po mapowaniu widac lup w sasiednich sektorach");
+                parts.Add("po mapowaniu widac lup w sasiednich strefach");
             if (item.StopsWound)
                 parts.Add("zatrzymuje jedna rane");
             if (item.NightRest)

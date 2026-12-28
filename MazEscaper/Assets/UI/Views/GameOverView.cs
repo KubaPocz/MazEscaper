@@ -41,9 +41,9 @@ namespace UI
         {
             Sector chamber = EscapeRules.Find(state.Labyrinth, SectorLocation.MechanismChamber);
             Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
-            string exitPlace = exit != null ? $" w sektorze {exit.Label}" : "";
+            string exitPlace = exit != null ? $" w strefie {exit.Label}" : "";
             if (!EscapeRules.IsExitOpen(state))
-                return $"Element ucieczki czekal w Komorze mechanizmu{(chamber != null ? $" w sektorze {chamber.Label}" : "")}, a Wyjscie{exitPlace}.";
+                return $"Element ucieczki czekal w Komorze mechanizmu{(chamber != null ? $" w strefie {chamber.Label}" : "")}, a Wyjscie{exitPlace}.";
             if (!EscapeRules.CanPlanEscape(state))
                 return $"Wyjscie bylo otwarte, ale nikt go nie znalazl. Lezalo{exitPlace}.";
             return $"Wyjscie{exitPlace} bylo otwarte i znane, ale osada nie zdazyla do niego dojsc.";
@@ -81,7 +81,7 @@ namespace UI
             b.AppendLine(UiStyle.Row("Polegli", $"<b>{state.Fallen.Count}</b>", 40));
             int mapped = LabyrinthRules.CountInState(state.Labyrinth, SectorState.Mapped)
                 + LabyrinthRules.CountInState(state.Labyrinth, SectorState.Explored) - 1;
-            b.AppendLine(UiStyle.Row("Sektory", $"<b>{mapped}</b> {UiStyle.Secondary($"z {state.Labyrinth.Size * state.Labyrinth.Size - 1}")}", 40));
+            b.AppendLine(UiStyle.Row("Strefy", $"<b>{mapped}</b> {UiStyle.Secondary($"z {state.Labyrinth.All.Count - 1}")}", 40));
             int expeditions = 0;
             foreach (Expedition expedition in state.Expeditions)
             {

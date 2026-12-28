@@ -9,7 +9,7 @@ namespace Tests
     // FakeRandom rzuca same jedynki (albo same szóstki z NextIntReturnsMax).
     public class ExpeditionDiceTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static ExpeditionDicePool Pool(params int[] values)
         {
@@ -26,7 +26,7 @@ namespace Tests
             GameState state = TestHelpers.MakeState(random: random, content: TestHelpers.WoundContent("none"),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            Sector chamber = state.Labyrinth.Get(North);
+            Sector chamber = state.Labyrinth.Get(Near);
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
             return state;
@@ -35,7 +35,7 @@ namespace Tests
         // Cel to Komora z elementem, a treść nie ma zdarzeń losowych: ekipa rano od razu staje przed mechanizmem i rzuca.
         private static Expedition Depart(GameState state, params int[] equipment)
         {
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }, false, equipment));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }, false, equipment));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return command.Expedition;
@@ -119,7 +119,7 @@ namespace Tests
         public void OrdinaryEvent_HasNoDice()
         {
             GameState state = EveningState(new FakeRandom());
-            state.Labyrinth.Get(North).HasEscapeElement = false;
+            state.Labyrinth.Get(Near).HasEscapeElement = false;
 
             Assert.AreEqual(0, Depart(state).Dice.Dice.Count);
             foreach (ExpeditionEventDefinition definition in GameContent.CreatePrototype().ExpeditionEvents)

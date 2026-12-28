@@ -8,7 +8,7 @@ namespace Tests
     public class SchematicTests
     {
         private const string Stash = "stash_schematic";
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState DayState(IRandom random = null, GameContent content = null, params string[] parts)
         {
@@ -29,7 +29,7 @@ namespace Tests
         private static Expedition AtStash(GameState state)
         {
             state.Phase = Phase.Evening;
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             Assert.AreEqual(Stash, command.Expedition.PendingEvent.Definition.Id);

@@ -10,13 +10,13 @@ namespace Core
     public class ExpeditionPlan
     {
         public MissionType Mission { get; }
-        public GridPosition Target { get; }
+        public int Target { get; }
         public IReadOnlyList<int> MemberIds { get; }
         public bool ExtraSupplyDay { get; }
         // Numery sztuk z EquipmentStore.
         public IReadOnlyList<int> ItemIds { get; }
 
-        public ExpeditionPlan(MissionType mission, GridPosition target, IEnumerable<int> memberIds, bool extraSupplyDay = false,
+        public ExpeditionPlan(MissionType mission, int target, IEnumerable<int> memberIds, bool extraSupplyDay = false,
             IEnumerable<int> itemIds = null)
         {
             Mission = mission;

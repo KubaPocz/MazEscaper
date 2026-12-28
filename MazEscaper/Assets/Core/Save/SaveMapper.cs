@@ -100,7 +100,7 @@ namespace Core
             {
                 data.Clues.Add(new ClueData
                 {
-                    Day = clue.Day, Goal = clue.Goal, Kind = clue.Kind, ReferenceX = clue.Reference.X, ReferenceY = clue.Reference.Y,
+                    Day = clue.Day, Goal = clue.Goal, Kind = clue.Kind, Reference = clue.Reference,
                     Value = clue.Value, FromLandmark = clue.FromLandmark
                 });
             }
@@ -113,16 +113,19 @@ namespace Core
             if (state.EveningLedger != null)
                 data.Ledger = ToData(state.EveningLedger);
 
-            data.Labyrinth.Size = state.Labyrinth.Size;
+            if (state.NextClosing != null)
+                data.Labyrinth.NextClosing.Add(ToData(state.NextClosing));
+            data.Labyrinth.ClosedPassages.AddRange(state.ClosedPassages.ConvertAll(ToData));
             foreach (Sector sector in state.Labyrinth.All)
             {
                 data.Labyrinth.Sectors.Add(new SectorData
                 {
-                    X = sector.Position.X, Y = sector.Position.Y, IsBase = sector.IsBase, Threat = sector.Threat,
+                    Id = sector.Id, Label = sector.Label, InnerRing = sector.Shape.InnerRing, OuterRing = sector.Shape.OuterRing,
+                    StartAngle = sector.Shape.StartAngle, Sweep = sector.Shape.Sweep, IsLarge = sector.IsLarge, Threat = sector.Threat,
                     LootResource = sector.LootResource, LootRemaining = sector.LootRemaining, State = sector.State,
                     PartIds = new List<string>(sector.PartIds), IsScouted = sector.IsScouted,
                     Location = sector.Location, HasEscapeElement = sector.HasEscapeElement, Landmark = sector.Landmark,
-                    Passages = new List<Direction>(sector.Passages), HazardIds = new List<string>(sector.HazardIds)
+                    Passages = new List<int>(sector.Passages), HazardIds = new List<string>(sector.HazardIds)
                 });
             }
 
@@ -204,7 +207,7 @@ namespace Core
         {
             var data = new ExpeditionData
             {
-                Id = expedition.Id, Mission = expedition.Mission, TargetX = expedition.Target.X, TargetY = expedition.Target.Y,
+                Id = expedition.Id, Mission = expedition.Mission, Target = expedition.Target,
                 MemberIds = new List<int>(expedition.MemberIds), DepartureDay = expedition.DepartureDay,
                 PlannedReturnDay = expedition.PlannedReturnDay, PlannedTime = expedition.PlannedTime,
                 FoodPacked = expedition.FoodPacked, WaterPacked = expedition.WaterPacked,
@@ -338,9 +341,12 @@ namespace Core
             }
             foreach (ClueData clue in data.Clues)
             {
-                state.Clues.Add(new Clue(clue.Day, clue.Goal, clue.Kind, new GridPosition(clue.ReferenceX, clue.ReferenceY),
+                state.Clues.Add(new Clue(clue.Day, clue.Goal, clue.Kind, clue.Reference,
                     clue.Value, clue.FromLandmark));
             }
+            foreach (PassageClosingData closing in data.Labyrinth.NextClosing)
+                state.NextClosing = ToClosing(closing);
+            state.ClosedPassages.AddRange(data.Labyrinth.ClosedPassages.ConvertAll(ToClosing));
             foreach (LogEntryData entry in data.Log)
                 state.EventLog.Add(entry.Day, entry.Phase, entry.Text);
             if (data.HasReport)
@@ -386,8 +392,9 @@ namespace Core
             var sectors = new List<Sector>();
             foreach (SectorData sector in data.Sectors)
             {
-                var restored = new Sector(new GridPosition(sector.X, sector.Y), sector.IsBase, sector.Threat, sector.LootResource,
-                    sector.LootRemaining, sector.State)
+                var restored = new Sector(sector.Id, sector.Label,
+                    new SectorShape(sector.InnerRing, sector.OuterRing, sector.StartAngle, sector.Sweep), sector.Threat, sector.LootResource,
+                    sector.LootRemaining, sector.State, sector.IsLarge)
                 {
                     Location = sector.Location,
                     HasEscapeElement = sector.HasEscapeElement,
@@ -395,13 +402,27 @@ namespace Core
                     IsScouted = sector.IsScouted
                 };
                 restored.PartIds.AddRange(sector.PartIds.ConvertAll(id => Part(content, id).Id));
-                foreach (Direction direction in sector.Passages)
-                    restored.AddPassage(direction);
                 foreach (string hazardId in sector.HazardIds)
                     restored.HazardIds.Add(FindExpeditionEvent(content, hazardId).Id);
                 sectors.Add(restored);
             }
-            return new Labyrinth(data.Size, sectors);
+            var labyrinth = new Labyrinth(sectors);
+            foreach (SectorData sector in data.Sectors)
+            {
+                foreach (int other in sector.Passages)
+                    labyrinth.Connect(sector.Id, other);
+            }
+            return labyrinth;
+        }
+
+        private static PassageClosingData ToData(PassageClosing closing)
+        {
+            return new PassageClosingData { First = closing.Passage.First, Second = closing.Passage.Second, Day = closing.Day };
+        }
+
+        private static PassageClosing ToClosing(PassageClosingData data)
+        {
+            return new PassageClosing(new SectorPair(data.First, data.Second), data.Day);
         }
 
         private static void FillAssignments(List<AssignmentData> source, AssignmentPlan plan)
@@ -421,7 +442,7 @@ namespace Core
 
         private static Expedition ToExpedition(ExpeditionData data, GameContent content)
         {
-            var expedition = new Expedition(data.Id, data.Mission, new GridPosition(data.TargetX, data.TargetY), data.MemberIds,
+            var expedition = new Expedition(data.Id, data.Mission, data.Target, data.MemberIds,
                 data.DepartureDay, data.PlannedReturnDay, data.PlannedTime, data.FoodPacked, data.WaterPacked,
                 data.ExtraSupplyDay, data.Items.ConvertAll(item => ToItem(item, content)), data.ExtraTime)
             {

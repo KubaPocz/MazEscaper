@@ -385,12 +385,12 @@ namespace Simulation
         // Ile dni potrwa wyprawa bez wyposażenia (czas nie zależy od składu).
         private static int DaysTo(GameState state, MissionType mission, Sector target)
         {
-            return ExpeditionRules.Estimate(state, new ExpeditionPlan(mission, target.Position, new int[0])).Days;
+            return ExpeditionRules.Estimate(state, new ExpeditionPlan(mission, target.Id, new int[0])).Days;
         }
 
         private static ExpeditionPlan Plan(GameState state, MissionType mission, Sector target, List<int> crew)
         {
-            return new ExpeditionPlan(mission, target.Position, crew, false, WorkshopPlanner.Gear(state, mission, target, crew));
+            return new ExpeditionPlan(mission, target.Id, crew, false, WorkshopPlanner.Gear(state, mission, target, crew));
         }
 
         // Granica mapy: najpierw cele osiągalne w jeden dzień, w nich wg strategii eksploracji.
@@ -401,7 +401,7 @@ namespace Simulation
             {
                 if (!LabyrinthRules.IsFrontier(state.Labyrinth, sector))
                     continue;
-                int? path = LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Position);
+                int? path = LabyrinthRules.KnownPathLength(state.Labyrinth, sector.Id);
                 if (!path.HasValue)
                     continue;
                 targets.Add((sector, DaysTo(state, MissionType.Mapping, sector), exploration.Priority(state, sector)));
@@ -410,8 +410,7 @@ namespace Simulation
             targets.Sort((a, b) => daysFirst && a.days != b.days ? a.days.CompareTo(b.days)
                 : a.priority != b.priority ? a.priority.CompareTo(b.priority)
                 : a.days != b.days ? a.days.CompareTo(b.days)
-                : a.sector.Position.Y != b.sector.Position.Y ? a.sector.Position.Y.CompareTo(b.sector.Position.Y)
-                : a.sector.Position.X.CompareTo(b.sector.Position.X));
+                : a.sector.Id.CompareTo(b.sector.Id));
             return targets.ConvertAll(t => t.sector);
         }
 

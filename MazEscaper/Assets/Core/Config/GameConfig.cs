@@ -14,7 +14,6 @@ namespace Core
         // ---------- Część 0: setup ----------
         public int DicePerResident = 3; // prototyp 2.0, Etap 2: rano 3 kości k6 (jak dawne 3 PA)
         public int DieFaces = 6; // k6
-        public int MazeSize = 5; // GDD 13.1 (5x5)
         public int MissionTimeBudget = 9; // GDD 3.5, ROBOCZE
 
         // ---------- Część 1: dzień i surowce ----------
@@ -80,16 +79,29 @@ namespace Core
         public int MappingTimeCost = 1; // ROBOCZE: mapowanie szybsze niż przeszukanie
         // ROBOCZE (balans z symulacji, Część 7): Komora losowo w tym zakresie przejść od bazy (najdalszy sektor bywał
         // 8-9 przejść i nawet bot znający labirynt nie zdążał). Ograniczone zasięgiem wyprawy z noclegiem.
-        public int ChamberDistanceMin = 5;
+        public int ChamberDistanceMin = 4;
         public int ChamberDistanceMax = 6;
-        // ROBOCZE (balans z symulacji): Wyjście na brzegu mapy w tym zakresie przejść od bazy (najdalszy brzeg
-        // bywał 9 przejść, a drogę do Wyjścia mapuje się dopiero po zdobyciu elementu).
-        public int ExitDistanceMin = 5;
+        // ROBOCZE (balans z symulacji): Wyjście w trzecim kręgu w tym zakresie przejść od bazy.
+        public int ExitDistanceMin = 4;
         public int ExitDistanceMax = 6;
         // ROBOCZE (prototyp 2.0, Etap 1): żaden sektor dalej niż tyle przejść od bazy. Bez tej gwarancji róg mapy
         // potrafił leżeć 8-20 przejść od bazy (partia testowa: zablokowana ćwiartka labiryntu).
         public int MaxSectorDistance = 6;
-        public float MazeExtraPassageChance = 0.35f; // ROBOCZE: przejścia ponad drzewo (pętle, skróty)
+        public float MazeExtraPassageChance = 0.25f; // GDD 6.1, ROBOCZE: przejścia ponad drzewo (pętle, skróty)
+        // Podział okrągłej mapy (GDD 6.1): sektory razem i w pierwszych dwóch kręgach; reszta leży w trzecim.
+        public int SectorCount = 24;
+        public int FirstRingMin = 4;
+        public int FirstRingMax = 5;
+        public int SecondRingMin = 7;
+        public int SecondRingMax = 8;
+        // Duży sektor (GDD 6.1): od tylu procent przeciętnego pola; ma więcej surowca albo części i jedno zagrożenie więcej.
+        public int LargeSectorPercent = 150;
+        public int LargeSectorLootPercent = 150;
+        public int LargeSectorExtraParts = 1;
+        public int LargeSectorExtraHazards = 1;
+        // Zamykanie przejść (GDD 6.4): najpóźniej od tego dnia, potem co tyle dni jedno.
+        public int PassageClosingLatestDay = 18;
+        public int PassageClosingInterval = 3;
         // ROBOCZE (Etap 5): punkty orientacyjne w tylu przejściach od bazy; każdy daje wskazówkę o Komorze albo Wyjściu.
         public int LandmarkCount = 5;
         public int LandmarkDistanceMin = 1;
@@ -127,6 +139,7 @@ namespace Core
         public int HazardsLowThreat = 1; // ROBOCZE
         public int HazardsMediumThreat = 2; // ROBOCZE
         public int HazardsHighThreat = 3; // ROBOCZE
+        public int MaxHazardsPerSector = 3; // GDD 6.1: także w dużym sektorze
         public int CareDicePerPatient = 1; // GDD 4.6
         public int UntreatedDeathDays = 3; // GDD 5.8 (Ciężko ranny)
 

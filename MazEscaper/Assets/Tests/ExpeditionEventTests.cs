@@ -4,12 +4,12 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Zdarzenia w trakcie wyprawy (GDD 7). Labirynt otwarty: baza C3, sąsiad na północ C2.
+    // Zdarzenia w trakcie wyprawy (GDD 7). Labirynt otwarty, cel Near przy osadzie.
     // FakeRandom: NextInt daje minimum (1 zdarzenie, pierwszy kandydat, pierwszy członek ekipy),
     // NextIntReturnsMax daje 3 zdarzenia i ostatniego kandydata.
     public class ExpeditionEventTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState EveningState(FakeRandom random = null, ThreatLevel threat = ThreatLevel.Low,
             TraitDefinition trait = null, params string[] events)
@@ -20,7 +20,7 @@ namespace Tests
             foreach (string id in events)
             {
                 if (state.Content.FindExpeditionEvent(id) is ExpeditionEventDefinition definition && HazardRules.IsHazard(definition))
-                    state.Labyrinth.Get(North).HazardIds.Add(id);
+                    state.Labyrinth.Get(Near).HazardIds.Add(id);
             }
             state.Phase = Phase.Evening;
             return state;
@@ -30,8 +30,8 @@ namespace Tests
         private static Expedition SendAndDepart(GameState state, MissionType mission, params int[] members)
         {
             if (mission == MissionType.Gathering)
-                state.Labyrinth.Get(North).State = SectorState.Mapped;
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(mission, North, members));
+                state.Labyrinth.Get(Near).State = SectorState.Mapped;
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(mission, Near, members));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return command.Expedition;
@@ -154,7 +154,7 @@ namespace Tests
 
         private static Expedition AtChamber(GameState state)
         {
-            Sector chamber = state.Labyrinth.Get(North);
+            Sector chamber = state.Labyrinth.Get(Near);
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
             return SendAndDepart(state, MissionType.Mapping, 0, 1);
@@ -263,7 +263,7 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(random: new SeededRandom(5), content: TestHelpers.WoundContent("trap"),
                 labyrinth: TestHelpers.OpenLabyrinth());
-            state.Labyrinth.Get(North).HazardIds.Add("trap");
+            state.Labyrinth.Get(Near).HazardIds.Add("trap");
             state.Phase = Phase.Evening;
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
             ChooseBy(state, expedition, "run", 1);
@@ -366,7 +366,7 @@ namespace Tests
             Assert.IsTrue(expedition.IsFinished);
             Assert.IsTrue(expedition.Result.TurnedBack);
             Assert.IsFalse(expedition.Result.Mapped);
-            Assert.AreEqual(SectorState.Unknown, state.Labyrinth.Get(North).State);
+            Assert.AreEqual(SectorState.Unknown, state.Labyrinth.Get(Near).State);
         }
 
         [Test]
@@ -381,7 +381,7 @@ namespace Tests
 
             Assert.AreEqual(25, expedition.Result.LootFound, "2 x 10 + 25%");
             Assert.AreEqual(5, expedition.Result.LootBonus);
-            Assert.AreEqual(20, state.Labyrinth.Get(North).LootRemaining, "dodatek nie zuzywa sektora");
+            Assert.AreEqual(20, state.Labyrinth.Get(Near).LootRemaining, "dodatek nie zuzywa sektora");
             Assert.AreEqual(9, expedition.TimeSpent, "4 + 2 + 3");
         }
 

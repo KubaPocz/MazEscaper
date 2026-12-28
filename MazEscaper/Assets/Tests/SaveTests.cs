@@ -49,7 +49,7 @@ namespace Tests
             {
                 if (!LabyrinthRules.IsFrontier(state.Labyrinth, sector))
                     continue;
-                var plan = new ExpeditionPlan(MissionType.Mapping, sector.Position, new[] { 3, 4 });
+                var plan = new ExpeditionPlan(MissionType.Mapping, sector.Id, new[] { 3, 4 });
                 if (ExpeditionRules.Estimate(state, plan).CanSend)
                     new PlanExpeditionCommand(plan).Execute(state);
                 return;

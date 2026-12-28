@@ -13,7 +13,7 @@ namespace Core
     {
         public int Id { get; }
         public MissionType Mission { get; }
-        public GridPosition Target { get; }
+        public int Target { get; }
         public IReadOnlyList<int> MemberIds { get; }
         public int DepartureDay { get; }
         public int PlannedReturnDay { get; }
@@ -112,7 +112,7 @@ namespace Core
         }
 
         // Odtworzenie z zapisu (SaveMapper): pola stałe wprost, zmienne ustawia mapper.
-        internal Expedition(int id, MissionType mission, GridPosition target, IEnumerable<int> memberIds, int departureDay,
+        internal Expedition(int id, MissionType mission, int target, IEnumerable<int> memberIds, int departureDay,
             int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked, bool extraSupplyDay,
             IEnumerable<EquipmentItem> items, int extraTime)
         {

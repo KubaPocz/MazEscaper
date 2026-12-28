@@ -10,13 +10,13 @@ namespace Core
         public int Day { get; }
         public SectorLocation Goal { get; }
         public ClueKind Kind { get; }
-        // Skąd się mierzy: baza albo sektor z punktem orientacyjnym (przy Border bez znaczenia: baza).
-        public GridPosition Reference { get; }
+        // Skąd się mierzy (numer sektora): osada albo sektor z punktem orientacyjnym. Przy Ring zawsze osada.
+        public int Reference { get; }
         public int Value { get; }
         // Ze zmapowanego punktu orientacyjnego (raport wieczorny); w przeciwnym razie ze zdarzenia Ślad.
         public bool FromLandmark { get; }
 
-        public Clue(int day, SectorLocation goal, ClueKind kind, GridPosition reference, int value, bool fromLandmark)
+        public Clue(int day, SectorLocation goal, ClueKind kind, int reference, int value, bool fromLandmark)
         {
             Day = day;
             Goal = goal;

@@ -89,14 +89,14 @@ namespace Core
         }
 
         // Noc w labiryncie: w sektorze o wysokim zagrożeniu gorsza.
-        public static StressFactor LabyrinthNight(GameState state, GridPosition target)
+        public static StressFactor LabyrinthNight(GameState state, int target)
         {
             return IsDangerousNight(state, target)
                 ? new StressFactor(StressReason.DangerousNight, state.Config.StressFromDangerousNight)
                 : new StressFactor(StressReason.LabyrinthNight, state.Config.StressFromLabyrinthNight);
         }
 
-        public static bool IsDangerousNight(GameState state, GridPosition target)
+        public static bool IsDangerousNight(GameState state, int target)
         {
             return state.Labyrinth.Get(target).Threat == ThreatLevel.High;
         }

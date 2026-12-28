@@ -349,7 +349,7 @@ namespace UI
             b.AppendLine($"Kosci na dzis: {available}");
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
-                b.AppendLine($"Caly dzien {UiExpeditionText.AwayLine(away)}.");
+                b.AppendLine($"Caly dzien {UiExpeditionText.AwayLine(state, away)}.");
             b.AppendLine($"Bazowo: {config.DicePerResident}");
             foreach (StatusDefinition status in StatusRules.DicePenaltySources(resident))
                 b.AppendLine($"{UiText.Status(status)}: -{status.DicePenalty}");
@@ -488,7 +488,7 @@ namespace UI
             {
                 case AssignBlockReason.NotDayPhase: return "Przydzial tylko w fazie Dzien.";
                 case AssignBlockReason.OnExpedition:
-                    return "Na wyprawie: " + UiExpeditionText.AwayLine(ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay)) + ".";
+                    return "Na wyprawie: " + UiExpeditionText.AwayLine(state, ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay)) + ".";
                 case AssignBlockReason.BlockedByStatus:
                     return $"Zablokowane przez status {UiText.Status(StatusRules.BlockingStatus(resident, targetId))}.";
                 case AssignBlockReason.NoFreeDice: return "Brak wolnych kosci.";
@@ -583,7 +583,7 @@ namespace UI
             int? deposit = state.Deposits.Left(position.Id);
             if (deposit.HasValue)
                 b.AppendLine($"Zloze: {deposit}. Wyczerpane daje {state.Config.DepletedYieldPercent}% plonu. "
-                    + $"Zmapowany sektor z {UiText.Resource(position.Resource, ResourceWords.Instrumental(position.Resource))} dodaje {state.Config.DepositPerSector}.");
+                    + $"Zmapowana strefa z {UiText.Resource(position.Resource, ResourceWords.Instrumental(position.Resource))} dodaje {state.Config.DepositPerSector}.");
             b.AppendLine($"Limit: {position.DiceLimitPerDay} kosci dziennie (wszyscy razem).");
             AppendStation(b, state, position);
             StatusDefinition risk = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
@@ -761,7 +761,7 @@ namespace UI
             b.AppendLine($"Dwie osoby z {config.ConflictStressMin}%+ rano w osadzie: {UiText.Status(state.Content, StatusIds.Conflict)}.");
             b.AppendLine(UiText.Colored(UiColors.MutedHex, "Rosnie: ")
                 + $"dzien w labiryncie +{config.StressFromLabyrinthDay} (o {config.StressLessPerExtraMember} mniej za kazda osobe ponad {config.MinCrewSize}), "
-                + $"noc tam +{config.StressFromLabyrinthNight} (w groznym sektorze +{config.StressFromDangerousNight}), zajecie sie zdarzeniem, "
+                + $"noc tam +{config.StressFromLabyrinthNight} (w groznej strefie +{config.StressFromDangerousNight}), zajecie sie zdarzeniem, "
                 + $"wieczor bez jedzenia lub wody +{config.StressFromShortage}, smierc towarzysza +{config.StressFromCompanionDeath}.");
             b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzien wolny -{SettlementUpgradeRules.DayOffRelief(state)}");
             foreach (ActionDefinition action in state.Content.Actions)

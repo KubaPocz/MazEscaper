@@ -6,8 +6,8 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: karta "Wskazowki" w prawej kolumnie: o każdym szukanym celu (Komora, Wyjście) zebrane wskazówki
-    /// i sektory, które pasują do wszystkich (te same zaznacza mapa). Gdy nic już nie trzeba szukać, karta jest schowana.
+    /// Rola: wskazówki po lewej stronie mapy: o każdym szukanym celu (Komora, Wyjście) zebrane wskazówki i strefy, które pasują
+    /// do wszystkich (te same zaznacza mapa). Gdy nic już nie trzeba szukać, blok jest schowany.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class HintsCardView : GameView

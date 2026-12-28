@@ -4,12 +4,12 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Labirynt otwarty (OpenLabyrinth): baza C3, sąsiad na północ C2 w odległości 1.
+    // Labirynt otwarty (OpenLabyrinth): Near w odległości 1, Beyond w odległości 2.
     // Treść bez wydarzeń i zdarzeń w labiryncie (te: ExpeditionEventTests).
     public class ExpeditionTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
-        private static readonly GridPosition TwoNorth = new GridPosition(2, 0);
+        private const int Near = TestHelpers.Near;
+        private const int Beyond = TestHelpers.Beyond;
 
         private static GameState EveningState(FakeRandom random = null, int food = 80, int water = 80, Labyrinth labyrinth = null)
         {
@@ -19,12 +19,12 @@ namespace Tests
             return state;
         }
 
-        private static ExpeditionPlan Plan(MissionType mission, GridPosition target, params int[] members)
+        private static ExpeditionPlan Plan(MissionType mission, int target, params int[] members)
         {
             return new ExpeditionPlan(mission, target, members);
         }
 
-        private static ExpeditionPlan PlanWithReserve(MissionType mission, GridPosition target, params int[] members)
+        private static ExpeditionPlan PlanWithReserve(MissionType mission, int target, params int[] members)
         {
             return new ExpeditionPlan(mission, target, members, extraSupplyDay: true);
         }
@@ -51,7 +51,7 @@ namespace Tests
         {
             GameState state = EveningState();
 
-            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1));
+            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             Assert.AreEqual(ExpeditionBlockReason.None, estimate.BlockReason);
             Assert.AreEqual(1, estimate.TravelTime);
@@ -68,9 +68,9 @@ namespace Tests
         public void Estimate_GatheringKnownSector_TimeAndLootRange()
         {
             GameState state = EveningState(labyrinth: TestHelpers.OpenLabyrinth(threat: ThreatLevel.Medium, lootAmount: 15));
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
 
-            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, North, 0, 1));
+            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, Near, 0, 1));
 
             Assert.AreEqual(ExpeditionBlockReason.None, estimate.BlockReason);
             Assert.AreEqual(4, estimate.TotalTime, "1 + 2 przeszukanie + 1");
@@ -85,7 +85,7 @@ namespace Tests
             GameState state = EveningState();
             state.Config.TravelTimePerSector = 5;
 
-            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1));
+            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             Assert.AreEqual(11, estimate.TotalTime);
             Assert.AreEqual(2, estimate.Days);
@@ -101,7 +101,7 @@ namespace Tests
             state.Config.TravelTimePerSector = 10;
 
             Assert.AreEqual(ExpeditionBlockReason.TooFar,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1)).BlockReason);
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace Tests
         {
             GameState state = EveningState();
 
-            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, PlanWithReserve(MissionType.Mapping, North, 0, 1, 2));
+            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, PlanWithReserve(MissionType.Mapping, Near, 0, 1, 2));
 
             Assert.AreEqual(1, estimate.Days);
             Assert.AreEqual(2, estimate.SupplyDays);
@@ -125,7 +125,7 @@ namespace Tests
             state.Phase = Phase.Day;
 
             Assert.AreEqual(ExpeditionBlockReason.NotEveningPhase,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1)).BlockReason);
         }
 
         [Test]
@@ -135,21 +135,21 @@ namespace Tests
             Labyrinth labyrinth = state.Labyrinth;
 
             Assert.AreEqual(ExpeditionBlockReason.TargetIsBase,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, labyrinth.BasePosition, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Sector.BaseId, 0, 1)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.UnknownTarget,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, new GridPosition(7, 7), 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, 99, 0, 1)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.TargetUnreachable,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, TwoNorth, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Beyond, 0, 1)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.NotMappedYet,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, Near, 0, 1)).BlockReason);
 
-            labyrinth.Get(North).State = SectorState.Mapped;
+            labyrinth.Get(Near).State = SectorState.Mapped;
             Assert.AreEqual(ExpeditionBlockReason.AlreadyMapped,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1)).BlockReason);
 
-            labyrinth.Get(North).LootRemaining = 0;
+            labyrinth.Get(Near).LootRemaining = 0;
             Assert.AreEqual(ExpeditionBlockReason.NoLootLeft,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, Near, 0, 1)).BlockReason);
         }
 
         [Test]
@@ -158,16 +158,16 @@ namespace Tests
             GameState state = EveningState();
 
             Assert.AreEqual(ExpeditionBlockReason.TooFewMembers,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.TooManyMembers,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1, 2, 3, 4)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1, 2, 3, 4)).BlockReason);
             Assert.AreEqual(ExpeditionBlockReason.MemberUnavailable,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 0)).BlockReason, "ta sama osoba dwa razy");
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 0)).BlockReason, "ta sama osoba dwa razy");
 
             StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
             state.Residents[1].Statuses.Add(new ResidentStatus(exhaustion, null));
             Assert.AreEqual(ExpeditionBlockReason.MemberUnavailable,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, North, 0, 1)).BlockReason, "Wyczerpanie");
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, Near, 0, 1)).BlockReason, "Wyczerpanie");
         }
 
         [Test]
@@ -175,12 +175,12 @@ namespace Tests
         {
             GameState poor = EveningState(food: 7);
             Assert.AreEqual(ExpeditionBlockReason.NotEnoughSupplies,
-                ExpeditionRules.Estimate(poor, Plan(MissionType.Mapping, North, 0, 1)).BlockReason);
+                ExpeditionRules.Estimate(poor, Plan(MissionType.Mapping, Near, 0, 1)).BlockReason);
 
             GameState state = EveningState();
-            Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Send(state, Plan(MissionType.Mapping, Near, 0, 1));
             Assert.AreEqual(ExpeditionBlockReason.TooManyExpeditions,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, new GridPosition(1, 2), 2, 3)).BlockReason);
+                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, TestHelpers.Opposite, 2, 3)).BlockReason);
         }
 
         // ---------- komendy ----------
@@ -189,7 +189,7 @@ namespace Tests
         public void Plan_TakesSupplies_UndoReturnsThem()
         {
             GameState state = EveningState();
-            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, North, 0, 1));
+            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, Near, 0, 1));
 
             command.Execute(state);
             Assert.AreEqual(72, state.Storehouse.Food.CurrentAmount);
@@ -206,7 +206,7 @@ namespace Tests
         public void Cancel_BeforeDeparture_ReturnsSupplies_NotAfterDeparture()
         {
             GameState state = EveningState();
-            Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, Plan(MissionType.Mapping, Near, 0, 1));
             var cancel = new CancelExpeditionCommand(expedition.Id);
 
             cancel.Execute(state);
@@ -229,7 +229,7 @@ namespace Tests
             GameState state = TestHelpers.MakeState(random: new SeededRandom(3), content: TestHelpers.NoEventsContent(),
                 labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            var plan = PlanWithReserve(MissionType.Mapping, North, 0, 1);
+            var plan = PlanWithReserve(MissionType.Mapping, Near, 0, 1);
             Expedition expedition = Send(state, plan);
             ExpeditionPlan restored = SaveMapper.ToState(SaveMapper.ToData(state), state.Content).Expeditions[0].ToPlan();
 
@@ -250,7 +250,7 @@ namespace Tests
         public void Mapping_FullCycle_TeamAwayAllDay_SectorMappedInEvening()
         {
             GameState state = EveningState();
-            Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             PhaseSystem.NextPhase(state); // rano dnia 2
             StringAssert.Contains("wyruszyla", state.EventLog.Entries[state.EventLog.Entries.Count - 1].Text);
@@ -266,7 +266,7 @@ namespace Tests
             Assert.IsTrue(expedition.IsFinished);
             Assert.IsTrue(expedition.Result.Mapped);
             Assert.AreEqual(0, expedition.Result.Nights);
-            Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(North).State);
+            Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(Near).State);
             Assert.AreEqual(3, state.Residents[0].Experience);
             Assert.AreEqual(0, state.Residents[2].Experience);
             CollectionAssert.Contains(ExpeditionRules.ReturnedToday(state), expedition);
@@ -280,29 +280,29 @@ namespace Tests
         public void Gathering_BringsLootToStorehouse_SectorExplored()
         {
             GameState state = EveningState();
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
             int stone = state.Storehouse.Stone.CurrentAmount;
-            Expedition expedition = Send(state, Plan(MissionType.Gathering, North, 0, 1));
+            Expedition expedition = Send(state, Plan(MissionType.Gathering, Near, 0, 1));
 
             NextDay(state);
 
             Assert.AreEqual(12, expedition.Result.LootFound, "FakeRandom: 6 na osobe");
             Assert.AreEqual(stone + 12, state.Storehouse.Stone.CurrentAmount);
-            Assert.AreEqual(28, state.Labyrinth.Get(North).LootRemaining);
-            Assert.AreEqual(SectorState.Explored, state.Labyrinth.Get(North).State);
+            Assert.AreEqual(28, state.Labyrinth.Get(Near).LootRemaining);
+            Assert.AreEqual(SectorState.Explored, state.Labyrinth.Get(Near).State);
         }
 
         [Test]
         public void Gathering_CappedByLootLeftInSector()
         {
             GameState state = EveningState(labyrinth: TestHelpers.OpenLabyrinth(lootAmount: 5));
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
-            Expedition expedition = Send(state, Plan(MissionType.Gathering, North, 0, 1));
+            state.Labyrinth.Get(Near).State = SectorState.Mapped;
+            Expedition expedition = Send(state, Plan(MissionType.Gathering, Near, 0, 1));
 
             NextDay(state);
 
             Assert.AreEqual(5, expedition.Result.LootFound);
-            Assert.AreEqual(0, state.Labyrinth.Get(North).LootRemaining);
+            Assert.AreEqual(0, state.Labyrinth.Get(Near).LootRemaining);
         }
 
         // Nieplanowany nocleg (zdarzenie Zapada noc przesuwa powrót): Zmęczenie; bez zapasu na dodatkowy dzień
@@ -311,7 +311,7 @@ namespace Tests
         public void ExtraNight_HungerWithoutReserve()
         {
             GameState state = EveningState();
-            Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, Plan(MissionType.Mapping, Near, 0, 1));
             PhaseSystem.NextPhase(state);
             expedition.ReturnDay++;
             PhaseSystem.NextPhase(state);
@@ -329,14 +329,14 @@ namespace Tests
             Assert.IsTrue(expedition.IsFinished);
             Assert.AreEqual(1, expedition.Result.Nights);
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Hunger));
-            Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(North).State);
+            Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(Near).State);
         }
 
         [Test]
         public void ExtraNight_ReserveDayPreventsHunger()
         {
             GameState state = EveningState();
-            Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, Near, 0, 1));
             PhaseSystem.NextPhase(state);
             expedition.ReturnDay++;
             PhaseSystem.NextPhase(state);
@@ -354,7 +354,7 @@ namespace Tests
         public void Return_UnusedSuppliesGoBackToStorehouse()
         {
             GameState state = EveningState();
-            Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, Near, 0, 1));
 
             NextDay(state);
 
@@ -368,7 +368,7 @@ namespace Tests
         {
             GameState state = EveningState();
             state.Config.TravelTimePerSector = 5;
-            Expedition expedition = Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Expedition expedition = Send(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             NextDay(state);
             Assert.IsFalse(expedition.IsFinished);
@@ -385,7 +385,7 @@ namespace Tests
         public void Forecast_AfterPlanning_TeamDoesNotEatFromStorehouse()
         {
             GameState state = EveningState();
-            Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Send(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             Assert.AreEqual(20, ConsumptionRules.NeededFood(state), "dzis wieczorem jedli wszyscy");
             Assert.AreEqual(12, ConsumptionRules.NeededFood(state, 1));
@@ -397,7 +397,7 @@ namespace Tests
         public void Forecast_InEvening_MatchesNextEvening()
         {
             GameState state = EveningState();
-            Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Send(state, Plan(MissionType.Mapping, Near, 0, 1));
             int predicted = ResourceForecastSystem.ForecastFood(state).TomorrowAmount;
 
             NextDay(state);
@@ -409,7 +409,7 @@ namespace Tests
         public void Rations_TeamNotInFeedingOrder()
         {
             GameState state = EveningState();
-            Send(state, Plan(MissionType.Mapping, North, 0, 1));
+            Send(state, Plan(MissionType.Mapping, Near, 0, 1));
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 

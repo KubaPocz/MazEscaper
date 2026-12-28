@@ -4,12 +4,12 @@ using NUnit.Framework;
 
 namespace Tests
 {
-    // Wskazówki i punkty orientacyjne (prototyp 2.0, Etap 5). Labirynt otwarty 5x5: baza C3, Komora E1, Wyjście A5.
+    // Wskazówki i punkty orientacyjne (prototyp 2.0, Etap 5). Labirynt otwarty: Komora 3A, Wyjście 3G po drugiej stronie.
     public class ClueTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
-        private static readonly GridPosition ChamberAt = new GridPosition(4, 0);
-        private static readonly GridPosition ExitAt = new GridPosition(0, 4);
+        private const int Near = TestHelpers.Near;
+        private const int ChamberAt = TestHelpers.Outer;
+        private const int ExitAt = 19;
 
         private static GameState SearchState(GameContent content = null, IRandom random = null)
         {
@@ -25,7 +25,7 @@ namespace Tests
 
         private static Expedition SendMapping(GameState state)
         {
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return command.Expedition;
@@ -48,7 +48,7 @@ namespace Tests
                     Assert.IsFalse(sector.IsBase, $"seed {seed}");
                     Assert.AreEqual(SectorLocation.None, sector.Location, $"seed {seed}");
                     foreach (Sector other in placed)
-                        Assert.Greater(ClueRules.GridDistance(other.Position, sector.Position), 1, $"seed {seed}: obok siebie");
+                        Assert.Greater(labyrinth.WallDistance(other.Id, sector.Id), 1, $"seed {seed}: obok siebie");
                     placed.Add(sector);
                 }
                 Assert.AreEqual(config.LandmarkCount, placed.Count, $"seed {seed}");
@@ -89,7 +89,7 @@ namespace Tests
                     if (clue == null)
                         break;
                     Sector goal = EscapeRules.Find(state.Labyrinth, clue.Goal);
-                    Assert.IsTrue(ClueRules.Fits(state.Labyrinth.Size, clue, goal.Position), $"seed {seed}: falszywa wskazowka");
+                    Assert.IsTrue(ClueRules.Fits(state.Labyrinth, clue, goal), $"seed {seed}: falszywa wskazowka");
                     Assert.Less(CandidateSum(state), before, $"seed {seed}: wskazowka nic nie dala");
                 }
 
@@ -107,50 +107,59 @@ namespace Tests
             return ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count + ClueRules.Candidates(state, SectorLocation.Exit).Count;
         }
 
-        [TestCase(ClueKind.Distance, 4, "4 pola od bazy")]
-        [TestCase(ClueKind.NorthSouth, -1, "na polnoc od bazy")]
-        [TestCase(ClueKind.EastWest, 1, "na wschod od bazy")]
-        [TestCase(ClueKind.Border, 1, "przy brzegu mapy")]
-        public void Measure_AndText_FromBaseToChamber(ClueKind kind, int value, string text)
+        [TestCase(ClueKind.Ring, Sector.BaseId, 3, "w trzecim kregu")]
+        [TestCase(ClueKind.Distance, Sector.BaseId, 3, "3 strefy od osady")]
+        [TestCase(ClueKind.Distance, TestHelpers.Near, 2, "2 strefy od Posagu (1A)")]
+        [TestCase(ClueKind.Side, TestHelpers.Near, -1, "przeciwnie do ruchu zegara od Posagu (1A)")]
+        [TestCase(ClueKind.Side, 4, 1, "zgodnie z ruchem zegara od Posagu (1D)")]
+        public void Measure_AndText_ToChamber(ClueKind kind, int reference, int value, string text)
         {
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            Assert.AreEqual(value, ClueRules.Measure(labyrinth.Size, kind, labyrinth.BasePosition, ChamberAt));
-            var clue = new Clue(1, SectorLocation.MechanismChamber, kind, labyrinth.BasePosition, value, false);
-            Assert.AreEqual(text, ClueWords.Text(labyrinth, clue));
+            if (reference != Sector.BaseId)
+                labyrinth.Get(reference).Landmark = Landmark.Statue;
+            Assert.AreEqual(value, ClueRules.Measure(labyrinth, kind, reference, labyrinth.Get(ChamberAt)));
+            Assert.AreEqual(text, ClueWords.Text(labyrinth, new Clue(1, SectorLocation.MechanismChamber, kind, reference, value, false)));
         }
 
+        // Sektor na dwóch kręgach pasuje do wskazówki o każdym z nich.
         [Test]
-        public void Text_NamesLandmarkAndItsSector()
+        public void RingClue_FitsSpanningSectorInBothRings()
         {
-            Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            labyrinth.Get(North).Landmark = Landmark.Statue;
-            Assert.AreEqual("1 pole od Posagu (C2)",
-                ClueWords.Text(labyrinth, new Clue(1, SectorLocation.Exit, ClueKind.Distance, North, 1, true)));
-            Assert.AreEqual("w tej samej kolumnie co Posag (C2)",
-                ClueWords.Text(labyrinth, new Clue(1, SectorLocation.Exit, ClueKind.EastWest, North, 0, true)));
+            Labyrinth labyrinth = LabyrinthGenerator.Generate(new GameConfig(), new SeededRandom(1));
+            Sector wide = null;
+            foreach (Sector sector in labyrinth.All)
+            {
+                if (sector.Shape.InnerRing != sector.Shape.OuterRing)
+                    wide = sector;
+            }
+            for (int ring = 1; ring <= RingGeometry.RingCount; ring++)
+            {
+                Assert.AreEqual(ring >= 2, ClueRules.Fits(labyrinth,
+                    new Clue(1, SectorLocation.MechanismChamber, ClueKind.Ring, Sector.BaseId, ring, false), wide));
+            }
         }
 
         [Test]
         public void Candidates_FitAllClues_WithoutKnownSectors()
         {
             GameState state = SearchState();
-            GridPosition home = state.Labyrinth.BasePosition;
-            state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, home, 4, false));
-            Assert.AreEqual(4, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "cztery rogi");
-            state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.NorthSouth, home, -1, false));
-            Assert.AreEqual(2, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count);
-            state.Labyrinth.Get(new GridPosition(0, 0)).State = SectorState.Mapped;
+            Assert.AreEqual(24, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "bez wskazowek kazda strefa");
+            Assert.AreEqual(12, ClueRules.Candidates(state, SectorLocation.Exit).Count, "Wyjscie zawsze w ostatnim kregu");
+            state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Ring, Sector.BaseId, 3, false));
+            state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, TestHelpers.Beyond, 1, false));
+            Assert.AreEqual(2, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "3A i 3B");
+            state.Labyrinth.Get(14).State = SectorState.Mapped;
             List<Sector> left = ClueRules.Candidates(state, SectorLocation.MechanismChamber);
-            Assert.AreEqual(1, left.Count, "zmapowany rog odpada");
-            Assert.AreEqual(ChamberAt, left[0].Position);
-            Assert.Greater(ClueRules.Candidates(state, SectorLocation.Exit).Count, 1, "wskazowki o Komorze nie mowia o Wyjsciu");
+            Assert.AreEqual(1, left.Count, "zmapowana odpada");
+            Assert.AreEqual(ChamberAt, left[0].Id);
+            Assert.AreEqual(11, ClueRules.Candidates(state, SectorLocation.Exit).Count, "wskazowki o Komorze nie mowia o Wyjsciu");
         }
 
         [Test]
         public void MappingLandmark_GivesClueMeasuredFromIt()
         {
             GameState state = SearchState();
-            state.Labyrinth.Get(North).Landmark = Landmark.Spring;
+            state.Labyrinth.Get(Near).Landmark = Landmark.Spring;
             Expedition expedition = SendMapping(state);
             Assert.AreEqual(0, state.Clues.Count, "dopiero po powrocie z mapa");
             PhaseSystem.NextPhase(state);
@@ -158,7 +167,7 @@ namespace Tests
 
             Assert.IsTrue(expedition.Result.Mapped);
             Assert.AreEqual(1, state.Clues.Count);
-            Assert.AreEqual(North, state.Clues[0].Reference);
+            Assert.AreEqual(Near, state.Clues[0].Reference);
             Assert.IsTrue(state.Clues[0].FromLandmark);
             Assert.AreEqual(SectorLocation.MechanismChamber, state.Clues[0].Goal, "najpierw Komora");
         }
@@ -167,7 +176,7 @@ namespace Tests
         public void TurnedBackTeam_GetsNoLandmarkClue()
         {
             GameState state = SearchState();
-            state.Labyrinth.Get(North).Landmark = Landmark.Spring;
+            state.Labyrinth.Get(Near).Landmark = Landmark.Spring;
             Expedition expedition = SendMapping(state);
             expedition.TurnedBack = true;
             PhaseSystem.NextPhase(state);
@@ -194,9 +203,11 @@ namespace Tests
         {
             GameState state = SearchState();
             Assert.AreEqual(2, ClueRules.SearchedGoals(state).Count);
-            Assert.AreEqual(ChamberAt, ClueRules.SearchedGoals(state)[0].Position);
+            Assert.AreEqual(ChamberAt, ClueRules.SearchedGoals(state)[0].Id);
             state.Labyrinth.Get(ChamberAt).State = SectorState.Mapped;
-            Assert.AreEqual(ExitAt, ClueRules.SearchedGoals(state)[0].Position);
+            Assert.AreEqual(ExitAt, ClueRules.SearchedGoals(state)[0].Id);
+            Assert.IsNull(ClueSystem.FromTrail(state), "z osady kazda strefa ostatniego kregu jest tak samo daleko");
+            state.Labyrinth.Get(ChamberAt).Landmark = Landmark.Statue;
             Assert.AreEqual(SectorLocation.Exit, ClueSystem.FromTrail(state).Goal, "Komora znana: wskazowki o Wyjsciu");
             state.Labyrinth.Get(ExitAt).State = SectorState.Mapped;
             Assert.AreEqual(0, ClueRules.SearchedGoals(state).Count);
@@ -207,14 +218,14 @@ namespace Tests
         public void CluesAndLandmarks_SurviveSaveAndLoad()
         {
             GameState state = SearchState(random: new SeededRandom(5));
-            state.Labyrinth.Get(North).Landmark = Landmark.Camp;
-            state.Clues.Add(new Clue(3, SectorLocation.Exit, ClueKind.EastWest, North, -1, true));
+            state.Labyrinth.Get(Near).Landmark = Landmark.Camp;
+            state.Clues.Add(new Clue(3, SectorLocation.Exit, ClueKind.Side, Near, -1, true));
 
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
 
-            Assert.AreEqual(Landmark.Camp, loaded.Labyrinth.Get(North).Landmark);
+            Assert.AreEqual(Landmark.Camp, loaded.Labyrinth.Get(Near).Landmark);
             Clue clue = loaded.Clues[0];
-            Assert.AreEqual((3, SectorLocation.Exit, ClueKind.EastWest, North, -1, true),
+            Assert.AreEqual((3, SectorLocation.Exit, ClueKind.Side, Near, -1, true),
                 (clue.Day, clue.Goal, clue.Kind, clue.Reference, clue.Value, clue.FromLandmark));
         }
     }

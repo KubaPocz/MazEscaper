@@ -10,41 +10,48 @@ namespace UI
     /// </summary>
     public static class UiClueText
     {
+        private const int MaxMarkedSectors = 8;
         // Więcej sektorów nie wypisujemy z nazwy: widać je na mapie.
-        private const int MaxListedSectors = 4;
+        private const int MaxListedSectors = 5;
 
+        // Blok o każdym szukanym celu: co wiadomo i które strefy pasują.
         public static string Card(GameState state, List<Sector> goals)
         {
-            var blocks = new List<string>();
-            foreach (Sector goal in goals)
-            {
-                List<Clue> clues = ClueRules.About(state, goal.Location);
-                if (clues.Count > 0)
-                    blocks.Add(GoalBlock(state, goal.Location, clues));
-            }
-            if (blocks.Count == 0)
-                return UiStyle.Secondary("Mapuj sektory: punkty orientacyjne i slady powiedza, gdzie lezy Komora i Wyjscie.");
-            return string.Join("\n\n", blocks);
+            return string.Join("\n\n", goals.ConvertAll(goal => GoalBlock(state, goal.Location)));
         }
 
-        private static string GoalBlock(GameState state, SectorLocation goal, List<Clue> clues)
+        private static string GoalBlock(GameState state, SectorLocation goal)
         {
-            var lines = new List<string> { $"<b>{ClueWords.Goal(goal)}</b>: {CandidatesText(ClueRules.Candidates(state, goal))}" };
+            List<Clue> clues = ClueRules.About(state, goal);
+            var lines = new List<string> { $"<b>{(goal == SectorLocation.Exit ? "Wskazowki o Wyjsciu" : "Wskazowki o Komorze")}</b>" };
+            // Bez wskazówki gracz wie o Wyjściu tylko, że leży w ostatnim kręgu; ze wskazówką o kręgu byłoby to samo dwa razy.
+            if (goal == SectorLocation.Exit && !clues.Exists(clue => clue.Kind == ClueKind.Ring))
+                lines.Add(Soft("Lezy w trzecim kregu."));
             foreach (Clue clue in clues)
-                lines.Add(UiStyle.Secondary("- " + ClueWords.Text(state.Labyrinth, clue)));
+                lines.Add(Soft(Sentence(ClueWords.Text(state.Labyrinth, clue))));
+            lines.Add(clues.Count > 0
+                ? UiText.Colored(UiColors.ClueHex, $"<b>{CandidatesText(ClueRules.Candidates(state, goal))}</b>")
+                : UiStyle.Secondary("Szukaj punktow orientacyjnych i sladow."));
             return string.Join("\n", lines);
+        }
+
+        private static string Soft(string text)
+        {
+            return UiText.Colored(UiColors.SoftHex, text);
+        }
+
+        private static string Sentence(string text)
+        {
+            return text.StartsWith("w ") ? $"Lezy {text}." : $"{char.ToUpperInvariant(text[0])}{text.Substring(1)}.";
         }
 
         private static string CandidatesText(List<Sector> candidates)
         {
             if (candidates.Count == 1)
-                return $"na pewno <b>{candidates[0].Label}</b>";
-            if (candidates.Count > MaxListedSectors)
-                return $"pasuje {candidates.Count} sektorow";
-            var labels = new List<string>();
-            foreach (Sector sector in candidates)
-                labels.Add(sector.Label);
-            return "jeden z " + string.Join(", ", labels);
+                return $"Na pewno {candidates[0].Label}";
+            string count = candidates.Count <= 4 ? $"Pasuja {candidates.Count} strefy" : $"Pasuje {candidates.Count} stref";
+            return candidates.Count > MaxListedSectors ? count
+                : $"{count}: {string.Join(", ", candidates.ConvertAll(sector => sector.Label))}";
         }
 
         // Cele, które według wskazówek mogą leżeć w tym sektorze (bez wskazówek nic nie zaznaczamy).
@@ -56,10 +63,16 @@ namespace UI
             foreach (Sector goal in ClueRules.SearchedGoals(state))
             {
                 List<Clue> clues = ClueRules.About(state, goal.Location);
-                if (clues.Count > 0 && clues.TrueForAll(clue => ClueRules.Fits(state.Labyrinth.Size, clue, sector.Position)))
+                if (clues.Count > 0 && ClueRules.CanHold(goal.Location, sector) && clues.TrueForAll(clue => ClueRules.Fits(state.Labyrinth, clue, sector)))
                     goals.Add(goal.Location);
             }
             return goals;
+        }
+
+        // Cele do zaznaczenia na mapie. Wskazówka, która pasuje do prawie całego kręgu, zamalowałaby mapę i nic by nie mówiła.
+        public static List<SectorLocation> MarkedGoals(GameState state, Sector sector)
+        {
+            return PossibleGoals(state, sector).FindAll(goal => ClueRules.Candidates(state, goal).Count <= MaxMarkedSectors);
         }
 
         // Do komórki mapy: "Komora?" i "Wyjscie?" w osobnych liniach; bez pytajnika, gdy pasuje już tylko ten sektor.

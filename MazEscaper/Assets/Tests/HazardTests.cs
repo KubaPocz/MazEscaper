@@ -8,7 +8,7 @@ namespace Tests
     // Zapowiedziane zagrożenia sektorów: znane przed wymarszem i na pewno na drodze ekipy.
     public class HazardTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState EveningState(IRandom random = null)
         {
@@ -25,7 +25,7 @@ namespace Tests
 
             foreach (Sector sector in state.Labyrinth.All)
             {
-                int expected = sector.IsBase ? 0 : HazardRules.Count(state.Config, sector.Threat);
+                int expected = sector.IsBase ? 0 : HazardRules.Count(state.Config, sector);
                 Assert.AreEqual(expected, sector.HazardIds.Count, sector.Label);
                 CollectionAssert.AllItemsAreUnique(sector.HazardIds);
                 foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, sector))
@@ -46,8 +46,8 @@ namespace Tests
         public void Departure_HazardsAlwaysHappen_AfterSurprises()
         {
             GameState state = EveningState();
-            state.Labyrinth.Get(North).HazardIds.Add("lost");
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            state.Labyrinth.Get(Near).HazardIds.Add("lost");
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
 
@@ -83,8 +83,8 @@ namespace Tests
 
         private static Expedition AtTrap(GameState state)
         {
-            state.Labyrinth.Get(North).HazardIds.Add("trap");
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            state.Labyrinth.Get(Near).HazardIds.Add("trap");
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             new ResolveExpeditionEventCommand(command.Expedition.Id, "long").Execute(state);
@@ -150,13 +150,13 @@ namespace Tests
         {
             GameState state = EveningState();
             Tire(state, 0);
-            state.Labyrinth.Get(North).HazardIds.Add("trap");
-            var tired = new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 });
-            var fit = new ExpeditionPlan(MissionType.Mapping, North, new[] { 1, 2 });
+            state.Labyrinth.Get(Near).HazardIds.Add("trap");
+            var tired = new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 });
+            var fit = new ExpeditionPlan(MissionType.Mapping, Near, new[] { 1, 2 });
 
-            StringAssert.Contains("RYZYKO", UiExpeditionText.Estimate(state, tired, ExpeditionRules.Estimate(state, tired)));
-            StringAssert.DoesNotContain("Ryzyko", UiExpeditionText.Estimate(state, fit, ExpeditionRules.Estimate(state, fit)));
-            state.Labyrinth.Get(North).HazardIds.Clear();
+            StringAssert.Contains("Ryzyko rany: Test0", TestHelpers.PlanText(state, tired));
+            StringAssert.DoesNotContain("Ryzyko", TestHelpers.PlanText(state, fit));
+            state.Labyrinth.Get(Near).HazardIds.Clear();
             Expedition expedition = AtTrap(state);
             StringAssert.Contains("rana", UiExpeditionText.OptionStatus(state, expedition, expedition.PendingEvent.Definition.FindOption("run"), DiceRequirement.None, null,
                 state.Residents[0], ExpeditionChoiceBlockReason.None));
@@ -177,8 +177,8 @@ namespace Tests
         public void Estimate_EventRange_HazardsPlusSurprises()
         {
             GameState state = EveningState();
-            var plan = new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 });
-            state.Labyrinth.Get(North).HazardIds.AddRange(new[] { "lost", "trap" });
+            var plan = new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 });
+            state.Labyrinth.Get(Near).HazardIds.AddRange(new[] { "lost", "trap" });
 
             ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, plan);
 
@@ -189,9 +189,9 @@ namespace Tests
         public void Hazards_RolledAgainAfterReturn()
         {
             GameState state = EveningState();
-            Sector sector = state.Labyrinth.Get(North);
+            Sector sector = state.Labyrinth.Get(Near);
             sector.HazardIds.Add("collapse");
-            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }));
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 }));
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             TestHelpers.ChooseFirstPossible(state, command.Expedition);
@@ -210,7 +210,7 @@ namespace Tests
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
 
             foreach (Sector sector in state.Labyrinth.All)
-                CollectionAssert.AreEqual(sector.HazardIds, loaded.Labyrinth.Get(sector.Position).HazardIds, sector.Label);
+                CollectionAssert.AreEqual(sector.HazardIds, loaded.Labyrinth.Get(sector.Id).HazardIds, sector.Label);
         }
 
         // Ocena planu mówi, kto poradzi sobie z zagrożeniem; jedna osoba liczy się do jednego.
@@ -219,14 +219,14 @@ namespace Tests
         {
             GameState state = EveningState();
             TestHelpers.SetTrait(state, 1, "tracker");
-            state.Labyrinth.Get(North).HazardIds.AddRange(new[] { "lost", "trap" });
-            var plan = new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 });
+            state.Labyrinth.Get(Near).HazardIds.AddRange(new[] { "lost", "trap" });
+            var plan = new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 });
 
-            string text = UiExpeditionText.Estimate(state, plan, ExpeditionRules.Estimate(state, plan));
+            string text = TestHelpers.PlanText(state, plan);
 
             StringAssert.Contains("Test1", text);
             StringAssert.Contains("brak: Saper", text);
-            StringAssert.Contains("Pulapka", UiExpeditionText.SectorTooltip(state, state.Labyrinth.Get(North)));
+            StringAssert.Contains("Pulapka", UiExpeditionText.SectorTooltip(state, state.Labyrinth.Get(Near)));
         }
     }
 }

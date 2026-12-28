@@ -111,7 +111,7 @@ namespace UI
             switch (reason)
             {
                 case StressReason.Shortage: return "brak jedzenia lub wody";
-                case StressReason.DangerousNight: return "noc w groznym sektorze";
+                case StressReason.DangerousNight: return "noc w groznej strefie";
                 case StressReason.CompanionDeath: return "smierc towarzysza";
                 case StressReason.LabyrinthDay: return "dzien w labiryncie";
                 case StressReason.LabyrinthNight: return "noc w labiryncie";

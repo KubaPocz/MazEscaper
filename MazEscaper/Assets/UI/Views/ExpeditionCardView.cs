@@ -46,7 +46,7 @@ namespace UI
             titleText.text = away
                 ? (active.Mission == MissionType.Escape ? "Osada w labiryncie" : "Ekipa w labiryncie")
                 : (active.Mission == MissionType.Escape ? "Ucieczka zaplanowana" : "Wyprawa zaplanowana");
-            missionText.text = $"{UiExpeditionText.MissionName(active.Mission).ToLowerInvariant()} {active.Target.Label}";
+            missionText.text = $"{UiExpeditionText.MissionName(active.Mission).ToLowerInvariant()} {state.Labyrinth.LabelOf(active.Target)}";
             crewText.text = UiExpeditionText.CrewLine(state, active);
             progress.SetActive(away);
             decisionButton.gameObject.SetActive(pending);

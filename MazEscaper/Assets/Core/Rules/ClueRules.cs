@@ -4,37 +4,37 @@ using System.Collections.Generic;
 namespace Core
 {
     /// <summary>
-    /// Rola: czyste reguły wskazówek (prototyp 2.0, Etap 5): co wskazówka mówi o sektorze, które sektory pasują do
-    /// wszystkich wskazówek o celu i jakie nowe wskazówki jeszcze coś zawężą. Wartości liczą się z prawdziwego
-    /// położenia celu, więc żadna wskazówka nie kłamie. Szukane cele: Komora, dopóki ma element, i Wyjście.
+    /// Rola: czyste reguły wskazówek (GDD 6.3): co wskazówka mówi o sektorze, które sektory pasują do wszystkich wskazówek
+    /// o celu i jakie nowe wskazówki jeszcze coś zawężą. Wartości liczą się z prawdziwego położenia celu,
+    /// więc żadna wskazówka nie kłamie. Szukane cele: Komora, dopóki ma element, i Wyjście.
     /// Zmienia: nic. Używane przez: ClueSystem, LabyrinthGenerator (IsComplete), UI, BlindExploration.
     /// </summary>
     public static class ClueRules
     {
-        private static readonly ClueKind[] AllKinds = { ClueKind.Distance, ClueKind.NorthSouth, ClueKind.EastWest, ClueKind.Border };
+        private static readonly ClueKind[] AllKinds = { ClueKind.Ring, ClueKind.Distance, ClueKind.Side };
 
-        // Wartość wskazówki tego rodzaju dla sektora position.
-        public static int Measure(int mapSize, ClueKind kind, GridPosition reference, GridPosition position)
+        // Wartość wskazówki tego rodzaju dla sektora.
+        public static int Measure(Labyrinth labyrinth, ClueKind kind, int reference, Sector sector)
         {
             switch (kind)
             {
-                case ClueKind.Distance: return GridDistance(reference, position);
-                case ClueKind.NorthSouth: return Math.Sign(position.Y - reference.Y);
-                case ClueKind.EastWest: return Math.Sign(position.X - reference.X);
-                default:
-                    return position.X == 0 || position.Y == 0 || position.X == mapSize - 1 || position.Y == mapSize - 1 ? 1 : 0;
+                case ClueKind.Ring: return sector.Shape.OuterRing;
+                case ClueKind.Distance: return labyrinth.WallDistance(reference, sector.Id);
+                default: return RingGeometry.Turn(labyrinth.Get(reference).Shape.MidAngle, sector.Shape.MidAngle) >= 0 ? 1 : -1;
             }
         }
 
-        // Odległość w kratkach mapy, bez skosów (gracz policzy ją sam, nie znając przejść).
-        public static int GridDistance(GridPosition a, GridPosition b)
+        public static bool Fits(Labyrinth labyrinth, Clue clue, Sector sector)
         {
-            return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+            return clue.Kind == ClueKind.Ring
+                ? sector.Shape.IsInRing(clue.Value)
+                : Measure(labyrinth, clue.Kind, clue.Reference, sector) == clue.Value;
         }
 
-        public static bool Fits(int mapSize, Clue clue, GridPosition position)
+        // Gdzie cel w ogóle może leżeć: Wyjście zawsze w ostatnim kręgu (GDD 8.1), gracz wie to od początku.
+        public static bool CanHold(SectorLocation goal, Sector sector)
         {
-            return Measure(mapSize, clue.Kind, clue.Reference, position) == clue.Value;
+            return !sector.IsBase && (goal != SectorLocation.Exit || sector.Shape.OuterRing == RingGeometry.RingCount);
         }
 
         // Cele, których gracz jeszcze szuka, najpilniejszy pierwszy: Komora z elementem, potem Wyjście.
@@ -62,63 +62,62 @@ namespace Core
             var candidates = new List<Sector>();
             foreach (Sector sector in state.Labyrinth.All)
             {
-                if (!sector.IsKnown && clues.TrueForAll(clue => Fits(state.Labyrinth.Size, clue, sector.Position)))
+                if (!sector.IsKnown && CanHold(goal, sector) && clues.TrueForAll(clue => Fits(state.Labyrinth, clue, sector)))
                     candidates.Add(sector);
             }
             return candidates;
         }
 
         // Wskazówki o celu mierzone od references, które wykluczą choć jeden z pasujących dziś sektorów.
-        public static List<Clue> Useful(GameState state, Sector goal, IEnumerable<GridPosition> references, bool fromLandmark)
+        public static List<Clue> Useful(GameState state, Sector goal, IEnumerable<int> references, bool fromLandmark)
         {
             List<Sector> candidates = Candidates(state, goal.Location);
-            var useful = new List<Clue>();
-            foreach (GridPosition reference in references)
-            {
-                foreach (ClueKind kind in AllKinds)
-                {
-                    // Brzeg nie zależy od punktu odniesienia, a Wyjście z zasady leży na brzegu.
-                    if (kind == ClueKind.Border && (goal.Location == SectorLocation.Exit || reference != state.Labyrinth.BasePosition))
-                        continue;
-                    var clue = new Clue(state.CurrentDay, goal.Location, kind, reference,
-                        Measure(state.Labyrinth.Size, kind, reference, goal.Position), fromLandmark);
-                    if (candidates.Exists(sector => !Fits(state.Labyrinth.Size, clue, sector.Position)))
-                        useful.Add(clue);
-                }
-            }
-            return useful;
+            return About(state.Labyrinth, state.CurrentDay, goal, references, fromLandmark)
+                .FindAll(clue => candidates.Exists(sector => !Fits(state.Labyrinth, clue, sector)));
         }
 
-        // Punkty odniesienia, które gracz zna: baza i zmapowane punkty orientacyjne.
-        public static List<GridPosition> KnownReferences(Labyrinth labyrinth)
+        // Punkty odniesienia, które gracz zna: osada i zmapowane punkty orientacyjne.
+        public static List<int> KnownReferences(Labyrinth labyrinth)
         {
             return References(labyrinth, sector => sector.IsKnown);
         }
 
-        // Czy komplet wskazówek o celu (od bazy i wszystkich punktów orientacyjnych) wskazuje dokładnie jeden sektor.
+        // Czy komplet wskazówek o celu (od osady i wszystkich punktów orientacyjnych) wskazuje dokładnie jeden sektor.
         public static bool IsComplete(Labyrinth labyrinth, Sector goal)
         {
-            List<GridPosition> references = References(labyrinth, sector => true);
+            List<Clue> clues = About(labyrinth, 0, goal, References(labyrinth, sector => true), false);
             foreach (Sector sector in labyrinth.All)
             {
-                if (sector == goal || sector.IsBase)
-                    continue;
-                bool same = references.TrueForAll(reference => Array.TrueForAll(AllKinds, kind =>
-                    kind == ClueKind.Border && goal.Location == SectorLocation.Exit
-                    || Measure(labyrinth.Size, kind, reference, sector.Position) == Measure(labyrinth.Size, kind, reference, goal.Position)));
-                if (same)
+                if (sector != goal && CanHold(goal.Location, sector) && clues.TrueForAll(clue => Fits(labyrinth, clue, sector)))
                     return false;
             }
             return true;
         }
 
-        private static List<GridPosition> References(Labyrinth labyrinth, Predicate<Sector> allowed)
+        // Wszystkie prawdziwe wskazówki o celu od podanych punktów. Krąg nie zależy od punktu, a osada leży w środku, więc nie ma stron.
+        private static List<Clue> About(Labyrinth labyrinth, int day, Sector goal, IEnumerable<int> references, bool fromLandmark)
         {
-            var references = new List<GridPosition> { labyrinth.BasePosition };
+            var clues = new List<Clue>();
+            foreach (int reference in references)
+            {
+                foreach (ClueKind kind in AllKinds)
+                {
+                    bool fromBase = reference == Sector.BaseId;
+                    if (kind == ClueKind.Ring && !fromBase || kind == ClueKind.Side && fromBase)
+                        continue;
+                    clues.Add(new Clue(day, goal.Location, kind, reference, Measure(labyrinth, kind, reference, goal), fromLandmark));
+                }
+            }
+            return clues;
+        }
+
+        private static List<int> References(Labyrinth labyrinth, Predicate<Sector> allowed)
+        {
+            var references = new List<int> { Sector.BaseId };
             foreach (Sector sector in labyrinth.All)
             {
                 if (sector.Landmark != Landmark.None && allowed(sector))
-                    references.Add(sector.Position);
+                    references.Add(sector.Id);
             }
             return references;
         }

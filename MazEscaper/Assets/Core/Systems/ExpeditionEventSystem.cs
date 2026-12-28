@@ -127,7 +127,7 @@ namespace Core
             instance.Resolve(option, outcome, woundedId, memberId, solution?.Item.Id, solution != null && solution.ByUpgrade);
             string who = actor != null ? $" ({actor.Name})" : "";
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {SchematicRules.Fill(state.Content, option.Label.ToLowerInvariant(), schematic)}{who}. {outcome}");
+                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}, {instance.Definition.Name}: {SchematicRules.Fill(state.Content, option.Label.ToLowerInvariant(), schematic)}{who}. {outcome}");
             int stress = actor != null ? ExpeditionEventRules.StressFor(option, actor) : 0;
             if (stress > 0)
                 StressSystem.Apply(state, actor, StressReason.LabyrinthEvent, stress);
@@ -210,7 +210,7 @@ namespace Core
             }
             expedition.ReturnDay++;
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {expedition.Target.Label}: zabraklo czasu, ekipa nie wroci na noc.");
+                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}: zabraklo czasu, ekipa nie wroci na noc.");
         }
 
         private static void Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect)

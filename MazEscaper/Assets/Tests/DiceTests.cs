@@ -7,7 +7,7 @@ namespace Tests
     // Kości osadników (prototyp 2.0, Etap 2): rzut poranny, kary statusów, wymagania celów, podpowiadana kość, zapis.
     public class DiceTests
     {
-        private static readonly GridPosition North = new GridPosition(2, 1);
+        private const int Near = TestHelpers.Near;
 
         private static GameState DayState()
         {
@@ -66,7 +66,7 @@ namespace Tests
         {
             GameState state = TestHelpers.MakeState(content: TestHelpers.NoEventsContent(), labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Evening;
-            new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 })).Execute(state);
+            new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 })).Execute(state);
 
             PhaseSystem.NextPhase(state); // Poranek: wymarsz i rzut
 

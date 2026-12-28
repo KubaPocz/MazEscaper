@@ -24,8 +24,8 @@ namespace Simulation
             Sector goal = Goal(state);
             if (goal == null)
                 return 0;
-            Dictionary<GridPosition, int> distances = DistancesTo(state.Labyrinth, goal.Position);
-            return distances.TryGetValue(frontier.Position, out int distance) ? distance : double.MaxValue;
+            Dictionary<int, int> distances = LabyrinthRules.Distances(state.Labyrinth, from: goal.Id);
+            return distances.TryGetValue(frontier.Id, out int distance) ? distance : double.MaxValue;
         }
 
         private static Sector Goal(GameState state)
@@ -34,27 +34,6 @@ namespace Simulation
             if (chamber != null && chamber.HasEscapeElement)
                 return chamber;
             return EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
-        }
-
-        // BFS po wszystkich przejściach (także niewidocznych dla gracza).
-        private static Dictionary<GridPosition, int> DistancesTo(Labyrinth labyrinth, GridPosition goal)
-        {
-            var distances = new Dictionary<GridPosition, int> { [goal] = 0 };
-            var queue = new Queue<GridPosition>();
-            queue.Enqueue(goal);
-            while (queue.Count > 0)
-            {
-                GridPosition current = queue.Dequeue();
-                foreach (Direction direction in labyrinth.Get(current).Passages)
-                {
-                    GridPosition next = current.Step(direction);
-                    if (!labyrinth.Contains(next) || distances.ContainsKey(next))
-                        continue;
-                    distances[next] = distances[current] + 1;
-                    queue.Enqueue(next);
-                }
-            }
-            return distances;
         }
     }
 }

@@ -21,7 +21,7 @@ namespace Core
         // 9: ulepszenia osady i budowa.
         // 10: porcja żywności, złoża, raport z materiałem i stratą z wydarzeń (Etap 8).
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -142,8 +142,7 @@ namespace Core
         public int Day;
         public SectorLocation Goal;
         public ClueKind Kind;
-        public int ReferenceX;
-        public int ReferenceY;
+        public int Reference;
         public int Value;
         public bool FromLandmark;
     }
@@ -209,16 +208,30 @@ namespace Core
     [Serializable]
     public class LabyrinthData
     {
-        public int Size;
         public List<SectorData> Sectors = new List<SectorData>();
+        // Zapowiedziane zamknięcie przejścia (0 lub 1) i zamknięte.
+        public List<PassageClosingData> NextClosing = new List<PassageClosingData>();
+        public List<PassageClosingData> ClosedPassages = new List<PassageClosingData>();
+    }
+
+    [Serializable]
+    public class PassageClosingData
+    {
+        public int First;
+        public int Second;
+        public int Day;
     }
 
     [Serializable]
     public class SectorData
     {
-        public int X;
-        public int Y;
-        public bool IsBase;
+        public int Id;
+        public string Label = "";
+        public int InnerRing;
+        public int OuterRing;
+        public int StartAngle;
+        public int Sweep;
+        public bool IsLarge;
         public ThreatLevel Threat;
         public ResourceType LootResource;
         public int LootRemaining;
@@ -229,7 +242,7 @@ namespace Core
         public bool HasEscapeElement;
         public Landmark Landmark;
         public List<string> HazardIds = new List<string>();
-        public List<Direction> Passages = new List<Direction>();
+        public List<int> Passages = new List<int>();
     }
 
     [Serializable]
@@ -237,8 +250,7 @@ namespace Core
     {
         public int Id;
         public MissionType Mission;
-        public int TargetX;
-        public int TargetY;
+        public int Target;
         public List<int> MemberIds = new List<int>();
         public int DepartureDay;
         public int PlannedReturnDay;

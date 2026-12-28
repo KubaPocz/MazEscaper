@@ -62,32 +62,31 @@ namespace Tests
         [Test]
         public void OracleExploration_PrefersFrontierCloserToChamber()
         {
-            // Labirynt otwarty 5x5, baza C3; Komora na zachodnim brzegu (A3).
             GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
-            Sector chamber = state.Labyrinth.Get(new GridPosition(0, 2));
+            Sector chamber = state.Labyrinth.Get(TestHelpers.Outer);
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
             var oracle = new OracleExploration();
 
-            double west = oracle.Priority(state, state.Labyrinth.Get(new GridPosition(1, 2)));
-            double east = oracle.Priority(state, state.Labyrinth.Get(new GridPosition(3, 2)));
+            double near = oracle.Priority(state, state.Labyrinth.Get(TestHelpers.Near));
+            double opposite = oracle.Priority(state, state.Labyrinth.Get(TestHelpers.Opposite));
 
-            Assert.Less(west, east);
+            Assert.Less(near, opposite);
         }
 
         [Test]
         public void BlindExploration_HeadsForSectorsFittingClues()
         {
             GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
-            state.Labyrinth.Get(new GridPosition(4, 2)).Location = SectorLocation.Exit;
+            state.Labyrinth.Get(TestHelpers.Outer).Location = SectorLocation.Exit;
             var blind = new BlindExploration();
-            Sector west = state.Labyrinth.Get(new GridPosition(1, 2));
-            Sector east = state.Labyrinth.Get(new GridPosition(3, 2));
-            Assert.AreEqual(blind.Priority(state, west), blind.Priority(state, east), "bez wskazowek bot nie zna strony");
+            Sector near = state.Labyrinth.Get(TestHelpers.Near);
+            Sector opposite = state.Labyrinth.Get(TestHelpers.Opposite);
+            Assert.AreEqual(blind.Priority(state, near), blind.Priority(state, opposite), "bez wskazowek bot nie zna strony");
 
-            state.Clues.Add(new Clue(1, SectorLocation.Exit, ClueKind.EastWest, state.Labyrinth.BasePosition, 1, false));
+            state.Clues.Add(new Clue(1, SectorLocation.Exit, ClueKind.Distance, TestHelpers.Beyond, 1, false));
 
-            Assert.Less(blind.Priority(state, east), blind.Priority(state, west));
+            Assert.Less(blind.Priority(state, near), blind.Priority(state, opposite));
         }
 
         // Bot ze ściągą to górna granica: na tych samych seedach wygrywa co najmniej tyle co bot z wiedzą gracza.

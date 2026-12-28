@@ -244,7 +244,7 @@ namespace UI
         {
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
-                return UiText.Colored(UiColors.MutedHex, UiExpeditionText.AwayLine(away));
+                return UiText.Colored(UiColors.MutedHex, UiExpeditionText.AwayLine(state, away));
             var parts = new List<string> { UiText.StressCompact(state.Config, resident.Stress) };
             int penalty = StressRules.PipPenalty(state.Config, resident);
             if (penalty > 0)

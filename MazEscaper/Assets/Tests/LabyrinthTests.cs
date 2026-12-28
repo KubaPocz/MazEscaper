@@ -10,10 +10,9 @@ namespace Tests
         private static GameConfig Config()
         {
             var config = new GameConfig();
-            config.MazeSize = 5;
-            config.MazeExtraPassageChance = 0.35f;
+            config.MazeExtraPassageChance = 0.25f;
             config.ChamberDistanceMin = 5;
-            config.ChamberDistanceMax = 7;
+            config.ChamberDistanceMax = 6;
             config.ThreatDistancePerLevel = 2;
             config.ThreatBumpChance = 0.30f;
             config.SectorLootMin = 20;
@@ -23,33 +22,13 @@ namespace Tests
             return config;
         }
 
-        private static Dictionary<GridPosition, int> Distances(Labyrinth labyrinth)
-        {
-            var distances = new Dictionary<GridPosition, int> { [labyrinth.BasePosition] = 0 };
-            var queue = new Queue<Sector>();
-            queue.Enqueue(labyrinth.Base);
-            while (queue.Count > 0)
-            {
-                Sector current = queue.Dequeue();
-                foreach (Direction direction in Directions.All)
-                {
-                    Sector next = labyrinth.Neighbor(current, direction);
-                    if (next == null || distances.ContainsKey(next.Position))
-                        continue;
-                    distances[next.Position] = distances[current.Position] + 1;
-                    queue.Enqueue(next);
-                }
-            }
-            return distances;
-        }
-
         [Test]
         public void Generate_EverySectorReachableFromBase_ForManySeeds()
         {
             for (int seed = 1; seed <= 100; seed++)
             {
                 Labyrinth labyrinth = LabyrinthGenerator.Generate(Config(), new SeededRandom(seed));
-                Assert.AreEqual(25, Distances(labyrinth).Count, "seed " + seed);
+                Assert.AreEqual(25, LabyrinthRules.Distances(labyrinth).Count, "seed " + seed);
             }
         }
 
@@ -58,7 +37,7 @@ namespace Tests
         {
             Labyrinth labyrinth = LabyrinthGenerator.Generate(Config(), new SeededRandom(3));
 
-            Assert.AreEqual(new GridPosition(2, 2), labyrinth.BasePosition);
+            Assert.IsTrue(labyrinth.Base.IsBase);
             Assert.AreEqual(SectorState.Explored, labyrinth.Base.State);
             Assert.AreEqual(24, LabyrinthRules.CountInState(labyrinth, SectorState.Unknown));
         }
@@ -71,7 +50,7 @@ namespace Tests
 
             foreach (Sector sector in a.All)
             {
-                Sector other = b.Get(sector.Position);
+                Sector other = b.Get(sector.Id);
                 Assert.AreEqual(sector.Threat, other.Threat);
                 Assert.AreEqual(sector.LootResource, other.LootResource);
                 Assert.AreEqual(sector.LootRemaining, other.LootRemaining);
@@ -87,7 +66,7 @@ namespace Tests
             for (int seed = 1; seed <= 100; seed++)
             {
                 Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
-                Dictionary<GridPosition, int> distances = Distances(labyrinth);
+                Dictionary<int, int> distances = LabyrinthRules.Distances(labyrinth);
                 int maxDistance = System.Math.Min(ExpeditionRules.MaxReachDistance(config, MissionType.Gathering), config.ChamberDistanceMax);
                 int farthest = 0;
                 foreach (int d in distances.Values)
@@ -100,7 +79,7 @@ namespace Tests
                 {
                     if (sector.IsBase)
                         continue;
-                    int distance = distances[sector.Position];
+                    int distance = distances[sector.Id];
                     if (sector.Location == SectorLocation.MechanismChamber)
                     {
                         Assert.GreaterOrEqual(distance, minDistance, $"seed {seed}: Komora nie blizej niz zakres");
@@ -113,12 +92,13 @@ namespace Tests
                         Assert.GreaterOrEqual(distance, config.RareLootMinDistance, $"seed {seed} {sector.Label}");
                     if (sector.LootResource == ResourceType.Parts)
                     {
-                        Assert.That(sector.LootRemaining, Is.InRange(config.PartsPerSectorMin, config.PartsPerSectorMax));
+                        Assert.That(sector.LootRemaining, Is.InRange(config.PartsPerSectorMin, config.PartsPerSectorMax + (sector.IsLarge ? config.LargeSectorExtraParts : 0)));
                         Assert.GreaterOrEqual((int)sector.Threat, (int)LabyrinthGenerator.ThreatForDistance(config, distance));
                         continue;
                     }
-                    Assert.GreaterOrEqual(sector.LootRemaining, config.SectorLootMin + config.LootPerDistance * distance);
-                    Assert.LessOrEqual(sector.LootRemaining, config.SectorLootMax + config.LootPerDistance * distance);
+                    int percent = sector.IsLarge ? config.LargeSectorLootPercent : 100;
+                    Assert.GreaterOrEqual(sector.LootRemaining, (config.SectorLootMin + config.LootPerDistance * distance) * percent / 100);
+                    Assert.LessOrEqual(sector.LootRemaining, (config.SectorLootMax + config.LootPerDistance * distance) * percent / 100);
                     Assert.GreaterOrEqual((int)sector.Threat, (int)LabyrinthGenerator.ThreatForDistance(config, distance));
                 }
             }
@@ -150,8 +130,8 @@ namespace Tests
         public void KnownPath_GoesOnlyThroughKnownSectors()
         {
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            var neighbor = new GridPosition(2, 1);
-            var twoAway = new GridPosition(2, 0);
+            const int neighbor = TestHelpers.Near;
+            const int twoAway = TestHelpers.Beyond;
 
             Assert.AreEqual(1, LabyrinthRules.KnownPathLength(labyrinth, neighbor));
             Assert.IsNull(LabyrinthRules.KnownPathLength(labyrinth, twoAway));
@@ -168,52 +148,130 @@ namespace Tests
         public void KnownPath_UsesShortcutOnceMapped()
         {
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            labyrinth.Get(new GridPosition(1, 2)).State = SectorState.Mapped;
-            labyrinth.Get(new GridPosition(1, 1)).State = SectorState.Mapped;
-            labyrinth.Get(new GridPosition(1, 0)).State = SectorState.Mapped;
-            var target = new GridPosition(2, 0);
+            const int around = 4; // 1D, sąsiad 1A w pierwszym kręgu
+            const int aroundBeyond = 12; // 2H, sąsiad 2A w drugim kręgu
+            labyrinth.Get(around).State = SectorState.Mapped;
+            labyrinth.Get(aroundBeyond).State = SectorState.Mapped;
 
-            Assert.AreEqual(4, LabyrinthRules.KnownPathLength(labyrinth, target), "naokolo: B3, B2, B1, C1");
+            CollectionAssert.AreEqual(new[] { Sector.BaseId, around, aroundBeyond, TestHelpers.Beyond },
+                LabyrinthRules.KnownPath(labyrinth, TestHelpers.Beyond), "naokolo");
 
-            labyrinth.Get(new GridPosition(2, 1)).State = SectorState.Mapped;
+            labyrinth.Get(TestHelpers.Near).State = SectorState.Mapped;
 
-            Assert.AreEqual(2, LabyrinthRules.KnownPathLength(labyrinth, target));
+            CollectionAssert.AreEqual(new[] { Sector.BaseId, TestHelpers.Near, TestHelpers.Beyond },
+                LabyrinthRules.KnownPath(labyrinth, TestHelpers.Beyond));
         }
 
         [Test]
         public void PassageVisible_OnlyWhenOneSideKnown()
         {
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            Sector unknown = labyrinth.Get(new GridPosition(2, 1));
 
-            Assert.IsTrue(LabyrinthRules.IsPassageVisible(labyrinth, labyrinth.Base, Direction.North));
-            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, unknown, Direction.North));
-            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, labyrinth.Get(new GridPosition(0, 0)), Direction.North),
-                "krawedz mapy");
+            Assert.IsTrue(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(Sector.BaseId, TestHelpers.Near)));
+            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(TestHelpers.Near, TestHelpers.Beyond)));
+
+            labyrinth.Disconnect(TestHelpers.Near, Sector.BaseId);
+            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(Sector.BaseId, TestHelpers.Near)), "zamkniete");
         }
 
         [Test]
-        public void Constructor_RejectsMissingSectorAndTwoBases()
+        public void Labyrinth_RejectsWrongIdsAndPassageWithoutWall()
         {
-            var sectors = new List<Sector>();
-            for (int y = 0; y < 2; y++)
-            {
-                for (int x = 0; x < 2; x++)
-                    sectors.Add(new Sector(new GridPosition(x, y), x == 0 && y == 0, ThreatLevel.Low, ResourceType.Food, 10));
-            }
+            var near = new Sector(2, "1A", new SectorShape(1, 1, 0, 90), ThreatLevel.Low, ResourceType.Food, 10);
+            Assert.Throws<ArgumentException>(() => new Labyrinth(new[] { Sector.Settlement(), near }));
 
-            Assert.Throws<ArgumentException>(() => new Labyrinth(2, sectors.GetRange(0, 3)));
-
-            sectors[3] = new Sector(new GridPosition(1, 1), true, ThreatLevel.Low, ResourceType.Food, 10);
-            Assert.Throws<ArgumentException>(() => new Labyrinth(2, sectors));
+            Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
+            Assert.Throws<ArgumentException>(() => labyrinth.Connect(Sector.BaseId, TestHelpers.Beyond), "osada nie styka sie z drugim kregiem");
+            labyrinth.Disconnect(Sector.BaseId, TestHelpers.Near);
+            Assert.Throws<ArgumentException>(() => labyrinth.Disconnect(Sector.BaseId, TestHelpers.Near));
         }
 
-        [TestCase(0, 0, "A1")]
-        [TestCase(2, 2, "C3")]
-        [TestCase(4, 1, "E2")]
-        public void GridPosition_Label(int x, int y, string expected)
+        // GDD 6.1: 24 sektory w kręgach 4-5, 7-8 i reszta, jeden na dwóch kręgach; razem dokładnie wypełniają koło.
+        [Test]
+        public void Generate_RingsCoverWholeCircle_OneSectorSpansTwo()
         {
-            Assert.AreEqual(expected, new GridPosition(x, y).Label);
+            var config = new GameConfig();
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
+                var sweeps = new int[RingGeometry.RingCount + 1];
+                var counts = new int[RingGeometry.RingCount + 1];
+                var labels = new HashSet<string>();
+                int spanning = 0;
+                foreach (Sector sector in labyrinth.All)
+                {
+                    Assert.IsTrue(labels.Add(sector.Label), $"seed {seed}: dwa razy {sector.Label}");
+                    if (sector.IsBase)
+                        continue;
+                    counts[sector.Shape.InnerRing]++;
+                    if (sector.Shape.InnerRing != sector.Shape.OuterRing)
+                        spanning++;
+                    for (int ring = sector.Shape.InnerRing; ring <= sector.Shape.OuterRing; ring++)
+                        sweeps[ring] += sector.Shape.Sweep;
+                }
+                Assert.AreEqual(config.SectorCount + 1, labyrinth.All.Count);
+                Assert.That(counts[1], Is.InRange(config.FirstRingMin, config.FirstRingMax), $"seed {seed}");
+                Assert.That(counts[2], Is.InRange(config.SecondRingMin, config.SecondRingMax), $"seed {seed}");
+                Assert.AreEqual(1, spanning, $"seed {seed}");
+                for (int ring = 1; ring <= RingGeometry.RingCount; ring++)
+                    Assert.AreEqual(SectorShape.FullCircle, sweeps[ring], $"seed {seed}: krag {ring}");
+            }
+        }
+
+        // Duży sektor ma co najmniej połowę pola więcej od przeciętnego.
+        [Test]
+        public void Generate_LargeSectorsAreReallyLarge()
+        {
+            var config = new GameConfig();
+            int large = 0;
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
+                double total = 0;
+                foreach (Sector sector in labyrinth.All)
+                    total += sector.IsBase ? 0 : RingGeometry.Area(sector.Shape);
+                foreach (Sector sector in labyrinth.All)
+                {
+                    if (sector.IsBase)
+                        continue;
+                    Assert.AreEqual(RingGeometry.Area(sector.Shape) >= total / config.SectorCount * 1.5, sector.IsLarge, $"seed {seed}: {sector.Label}");
+                    large += sector.IsLarge ? 1 : 0;
+                }
+            }
+            Assert.Greater(large, 100, "przynajmniej jeden na gre");
+        }
+
+        [Test]
+        public void Walls_NeighboursInRingAndBetweenRings()
+        {
+            Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, labyrinth.WallsOf(Sector.BaseId));
+            CollectionAssert.AreEqual(new[] { 0, 2, 4, 5, 6 }, labyrinth.WallsOf(TestHelpers.Near));
+            Assert.AreEqual(2, labyrinth.WallDistance(TestHelpers.Near, TestHelpers.Opposite), "przez osade");
+            Assert.AreEqual(3, labyrinth.WallDistance(Sector.BaseId, TestHelpers.Outer));
+        }
+
+        // Sektor na dwóch kręgach sąsiaduje bokiem z sektorami obu kręgów, a nie z niczym nad sobą.
+        [Test]
+        public void WallLength_SpanningSector_TouchesBothRings()
+        {
+            var wide = new SectorShape(2, 3, 350, 40);
+            Assert.AreEqual(30, wide.EndAngle);
+            Assert.Greater(RingGeometry.WallLength(wide, new SectorShape(2, 2, 30, 45)), 0);
+            Assert.Greater(RingGeometry.WallLength(new SectorShape(3, 3, 320, 30), wide), 0);
+            Assert.AreEqual(0, RingGeometry.WallLength(wide, new SectorShape(3, 3, 40, 30)), "brak wspolnego kata");
+            RingWall arc = RingGeometry.SharedWall(new SectorShape(1, 1, 300, 90), wide).Value;
+            Assert.IsTrue(arc.IsArc);
+            Assert.AreEqual(40, arc.To - arc.From, "przez polnoc");
+        }
+
+        [TestCase(10, 350, -20)]
+        [TestCase(350, 10, 20)]
+        [TestCase(0, 180, 180)]
+        [TestCase(180, 0, 180)]
+        public void Turn_ShorterWay_ClockwisePositive(double from, double to, double expected)
+        {
+            Assert.AreEqual(expected, RingGeometry.Turn(from, to));
         }
     }
 }

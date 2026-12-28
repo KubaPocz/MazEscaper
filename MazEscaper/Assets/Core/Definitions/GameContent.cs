@@ -502,7 +502,7 @@ namespace Core
                     "cloth", "hook", Wood, "wire", "strap", "spring", nightRest: true),
                 Item("backpack", "Plecak", "Ekipa uniesie wiecej.",
                     "cloth", "strap", Wood, "hook", "wire", "plate", lootPercent: 50),
-                Item("spyglass", "Luneta", "Widac przez nia sasiednie sektory.",
+                Item("spyglass", "Luneta", "Widac przez nia sasiednie strefy.",
                     "glass", "plate", Wood, "wire", "strap", "spring", scoutsNeighbours: true)
             };
         }
@@ -535,7 +535,7 @@ namespace Core
                             new ExpeditionEffect("{item} wskazuje skrot (-1 czasu).", timeCost: -1), null, "compass"),
                         new ExpeditionOptionDefinition("long", "Dluzsza droga", "Kosztuje czas.",
                             new ExpeditionEffect("Ekipa poszla dluzsza droga (+2 czasu).", timeCost: 2)),
-                        new ExpeditionOptionDefinition("back", "Zawrocic", "Misja przerwana: sektor zostanie niezmapowany.",
+                        new ExpeditionOptionDefinition("back", "Zawrocic", "Misja przerwana: strefa zostanie niezmapowana.",
                             new ExpeditionEffect("Ekipa zawrocila.", turnBack: true))
                     }, ExpeditionEventCondition.MappingMission, weight: 3),
                 new ExpeditionEventDefinition("trap", "Pulapka",
