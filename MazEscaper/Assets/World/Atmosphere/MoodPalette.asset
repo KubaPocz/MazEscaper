@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fca38aa414d0404390a3488b1bcc9e2, type: 3}
+  m_Name: MoodPalette
+  m_EditorClassIdentifier: MazEscaper.World::World.MoodPalette
+  morning:
+    SunPitch: 20
+    SunYaw: 205
+    SunPower: 3.1
+    SunColor: {r: 1, g: 0.76862746, b: 0.5411765, a: 1}
+    ShadowStrength: 0.7
+    Sky: {r: 0.6627451, g: 0.73333335, b: 0.8392157, a: 1}
+    Sides: {r: 0.7254902, g: 0.6745098, b: 0.6117647, a: 1}
+    Ground: {r: 0.41568628, g: 0.36862746, b: 0.29803923, a: 1}
+    Exposure: 0.3
+    Contrast: 4
+    Saturation: 4
+    Filter: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
+    Temperature: 6
+    Vignette: 0.16
+    Bloom: 0.45
+  day:
+    SunPitch: 48
+    SunYaw: 175
+    SunPower: 2.5
+    SunColor: {r: 1, g: 0.9372549, b: 0.8392157, a: 1}
+    ShadowStrength: 0.8
+    Sky: {r: 0.7058824, g: 0.76862746, b: 0.8392157, a: 1}
+    Sides: {r: 0.6509804, g: 0.654902, b: 0.6117647, a: 1}
+    Ground: {r: 0.41568628, g: 0.38431373, b: 0.3137255, a: 1}
+    Exposure: 0
+    Contrast: 10
+    Saturation: 8
+    Filter: {r: 1, g: 1, b: 1, a: 1}
+    Temperature: 0
+    Vignette: 0.14
+    Bloom: 0.3
+  evening:
+    SunPitch: 24
+    SunYaw: 150
+    SunPower: 0.75
+    SunColor: {r: 0.56078434, g: 0.6627451, b: 0.9098039, a: 1}
+    ShadowStrength: 0.7
+    Sky: {r: 0.2509804, g: 0.33333334, b: 0.49411765, a: 1}
+    Sides: {r: 0.27450982, g: 0.3137255, b: 0.4392157, a: 1}
+    Ground: {r: 0.14901961, g: 0.15686275, b: 0.21960784, a: 1}
+    Exposure: 0.22
+    Contrast: 6
+    Saturation: -4
+    Filter: {r: 0.9098039, g: 0.92156863, b: 1, a: 1}
+    Temperature: -6
+    Vignette: 0.32
+    Bloom: 0.9
+  eveningMap:
+    SunPitch: 38
+    SunYaw: 150
+    SunPower: 1.7
+    SunColor: {r: 0.7607843, g: 0.8, b: 0.8862745, a: 1}
+    ShadowStrength: 0.75
+    Sky: {r: 0.41568628, g: 0.4509804, b: 0.5254902, a: 1}
+    Sides: {r: 0.40392157, g: 0.41960785, b: 0.47058824, a: 1}
+    Ground: {r: 0.23529412, g: 0.23921569, b: 0.27450982, a: 1}
+    Exposure: 0.4
+    Contrast: 8
+    Saturation: -14
+    Filter: {r: 0.9490196, g: 0.95686275, b: 1, a: 1}
+    Temperature: -3
+    Vignette: 0.24
+    Bloom: 0.5
+  trapped:
+    SunPitch: 24
+    SunYaw: 150
+    SunPower: 0.55
+    SunColor: {r: 0.56078434, g: 0.6627451, b: 0.9098039, a: 1}
+    ShadowStrength: 0.7
+    Sky: {r: 0.23529412, g: 0.3137255, b: 0.47058824, a: 1}
+    Sides: {r: 0.25882354, g: 0.28235295, b: 0.41568628, a: 1}
+    Ground: {r: 0.14117648, g: 0.14901961, b: 0.22745098, a: 1}
+    Exposure: 0.2
+    Contrast: 12
+    Saturation: -20
+    Filter: {r: 0.8784314, g: 0.89411765, b: 1, a: 1}
+    Temperature: -8
+    Vignette: 0.42
+    Bloom: 0.7
+  events:
+  - EventId: drought
+    Layer:
+      Look:
+        SunPitch: 60
+        SunYaw: 175
+        SunPower: 2.6
+        SunColor: {r: 1, g: 0.9019608, b: 0.7058824, a: 1}
+        ShadowStrength: 0.9
+        Sky: {r: 0.8039216, g: 0.7411765, b: 0.6117647, a: 1}
+        Sides: {r: 0.65882355, g: 0.59607846, b: 0.4392157, a: 1}
+        Ground: {r: 0.41568628, g: 0.34509805, b: 0.21960784, a: 1}
+        Exposure: 0.05
+        Contrast: 12
+        Saturation: -4
+        Filter: {r: 1, g: 0.95686275, b: 0.8627451, a: 1}
+        Temperature: 10
+        Vignette: 0.2
+        Bloom: 0.4
+      ByDay: 1
+      ByEvening: 0.12
+  - EventId: frost
+    Layer:
+      Look:
+        SunPitch: 24
+        SunYaw: 150
+        SunPower: 0.6
+        SunColor: {r: 0.6627451, g: 0.78431374, b: 1, a: 1}
+        ShadowStrength: 0.7
+        Sky: {r: 0.24313726, g: 0.3529412, b: 0.5019608, a: 1}
+        Sides: {r: 0.2901961, g: 0.3764706, b: 0.47058824, a: 1}
+        Ground: {r: 0.18039216, g: 0.21176471, b: 0.26666668, a: 1}
+        Exposure: 0.1
+        Contrast: 10
+        Saturation: -6
+        Filter: {r: 0.9098039, g: 0.93333334, b: 1, a: 1}
+        Temperature: -8
+        Vignette: 0.3
+        Bloom: 0.6
+      ByDay: 0.2
+      ByEvening: 1
+  dread:
+    Look:
+      SunPitch: 34
+      SunYaw: 175
+      SunPower: 1.7
+      SunColor: {r: 0.9098039, g: 0.68235296, b: 0.5647059, a: 1}
+      ShadowStrength: 0.85
+      Sky: {r: 0.4627451, g: 0.4862745, b: 0.59607846, a: 1}
+      Sides: {r: 0.4392157, g: 0.3764706, b: 0.42352942, a: 1}
+      Ground: {r: 0.2509804, g: 0.21960784, b: 0.22745098, a: 1}
+      Exposure: 0.15
+      Contrast: 12
+      Saturation: -24
+      Filter: {r: 0.95686275, g: 0.9254902, b: 0.9254902, a: 1}
+      Temperature: -4
+      Vignette: 0.38
+      Bloom: 0.6
+    ByDay: 1
+    ByEvening: 0.3
+  dreadMap:
+    SunPitch: 40
+    SunYaw: 175
+    SunPower: 2.2
+    SunColor: {r: 0.9019608, g: 0.74509805, b: 0.6431373, a: 1}
+    ShadowStrength: 0.85
+    Sky: {r: 0.43137255, g: 0.4627451, b: 0.5803922, a: 1}
+    Sides: {r: 0.42352942, g: 0.36078432, b: 0.42352942, a: 1}
+    Ground: {r: 0.20392157, g: 0.18039216, b: 0.21960784, a: 1}
+    Exposure: 0.4
+    Contrast: 12
+    Saturation: -20
+    Filter: {r: 0.9490196, g: 0.9019608, b: 0.9098039, a: 1}
+    Temperature: -6
+    Vignette: 0.36
+    Bloom: 0.8

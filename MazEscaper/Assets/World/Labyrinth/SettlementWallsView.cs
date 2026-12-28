@@ -7,9 +7,9 @@ using UI;
 namespace World
 {
     /// <summary>
-    /// Rola: mur wokół osady z bramami tam, gdzie labirynt ma przejścia. Z bliska wysoki, a boki od strony kamery schowane,
+    /// Rola: mur wokół osady z bramami tam, gdzie labirynt ma przejścia. Z bliska wysoki, a boki od strony kamery (także obróconej) schowane,
     /// żeby nie zasłaniały osady; przy oddalaniu cały mur ma jedną, niską wysokość.
-    /// Ustawia też punkt, w którym ekipa wychodzi z osady. Na liście widoków stoi przed SettlersView.
+    /// Ustawia też punkt, w którym ekipa wychodzi z osady, i bramę ucieczki. Na liście widoków stoi przed SettlersView.
     /// Zmienia: tylko własne modele i punkt wyjścia ekipy. Używane przez: GameController (lista widoków).
     /// </summary>
     public class SettlementWallsView : GameView
@@ -31,18 +31,31 @@ namespace World
         [SerializeField] private GameObject gatePrefab;
         [SerializeField] private GameObject cornerPrefab;
         [SerializeField] private GameObject drainPrefab;
-        [Tooltip("Boki za osadą, patrząc z kamery.")]
-        [SerializeField] private Transform farSides;
-        [Tooltip("Boki między kamerą a osadą.")]
-        [SerializeField] private Transform nearSides;
+        [SerializeField] private Transform walls;
         [SerializeField] private Transform exitSpot;
+        [SerializeField] private EscapeGate escapeGate;
 
+        // Boki i narożniki co 90 stopni; narożnik stoi między swoim bokiem a poprzednim.
+        private readonly Transform[] sides = new Transform[SettlementWallLayout.Sides];
+        private readonly Transform[] corners = new Transform[SettlementWallLayout.Sides];
         private string shown;
         private int? shownExpedition;
 
         private void Awake()
         {
             editorPreview.SetActive(false);
+            for (int i = 0; i < SettlementWallLayout.Sides; i++)
+            {
+                sides[i] = Group("Side_" + i);
+                corners[i] = Group("Corner_" + i);
+            }
+        }
+
+        private Transform Group(string groupName)
+        {
+            Transform group = new GameObject(groupName).transform;
+            group.SetParent(walls, false);
+            return group;
         }
 
         public override void Render(GameState state)
@@ -60,19 +73,34 @@ namespace World
         private void LateUpdate()
         {
             float reveal = worldCamera.LabyrinthShown;
-            nearSides.gameObject.SetActive(reveal > 0);
-            nearSides.localScale = new Vector3(1, LowScale * reveal, 1);
-            farSides.localScale = new Vector3(1, Mathf.Lerp(1, LowScale, reveal), 1);
+            float yaw = worldCamera.NearYaw + worldCamera.ShotTurn;
+            for (int i = 0; i < SettlementWallLayout.Sides; i++)
+            {
+                bool behind = SettlementWallLayout.IsBehind(i, yaw);
+                Show(sides[i], behind, reveal);
+                Show(corners[i], behind || SettlementWallLayout.IsBehind(i - 1, yaw), reveal);
+            }
+        }
+
+        // Za osadą mur stoi zawsze, a między kamerą a osadą wyrasta dopiero razem z labiryntem.
+        private static void Show(Transform group, bool behind, float reveal)
+        {
+            group.gameObject.SetActive(behind || reveal > 0);
+            group.localScale = new Vector3(1, behind ? Mathf.Lerp(1, LowScale, reveal) : LowScale * reveal, 1);
         }
 
         private void Rebuild(List<Sector> gates)
         {
-            foreach (Transform side in new[] { farSides, nearSides })
+            foreach (Transform side in sides.Concat(corners))
             {
                 foreach (Transform piece in side)
                     Destroy(piece.gameObject);
             }
             List<SettlementWallPiece> pieces = SettlementWallLayout.Build(gates.Select(sector => sector.Shape.MidAngle));
+            List<SettlementWallPiece> gatePieces = pieces.FindAll(piece => piece.Kind == SettlementWallKind.Gate);
+            // Najdalej od rogu, przy którym w ujęciu ucieczki nie ma muru: widać by było pustkę za osadą.
+            if (gatePieces.Count > 0)
+                escapeGate.PlaceAt(gatePieces.OrderByDescending(gate => gate.Offset).First(), WallLine);
             for (int i = 0; i < pieces.Count; i++)
                 Create(PrefabOf(pieces[i], i), pieces[i]);
             if (pieces.Any(piece => piece.Kind == SettlementWallKind.Gate))
@@ -96,16 +124,10 @@ namespace World
         {
             bool corner = piece.Kind == SettlementWallKind.Corner;
             Vector3 position = corner ? new Vector3(CornerLine, 0, -CornerLine) : new Vector3(piece.Offset, 0, -WallLine);
-            Transform model = Instantiate(prefab, IsFar(piece) ? farSides : nearSides).transform;
+            Transform model = Instantiate(prefab, (corner ? corners : sides)[piece.Turn / 90]).transform;
             model.SetLocalPositionAndRotation(piece.Rotation * position, piece.Rotation);
             if (piece.Kind == SettlementWallKind.Wall)
                 model.localScale = new Vector3(piece.Width / SettlementWallLayout.WallWidth, 1, 1);
-        }
-
-        // Kamera osady patrzy z rogu między bokami 90 i 180. Narożnik 90 kończy daleki bok 0, więc też jest daleki.
-        private static bool IsFar(SettlementWallPiece piece)
-        {
-            return piece.Turn == 0 || piece.Turn == 270 || piece.Turn == 90 && piece.Kind == SettlementWallKind.Corner;
         }
 
         // Brama wybierana raz na wyprawę: zmiana trasy w drodze nie przestawia punktu, w którym ekipa zniknęła.

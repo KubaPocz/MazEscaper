@@ -15,6 +15,9 @@ namespace World
         private readonly Dictionary<SettlerPose, GameObject> tools = new Dictionary<SettlerPose, GameObject>();
         private readonly GameObject model;
         private readonly Animator animator;
+        private readonly Transform head;
+
+        public Vector3 HeadPosition => head.position;
 
         public SettlerBody(Transform parent, GameObject modelPrefab, RuntimeAnimatorController controller, IReadOnlyList<SettlerTool> toolPrefabs)
         {
@@ -22,6 +25,7 @@ namespace World
             animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
+            head = animator.GetBoneTransform(HumanBodyBones.Head);
             Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             foreach (SettlerTool tool in toolPrefabs)
             {

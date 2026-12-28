@@ -12,6 +12,8 @@ namespace World
         public const string CampId = "camp";
         /// <summary>Brama, którą ekipa wychodzi do labiryntu i wraca.</summary>
         public const string GateId = "gate";
+        /// <summary>Brama, przy której wszyscy stają po ucieczce.</summary>
+        public const string EscapeId = "escape";
 
         // Najpierw najcięższy stan: ranny kuleje także wtedy, gdy jest zmęczony.
         private static readonly (SettlerGait Gait, string[] Statuses)[] Gaits =
@@ -23,11 +25,13 @@ namespace World
 
         public static string PlaceOf(GameState state, Resident resident)
         {
+            if (state.Outcome == GameOutcome.Escaped)
+                return EscapeId;
             // W dniu powrotu wyprawa jest już wieczorem skończona, więc ekipa wraca do ogniska.
             Expedition expedition = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (expedition != null && !expedition.IsFinished)
                 return GateId;
-            return state.Phase == Phase.Day ? MainTarget(state.Assignments, resident.Id) ?? CampId : CampId;
+            return state.Phase == Phase.Day && !state.IsOver ? MainTarget(state.Assignments, resident.Id) ?? CampId : CampId;
         }
 
         public static SettlerGait GaitOf(Resident resident)

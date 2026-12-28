@@ -23,7 +23,7 @@ namespace UI
                 Subtitle = Subtitle(state),
                 Timeline = TimelineBuilder.Build(state),
                 People = People(state),
-                LessonsTitle = escaped ? "Czego jeszcze nie odkryliście" : "Co przesadziło",
+                LessonsTitle = escaped ? "Czego jeszcze nie odkryliście" : "Co przesądziło",
                 Lessons = string.Join("\n", escaped ? Undiscovered(state, codex) : Causes(state)),
                 AgainLabel = escaped ? "Nowa gra" : "Spróbuj jeszcze raz"
             };
@@ -100,8 +100,9 @@ namespace UI
                 {
                     Portrait = UiPortraits.Of(state, resident.Id),
                     Name = resident.Name,
-                    Badge = fulfilled ? "pragnienie" : wounded ? "rana" : "",
-                    Tone = fulfilled ? EndingTone.Good : EndingTone.Warning,
+                    Badge = wounded ? "rana" : "",
+                    WishFulfilled = fulfilled,
+                    Tone = EndingTone.Warning,
                     Text = escaped ? EpilogueText.Escaped(state, resident, grieving, isTraveller) : EpilogueText.Trapped(state, resident, isTraveller, ref index)
                 }));
             }

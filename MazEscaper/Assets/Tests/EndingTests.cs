@@ -90,7 +90,7 @@ namespace Tests
                     resident.Wish = new ResidentWish(wish, Landmark.Statue, wish.Count);
                     state.Outcome = outcome;
                     Assert.IsTrue(texts.Add(Build(state).People[0].Text), wish.Id);
-                    Assert.AreEqual("pragnienie", Build(state).People[0].Badge);
+                    Assert.IsTrue(Build(state).People[0].WishFulfilled);
                 }
             }
         }

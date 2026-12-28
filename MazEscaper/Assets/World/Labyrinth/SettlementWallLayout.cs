@@ -12,6 +12,7 @@ namespace World
     /// </summary>
     public static class SettlementWallLayout
     {
+        public const int Sides = 4;
         public const float GateWidth = 32;
         public const float WallWidth = 16;
         private const float HalfSide = LabyrinthSpace.SettlementHalfSide;
@@ -45,6 +46,13 @@ namespace World
             float offset = (Quaternion.Euler(0, -turn, 0) * point).x;
             float limit = HalfSide - GateWidth / 2;
             return new SettlementWallPiece(SettlementWallKind.Gate, turn, Mathf.Clamp(offset, -limit, limit), GateWidth);
+        }
+
+        /// <summary>Czy bok o tym numerze (co 90 stopni) stoi za osadą, patrząc z kamery o podanym obrocie.</summary>
+        public static bool IsBehind(int side, float cameraYaw)
+        {
+            Vector3 outward = Quaternion.Euler(0, side * 90, 0) * Vector3.back;
+            return Vector3.Dot(outward, Quaternion.Euler(0, cameraYaw, 0) * Vector3.forward) > 0;
         }
 
         // Odcinki szerokości modelu, lekko rozciągnięte albo ściśnięte, żeby wypełniły całą przerwę.

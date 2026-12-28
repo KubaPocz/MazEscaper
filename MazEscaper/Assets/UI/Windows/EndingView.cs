@@ -8,7 +8,7 @@ namespace UI
 {
     /// <summary>
     /// Rola: ekran końca gry (GDD 8.3): wynik, oś dni, los każdej osoby, liczby i wnioski, a na drugiej stronie cały odkryty labirynt.
-    /// Zasłania resztę interfejsu. Komponent siedzi na zawsze aktywnym obiekcie, włączana jest tylko zasłona (overlay).
+    /// Strona z wynikiem gra na tle osady (ujęcie: World.SceneShots). Komponent siedzi na zawsze aktywnym obiekcie, włączana jest tylko zasłona (overlay).
     /// Zmienia: tylko własne UI i odkrycia gracza (profil); nową grę zgłasza NewGameRequested. Treść układa EndingBuilder.
     /// </summary>
     public class EndingView : GameView
@@ -16,6 +16,7 @@ namespace UI
         [SerializeField] private GameObject overlay;
         [SerializeField] private GameObject summaryPage;
         [SerializeField] private Image icon;
+        [SerializeField] private Image iconFrame;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text subtitleText;
         [SerializeField] private RectTransform timelineContainer;
@@ -67,7 +68,7 @@ namespace UI
         private void Show(EndingDetails details)
         {
             icon.sprite = UiItemIcons.Get(details.IconId);
-            icon.color = EndingColors.Of(details.Tone);
+            iconFrame.color = EndingColors.Of(details.Tone);
             titleText.text = details.Title;
             subtitleText.text = details.Subtitle;
             marks.Show(details.Timeline, (view, mark) => view.Show(mark));

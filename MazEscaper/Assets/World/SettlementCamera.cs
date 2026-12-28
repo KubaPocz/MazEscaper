@@ -11,7 +11,8 @@ namespace World
 {
     /// <summary>
     /// Rola: kamera nad osadą i labiryntem: przesuwanie klawiszami albo przeciąganiem myszą, oddalanie kółkiem
-    /// aż do całego labiryntu i przelot na żądanie, także do ekipy w labiryncie, za którą potem jedzie. Nad interfejsem nie reaguje na mysz. Rachunki: CameraFraming.
+    /// aż do całego labiryntu i przelot na żądanie, także do ekipy w labiryncie, za którą potem jedzie. Nad interfejsem nie reaguje na mysz.
+    /// Hold zatrzymuje ją na gotowym ujęciu (ekran nowej gry i zakończenia), Release oddaje graczowi. Rachunki: CameraFraming.
     /// Zmienia: tylko położenie i kadr kamery oraz zasięg cieni (przywraca go, gdy się wyłącza).
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -43,6 +44,8 @@ namespace World
         // Przy ekipie mury labiryntu są niższe, żeby jej nie zasłaniały.
         [SerializeField] private float crewWallHeight = 0.5f;
         [SerializeField] private float revealSeconds = 0.35f;
+        // Ile trwa przejście z gotowego ujęcia do gry i odwrotnie.
+        [SerializeField] private float holdSeconds = 1.6f;
         [SerializeField] private InputActionReference move;
         [SerializeField] private InputActionReference drag;
         [SerializeField] private InputActionReference dragDelta;
@@ -62,11 +65,18 @@ namespace World
         private Vector2 settlementFocus;
         // 1, gdy kamera jest przy ekipie; pośrednie wartości w czasie przejścia.
         private float nearCrew;
+        private CameraShot shot;
+        private bool holding;
+        // 1, gdy widać gotowe ujęcie; pośrednie wartości w czasie przejścia.
+        private float held;
 
         public override WorldPlace Place => place;
 
         /// <summary>Obrót kamery nad osadą i przy ekipie, w stopniach.</summary>
         public float NearYaw => yaw;
+
+        /// <summary>O ile stopni gotowe ujęcie jest obrócone względem zwykłego widoku; bez ujęcia 0.</summary>
+        public float ShotTurn => holding ? shot.Turn : 0;
 
         /// <summary>0 nad osadą, 1 nad całym labiryntem.</summary>
         public float Distance => framing.Distance;
@@ -111,6 +121,23 @@ namespace World
                 framing.Roams = true;
         }
 
+        /// <summary>Kamera stoi na podanym ujęciu, a gracz nią nie rusza. atOnce: bez przelotu.</summary>
+        public void Hold(CameraShot target, bool atOnce)
+        {
+            shot = target;
+            if (!holding)
+                Show(WorldPlace.Settlement);
+            holding = true;
+            if (atOnce)
+                held = 1;
+        }
+
+        /// <summary>Oddaje kamerę graczowi: płynnie wraca do zwykłego widoku osady.</summary>
+        public void Release()
+        {
+            holding = false;
+        }
+
         public void SetCrew(Vector3 position)
         {
             crew = new Vector2(position.x, position.z);
@@ -129,8 +156,9 @@ namespace World
 
         private void Update()
         {
-            bool overUi = IsOverUi();
-            Vector2 pan = move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
+            held = Mathf.MoveTowards(held, holding ? 1 : 0, Time.unscaledDeltaTime / holdSeconds);
+            bool overUi = holding || IsOverUi();
+            Vector2 pan = holding ? Vector2.zero : move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
 
             // Przeciąganie zaczęte nad mapą trwa także wtedy, gdy kursor wjedzie na interfejs.
             if (drag.action.WasPressedThisFrame())
@@ -210,10 +238,12 @@ namespace World
 
         private void Apply()
         {
-            float distance = Mathf.Max(minDistance, framing.Size * DistancePerSize);
-            transform.rotation = Quaternion.Euler(framing.Pitch, framing.Yaw, 0);
-            transform.position = new Vector3(framing.Focus.x, 0, framing.Focus.y) - transform.forward * distance;
-            camera.orthographicSize = framing.Size;
+            float part = Mathf.SmoothStep(0, 1, held);
+            CameraShot view = CameraShot.Lerp(new CameraShot(framing.Focus, framing.Size), shot, held > 0 ? part : 0);
+            float distance = Mathf.Max(minDistance, view.Size * DistancePerSize);
+            transform.rotation = Quaternion.Euler(Mathf.Lerp(framing.Pitch, pitch, part), Mathf.LerpAngle(framing.Yaw, yaw + shot.Turn, part), 0);
+            transform.position = new Vector3(view.Focus.x, 0, view.Focus.y) - transform.forward * distance;
+            camera.orthographicSize = view.Size;
             camera.farClipPlane = distance * FarPerDistance;
             if (pipeline != null)
                 pipeline.shadowDistance = distance * ShadowPerDistance;

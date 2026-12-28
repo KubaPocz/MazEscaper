@@ -776,7 +776,7 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Kamera leci do ekipy i idzie za nią, dopóki gracz jej nie przejmie. Nowe miejsce kamery: `WorldPlace.Crew`.
 - `ExpeditionDecisionView` stoi obok ekipy; nad głowami są tabliczki osób, które przeciąga się na odpowiedź. Kto już zajął się zdarzeniem, jest przygaszony.
 - Z daleka ekipę pokazuje kafelek na trasie i kropki zdarzeń (`ExpeditionPinsView`), a jej stan panel `ExpeditionRoadView`.
-- Nocleg: ognisko i ciemna scena (`CampNight`), panel ze zmianą stresu z tej nocy. Powrót: kamera pod bramą, a nad nią tabliczka z łupem.
+- Nocleg: ognisko i wieczorne światło (od Etapu 9 z `SettlementAtmosphere`), panel ze zmianą stresu z tej nocy. Powrót: kamera pod bramą, a nad nią tabliczka z łupem.
 - „Co się zmieniło” czeka z otwarciem, aż gracz wróci wzrokiem do osady.
 - Zmiana w regułach: ekipa, która zawróciła, nie spotyka już zdarzeń leżących dalej na drodze.
 
@@ -786,6 +786,16 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Łup niosą tylko ci, którzy przeżyli wyprawę.
 - Strefa z lekami ma 3-5 sztuk (`MedicinePerSectorMin/Max`, w dużej o 1 więcej), a nie kilkadziesiąt jak surowiec.
 - `GameConsistencyTests` gra losowo całe gry i sprawdza stan, zapis i cofanie po każdej komendzie.
+
+**Etap 9: pory dnia i nastrój (2026-12-28).** Makieta zaakceptowana. Kod w `Assets/World/Atmosphere`, ekrany w `Assets/UI/Windows`.
+
+- `MoodRules` czyta ze stanu gry porę (poranek trwa do położenia pierwszej kości), trwające wydarzenia i grozę: od 10 dni przed zamknięciem labiryntu rośnie codziennie do pełnej w ostatnim dniu. Regułami gry to nie rządzi.
+- `SettlementAtmosphere` jako jedyny ustawia słońce, światło otoczenia i kolory obrazu, płynnie. Liczby wszystkich nastrojów są w `MoodPalette.asset`.
+- Nad labiryntem poranek ma światło dnia, a wieczór jest jaśniejszy i mniej niebieski: kolory stref (wskazówki, wybór) muszą być czytelne.
+- Ogień, dym, lampy, mgła, śnieg i rzeczy z wydarzeń to dzieci obiektu `Atmosphere` w scenie z komponentem `MoodEffect` i warunkiem w Inspectorze. Susza i mróz podmieniają materiał z paletą (`MoodGround`), oryginał zostaje bez zmian.
+- Szczury i skrzynie z plonami to tymczasowe bryły (`Assets/World/Prefabs/Rat`, `HarvestCrates`), do podmiany na modele Patryka.
+- `SceneShots` ustawia ujęcia kamery pod ekranem nowej gry i zakończeniami, a `GameplayUi` chowa wtedy interfejs rozgrywki. Ucieczka: `EscapeGate` obraca ujęcie tak, żeby każda brama wyglądała tak samo, i chowa drzewa zasłaniające osadników.
+- Ekran nowej gry: tabliczki osób połączone liniami z postaciami przy ognisku (`StartTagView`, układ liczy `TagColumn`). Cechy i opisy pragnień pod Shiftem.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

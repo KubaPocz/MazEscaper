@@ -37,6 +37,7 @@ namespace UI
         public SettlerPortrait Portrait { get; set; }
         public string Name { get; set; }
         public string Badge { get; set; } = "";
+        public bool WishFulfilled { get; set; }
         public EndingTone Tone { get; set; }
         public string Text { get; set; }
     }

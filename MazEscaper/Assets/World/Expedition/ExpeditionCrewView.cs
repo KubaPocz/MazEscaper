@@ -17,7 +17,7 @@ namespace World
         [SerializeField] private new Camera camera;
         [SerializeField] private SettlementCamera worldCamera;
         [SerializeField] private RuntimeAnimatorController controller;
-        [SerializeField] private CampNight camp;
+        [SerializeField] private GameObject campfire;
         [SerializeField] private Transform gate;
         // Większe niż w osadzie: korytarze są szersze od jej ścieżek.
         [SerializeField] private float figureScale = 3;
@@ -73,7 +73,6 @@ namespace World
         {
             if (marched < marchSeconds)
                 marched += Time.deltaTime;
-            camp.SetDark(camping && worldCamera.Place == WorldPlace.Crew);
         }
 
         private void Enter(Expedition active)
@@ -98,7 +97,7 @@ namespace World
         {
             expedition = null;
             camping = false;
-            camp.HideFire();
+            campfire.SetActive(false);
             foreach (CrewFigure figure in figures.Values)
                 Destroy(figure.gameObject);
             figures.Clear();
@@ -117,10 +116,8 @@ namespace World
             camping = night;
             Vector3 point = route.At(part);
             worldCamera.SetCrew(point);
-            if (camping)
-                camp.ShowFire(point);
-            else
-                camp.HideFire();
+            campfire.transform.position = point;
+            campfire.SetActive(camping);
             List<Resident> crew = Crew();
             for (int i = 0; i < crew.Count; i++)
                 Move(figures[crew[i].Id], SettlerActivity.GaitOf(crew[i]), i, crew.Count);

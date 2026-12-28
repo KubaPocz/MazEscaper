@@ -14,12 +14,17 @@ namespace World
         // Jak daleko od punktu szukać miejsca, po którym da się chodzić (ławka albo wnętrze budynku leżą poza siatką).
         private const float NavSearchRadius = 4;
 
+        // Od kości głowy do jej czubka, dla postaci w skali 1.
+        private const float HeadTop = 0.2f;
+
         private SettlerBody body;
         private float pace;
         private SettlerSpot spot;
         private Vector3 spotPosition;
         private WalkRoute route;
         private SettlerGait gait;
+
+        public Vector3 HeadPosition => body.HeadPosition + Vector3.up * (HeadTop * transform.localScale.y);
 
         // walkPace: ile razy szybciej od zwykłego spaceru.
         public void Setup(GameObject modelPrefab, RuntimeAnimatorController controller, IReadOnlyList<SettlerTool> toolPrefabs, float walkPace)
@@ -33,6 +38,14 @@ namespace World
         {
             SetSpot(target);
             Arrive(0);
+        }
+
+        // Zaczyna marsz z podanego miejsca, a nie stąd, gdzie teraz stoi.
+        public void WalkFrom(Vector3 start, SettlerSpot target, SettlerGait newGait)
+        {
+            gait = newGait;
+            transform.position = start;
+            StartWalk(target);
         }
 
         public void GoTo(SettlerSpot target, SettlerGait newGait)

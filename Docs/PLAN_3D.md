@@ -128,7 +128,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** wyprawę da się zaplanować, prowadzić i zakończyć bez starego panelu.
 
-### Etap 9: pory dnia i nastrój
+### Etap 9: pory dnia i nastrój (gotowy 2026-12-28)
 
 - Światło poranka, dnia i wieczoru.
 - Zdarzenia widać w osadzie: szczury, susza, mróz, zatrucie.
