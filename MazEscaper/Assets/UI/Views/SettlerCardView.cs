@@ -5,21 +5,21 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: karta osadnika na ekranie startu: miejsce na zdjęcie (na razie inicjał), imię, cechy i pragnienie.
+    /// Rola: karta osadnika na ekranie startu: zdjęcie, imię, cechy i pragnienie.
     /// Zmienia: tylko własne UI. Używane przez: StartScreenView.
     /// </summary>
     public class SettlerCardView : MonoBehaviour
     {
-        [SerializeField] private TMP_Text initialText;
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text traitsText;
         [SerializeField] private GameObject wishBlock;
         [SerializeField] private TMP_Text wishName;
         [SerializeField] private TMP_Text wishText;
 
-        public void Show(Resident resident)
+        public void Show(GameState state, Resident resident)
         {
-            initialText.text = resident.Name.Substring(0, 1);
+            portrait.Show(UiPortraits.Of(state, resident.Id));
             nameText.text = resident.Name;
             var names = new System.Collections.Generic.List<string>();
             foreach (TraitDefinition trait in resident.Traits)

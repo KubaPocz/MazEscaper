@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 761 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 775 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -714,6 +714,14 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - `SettlementCamera` czyta wejście (`CameraControls.inputactions`: WASD lub strzałki, przeciąganie prawym albo środkowym przyciskiem, kółko), a `CameraFraming` liczy przesunięcie, przybliżenie do kursora i granice.
 - `SettlementUpgradesModelsView` pokazuje zbudowane ulepszenia. Bez modelu są Cysterna i Lepsza Uprawa.
 - `CenterTabsView` ma trzy zakładki: Osada, Przydział, Labirynt. Kto ogląda osadę, zostaje przy niej po zmianie fazy. Pod panelami świat nie jest rysowany.
+
+**Etap 3: lista osadników i szczegóły pod Shiftem (2026-12-28).** Makieta z Etapu 2 zaakceptowana.
+
+- `SettlerListView` stoi na zakładce Osada: zdjęcie, imię, pasek stresu, ikony statusów, kości. Po położonej kości zostaje ikona miejsca, a kliknięcie ją zabiera. Treść wiersza liczy `SettlerRowBuilder`.
+- Pod kośćmi pojawia się przerzut (upuść na niego kość) i racja „Je”, tylko gdy można ich użyć. Kładzenie kości zostaje na zakładce Przydział do Etapu 4.
+- `DetailsKey` (Shift, `UiControls.inputactions`) przełącza `DetailsMode`. Widok słucha `Changed` albo dostaje komponent `DetailsOnly`.
+- Zdjęcia: `SettlerLooks.asset` łączy imiona z twarzami, `UiPortraits` daje każdemu stałą twarz, a `PortraitView` pokazuje ją w każdym miejscu. Twarzy jest 6, więc przy czterech osobach z jednej grupy imion jedna się powtarza (w lustrze).
+- Statusy mają ikony zamiast kolorowych kwadratów, w całej grze.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

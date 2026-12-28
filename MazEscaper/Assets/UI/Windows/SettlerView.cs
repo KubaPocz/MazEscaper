@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera je kliknięcie osoby w tabeli przydziału.
+    /// Rola: okno osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera je kliknięcie osoby na liście osadników albo w tabeli przydziału.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class SettlerView : GameView
@@ -14,7 +14,7 @@ namespace UI
         private const int HistoryLines = 7;
 
         [SerializeField] private WindowView window;
-        [SerializeField] private TMP_Text initialText;
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text traitsText;
         [SerializeField] private GameObject wishCard;
@@ -51,7 +51,7 @@ namespace UI
                 window.Close();
                 return;
             }
-            initialText.text = resident.Name.Substring(0, 1);
+            portrait.Show(UiPortraits.Of(state, residentId), ExpeditionRules.IsAwayToday(state, residentId));
             nameText.text = resident.Name;
             traitsText.text = UiSettlerText.Traits(state, resident);
             ShowWish(resident.Wish);

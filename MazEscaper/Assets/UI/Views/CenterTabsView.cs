@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: zakładki środka ekranu: Osada (widok 3D), Przydział (dzień) i Labirynt (planowanie wypraw wieczorem).
+    /// Rola: zakładki środka ekranu: Osada (widok 3D z listą osadników), Przydział (dzień) i Labirynt (planowanie wypraw wieczorem).
     /// Prawa kolumna idzie za zakładką: przy przydziale panel "Dzis w osadzie", przy labiryncie wskazówki,
     /// a przy osadzie znika razem z tłem, żeby było widać świat.
     /// Przy zmianie fazy pokazuje zakładkę, której ta faza potrzebuje; gracz może przełączyć ręcznie.
@@ -19,6 +19,7 @@ namespace UI
         [SerializeField] private Button labyrinthTab;
         [SerializeField] private GameObject background;
         [SerializeField] private GameObject aside;
+        [SerializeField] private GameObject settlementPanel;
         [SerializeField] private GameObject assignmentPanel;
         [SerializeField] private GameObject labyrinthPanel;
         [SerializeField] private GameObject assignmentAside;
@@ -65,6 +66,7 @@ namespace UI
             bool panels = tab != CenterTab.Settlement;
             background.SetActive(panels);
             aside.SetActive(panels);
+            settlementPanel.SetActive(!panels);
             assignmentPanel.SetActive(tab == CenterTab.Assignment);
             labyrinthPanel.SetActive(tab == CenterTab.Labyrinth);
             assignmentAside.SetActive(tab == CenterTab.Assignment);

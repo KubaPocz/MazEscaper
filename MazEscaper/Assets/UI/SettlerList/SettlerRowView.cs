@@ -1,0 +1,116 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace UI
+{
+    /// <summary>
+    /// Rola: wiersz jednej osoby na liście z boku ekranu: zdjęcie, imię, pasek stresu, ikonki statusów i kości.
+    /// Przerzut i racja pojawiają się pod kośćmi tylko wtedy, gdy można ich użyć. Nazwy i skutki pokazuje klawisz szczegółów (DetailsOnly).
+    /// Wejście: Show (treść z SettlerRowBuilder). Zmienia: tylko własne UI; chęci gracza zgłasza zdarzeniami.
+    /// Używane przez: SettlerListView.
+    /// </summary>
+    public class SettlerRowView : MonoBehaviour
+    {
+        [SerializeField] private Button personButton;
+        [SerializeField] private TooltipTrigger personTooltip;
+        [SerializeField] private PortraitView portrait;
+        [SerializeField] private TMP_Text nameText;
+        [SerializeField] private StressBarView stressBar;
+        [SerializeField] private TMP_Text statusesText;
+        [SerializeField] private RectTransform diceContainer;
+        [SerializeField] private TooltipTrigger diceTooltip;
+        [SerializeField] private DieSlotView slotPrefab;
+        [SerializeField] private GameObject chips;
+        [SerializeField] private DieDropZone rerollZone;
+        [SerializeField] private Image rerollBackground;
+        [SerializeField] private TMP_Text rerollText;
+        [SerializeField] private TooltipTrigger rerollTooltip;
+        [SerializeField] private Button rationButton;
+        [SerializeField] private Image rationBackground;
+        [SerializeField] private TooltipTrigger rationTooltip;
+        [SerializeField] private GameObject awayBlock;
+        [SerializeField] private TMP_Text awayText;
+        [SerializeField] private TMP_Text detailsText;
+
+        private ViewPool<DieSlotView> slots;
+        private int residentId;
+
+        public event Action<int> PersonClicked;
+        /// <summary>Osoba i kość, którą gracz zabiera z miejsca pracy.</summary>
+        public event Action<int, int> TakeBackRequested;
+        public event Action<int, int> RerollRequested;
+        public event Action<int> RationToggled;
+
+        private void Awake()
+        {
+            personButton.onClick.AddListener(() => PersonClicked?.Invoke(residentId));
+            rationButton.onClick.AddListener(() => RationToggled?.Invoke(residentId));
+            rerollZone.Dropped += OnRerollDropped;
+            rerollTooltip.Text = "Upusc tu wolna kosc, zeby rzucic nia jeszcze raz. Przerzutu nie da sie cofnac.";
+        }
+
+        private void OnDestroy()
+        {
+            rerollZone.Dropped -= OnRerollDropped;
+        }
+
+        public void Show(SettlerRow row)
+        {
+            // Nie w Awake: lista bywa odświeżana, zanim pierwszy raz się pokaże.
+            slots ??= new ViewPool<DieSlotView>(slotPrefab, diceContainer, OnSlotCreated);
+            residentId = row.ResidentId;
+            nameText.text = row.Name;
+            nameText.color = row.IsAway ? UiColors.Muted : UiColors.Text;
+            portrait.Show(row.Portrait, row.IsAway);
+            stressBar.Show(row.Stress, row.StressMarks);
+            statusesText.text = row.Statuses;
+            detailsText.text = row.Details;
+            personTooltip.Text = row.PersonTooltip;
+            diceTooltip.Text = row.DiceTooltip;
+
+            slots.Show(row.Dice, (slot, die) => slot.Show(residentId, die));
+            awayBlock.SetActive(row.IsAway);
+            awayText.text = row.AwayZone;
+            ShowReroll(row.Rerolls);
+            ShowRation(row.Ration);
+            chips.SetActive(row.Rerolls > 0 || row.Ration != null);
+        }
+
+        private void ShowReroll(int left)
+        {
+            rerollZone.gameObject.SetActive(left > 0);
+            rerollText.text = left.ToString();
+            HighlightReroll(false);
+        }
+
+        private void ShowRation(SettlerRation ration)
+        {
+            rationButton.gameObject.SetActive(ration != null);
+            if (ration == null)
+                return;
+            rationBackground.color = ration.Reserved ? UiColors.ToggleOn : UiColors.ToggleOff;
+            rationButton.interactable = ration.CanToggle;
+            rationTooltip.Text = ration.Tooltip;
+        }
+
+        private void OnSlotCreated(DieSlotView slot)
+        {
+            slot.TakeBackRequested += dieIndex => TakeBackRequested?.Invoke(residentId, dieIndex);
+            slot.Die.DragStarted += _ => HighlightReroll(true);
+            slot.Die.DragEnded += _ => HighlightReroll(false);
+        }
+
+        private void HighlightReroll(bool on)
+        {
+            rerollBackground.color = on ? UiColors.DropTarget : UiColors.ControlBorder;
+        }
+
+        private void OnRerollDropped(DieView die)
+        {
+            if (die.ResidentId == residentId)
+                RerollRequested?.Invoke(residentId, die.DieIndex);
+        }
+    }
+}

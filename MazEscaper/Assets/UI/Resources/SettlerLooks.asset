@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c262e716e6f6b42a9611a3b0c0ad00, type: 3}
+  m_Name: SettlerLooks
+  m_EditorClassIdentifier: MazEscaper.UI::UI.SettlerLooksAsset
+  looks:
+  - id: SettlerA
+    photo: {fileID: 21300000, guid: a3b3677aa30772c4988cefecb4e9e5fe, type: 3}
+    names:
+    - Marek
+    - Piotr
+    - Tomek
+    - Janek
+    - Bartek
+    - Staszek
+  - id: SettlerB
+    photo: {fileID: 21300000, guid: 00277969e79f6ec4392f7a2f7a1ec3db, type: 3}
+    names:
+    - Marek
+    - Piotr
+    - Tomek
+    - Janek
+    - Bartek
+    - Staszek
+  - id: SettlerC
+    photo: {fileID: 21300000, guid: a8eab1a58cdbb4a429bb648b1111abfd, type: 3}
+    names:
+    - Anna
+    - Ola
+    - Kasia
+    - Zosia
+    - Ewa
+    - Magda
+  - id: SettlerD
+    photo: {fileID: 21300000, guid: 1ac8d558dbb7bd34aaf2ebc647d6d972, type: 3}
+    names:
+    - Marek
+    - Piotr
+    - Tomek
+    - Janek
+    - Bartek
+    - Staszek
+  - id: SettlerE
+    photo: {fileID: 21300000, guid: 9b0fdb92840b4b14b8faa7f38800ac07, type: 3}
+    names:
+    - Anna
+    - Ola
+    - Kasia
+    - Zosia
+    - Ewa
+    - Magda
+  - id: SettlerF
+    photo: {fileID: 21300000, guid: 0ef0a20d00b522d45af77d0c6e3de9c6, type: 3}
+    names:
+    - Anna
+    - Ola
+    - Kasia
+    - Zosia
+    - Ewa
+    - Magda

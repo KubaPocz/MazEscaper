@@ -57,7 +57,7 @@ namespace UI
             foreach (Resident resident in state.Residents)
             {
                 if (resident.Wish != null)
-                    lines.Add(new WishLine { Name = resident.Name, Wish = WishWords.Description(resident.Wish).TrimEnd('.'), Progress = UiWishText.Progress(resident.Wish) });
+                    lines.Add(new WishLine { Portrait = UiPortraits.Of(state, resident.Id), Name = resident.Name, Wish = WishWords.Description(resident.Wish).TrimEnd('.'), Progress = UiWishText.Progress(resident.Wish) });
             }
             return lines;
         }

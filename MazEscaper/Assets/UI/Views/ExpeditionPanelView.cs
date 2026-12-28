@@ -78,7 +78,6 @@ namespace UI
                 CrewTileView tile = Instantiate(memberPrefab, membersContainer);
                 int id = resident.Id;
                 tile.Clicked += () => Toggle(members, id);
-                tile.SetPortrait(null);
                 memberTiles.Add((id, tile));
             }
         }
@@ -200,7 +199,7 @@ namespace UI
                 Resident resident = AssignmentRules.FindResident(state, residentId);
                 bool chosen = IsEscape || members.Contains(residentId);
                 bool canJoin = ExpeditionRules.CanJoin(state, residentId, departure, lastDay);
-                tile.Show(resident.Name, MemberDetail(state, resident, canJoin), chosen, evening && !IsEscape && (chosen || canJoin),
+                tile.Show(UiPortraits.Of(state, residentId), resident.Name, MemberDetail(state, resident, canJoin), chosen, evening && !IsEscape && (chosen || canJoin),
                     UiTooltips.Resident(state, resident));
             }
         }

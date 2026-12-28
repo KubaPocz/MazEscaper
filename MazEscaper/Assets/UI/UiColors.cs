@@ -25,6 +25,9 @@ namespace UI
         public static readonly Color IconDimmed = new Color32(0x6A, 0x75, 0x80, 0xFF);
         public static readonly Color Muted = new Color32(0x9A, 0xA4, 0xAE, 0xFF);
 
+        // Zdjęcie osoby, której nie ma dziś w osadzie (mnożnik koloru zdjęcia).
+        public static readonly Color PhotoDimmed = new Color32(0x6E, 0x78, 0x82, 0xFF);
+
         // Kartka z zeszytu i pismo na niej.
         public static readonly Color Paper = new Color32(0xE4, 0xE1, 0xD8, 0xFF);
         public static readonly Color Ink = new Color32(0x22, 0x28, 0x2F, 0xFF);

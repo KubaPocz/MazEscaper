@@ -8,11 +8,13 @@ Zasady gry i balans się nie zmieniają. `Core`, `Data` i `Simulation` nie znaj�
 
 1. **Kość kładzie się na budynek.** Przeciągasz ją z listy osadników prosto na budynek w osadzie. Budynek się podświetla i pokazuje, co ta kość da.
 2. **Lista osadników jest z boku ekranu**, jeden pod drugim. Od lewej: zdjęcie, imię, ikony statusów, kości.
-3. **Na ekranie jest mało tekstu.** Zwykle widać same ikony. Przytrzymanie klawisza (roboczo Shift) pokazuje nazwy i szczegóły, np. nazwy statusów.
+3. **Na ekranie jest mało tekstu.** Zwykle widać same ikony. Przytrzymanie Shifta pokazuje nazwy i szczegóły, np. nazwy statusów.
 4. **Labirynt to makieta wokół osady.** Kamera się oddala i widać okrągły labirynt. Strefy odsłaniają się po zmapowaniu, a ekipa idzie po trasie.
 5. **2D zostaje tylko jako osobne okienka**, wysuwane z boku albo otwierane kliknięciem w obiekt. Można je otworzyć zawsze.
 6. **Kamera** jest izometryczna i ortograficzna, z przesuwaniem i przybliżaniem.
 7. **Nowe ekrany najpierw jako makieta.** Do Unity trafiają po akceptacji.
+8. **Układ ekranu osady:** lista osadników po lewej, porcja jedzenia na dole pośrodku, zdarzenia dnia po prawej.
+9. **Miejsca w osadzie:** dzień wolny na namiotach, Ognisko i Rozmowa na placu, ulepszenia na placu budowy.
 
 ## Co już mamy
 
@@ -39,6 +41,7 @@ Czego brakuje:
 
 | Brak | Potrzebne w etapie | Do tego czasu |
 | --- | --- | --- |
+| Więcej twarzy osadników (jest 6, po 3 na grupę imion) | 6 | powtórzona twarz jest odbita w lustrze |
 | Cysterna i wygląd Lepszej Uprawy | 4 | prosta bryła w kolorach palety |
 | Łukowe ściany i przejścia labiryntu | 7 | ściany tworzone w kodzie z kształtów stref |
 | Punkty orientacyjne, Komora, Wyjście | 7 | proste bryły z ikoną |
@@ -57,7 +60,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** da się obejrzeć całą osadę, a partię nadal można przejść do końca.
 
-### Etap 2: makieta nowego ekranu
+### Etap 2: makieta nowego ekranu (zrobiony 2026-12-28)
 
 - Makieta na tle prawdziwego widoku osady z etapu 1.
 - Lista osadników w wersji z ikonami i z wciśniętym Shiftem.
@@ -67,7 +70,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** makieta jest zaakceptowana. Bez kodu.
 
-### Etap 3: lista osadników i tekst pod klawiszem
+### Etap 3: lista osadników i tekst pod klawiszem (zrobiony 2026-12-28)
 
 - Lista osadników według makiety. Zdjęcia robimy z modeli 3D.
 - Jeden wspólny mechanizm „pokaż szczegóły” dla całego interfejsu.
@@ -171,5 +174,4 @@ Do `main` scalamy po etapie 5, po etapie 8 i na końcu.
 ## Do ustalenia po drodze
 
 - Etap 1: czy Smokehouse to Piec i kto robi Cysternę (z Patrykiem).
-- Etap 2: klawisz szczegółów, strona ekranu dla listy osadników i miejsce porcji jedzenia.
 - Etap 7: jak wyglądają nieznane strefy (mgła, ciemność czy płaska podstawa).

@@ -35,6 +35,9 @@
       ├─ UI/             wszystko, co widać i co dotyka Unity
       │  ├─ Views/       widoki
       │  ├─ Windows/     okna otwierane na wierzchu ekranu (WindowView)
+      │  ├─ SettlerList/ lista osadników z boku ekranu
+      │  ├─ Details/     szczegóły pod przytrzymanym klawiszem
+      │  ├─ Portraits/   zdjęcia osadników i ich przydział do imion
       │  └─ Prefabs/     prefaby ekranów i elementów
       ├─ World/          świat 3D: kamera, osada, widoki modeli
       │  └─ Prefabs/     złożona osada (Settlement)
@@ -84,7 +87,7 @@ Reguła dla namespace'ów: podfolder nie zmienia namespace'a. Folder jest do por
 |---|---|---|
 | `MazEscaper.Core` | nikogo (No Engine References = ON) | Unity, Data, UI |
 | `MazEscaper.Data` | Core | UI |
-| `MazEscaper.UI` | Core, Data, TextMeshPro, UnityEngine.UI | Tests |
+| `MazEscaper.UI` | Core, Data, TextMeshPro, UnityEngine.UI, Input System | Tests |
 | `MazEscaper.World` | Core, UI, UnityEngine.UI, Input System | Data, Tests |
 | `MazEscaper.Simulation` | Core | Unity, Data, UI |
 | `MazEscaper.Tests` | Core, Data, UI, World, Simulation, TestRunner, NUnit (tylko Editor) | |
@@ -162,6 +165,8 @@ Zasady:
 - Tłumaczenie enumów i identyfikatorów na tekst dla gracza robi widok. Kolory trzymaj w polach Inspectora.
 - Widok musi radzić sobie z danymi, które jeszcze nie istnieją (np. brak pierwszego raportu).
 - **Każda funkcja to osobne okno** (`WindowView`), które może otworzyć dowolny obiekt: przycisk, karta, a po prototypie model 3D. Okno otwiera się zawsze; gdy czegoś nie wolno, blokuje się tylko akcja w środku i widok podaje powód.
+- **Na ekranie stoją ikony, a nazwy i skutki pokazuje klawisz szczegółów.** Jedno źródło: `DetailsMode`. Do samego pokazania obiektu wystarczy komponent `DetailsOnly`; żaden widok nie czyta klawiatury sam.
+- Osobę pokazuje `PortraitView` ze zdjęciem z `UiPortraits.Of`, tak samo w każdym miejscu.
 - Teksty z liczbami składają klasy `Ui...Text` bez stanu, żeby dało się je testować bez sceny.
 
 ---

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: jedno źródło kolorów ikonek-placeholderów (kwadraty w TMP Sprite Assets "ResourceIcons" i "StatusIcons").
+    /// Rola: jedno źródło kolorów ikonek (sprite'y w TMP Sprite Assets "ResourceIcons" i "StatusIcons").
     /// Każdy kolor należy do JEDNEGO elementu gry, więc ten sam status albo zasób wygląda tak samo na całym ekranie.
     /// Statusy po rodzinie (StatusDefinition.FamilyId): stopnie jednego stanu dzielą kolor, stopień widać cyfrą.
     /// Czerwień zostaje dla zagrożenia (UiColors.DangerHex), więc żadna ikonka nie jest czerwona.
@@ -33,7 +33,7 @@ namespace UI
             [Stress] = new Color32(0xAB, 0x47, 0xBC, 0xFF),               // fiolet
             [StatusIds.Wounded] = new Color32(0xF4, 0x8F, 0xB1, 0xFF),    // róż
             ["burn"] = new Color32(0xFF, 0xEB, 0x3B, 0xFF),               // żółty
-            ["sickness"] = new Color32(0x82, 0x77, 0x17, 0xFF),           // oliwka
+            ["sickness"] = new Color32(0xC0, 0xB2, 0x3A, 0xFF),           // oliwka
             [StatusIds.Conflict] = new Color32(0x5C, 0x6B, 0xC0, 0xFF)            // indygo
         };
     }

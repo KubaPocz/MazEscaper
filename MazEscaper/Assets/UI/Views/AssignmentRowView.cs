@@ -7,7 +7,7 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: wiersz jednego mieszkańca: kafelek osoby (miejsce na zdjęcie, imię, cecha, stres, statusy), wolne kości (tu się je bierze
+    /// Rola: wiersz jednego mieszkańca: kafelek osoby (zdjęcie, imię, cecha, stres, statusy), wolne kości (tu się je bierze
     /// i tu się odkłada), miejsce na przerzut, przycisk racji "Je" przy niedoborze i pola (po jednym na kolumnę).
     /// Kości wiersza to stała pula widoków: Refresh wkłada każdą do wolnych, do pola jej celu albo na kartę panelu "Dzis w osadzie".
     /// W czasie przeciągania kości pola pokazują podgląd (ShowDragPreview), po upuszczeniu wiersz zgłasza ruch.
@@ -20,7 +20,7 @@ namespace UI
         [SerializeField] private Transform container;
         [SerializeField] private AssignmentCellView cellPrefab;
         [SerializeField] private DieView diePrefab;
-        [SerializeField] private TMP_Text initial;
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text residentName;
         [SerializeField] private TMP_Text residentTrait;
         [SerializeField] private TMP_Text condition;
@@ -63,7 +63,6 @@ namespace UI
             this.findCard = findCard;
             residentId = resident.Id;
             residentName.text = resident.Name;
-            initial.text = resident.Name.Substring(0, 1);
             residentTrait.text = TraitText(resident);
             rationButton.onClick.AddListener(OnRationClicked);
             personButton.onClick.AddListener(() => PersonClicked?.Invoke(residentId));
@@ -119,6 +118,7 @@ namespace UI
             // Osoba na wyprawie: wiersz przygaszony (jak na planszy), bo dziś nie ma czego rozdzielać.
             bool away = ExpeditionRules.IsAwayToday(state, residentId);
             background.color = away ? UiColors.RowDimmed : UiColors.Row;
+            portrait.Show(UiPortraits.Of(state, residentId), away);
             foreach (var cell in cells)
                 cell.Refresh(state);
             RefreshDice(state, resident);

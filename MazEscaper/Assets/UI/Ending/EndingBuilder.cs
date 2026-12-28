@@ -98,6 +98,7 @@ namespace UI
                 bool isTraveller = resident.Id == traveller;
                 cards.Add((resident.Id, new EpilogueCard
                 {
+                    Portrait = UiPortraits.Of(state, resident.Id),
                     Name = resident.Name,
                     Badge = fulfilled ? "pragnienie" : wounded ? "rana" : "",
                     Tone = fulfilled ? EndingTone.Good : EndingTone.Warning,
@@ -105,7 +106,7 @@ namespace UI
                 }));
             }
             foreach (FallenResident fallen in state.Fallen)
-                cards.Add((fallen.Id, new EpilogueCard { Name = fallen.Name, Badge = $"nie zyje, dzien {fallen.Day}", Tone = EndingTone.Danger, Text = EpilogueText.Fallen(fallen) }));
+                cards.Add((fallen.Id, new EpilogueCard { Portrait = UiPortraits.Of(state, fallen.Id), Name = fallen.Name, Badge = $"nie zyje, dzien {fallen.Day}", Tone = EndingTone.Danger, Text = EpilogueText.Fallen(fallen) }));
             cards.Sort((a, b) => a.Id.CompareTo(b.Id));
             return cards.ConvertAll(card => card.Card);
         }

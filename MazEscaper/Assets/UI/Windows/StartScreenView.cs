@@ -60,7 +60,7 @@ namespace UI
             ShowSituation(state.Situation);
             wishesNote.gameObject.SetActive(state.Config.HasWishes);
             wishesNote.text = $"Spelnione pragnienie: {UiWishText.Reward(state.Config)}. Niespelnione nic nie kosztuje.";
-            settlers.Show(state.Residents, (view, resident) => view.Show(resident));
+            settlers.Show(state.Residents, (view, resident) => view.Show(state, resident));
             kits.Show(state.StartingKits, (view, id) => view.Show(state.Content, state.Content.FindEquipment(id), id == selectedId));
             startLabel.text = $"Zaczynamy z: {state.Content.FindEquipment(selectedId).Name}";
         }

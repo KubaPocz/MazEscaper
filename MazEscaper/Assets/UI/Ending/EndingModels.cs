@@ -34,6 +34,7 @@ namespace UI
     /// <summary>Rola: karta jednej osoby w części "Co sie z nimi stalo".</summary>
     public class EpilogueCard
     {
+        public SettlerPortrait Portrait { get; set; }
         public string Name { get; set; }
         public string Badge { get; set; } = "";
         public EndingTone Tone { get; set; }

@@ -15,6 +15,7 @@ namespace UI
         [SerializeField] private int fixedSeed = 0;
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
+        [SerializeField] private SettlerListView settlerListView;
         [SerializeField] private SettlementDayView settlementDayView;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
@@ -46,6 +47,10 @@ namespace UI
             assignmentPanelView.DieMoveRequested += OnDieMoveRequested;
             assignmentPanelView.RerollRequested += OnRerollRequested;
             assignmentPanelView.RationToggled += OnRationToggled;
+            settlerListView.PersonClicked += settlerView.Open;
+            settlerListView.TakeBackRequested += OnDieTakeBackRequested;
+            settlerListView.RerollRequested += OnRerollRequested;
+            settlerListView.RationToggled += OnRationToggled;
             assignmentPanelView.WorkshopRequested += workshopView.Open;
             workshopView.OrderRequested += OnWorkshopOrderRequested;
             workshopView.SectorRequested += OnSectorRequested;
@@ -114,6 +119,10 @@ namespace UI
             assignmentPanelView.DieMoveRequested -= OnDieMoveRequested;
             assignmentPanelView.RerollRequested -= OnRerollRequested;
             assignmentPanelView.RationToggled -= OnRationToggled;
+            settlerListView.PersonClicked -= settlerView.Open;
+            settlerListView.TakeBackRequested -= OnDieTakeBackRequested;
+            settlerListView.RerollRequested -= OnRerollRequested;
+            settlerListView.RationToggled -= OnRationToggled;
             assignmentPanelView.WorkshopRequested -= workshopView.Open;
             workshopView.OrderRequested -= OnWorkshopOrderRequested;
             workshopView.SectorRequested -= OnSectorRequested;
@@ -177,6 +186,11 @@ namespace UI
                 return;
             Resident resident = AssignmentRules.FindResident(state, residentId);
             Execute(new AssignDieCommand(residentId, DiceRules.SuggestedDie(state, resident, targetId), targetId));
+        }
+
+        private void OnDieTakeBackRequested(int residentId, int dieIndex)
+        {
+            OnDieMoveRequested(residentId, dieIndex, null);
         }
 
         // Upuszczenie kości: na pole (położenie albo przeniesienie z innego pola) albo do wolnych (cel null = zdjęcie).

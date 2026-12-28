@@ -15,6 +15,7 @@ namespace UI
     /// <summary>Rola: wiersz pragnienia jednej osoby w Dzienniku.</summary>
     public class WishLine
     {
+        public SettlerPortrait Portrait { get; set; }
         public string Name { get; set; }
         public string Wish { get; set; }
         public string Progress { get; set; }

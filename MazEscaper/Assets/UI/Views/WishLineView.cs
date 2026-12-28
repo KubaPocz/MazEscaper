@@ -8,14 +8,14 @@ namespace UI
     /// </summary>
     public class WishLineView : MonoBehaviour
     {
-        [SerializeField] private TMP_Text initialText;
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text wishText;
         [SerializeField] private TMP_Text progressText;
 
         public void Show(WishLine line)
         {
-            initialText.text = line.Name.Substring(0, 1);
+            portrait.Show(line.Portrait);
             nameText.text = line.Name;
             wishText.text = line.Wish;
             progressText.text = line.Progress;
