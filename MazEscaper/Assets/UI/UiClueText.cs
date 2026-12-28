@@ -10,7 +10,6 @@ namespace UI
     /// </summary>
     public static class UiClueText
     {
-        private const int MaxMarkedSectors = 8;
         // Więcej sektorów nie wypisujemy z nazwy: widać je na mapie.
         private const int MaxListedSectors = 5;
 
@@ -29,10 +28,24 @@ namespace UI
                 lines.Add(Soft("Lezy w trzecim kregu."));
             foreach (Clue clue in clues)
                 lines.Add(Soft(Sentence(ClueWords.Text(state.Labyrinth, clue))));
-            lines.Add(clues.Count > 0
+            lines.Add(HasLead(state, goal)
                 ? UiText.Colored(UiColors.ClueHex, $"<b>{CandidatesText(ClueRules.Candidates(state, goal))}</b>")
                 : UiStyle.Secondary("Szukaj punktow orientacyjnych i sladow."));
+            string shortcut = goal == SectorLocation.Exit ? EscapeNote(state) : "";
+            if (shortcut.Length > 0)
+                lines.Add(shortcut);
             return string.Join("\n", lines);
+        }
+
+        // Gdy miejsce Wyjścia wynika już ze wskazówek: że nie trzeba go mapować. Inaczej puste.
+        public static string EscapeNote(GameState state)
+        {
+            Sector exit = EscapeRules.LocatedExit(state);
+            if (exit == null || exit.IsKnown)
+                return "";
+            return EscapeRules.IsExitOpen(state)
+                ? "Nie trzeba go mapowac: cala osada moze uciekac."
+                : "Nie trzeba go mapowac: wystarczy element z Komory.";
         }
 
         private static string Soft(string text)
@@ -55,7 +68,14 @@ namespace UI
                 : $"{count}: {string.Join(", ", candidates.ConvertAll(sector => sector.Label))}";
         }
 
-        // Cele, które według wskazówek mogą leżeć w tym sektorze (bez wskazówek nic nie zaznaczamy).
+        // Czy gracz ma już trop: wskazówkę albo jedyny możliwy sektor (reszta jest zmapowana). Bez tropu nic nie zaznaczamy.
+        public static bool HasLead(GameState state, SectorLocation goal)
+        {
+            return ClueRules.About(state, goal).Count > 0 || ClueRules.Candidates(state, goal).Count == 1;
+        }
+
+        // Cele, które według wskazówek mogą leżeć w tym sektorze. Mapa zaznacza wszystkie, także gdy pasuje wiele stref:
+        // ma się zgadzać z listą na karcie wskazówek.
         public static List<SectorLocation> PossibleGoals(GameState state, Sector sector)
         {
             var goals = new List<SectorLocation>();
@@ -63,17 +83,10 @@ namespace UI
                 return goals;
             foreach (Sector goal in ClueRules.SearchedGoals(state))
             {
-                List<Clue> clues = ClueRules.About(state, goal.Location);
-                if (clues.Count > 0 && ClueRules.CanHold(goal.Location, sector) && clues.TrueForAll(clue => ClueRules.Fits(state.Labyrinth, clue, sector)))
+                if (HasLead(state, goal.Location) && ClueRules.Candidates(state, goal.Location).Contains(sector))
                     goals.Add(goal.Location);
             }
             return goals;
-        }
-
-        // Cele do zaznaczenia na mapie. Wskazówka, która pasuje do prawie całego kręgu, zamalowałaby mapę i nic by nie mówiła.
-        public static List<SectorLocation> MarkedGoals(GameState state, Sector sector)
-        {
-            return PossibleGoals(state, sector).FindAll(goal => ClueRules.Candidates(state, goal).Count <= MaxMarkedSectors);
         }
 
         // Do komórki mapy: "Komora?" i "Wyjscie?" w osobnych liniach; bez pytajnika, gdy pasuje już tylko ten sektor.

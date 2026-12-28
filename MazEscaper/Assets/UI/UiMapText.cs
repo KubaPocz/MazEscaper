@@ -14,7 +14,7 @@ namespace UI
             if (sector.IsBase)
                 return $"<size=120%><b>Osada</b></size>\n{People(ExpeditionRules.AtHome(state).Count)}";
             var lines = new List<string>();
-            string possible = UiClueText.PossibleMarks(state, UiClueText.MarkedGoals(state, sector));
+            string possible = UiClueText.PossibleMarks(state, UiClueText.PossibleGoals(state, sector));
             if (!sector.IsKnown && possible.Length == 0 && !sector.IsScouted)
             {
                 bool frontier = LabyrinthRules.IsFrontier(state.Labyrinth, sector);

@@ -301,8 +301,8 @@ namespace Core
                 $"Element ucieczki zdobyty ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired}).");
             if (!EscapeRules.IsExitOpen(state))
                 return;
-            Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
-            state.EventLog.Add(state.CurrentDay, state.Phase, exit.IsKnown
+            Sector exit = EscapeRules.LocatedExit(state);
+            state.EventLog.Add(state.CurrentDay, state.Phase, exit != null
                 ? $"Otworzylo sie Wyjscie w strefie {exit.Label}. Cala osada moze ruszac."
                 : "Otworzylo sie Wyjscie. Trzeba je znalezc: wskazowki daja punkty orientacyjne i slady.");
         }

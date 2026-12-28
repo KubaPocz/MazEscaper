@@ -21,7 +21,7 @@ namespace UI
             return location != null ? $"{location} {sector.Label}" : $"Strefa {sector.Label}";
         }
 
-        // "Nieznana, moze byc tu Komora", "Zmapowana, Posag", "Przeszukana".
+        // "Nieznana, moze byc tu Komora", "Nieznana, na pewno jest tu Wyjscie", "Zmapowana, Posag", "Przeszukana".
         public static string Subtitle(GameState state, Sector sector)
         {
             string text = UiExpeditionText.StateName(sector.State);
@@ -31,6 +31,8 @@ namespace UI
             if (sector.IsKnown && sector.Landmark != Landmark.None)
                 text += $", {ClueWords.Name(sector.Landmark)}";
             List<SectorLocation> possible = UiClueText.PossibleGoals(state, sector);
+            if (possible.Count == 1 && ClueRules.Candidates(state, possible[0]).Count == 1)
+                return UiText.Colored(UiColors.ClueHex, $"{text}, na pewno jest tu {ClueWords.Goal(possible[0])}");
             return possible.Count > 0
                 ? UiText.Colored(UiColors.ClueHex, $"{text}, moze byc tu {string.Join(" albo ", possible.ConvertAll(ClueWords.Goal))}")
                 : text;

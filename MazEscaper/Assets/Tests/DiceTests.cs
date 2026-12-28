@@ -50,6 +50,30 @@ namespace Tests
             Assert.AreEqual(3, state.Dice.Count(2));
         }
 
+        // Zgłoszenie z ankiety: "czasami przerzucaly sie wszystkie kostki". Przerzut zmienia tylko wskazaną kość.
+        [Test]
+        public void Reroll_ChangesOnlyChosenDie()
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                GameState state = TestHelpers.MakeState(random: new SeededRandom(seed));
+                state.Phase = Phase.Day;
+                foreach (Resident resident in state.Residents)
+                    state.Dice.Set(resident.Id, new[] { 2, 4, 6 }, rerolls: 1);
+                int chosen = seed % 3;
+                new RerollDieCommand(0, chosen).Execute(state);
+                foreach (Resident resident in state.Residents)
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        if (resident.Id != 0 || i != chosen)
+                            Assert.AreEqual(2 + 2 * i, state.Dice.Value(resident.Id, i), $"seed {seed}, osoba {resident.Id}, kosc {i}");
+                    }
+                }
+                Assert.AreEqual(0, state.Dice.Of(0).RerollsLeft);
+            }
+        }
+
         [Test]
         public void MorningRoll_RestedGetsReroll()
         {

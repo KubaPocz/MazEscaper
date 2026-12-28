@@ -31,7 +31,7 @@ In the labyrinth your crew will run into trouble, and you decide what they do. T
 
 - Look after stress and rest. An exhausted settlement falls apart quickly.
 - Choose the crew with care. Traits and wounds matter more than having a free person.
-- Compare the clues. Together they often point to a single zone.
+- Compare the clues. Together they often point to a single zone. When only one zone can be the Exit, you can escape there without mapping it.
 - Do not wait too long. The way to the Exit takes time too.
 
 ### Controls

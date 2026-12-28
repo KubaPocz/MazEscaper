@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 748 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 753 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -704,6 +704,15 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Budowę, przy której nikt nie pracował, zastępuje wybór innej (`StartConstructionCommand`) albo porzuca `CancelConstructionCommand`; surowce wracają.
 - Kąt do odpoczynku: Silne zmęczenie znika po 1 dniu wolnym (`RestDaysReduction`, `SettlementUpgradeRules.RestDaysNeeded`).
 - Złoża: nagłówek stanowiska pokazuje, ile zostało, "dzis sie skonczy" i "zloze puste: 50% plonu". Raport wieczorny mówi, o ile złoże urosło po zmapowaniu strefy (`ExpeditionResult.DepositGain`).
+
+**Po ankietach Patryka i Alka (2026-12-28).** Dwie partie, obie przegrane przez zamknięcie labiryntu (dzień 28 i 30), trudność 4/5, wciągnięcie 4/5, czytelność 1/5.
+
+- Mapa zaznacza każdą strefę pasującą do wskazówek. Wcześniej ukrywała zaznaczenie, gdy pasowało więcej niż 8 stref.
+- `EscapeRules.LocatedExit`: Wyjście zmapowane albo jedyna pasująca strefa. Do otwartego Wyjścia o pewnym miejscu osada ucieka bez mapowania, jeśli zna drogę.
+- Podpowiedzi magazynu, Wyrębu i Kamieniołomu mówią, do czego służą drewno i kamień (`UiTooltips.ResourceUse`).
+- „Przerzucają się wszystkie kości”: nie udało się odtworzyć (osada i pula ekipy, prawdziwa mysz). Pilnuje tego `DiceTests.Reroll_ChangesOnlyChosenDie`.
+- Balans: rozsądny bot (`blind`) wygrywa 49% zamiast 38% (4000 gier). Ucieczka bez mapowania oszczędza wyprawę; do decyzji, czy to wyrównać.
+- Otwarte wnioski: łup i budowa nie są potrzebne do przetrwania, przedmioty nie są warte dnia pracy, o Warsztacie łatwo zapomnieć, Poranek jest pustym ekranem, za mało różnic w wielkości tekstu.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

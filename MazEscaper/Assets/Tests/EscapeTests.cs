@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Core;
 using NUnit.Framework;
+using UI;
 
 namespace Tests
 {
@@ -72,6 +73,73 @@ namespace Tests
                 : new ExpeditionPlan(mission, target, new[] { 0, 1 }));
             command.Execute(state);
             return command.Expedition;
+        }
+
+        // Wyjście niezmapowane, a do wskazówki pasuje tylko jego strefa albo jeszcze jedna (3B).
+        private static GameState DeducedExit(bool certain = true)
+        {
+            GameState state = EveningState();
+            state.Labyrinth.Get(Beyond).Location = SectorLocation.None;
+            state.Labyrinth.Get(Beyond).State = SectorState.Mapped;
+            state.Labyrinth.Get(TestHelpers.Outer).Location = SectorLocation.Exit;
+            state.Clues.Add(new Clue(1, SectorLocation.Exit, ClueKind.Distance, Beyond, 1, true));
+            if (certain)
+                state.Labyrinth.Get(14).State = SectorState.Mapped;
+            state.EscapeElementsFound = state.Config.EscapeElementsRequired;
+            return state;
+        }
+
+        private static ExpeditionBlockReason EscapeBlock(GameState state, int target)
+        {
+            return ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Escape, target, EscapeRules.Crew(state))).BlockReason;
+        }
+
+        [Test]
+        public void OnlyFittingSector_EscapeWithoutMapping_Wins()
+        {
+            GameState state = DeducedExit();
+            Sector exit = state.Labyrinth.Get(TestHelpers.Outer);
+            Assert.AreEqual(exit, EscapeRules.LocatedExit(state));
+            Assert.AreEqual(MissionType.Escape, ExpeditionRules.DefaultMission(state, exit));
+            Assert.AreEqual(ExpeditionBlockReason.None, EscapeBlock(state, exit.Id));
+
+            var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Escape, exit.Id, EscapeRules.Crew(state)));
+            command.Execute(state);
+            RunUntilFinished(state, command.Expedition);
+            Assert.AreEqual(GameOutcome.Escaped, state.Outcome);
+        }
+
+        [Test]
+        public void TwoFittingSectors_ExitNotCertain_NoEscapeAndNoHint()
+        {
+            GameState state = DeducedExit(certain: false);
+            Assert.AreEqual(2, ClueRules.Candidates(state, SectorLocation.Exit).Count);
+            Assert.IsFalse(EscapeRules.CanPlanEscape(state));
+            foreach (Sector sector in ClueRules.Candidates(state, SectorLocation.Exit))
+            {
+                Assert.AreEqual(MissionType.Mapping, ExpeditionRules.DefaultMission(state, sector), "obie strefy wygladaja tak samo");
+                Assert.AreEqual(ExpeditionBlockReason.NotAnExit, EscapeBlock(state, sector.Id));
+            }
+            Assert.AreEqual("", UiClueText.EscapeNote(state));
+        }
+
+        [Test]
+        public void OnlyFittingSector_ClosedExit_StillNeedsElement()
+        {
+            GameState state = DeducedExit();
+            state.EscapeElementsFound = 0;
+            Assert.IsFalse(EscapeRules.CanPlanEscape(state));
+            Assert.AreEqual(ExpeditionBlockReason.ExitClosed, EscapeBlock(state, TestHelpers.Outer));
+            StringAssert.Contains("wystarczy element", UiClueText.EscapeNote(state));
+        }
+
+        [Test]
+        public void OnlyFittingSector_WithoutKnownWay_MustFindRoute()
+        {
+            GameState state = DeducedExit();
+            state.Labyrinth.Get(Beyond).State = SectorState.Unknown;
+            Assert.IsNotNull(EscapeRules.LocatedExit(state));
+            Assert.AreEqual(ExpeditionBlockReason.TargetUnreachable, EscapeBlock(state, TestHelpers.Outer));
         }
 
         [Test]

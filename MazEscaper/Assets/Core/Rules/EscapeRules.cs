@@ -4,7 +4,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: czyste reguły drogi do ucieczki (GDD 8.1): czy Wyjście jest otwarte, gdzie są lokacje,
-    /// co gracz o nich wie (obie widać dopiero po zmapowaniu) i czy cała osada może wyjść.
+    /// co gracz o nich wie (obie widać po zmapowaniu, a Wyjście można też wydedukować ze wskazówek) i czy cała osada może wyjść.
     /// Używane przez: ExpeditionRules (misja Ucieczka), ExpeditionSystem, UI.
     /// </summary>
     public static class EscapeRules
@@ -30,11 +30,20 @@ namespace Core
             return sector.Location != SectorLocation.None && sector.IsKnown;
         }
 
-        // Wyjście otwarte i znalezione: można planować ucieczkę.
-        public static bool CanPlanEscape(GameState state)
+        // Wyjście, którego miejsce gracz zna na pewno: zmapowane albo jedyny sektor pasujący do wskazówek
+        // (wskazówki nie kłamią, więc to musi być ono). null: miejsce nie jest jeszcze pewne.
+        public static Sector LocatedExit(GameState state)
         {
             Sector exit = Find(state.Labyrinth, SectorLocation.Exit);
-            return exit != null && exit.IsKnown && IsExitOpen(state);
+            if (exit == null || exit.IsKnown)
+                return exit;
+            return ClueRules.Candidates(state, SectorLocation.Exit).Count == 1 ? exit : null;
+        }
+
+        // Wyjście otwarte i jego miejsce pewne: można planować ucieczkę, mapować go nie trzeba.
+        public static bool CanPlanEscape(GameState state)
+        {
+            return IsExitOpen(state) && LocatedExit(state) != null;
         }
 
         // Ekipa ucieczki: wszyscy żyjący mieszkańcy (prototyp 2.0, Etap 5).

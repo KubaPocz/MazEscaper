@@ -40,8 +40,9 @@ namespace UI
                 card.Lines.Add(("Lezy w trzecim kregu.", ""));
             foreach (Clue clue in clues)
                 card.Lines.Add((UiClueText.Sentence(ClueWords.Text(state.Labyrinth, clue)), $"{(clue.FromLandmark ? "kartka" : "slad")}, dzien {clue.Day}"));
-            card.Summary = clues.Count > 0
+            card.Summary = UiClueText.HasLead(state, goal)
                 ? UiText.Colored(UiColors.ClueHex, $"<b>{UiClueText.CandidatesText(ClueRules.Candidates(state, goal))}</b>")
+                    + (goal == SectorLocation.Exit ? " " + UiClueText.EscapeNote(state) : "")
                 : UiText.Colored(UiColors.MutedHex, "Potrzeba wskazowek. Szukaj punktow orientacyjnych i sladow.");
             return card;
         }
