@@ -25,6 +25,8 @@ namespace Core
         TooManyMembers,
         MemberUnavailable,
         EquipmentMissing,
+        EquipmentRepeated,
+        TooMuchEquipment,
         TooFar,
         NotEnoughSupplies
     }

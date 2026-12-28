@@ -18,6 +18,8 @@ namespace Core
         public IReadOnlyList<SettlementEventDefinition> Events { get; }
         public IReadOnlyList<ExpeditionEventDefinition> ExpeditionEvents { get; }
         public IReadOnlyList<EquipmentDefinition> Equipment { get; }
+        public IReadOnlyList<PartDefinition> Parts { get; }
+        public IReadOnlyList<SettlementUpgradeDefinition> SettlementUpgrades { get; }
 
         // Sprawdza treść od razu przy tworzeniu: błąd w assecie (puste pole, powtórzone id)
         // ma wyjść na starcie gry, a nie jako dziwne zachowanie w środku rozgrywki.
@@ -28,7 +30,9 @@ namespace Core
             IReadOnlyList<ActionDefinition> actions = null,
             IReadOnlyList<SettlementEventDefinition> events = null,
             IReadOnlyList<ExpeditionEventDefinition> expeditionEvents = null,
-            IReadOnlyList<EquipmentDefinition> equipment = null)
+            IReadOnlyList<EquipmentDefinition> equipment = null,
+            IReadOnlyList<PartDefinition> parts = null,
+            IReadOnlyList<SettlementUpgradeDefinition> settlementUpgrades = null)
         {
             Traits = traits ?? throw new ArgumentNullException(nameof(traits));
             Positions = positions ?? throw new ArgumentNullException(nameof(positions));
@@ -38,6 +42,8 @@ namespace Core
             Events = events ?? new SettlementEventDefinition[0];
             ExpeditionEvents = expeditionEvents ?? new ExpeditionEventDefinition[0];
             Equipment = equipment ?? new EquipmentDefinition[0];
+            Parts = parts ?? new PartDefinition[0];
+            SettlementUpgrades = settlementUpgrades ?? new SettlementUpgradeDefinition[0];
 
             var traitIds = new HashSet<string>();
             foreach (TraitDefinition trait in traits)
@@ -86,6 +92,16 @@ namespace Core
                 }
             }
 
+            var settlementUpgradeIds = new HashSet<string>();
+            foreach (SettlementUpgradeDefinition upgrade in SettlementUpgrades)
+            {
+                if (upgrade == null)
+                    throw new ArgumentException("Puste ulepszenie osady w tresci gry.", nameof(settlementUpgrades));
+                RequireUniqueId(settlementUpgradeIds, upgrade.Id, "ulepszenia osady");
+                RequireName(upgrade.Id, upgrade.Name);
+                RequireReference(positionIds, upgrade.PositionId, upgrade.Id, "stanowisko");
+            }
+
             // Cele przydziału (stanowiska, czynności, odpoczynek) dzielą jedną przestrzeń id.
             var actionIds = new HashSet<string>();
             foreach (ActionDefinition action in Actions)
@@ -127,6 +143,15 @@ namespace Core
                     RequireReference(traitIdsForEvents, option.TraitId, $"{expeditionEvent.Id}/{option.Id}", "cecha");
             }
 
+            var partIds = new HashSet<string>();
+            foreach (PartDefinition part in Parts)
+            {
+                if (part == null)
+                    throw new ArgumentException("Pusta czesc w tresci gry.", nameof(parts));
+                RequireUniqueId(partIds, part.Id, "czesci");
+                RequireName(part.Id, part.Name);
+            }
+
             var equipmentIds = new HashSet<string>();
             foreach (EquipmentDefinition item in Equipment)
             {
@@ -134,15 +159,22 @@ namespace Core
                     throw new ArgumentException("Puste wyposazenie w tresci gry.", nameof(equipment));
                 RequireUniqueId(equipmentIds, item.Id, "wyposazenia");
                 RequireName(item.Id, item.Name);
+                foreach (string partId in item.RecipePartIds)
+                    RequireReference(partIds, partId, item.Id, "skladnik przepisu");
+                foreach (string partId in item.UpgradePartIds)
+                {
+                    RequireReference(partIds, partId, item.Id, "ulepszenie");
+                    if (item.NeedsPart(partId))
+                        throw new ArgumentException($"'{item.Id}': czesc '{partId}' jest w przepisie, wiec nie moze byc ulepszeniem.");
+                }
             }
-            // Przedmiot w opcji zdarzenia musi być oznaczony jako używany w zdarzeniach (inaczej zniknąłby po wyprawie bez użycia).
             foreach (ExpeditionEventDefinition expeditionEvent in ExpeditionEvents)
             {
                 foreach (ExpeditionOptionDefinition option in expeditionEvent.Options)
                 {
-                    RequireReference(equipmentIds, option.EquipmentId, $"{expeditionEvent.Id}/{option.Id}", "przedmiot");
-                    if (option.EquipmentId != null && !FindEquipment(option.EquipmentId).UsedInEvents)
-                        throw new ArgumentException($"'{expeditionEvent.Id}/{option.Id}': przedmiot '{option.EquipmentId}' nie jest do zdarzen.");
+                    foreach (string equipmentId in option.EquipmentIds)
+                        RequireReference(equipmentIds, equipmentId, $"{expeditionEvent.Id}/{option.Id}", "przedmiot");
+                    RequireReference(partIds, option.UpgradePartId, $"{expeditionEvent.Id}/{option.Id}", "czesc");
                 }
             }
 
@@ -181,6 +213,26 @@ namespace Core
             {
                 if (item.Id == id)
                     return item;
+            }
+            return null;
+        }
+
+        public PartDefinition FindPart(string id)
+        {
+            foreach (PartDefinition part in Parts)
+            {
+                if (part.Id == id)
+                    return part;
+            }
+            return null;
+        }
+
+        public SettlementUpgradeDefinition FindSettlementUpgrade(string id)
+        {
+            foreach (SettlementUpgradeDefinition upgrade in SettlementUpgrades)
+            {
+                if (upgrade.Id == id)
+                    return upgrade;
             }
             return null;
         }
@@ -262,9 +314,9 @@ namespace Core
                 // Osadowe: co osada traci, gdy ta osoba idzie do labiryntu.
                 new TraitDefinition("farmer", "Rolnik", TraitKind.Settlement, foodPipBonus: 1),
                 new TraitDefinition("waterbearer", "Wodonosz", TraitKind.Settlement, waterPipBonus: 1),
-                new TraitDefinition("handyman", "Majsterkowicz", TraitKind.Settlement, workshopPipBonus: 1),
+                new TraitDefinition("handyman", "Majsterkowicz", TraitKind.Settlement, workshopUpgradeSlots: 1),
                 new TraitDefinition("caretaker", "Opiekun", TraitKind.Settlement, carePipBonus: 1),
-                new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionPercent: -25),
+                new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionPercent: -20),
                 // Labiryntowe: z którymi zdarzeniami poradzi sobie bez stresu (opcje zdarzeń).
                 new TraitDefinition("tracker", "Tropiciel", TraitKind.Labyrinth),
                 new TraitDefinition("tough", "Twardziel", TraitKind.Labyrinth),
@@ -274,8 +326,10 @@ namespace Core
             
             var positions = new PositionDefinition[]
             {
-                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, riskStatusId: "burn"),
-                new PositionDefinition("well", "Studnia", ResourceType.Water, 6)
+                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, riskStatusId: "burn", unitsPerPip: 2),
+                new PositionDefinition("well", "Studnia", ResourceType.Water, 6, unitsPerPip: 2),
+                new PositionDefinition("lumber", "Wyrab", ResourceType.Wood, 6),
+                new PositionDefinition("quarry", "Kamieniolom", ResourceType.Stone, 6)
             };
             
             var names = new string[]
@@ -304,8 +358,8 @@ namespace Core
                 new StatusDefinition(StatusIds.Exhaustion, "Silne zmeczenie", true, restDaysToRemove: 2, blocksAllWork: true,
                     familyId: StatusIds.Fatigue, level: 2,
                     description: "Zmeczenie bez odpoczynku przeszlo w wyczerpanie. Osoba nie da rady pracowac."),
-                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50, rerolls: 1,
-                    description: "Dzien odpoczynku i pelny posilek. Jutro mniej wypadkow przy pracy."),
+                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 2, negativeChancePercent: -50, rerolls: 1,
+                    description: "Dzien odpoczynku i pelny posilek. Przez dwa dni mniej wypadkow przy pracy."),
                 new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, pipBonus: 1,
                     description: "Dwa dni z rzedu przy tej samej pracy. Rece wiedza, co robic."),
                 // Choroba (GDD 5.8; po Mroźnej nocy, Zatruciu, z Pragnienia): 3 dni, odpoczynek i opieka skracają o dzień.
@@ -320,7 +374,7 @@ namespace Core
                 // Z wypraw (GDD 5.8): Ranny goi się sam, opieka skraca o dzień, ale 2 dni bez opieki w osadzie
                 // (ROBOCZE) = Ciężko ranny; Ciężko ranny goi się tylko pod opieką, 3 dni bez opieki = śmierć.
                 // Obaj nie mogą iść na wyprawę.
-                new StatusDefinition(StatusIds.Wounded, "Rana", true, dicePenalty: 1, durationDays: 4,
+                new StatusDefinition(StatusIds.Wounded, "Rana", true, dicePenalty: 1, durationDays: 6,
                     blocksExpedition: true, careShortensDays: 1, leadsToStatusId: StatusIds.SevereWound, leadsAfterDays: 2,
                     description: "Uraz z labiryntu albo z wyniszczenia glodem. Bez opieki rana sie pogarsza."),
                 new StatusDefinition(StatusIds.SevereWound, "Ciezka rana", true, dicePenalty: 2, durationDays: 3,
@@ -336,8 +390,10 @@ namespace Core
                 new ActionDefinition("talk", "Rozmowa", 1, kind: ActionKind.Talk, minDieValue: 4, stressRelief: 20),
                 // GDD 4.6: 1 kość opieki (4+) na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
                 new ActionDefinition("care", "Opieka", 1, kind: ActionKind.Care, minDieValue: 4),
-                // Prototyp 2.0, Etap 4: części i dobra kość dają jeden przedmiot na wyprawę dziennie. Koszt ROBOCZY.
-                new ActionDefinition("workshop", "Warsztat", 1, ResourceType.Parts, 4, kind: ActionKind.Workshop, minDieValue: 4)
+                // GDD 4.10: dowolna kość i cały dzień jednej osoby dają wybrany przedmiot; koszt ma przepis przedmiotu.
+                new ActionDefinition("workshop", "Warsztat", 1, kind: ActionKind.Workshop),
+                // GDD 4.2: dowolna kość popycha budowę ulepszenia osady; koszt płaci się przy rozpoczęciu.
+                new ActionDefinition("build", "Budowa", 4, kind: ActionKind.Build)
             };
 
             // GDD 4.9, zestaw prototypu (bez Pożaru, Burzy, Epidemii i Wędrowca: wymagają budynków lub namiotów).
@@ -356,15 +412,85 @@ namespace Core
                     foodProductionPercent: 25)
             };
 
-            // Prototyp 2.0, Etap 4: przedmioty z warsztatu na jedną wyprawę. Liczby ROBOCZE.
-            var equipment = new EquipmentDefinition[]
-            {
-                new EquipmentDefinition("lantern", "Latarka", extraTime: 4, usedInEvents: true),
-                new EquipmentDefinition("rope", "Lina", usedInEvents: true),
-                new EquipmentDefinition("backpack", "Plecak", lootPercent: 50)
-            };
+            return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents(),
+                CreatePrototypeEquipment(), CreatePrototypeParts(), CreatePrototypeSettlementUpgrades());
+        }
 
-            return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents(), equipment);
+        // GDD 4.2: ulepszenia osady. Liczby ROBOCZE.
+        public static SettlementUpgradeDefinition[] CreatePrototypeSettlementUpgrades()
+        {
+            return new[]
+            {
+                new SettlementUpgradeDefinition("better_farm", "Lepsza Uprawa",
+                    "Nawozona ziemia i rowne grzadki. Oplaca sie, gdy czesto dobijasz do progow.", 20, 10, "farm", 6),
+                new SettlementUpgradeDefinition("deeper_well", "Glebsza Studnia",
+                    "Studnia siega nizej, wiec woda szybciej naplywa. Oplaca sie, gdy czesto dobijasz do progow.", 10, 20, "well", 6),
+                new SettlementUpgradeDefinition("rest_corner", "Kat do odpoczynku",
+                    "Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.", 10, 10, restStressRelief: 30)
+            };
+        }
+
+        // GDD 4.10: części i ich działanie jako ulepszenie. Żarówka i Hak działają w zdarzeniach (Ciemny korytarz, Rozpadlina).
+        public static PartDefinition[] CreatePrototypeParts()
+        {
+            return new[]
+            {
+                new PartDefinition("bulb", "Zarowka", "Mala, ale swieci mocno. Dolozona do przedmiotu oswietla droge."),
+                new PartDefinition("wire", "Drut", "Wiaze czesci tak, ze da sie je potem rozlaczyc.", returnsRecipePart: true),
+                new PartDefinition("glass", "Szklo", "Czysta soczewka. Widac przez nia, co jest dalej.", revealsSurprises: true),
+                new PartDefinition("spring", "Sprezyna", "Napina sie i oddaje sile, wiec praca idzie szybciej.", extraTime: 1),
+                new PartDefinition("cloth", "Plotno", "Miekki, mocny material. Z nim wszystko lezy wygodniej.", stressReliefPerDay: 5),
+                new PartDefinition("hook", "Hak", "Trzyma sie krawedzi i skal."),
+                new PartDefinition("strap", "Pasek", "Przypina przedmiot do ubrania, wiec nikt nie musi go niesc.", freesCrewSlot: true),
+                new PartDefinition("plate", "Blacha", "Wzmacnia to, co sie zuzywa.", extraUses: 1)
+            };
+        }
+
+        // GDD 4.10: przepis (dwie części i surowiec), dozwolone ulepszenia i działanie poza zdarzeniami. Liczby ROBOCZE.
+        public static EquipmentDefinition[] CreatePrototypeEquipment()
+        {
+            const ResourceType Wood = ResourceType.Wood;
+            const ResourceType Stone = ResourceType.Stone;
+            return new[]
+            {
+                Item("lantern", "Latarka", "Oswietla droge, wiec ekipa idzie szybciej.",
+                    "bulb", "wire", Wood, "glass", "plate", "strap", extraTime: 4),
+                Item("lamp", "Latarnia", "Swieci cala noc.",
+                    "bulb", "glass", Stone, "plate", "wire", "cloth"),
+                Item("rope", "Lina", "Pozwala przejsc gora i nad przepascia.",
+                    "wire", "hook", Wood, "cloth", "strap", "spring"),
+                Item("crowbar", "Lom", "Podwaza ciezkie rzeczy.",
+                    "plate", "hook", Stone, "spring", "cloth", "strap"),
+                Item("brace", "Rozporka", "Podpiera strop i trzyma sciany.",
+                    "spring", "hook", Wood, "plate", "wire", "cloth"),
+                Item("lockpick", "Wytrych", "Otwiera zamki bez halasu.",
+                    "wire", "spring", Stone, "bulb", "plate", "cloth"),
+                Item("compass", "Kompas", "Pokazuje kierunek w plataninie korytarzy.",
+                    "glass", "wire", Stone, "plate", "strap", "bulb"),
+                Item("decoy", "Wabik", "Halasem odciaga stworzenia.",
+                    "spring", "plate", Wood, "wire", "bulb", "strap"),
+                Item("crossbow", "Kusza", "Odstrasza stworzenia z daleka.",
+                    "spring", "strap", Wood, "hook", "glass", "plate"),
+                Item("pads", "Ochraniacze", "Oslaniaja przed urazem.",
+                    "plate", "strap", Stone, "cloth", "spring", "hook", stopsWound: true),
+                Item("fieldkit", "Apteczka polowa", "Pozwala opatrzyc rannego na miejscu.",
+                    "cloth", "glass", Wood, "strap", "plate", "wire"),
+                Item("hammock", "Hamak", "Daje sie w nim spac nawet w labiryncie.",
+                    "cloth", "hook", Wood, "wire", "strap", "spring", nightRest: true),
+                Item("backpack", "Plecak", "Ekipa uniesie wiecej.",
+                    "cloth", "strap", Wood, "hook", "wire", "plate", lootPercent: 50),
+                Item("spyglass", "Luneta", "Widac przez nia sasiednie sektory.",
+                    "glass", "plate", Wood, "wire", "strap", "spring", scoutsNeighbours: true)
+            };
+        }
+
+        private static EquipmentDefinition Item(string id, string name, string description, string partA, string partB, ResourceType material,
+            string upgradeA, string upgradeB, string upgradeC, int extraTime = 0, int lootPercent = 0, bool scoutsNeighbours = false,
+            bool stopsWound = false, bool nightRest = false)
+        {
+            const int MaterialCost = 6;
+            return new EquipmentDefinition(id, name, description, new[] { partA, partB }, material, MaterialCost, new[] { upgradeA, upgradeB, upgradeC },
+                extraTime, lootPercent, scoutsNeighbours, stopsWound, nightRest);
         }
 
         // GDD 7.4, zestaw prototypu. Skutek każdej opcji jest pewny, a płaci się osobą (raz na wyprawę, stres), przedmiotem
@@ -382,6 +508,8 @@ namespace Core
                     {
                         ByMember("shortcut", "Zbadac skrot", "Ktos idzie przodem w nieznane.",
                             new ExpeditionEffect("{name} znajduje skrot (-1 czasu).", timeCost: -1), 15, "tracker"),
+                        WithItem("compass", "Sprawdzic Kompas", "Kompas pokaze, ktory korytarz prowadzi do celu.",
+                            new ExpeditionEffect("{item} wskazuje skrot (-1 czasu).", timeCost: -1), null, "compass"),
                         new ExpeditionOptionDefinition("long", "Dluzsza droga", "Kosztuje czas.",
                             new ExpeditionEffect("Ekipa poszla dluzsza droga (+2 czasu).", timeCost: 2)),
                         new ExpeditionOptionDefinition("back", "Zawrocic", "Misja przerwana: sektor zostanie niezmapowany.",
@@ -392,11 +520,11 @@ namespace Core
                     ExpeditionEventKind.Random, new[]
                     {
                         ByExpert("disarm", "Rozbroic", "Mechanizm da sie rozebrac na czesci.",
-                            new ExpeditionEffect("{name} rozbraja pulapke (+3 czesci).", findResource: ResourceType.Parts, findAmount: 3), "sapper"),
+                            new ExpeditionEffect("{name} rozbraja pulapke. Znaleziona czesc: {part}.", findParts: 1), "sapper"),
                         ByMember("run", "Przebiec pierwszy", "Ktos uruchamia pulapke i ucieka spod kamieni.",
                             new ExpeditionEffect("{name} przebiega pod kamieniami. Droga wolna."), 20),
                         WithItem("rope", "Przejsc po linie", "Lina omija pulapke gora.",
-                            new ExpeditionEffect("Ekipa przeszla nad pulapka po linie."), "rope"),
+                            new ExpeditionEffect("Ekipa przeszla nad pulapka po linie."), null, "rope"),
                         new ExpeditionOptionDefinition("around", "Obejsc", "Kosztuje czas.",
                             new ExpeditionEffect("Obejscie zajelo czas (+3).", timeCost: 3))
                     }, weight: 2, weightPerThreat: 1),
@@ -406,6 +534,8 @@ namespace Core
                     {
                         ByMember("pick", "Otworzyc zamek", "Zamek moze miec zabezpieczenie.",
                             new ExpeditionEffect("{name} otwiera zamek (+25% lupu).", bonusLootPercent: 25), 15, "sapper"),
+                        WithItem("lockpick", "Uzyc Wytrycha", "Zamek otworzy sie bez ryzyka.",
+                            new ExpeditionEffect("{item} otwiera zamek (+25% lupu).", bonusLootPercent: 25), null, "lockpick"),
                         new ExpeditionOptionDefinition("together", "Podniesc razem", "Wieko jest ciezkie: potrzeba trzech osob.",
                             new ExpeditionEffect("Ekipa podniosla wieko (+25% lupu).", bonusLootPercent: 25), minCrew: 3),
                         new ExpeditionOptionDefinition("careful", "Otworzyc ostroznie", "Kosztuje czas.",
@@ -430,6 +560,22 @@ namespace Core
                         new ExpeditionOptionDefinition("ignore", "Isc dalej", "Bez straty czasu.",
                             new ExpeditionEffect("Ekipa minela znaki."))
                     }, ExpeditionEventCondition.MappingMission, weight: 2),
+                // GDD 7.4, 4.10: dwa schematy do wyboru (SchematicSystem), ekipa zabiera jeden.
+                new ExpeditionEventDefinition("stash_schematic", "Skrytka rzemieslnika",
+                    "W scianie jest skrytka, a w niej dwa rysunki. Kruchy papier: ekipa zabierze jeden.",
+                    ExpeditionEventKind.Random, new[]
+                    {
+                        ByMember("quick1", "Szybko: {schematic}", "Ktos siega do srodka, nie sprawdzajac zabezpieczen.",
+                            new ExpeditionEffect("{name} wyciaga schemat: {schematic}.", schematicOffer: 1), 10, "sapper"),
+                        ByMember("quick2", "Szybko: {schematic}", "Ktos siega do srodka, nie sprawdzajac zabezpieczen.",
+                            new ExpeditionEffect("{name} wyciaga schemat: {schematic}.", schematicOffer: 2), 10, "sapper"),
+                        new ExpeditionOptionDefinition("calm1", "Bez pospiechu: {schematic}", "Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa wyjmuje schemat: {schematic} (+1 czasu).", timeCost: 1, schematicOffer: 1)),
+                        new ExpeditionOptionDefinition("calm2", "Bez pospiechu: {schematic}", "Kosztuje czas.",
+                            new ExpeditionEffect("Ekipa wyjmuje schemat: {schematic} (+1 czasu).", timeCost: 1, schematicOffer: 2)),
+                        new ExpeditionOptionDefinition("skip", "Zostawic", "Bez straty czasu.",
+                            new ExpeditionEffect("Ekipa zostawila skrytke."))
+                    }, ExpeditionEventCondition.ReturningMission, weight: 1),
                 // GDD 7.4: Zawalony korytarz i Dzikie stworzenie dopiero od średniego zagrożenia, Zgubiona droga wszędzie.
                 new ExpeditionEventDefinition("collapse", "Zawalony korytarz",
                     "Strop sie osunal i zasypal przejscie.",
@@ -437,8 +583,8 @@ namespace Core
                     {
                         ByMember("squeeze", "Przecisnac sie", "Ktos przeciska sie pod stropem i odrzuca gruz z drugiej strony.",
                             new ExpeditionEffect("{name} otwiera przejscie od drugiej strony."), 25, "agile"),
-                        WithItem("rope", "Odciagnac belke lina", "Lina wystarczy na jeden raz.",
-                            new ExpeditionEffect("Lina odciagnela belke. Droga wolna."), "rope"),
+                        WithItem("lever", "Podwazyc gruz", "Wystarczy Lom albo Rozporka.",
+                            new ExpeditionEffect("{item} podnosi strop. Droga wolna."), null, "crowbar", "brace"),
                         new ExpeditionOptionDefinition("together", "Odgruzowac razem", "Trzy osoby uporaja sie z tym szybciej.",
                             new ExpeditionEffect("Ekipa razem odgruzowala przejscie (+1 czasu).", timeCost: 1), minCrew: 3),
                         new ExpeditionOptionDefinition("clear", "Oczyscic", "Kosztuje duzo czasu.",
@@ -454,6 +600,10 @@ namespace Core
                             new ExpeditionEffect("{name} upolowuje stworzenie (+10 zywnosci).", findResource: ResourceType.Food, findAmount: 10), "tough"),
                         ByMember("lure", "Odciagnac", "Ktos halasuje i odciaga stworzenie od ekipy.",
                             new ExpeditionEffect("{name} odciaga stworzenie i wraca."), 25),
+                        WithItem("shoot", "Strzelic z Kuszy", "Mieso trafi do magazynu.",
+                            new ExpeditionEffect("{item} trafia stworzenie (+10 zywnosci).", findResource: ResourceType.Food, findAmount: 10), null, "crossbow"),
+                        WithItem("decoy", "Podlozyc Wabik", "Halas odciagnie stworzenie.",
+                            new ExpeditionEffect("{item} halasuje w bocznym korytarzu. Droga wolna."), null, "decoy"),
                         new ExpeditionOptionDefinition("wait", "Przeczekac", "Kosztuje czas.",
                             new ExpeditionEffect("Stworzenie w koncu odeszlo (+3 czasu).", timeCost: 3)),
                         new ExpeditionOptionDefinition("push", "Przedrzec sie", "Bez straty czasu, ale ktos zostanie ranny.",
@@ -465,6 +615,8 @@ namespace Core
                     {
                         ByMember("search", "Poszukac drogi", "Ktos sam sprawdza korytarze.",
                             new ExpeditionEffect("{name} odnajduje droge."), 20, "tracker"),
+                        WithItem("compass", "Sprawdzic Kompas", "Kompas pokaze kierunek.",
+                            new ExpeditionEffect("{item} wskazuje droge."), null, "compass"),
                         new ExpeditionOptionDefinition("mark", "Znaczyc droge", "Kosztuje czas.",
                             new ExpeditionEffect("Ekipa szla powoli, znaczac sciany (+3 czasu).", timeCost: 3)),
                         new ExpeditionOptionDefinition("back", "Wracac po sladach", "Misja przerwana: bez mapy i lupu.",
@@ -478,8 +630,8 @@ namespace Core
                             new ExpeditionEffect("{name} schodzi na dno i nabiera wody (+10 wody).", findResource: ResourceType.Water, findAmount: 10), "agile"),
                         ByMember("jump", "Przeskoczyc pierwszy", "Ktos skacze i pomaga reszcie przejsc.",
                             new ExpeditionEffect("{name} przeskakuje i przeprowadza reszte."), 20),
-                        WithItem("rope", "Przejsc po linie", "Lina wystarczy na jeden raz.",
-                            new ExpeditionEffect("Ekipa przeszla nad rozpadlina po linie."), "rope"),
+                        WithItem("rope", "Przejsc po linie", "Wystarczy Lina albo przedmiot z hakiem.",
+                            new ExpeditionEffect("{item} utrzymuje ekipe nad rozpadlina."), "hook", "rope"),
                         new ExpeditionOptionDefinition("around", "Obejsc", "Kosztuje czas.",
                             new ExpeditionEffect("Obejscie zajelo czas (+3).", timeCost: 3))
                     }, weight: 2, weightPerThreat: 1),
@@ -491,6 +643,8 @@ namespace Core
                             new ExpeditionEffect("{name} przepedza stado i rozbiera gniazdo (+8 drewna).", findResource: ResourceType.Wood, findAmount: 8), "tough"),
                         ByMember("guard", "Oslaniac przejscie", "Ktos stoi przy gniezdzie, az reszta przejdzie.",
                             new ExpeditionEffect("{name} oslania ekipe. Nic sie nie obudzilo."), 20),
+                        WithItem("decoy", "Podlozyc Wabik", "Halas odciagnie stado.",
+                            new ExpeditionEffect("{item} halasuje w bocznym korytarzu. Gniazdo puste."), null, "decoy"),
                         new ExpeditionOptionDefinition("sneak", "Przekrasc sie", "Kosztuje czas.",
                             new ExpeditionEffect("Ekipa przeszla na palcach (+3 czasu).", timeCost: 3)),
                         new ExpeditionOptionDefinition("push", "Przebiec obok", "Bez straty czasu, ale ktos zostanie ranny.",
@@ -504,6 +658,8 @@ namespace Core
                             new ExpeditionEffect("{name} otwiera wrota i schowek za nimi (+2 lekow).", findResource: ResourceType.Medicine, findAmount: 2), "sapper"),
                         ByMember("force", "Wywazyc", "Ktos podwaza skrzydlo z zawiasow.",
                             new ExpeditionEffect("{name} podwaza skrzydlo. Droga wolna."), 25),
+                        WithItem("tool", "Uzyc narzedzia", "Wystarczy Lom albo Wytrych.",
+                            new ExpeditionEffect("{item} otwiera wrota. Droga wolna."), null, "crowbar", "lockpick"),
                         new ExpeditionOptionDefinition("together", "Wywazyc razem", "Trzy osoby uporaja sie z tym szybciej.",
                             new ExpeditionEffect("Ekipa razem wywazyla wrota (+1 czasu).", timeCost: 1), minCrew: 3),
                         new ExpeditionOptionDefinition("around", "Szukac obejscia", "Kosztuje duzo czasu.",
@@ -517,8 +673,8 @@ namespace Core
                             new ExpeditionEffect("{name} idzie za echem i znajduje skrot (-1 czasu).", timeCost: -1), "tracker"),
                         ByMember("lead", "Poprowadzic po omacku", "Ktos idzie pierwszy z reka na scianie.",
                             new ExpeditionEffect("{name} przeprowadza ekipe po omacku."), 25),
-                        WithItem("lantern", "Poswiecic latarka", "Latarka i tak wypala sie w drodze.",
-                            new ExpeditionEffect("Latarka oswietla korytarz. Droga wolna."), "lantern"),
+                        WithItem("lantern", "Poswiecic", "Wystarczy Latarka albo przedmiot z zarowka. Raz na wyprawe.",
+                            new ExpeditionEffect("{item} oswietla korytarz. Droga wolna."), "bulb", "lantern"),
                         new ExpeditionOptionDefinition("slow", "Isc powoli", "Kosztuje czas.",
                             new ExpeditionEffect("Ekipa szla krok za krokiem (+3 czasu).", timeCost: 3))
                     }, weight: 0, weightPerThreat: 2),
@@ -529,6 +685,8 @@ namespace Core
                     {
                         ByMember("hold", "Zaprzec sciany", "Ktos trzyma sciany, az wszyscy przejda.",
                             new ExpeditionEffect("{name} trzyma sciany, az wszyscy przechodza."), 25, "tough"),
+                        WithItem("brace", "Wstawic Rozporke", "Rozporka utrzyma sciany.",
+                            new ExpeditionEffect("{item} trzyma sciany. Wszyscy przeszli."), null, "brace"),
                         new ExpeditionOptionDefinition("around", "Szukac innego przejscia", "Kosztuje czas.",
                             new ExpeditionEffect("Osada obeszla zamkniety korytarz (+3 czasu).", timeCost: 3)),
                         new ExpeditionOptionDefinition("squeeze", "Przecisnac sie", "Bez straty czasu, ale ktos zostanie ranny.",
@@ -563,6 +721,8 @@ namespace Core
                     {
                         ByMember("bandage", "Opatrzyc w marszu", "Ktos z ekipy zajmuje sie rannym.",
                             new ExpeditionEffect("Rana opatrzona w marszu."), 10, "caretaker"),
+                        WithItem("fieldkit", "Uzyc Apteczki polowej", "Opatrunek bez zwalniania marszu.",
+                            new ExpeditionEffect("Rana opatrzona ({item})."), null, "fieldkit"),
                         new ExpeditionOptionDefinition("dress", "Opatrzyc spokojnie", "Kosztuje czas.",
                             new ExpeditionEffect("Rana opatrzona (+2 czasu).", timeCost: 2)),
                         new ExpeditionOptionDefinition("continue", "Isc dalej mimo rany", "Bez straty czasu, ale rana sie pogorszy.",
@@ -576,6 +736,8 @@ namespace Core
                     {
                         ByMember("dark", "Poprowadzic po ciemku", "Ekipa dojdzie jeszcze dzis.",
                             new ExpeditionEffect("{name} prowadzi ekipe po ciemku."), 30, "tracker"),
+                        WithItem("lamp", "Zapalic Latarnie", "Ekipa dojdzie jeszcze dzis, bez stresu i ran.",
+                            new ExpeditionEffect("{item} oswietla droge. Ekipa idzie dalej."), null, "lamp"),
                         new ExpeditionOptionDefinition("camp", "Nocowac", "Ekipa dojdzie jutro wieczorem. Noc daje Zmeczenie i stres, zjada zapasy.",
                             new ExpeditionEffect("Ekipa rozbila oboz, ruszy dalej jutro.", staysNight: true)),
                         new ExpeditionOptionDefinition("blind", "Isc na oslep", "Ekipa dojdzie dzis, ale ktos zostanie ranny.",
@@ -609,9 +771,11 @@ namespace Core
             return new ExpeditionOptionDefinition(id, label, hint, effect, traitId: traitId, needsMember: true, expertOnly: true);
         }
 
-        private static ExpeditionOptionDefinition WithItem(string id, string label, string hint, ExpeditionEffect effect, string equipmentId)
+        // Opcja, którą załatwia jeden z przedmiotów albo ulepszenie upgradePartId w dowolnym przedmiocie.
+        private static ExpeditionOptionDefinition WithItem(string id, string label, string hint, ExpeditionEffect effect,
+            string upgradePartId, params string[] equipmentIds)
         {
-            return new ExpeditionOptionDefinition(id, label, hint, effect, equipmentId: equipmentId);
+            return new ExpeditionOptionDefinition(id, label, hint, effect, equipmentIds: equipmentIds, upgradePartId: upgradePartId);
         }
 
         // Znalezisko: ktoś bierze je po drodze, ekipa bierze je razem za czas albo zostawia.

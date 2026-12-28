@@ -94,6 +94,8 @@ namespace SimulationCli
                 yield return ("pair", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize, crewPolicy: new FixedPairCrew()));
             if (all || bot == "risky")
                 yield return ("risky", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize, style: PlayStyle.Risky));
+            if (all || bot == "builder")
+                yield return ("builder", _ => new SimpleBot(new BlindExploration(), crewSize: crewSize, style: PlayStyle.Builder));
             if (all || bot == "oracle")
                 yield return ("oracle", _ => new SimpleBot(new OracleExploration(), crewSize: crewSize));
             if (all || bot == "random")

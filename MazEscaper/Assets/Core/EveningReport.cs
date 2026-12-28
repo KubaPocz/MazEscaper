@@ -18,6 +18,10 @@ namespace Core
         public int ProducedWater { get; }
         public int LostFood { get; }
         public int LostWater { get; }
+        public int ProducedWood { get; }
+        public int ProducedStone { get; }
+        public int LostWood { get; }
+        public int LostStone { get; }
         public IReadOnlyList<int> HungryResidentIds { get; }
         public IReadOnlyList<int> ThirstyResidentIds { get; }
 
@@ -38,7 +42,8 @@ namespace Core
 
         public EveningReport(int neededFood, int usedFood, int spoiledFood, int neededWater, int usedWater,
             int producedFood, int producedWater, int lostFood, int lostWater,
-            IReadOnlyList<int> hungryResidentIds = null, IReadOnlyList<int> thirstyResidentIds = null)
+            IReadOnlyList<int> hungryResidentIds = null, IReadOnlyList<int> thirstyResidentIds = null,
+            int producedWood = 0, int producedStone = 0, int lostWood = 0, int lostStone = 0)
         {
             NeededFood = neededFood;
             UsedFood = usedFood;
@@ -49,6 +54,10 @@ namespace Core
             ProducedWater = producedWater;
             LostFood = lostFood;
             LostWater = lostWater;
+            ProducedWood = producedWood;
+            ProducedStone = producedStone;
+            LostWood = lostWood;
+            LostStone = lostStone;
             HungryResidentIds = hungryResidentIds ?? new int[0];
             ThirstyResidentIds = thirstyResidentIds ?? new int[0];
         }

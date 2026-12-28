@@ -17,6 +17,8 @@ namespace UI
         [SerializeField] private AssignmentPanelView assignmentPanelView;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
+        [SerializeField] private WorkshopView workshopView;
+        [SerializeField] private SettlementUpgradesView settlementUpgradesView;
         [SerializeField] private GameOverView gameOverView;
         [SerializeField] private ConfirmDialogView confirmDialog;
         [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
@@ -38,7 +40,10 @@ namespace UI
             assignmentPanelView.DieMoveRequested += OnDieMoveRequested;
             assignmentPanelView.RerollRequested += OnRerollRequested;
             assignmentPanelView.RationToggled += OnRationToggled;
-            assignmentPanelView.WorkshopItemRequested += OnWorkshopItemRequested;
+            assignmentPanelView.WorkshopRequested += workshopView.Open;
+            workshopView.OrderRequested += OnWorkshopOrderRequested;
+            assignmentPanelView.UpgradesRequested += settlementUpgradesView.Open;
+            settlementUpgradesView.BuildRequested += OnBuildRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
@@ -95,7 +100,10 @@ namespace UI
             assignmentPanelView.DieMoveRequested -= OnDieMoveRequested;
             assignmentPanelView.RerollRequested -= OnRerollRequested;
             assignmentPanelView.RationToggled -= OnRationToggled;
-            assignmentPanelView.WorkshopItemRequested -= OnWorkshopItemRequested;
+            assignmentPanelView.WorkshopRequested -= workshopView.Open;
+            workshopView.OrderRequested -= OnWorkshopOrderRequested;
+            assignmentPanelView.UpgradesRequested -= settlementUpgradesView.Open;
+            settlementUpgradesView.BuildRequested -= OnBuildRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
@@ -189,10 +197,16 @@ namespace UI
             RenderViews();
         }
 
-        private void OnWorkshopItemRequested(string equipmentId)
+        private void OnWorkshopOrderRequested(WorkshopOrder order)
         {
-            if (SelectWorkshopItemCommand.CanSelect(state, equipmentId))
-                Execute(new SelectWorkshopItemCommand(equipmentId));
+            if (WorkshopRules.BlockReason(state, order) == WorkshopBlockReason.None)
+                Execute(new SetWorkshopOrderCommand(order));
+        }
+
+        private void OnBuildRequested(string upgradeId)
+        {
+            if (SettlementUpgradeRules.BlockReason(state, upgradeId) == ConstructionBlockReason.None)
+                Execute(new StartConstructionCommand(upgradeId));
         }
 
         private void OnRationToggled(int residentId)

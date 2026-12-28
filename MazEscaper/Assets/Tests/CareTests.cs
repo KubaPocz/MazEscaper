@@ -49,12 +49,15 @@ namespace Tests
         }
 
         [Test]
-        public void Wounded_WithCare_HealsInTwoDays()
+        public void Wounded_WithCare_HealsInHalfTheTime()
         {
             GameState cared = MakeState();
-            Wound(cared, 0, StatusIds.Wounded);
-            LiveDay(cared, 1);
-            LiveDay(cared, 1);
+            int days = Wound(cared, 0, StatusIds.Wounded).DaysLeft.Value;
+            for (int i = 0; i < days / 2; i++)
+            {
+                Assert.IsTrue(StatusRules.Has(cared.Residents[0], StatusIds.Wounded));
+                LiveDay(cared, 1);
+            }
             Assert.IsFalse(StatusRules.Has(cared.Residents[0], StatusIds.Wounded));
             Assert.IsFalse(StatusRules.Has(cared.Residents[0], StatusIds.SevereWound));
         }
@@ -165,13 +168,14 @@ namespace Tests
         {
             GameState state = MakeState();
             ResidentStatus light = Wound(state, 0, StatusIds.Wounded);
+            int lightDays = light.DaysLeft.Value;
             ResidentStatus severe = Wound(state, 1, StatusIds.SevereWound);
 
             LiveDay(state, 2);
 
             Assert.AreEqual(0, severe.UntreatedDays);
             Assert.AreEqual(2, severe.DaysLeft);
-            Assert.AreEqual(3, light.DaysLeft, "bez opieki tylko zwykly uplyw");
+            Assert.AreEqual(lightDays - 1, light.DaysLeft, "bez opieki tylko zwykly uplyw");
         }
 
         [Test]

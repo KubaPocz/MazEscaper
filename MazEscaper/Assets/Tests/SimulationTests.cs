@@ -98,6 +98,33 @@ namespace Tests
         }
 
         // Wyczerpanie znika tylko odpoczynkiem; bez niego mieszkaniec nie pracuje ani nie idzie na wyprawę do końca gry.
+        // Ulepszenia buduje tylko styl budowniczy, żeby dało się porównać tego samego gracza z budowaniem i bez.
+        [Test]
+        public void Builder_FinishesUpgrades_CarefulDoesNot()
+        {
+            var builder = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), _ => new SimpleBot(style: PlayStyle.Builder));
+            var careful = new GameRunner(new GameConfig(), GameContent.CreatePrototype(), _ => new SimpleBot());
+            Assert.Greater(builder.Run(1).Upgrades, 0);
+            Assert.AreEqual(0, careful.Run(1).Upgrades);
+        }
+
+        // Kąt do odpoczynku nie zwraca się, gdy nikt nie jest zestresowany.
+        [Test]
+        public void ConstructionPlanner_BuildsRestCornerOnlyWhenStressHurts()
+        {
+            GameState state = TestHelpers.MakeState(labyrinth: TestHelpers.OpenLabyrinth());
+            state.Phase = Phase.Day;
+            foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
+            {
+                if (upgrade.PositionId != null)
+                    state.SettlementUpgrades.Add(upgrade.Id);
+            }
+            Assert.IsNull(ConstructionPlanner.Wanted(state));
+
+            state.Residents[1].Stress = state.Config.StressPipPenaltyMin;
+            Assert.AreEqual("rest_corner", ConstructionPlanner.Wanted(state).Id);
+        }
+
         [Test]
         public void SimpleBot_RestsExhaustedResident()
         {
@@ -187,7 +214,7 @@ namespace Tests
         {
             var safe = new ExpeditionEffect("bezpiecznie", timeCost: 2);
             var wound = new ExpeditionEffect("rana", woundsMember: true);
-            Assert.Greater(OptionValue.Of(safe, PlayStyle.Careful), OptionValue.Of(wound, PlayStyle.Careful));
+            Assert.Greater(OptionValue.Of(safe, PlayStyle.Careful.Wound), OptionValue.Of(wound, PlayStyle.Careful.Wound));
         }
 
         // Symulacja poza Unity gra na configu z kodu (new GameConfig()), więc asset gry musi mieć te same wartości.

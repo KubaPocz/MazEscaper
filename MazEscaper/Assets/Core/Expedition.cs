@@ -21,8 +21,8 @@ namespace Core
         public int FoodPacked { get; }
         public int WaterPacked { get; }
         public bool ExtraSupplyDay { get; }
-        // Zabrane przedmioty (zużywają się po tej wyprawie) i czas misji, który dają.
-        public IReadOnlyList<string> EquipmentIds { get; }
+        // Zabrane przedmioty (na czas wyprawy nie ma ich w osadzie) i czas misji, który dają.
+        public IReadOnlyList<EquipmentItem> Items { get; }
         public int ExtraTime { get; }
         // Kości ekipy na bieżącą kulminację (Komora, brama); poza nią puste albo wydane.
         public ExpeditionDicePool Dice { get; } = new ExpeditionDicePool();
@@ -42,6 +42,12 @@ namespace Core
         // Znaleziska ze zdarzeń (GDD 6.3, 7.4): trafiają do magazynu, gdy ekipa wróci.
         public Dictionary<ResourceType, int> Finds { get; } = new Dictionary<ResourceType, int>();
 
+        // Znalezione części (Saper rozbraja pułapkę) i niespodzianki kolejnych dni, które ekipa zna z góry (Szkło).
+        public List<string> PartFinds { get; } = new List<string>();
+        // Schematy ze Skrytki rzemieślnika; osada pozna je, gdy ekipa wróci.
+        public List<Schematic> SchematicFinds { get; } = new List<Schematic>();
+        public List<ExpeditionEventDefinition> Foreseen { get; } = new List<ExpeditionEventDefinition>();
+
         public void AddFind(ResourceType resource, int amount)
         {
             Finds.TryGetValue(resource, out int current);
@@ -54,9 +60,10 @@ namespace Core
             return Events.Exists(instance => instance.ActorId == residentId);
         }
 
-        public bool HasUsed(string equipmentId)
+        // Czy ten przedmiot rozwiązał już na tej wyprawie zdarzenie: sam albo swoim ulepszeniem.
+        public bool HasSolved(int itemId, bool byUpgrade)
         {
-            return Events.Exists(instance => instance.IsResolved && instance.Chosen.EquipmentId == equipmentId);
+            return Events.Exists(instance => instance.ItemId == itemId && instance.ByUpgrade == byUpgrade);
         }
 
         // Pierwsze zdarzenie czekające na decyzję gracza albo null.
@@ -84,7 +91,7 @@ namespace Core
             get { return Result != null; }
         }
 
-        public Expedition(int id, ExpeditionPlan plan, ExpeditionEstimate estimate)
+        public Expedition(int id, ExpeditionPlan plan, ExpeditionEstimate estimate, IReadOnlyList<EquipmentItem> items)
         {
             Id = id;
             Mission = plan.Mission;
@@ -98,7 +105,7 @@ namespace Core
             FoodPacked = estimate.Food;
             WaterPacked = estimate.Water;
             ExtraSupplyDay = plan.ExtraSupplyDay;
-            EquipmentIds = new List<string>(plan.EquipmentIds);
+            Items = new List<EquipmentItem>(items);
             ExtraTime = estimate.ExtraTime;
             FoodLeft = estimate.Food;
             WaterLeft = estimate.Water;
@@ -107,7 +114,7 @@ namespace Core
         // Odtworzenie z zapisu (SaveMapper): pola stałe wprost, zmienne ustawia mapper.
         internal Expedition(int id, MissionType mission, GridPosition target, IEnumerable<int> memberIds, int departureDay,
             int plannedReturnDay, int plannedTime, int foodPacked, int waterPacked, bool extraSupplyDay,
-            IEnumerable<string> equipmentIds, int extraTime)
+            IEnumerable<EquipmentItem> items, int extraTime)
         {
             Id = id;
             Mission = mission;
@@ -121,14 +128,17 @@ namespace Core
             FoodPacked = foodPacked;
             WaterPacked = waterPacked;
             ExtraSupplyDay = extraSupplyDay;
-            EquipmentIds = new List<string>(equipmentIds);
+            Items = new List<EquipmentItem>(items);
             ExtraTime = extraTime;
         }
 
         // Plan, z którego powstała wyprawa: po odwołaniu gracz może go poprawić i wysłać ponownie.
         public ExpeditionPlan ToPlan()
         {
-            return new ExpeditionPlan(Mission, Target, MemberIds, ExtraSupplyDay, EquipmentIds);
+            var itemIds = new List<int>();
+            foreach (EquipmentItem item in Items)
+                itemIds.Add(item.Id);
+            return new ExpeditionPlan(Mission, Target, MemberIds, ExtraSupplyDay, itemIds);
         }
 
         public bool Includes(int residentId)

@@ -34,17 +34,20 @@ MonoBehaviour:
       hasFind: 1
       findResource: 2
       findAmount: 8
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 0
     expertOnly: 1
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: guard
     label: Oslaniac przejscie
     hint: Ktos stoi przy gniezdzie, az reszta przejdzie.
@@ -59,17 +62,49 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 20
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: decoy
+    label: Podlozyc Wabik
+    hint: Halas odciagnie stado.
+    effect:
+      text: '{item} halasuje w bocznym korytarzu. Gniazdo puste.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 64587a7a1f7124c40b7c8000b981ab6a, type: 2}
+    upgradePart: {fileID: 0}
   - id: sneak
     label: Przekrasc sie
     hint: Kosztuje czas.
@@ -84,17 +119,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: push
     label: Przebiec obok
     hint: Bez straty czasu, ale ktos zostanie ranny.
@@ -109,14 +147,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

@@ -55,7 +55,7 @@ namespace Core
             else
                 factors.Add(new StressFactor(StressReason.QuietNight, -config.StressReliefQuietNight));
             if (ActivityRules.IsDayOff(state, resident.Id))
-                factors.Add(new StressFactor(StressReason.DayOff, -config.StressReliefDayOff));
+                factors.Add(new StressFactor(StressReason.DayOff, -SettlementUpgradeRules.DayOffRelief(state)));
             int campfire = ActionRelief(state);
             if (campfire > 0)
                 factors.Add(new StressFactor(StressReason.Campfire, -campfire));
@@ -77,11 +77,11 @@ namespace Core
             return relief;
         }
 
-        // Dzień w labiryncie: w większej ekipie każdemu jest raźniej.
-        public static int LabyrinthDay(GameConfig config, int crewSize)
+        // Dzień w labiryncie: w większej ekipie każdemu jest raźniej, a wyściełane przedmioty (Płótno) dają ulgę.
+        public static int LabyrinthDay(GameConfig config, int crewSize, int equipmentRelief = 0)
         {
             int extra = Math.Max(0, crewSize - config.MinCrewSize);
-            return Math.Max(0, config.StressFromLabyrinthDay - extra * config.StressLessPerExtraMember);
+            return Math.Max(0, config.StressFromLabyrinthDay - extra * config.StressLessPerExtraMember - equipmentRelief);
         }
 
         // Noc w labiryncie: w sektorze o wysokim zagrożeniu gorsza.

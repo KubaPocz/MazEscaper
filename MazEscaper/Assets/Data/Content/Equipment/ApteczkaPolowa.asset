@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3beaa19fb4e17bb40aeb73ee09d6dc52, type: 3}
+  m_Name: ApteczkaPolowa
+  m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
+  id: fieldkit
+  displayName: Apteczka polowa
+  description: Pozwala opatrzyc rannego na miejscu.
+  recipe:
+  - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
+  - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
+  costResource: 2
+  costAmount: 6
+  upgrades:
+  - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
+  - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
+  - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
+  extraTime: 0
+  lootPercent: 0
+  scoutsNeighbours: 0
+  stopsWound: 0
+  nightRest: 0

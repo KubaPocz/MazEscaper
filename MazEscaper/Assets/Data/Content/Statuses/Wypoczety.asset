@@ -15,14 +15,15 @@ MonoBehaviour:
   id: rested
   displayName: Wypoczety
   isNegative: 0
-  description: Dzien odpoczynku i pelny posilek. Jutro mniej wypadkow przy pracy.
+  description: Dzien odpoczynku i pelny posilek. Przez dwa dni mniej wypadkow przy
+    pracy.
   family: {fileID: 0}
   level: 2
   dicePenalty: 0
   pipPenalty: 0
   rerolls: 1
   hasDuration: 1
-  durationDays: 1
+  durationDays: 2
   hasDurationRange: 0
   durationMaxDays: 2
   removedByRest: 0

@@ -32,6 +32,7 @@ namespace UI
         [SerializeField] private RectTransform membersContainer;
         [SerializeField] private CrewTileView memberPrefab;
         [SerializeField] private Button reserveButton;
+        [SerializeField] private TMP_Text equipmentTitle;
         [SerializeField] private RectTransform equipmentContainer;
         [SerializeField] private Button equipmentPrefab;
         [SerializeField] private TMP_Text summaryCaption;
@@ -51,8 +52,8 @@ namespace UI
         private MissionType mission;
         private readonly List<int> members = new List<int>();
         private bool reserve;
-        private readonly List<string> equipment = new List<string>();
-        private readonly List<(string equipmentId, Button button)> equipmentButtons = new List<(string, Button)>();
+        private readonly List<int> equipment = new List<int>();
+        private readonly List<(int itemId, Button button)> equipmentButtons = new List<(int, Button)>();
 
         private void Awake()
         {
@@ -144,37 +145,59 @@ namespace UI
             }
         }
 
-        // Jeden przełącznik na przedmiot z treści gry; tworzone raz.
+        // Jeden przełącznik na każdą gotową sztukę; przebudowa tylko przy zmianie zapasu.
         private void EnsureEquipment()
         {
-            if (equipmentButtons.Count == state.Content.Equipment.Count)
+            IReadOnlyList<EquipmentItem> items = state.Equipment.All;
+            equipment.RemoveAll(id => state.Equipment.Find(id) == null);
+            if (SameItems(items))
                 return;
-            foreach (EquipmentDefinition item in state.Content.Equipment)
+            foreach ((int _, Button button) in equipmentButtons)
+                Destroy(button.gameObject);
+            equipmentButtons.Clear();
+            foreach (EquipmentItem item in items)
             {
                 Button button = Instantiate(equipmentPrefab, equipmentContainer);
-                string id = item.Id;
+                int id = item.Id;
                 button.onClick.AddListener(() => ToggleEquipment(id));
                 equipmentButtons.Add((id, button));
             }
         }
 
-        private void RefreshEquipment()
+        private bool SameItems(IReadOnlyList<EquipmentItem> items)
         {
-            equipment.RemoveAll(id => state.Equipment.Count(id) == 0);
-            foreach ((string equipmentId, Button button) in equipmentButtons)
+            if (items.Count != equipmentButtons.Count)
+                return false;
+            for (int i = 0; i < items.Count; i++)
             {
-                EquipmentDefinition item = state.Content.FindEquipment(equipmentId);
-                int count = state.Equipment.Count(equipmentId);
-                SetLabel(button, $"<b>{item.Name}</b> ({count})\n<size=13>{UiExpeditionText.EquipmentEffect(item)}</size>",
-                    equipment.Contains(equipmentId));
-                button.interactable = state.Phase == Phase.Evening && count > 0;
+                if (items[i].Id != equipmentButtons[i].itemId)
+                    return false;
             }
+            return true;
         }
 
-        private void ToggleEquipment(string equipmentId)
+        private void RefreshEquipment()
         {
-            if (!equipment.Remove(equipmentId))
-                equipment.Add(equipmentId);
+            foreach ((int itemId, Button button) in equipmentButtons)
+            {
+                EquipmentItem item = state.Equipment.Find(itemId);
+                string uses = item.UsesLeft > EquipmentItem.BaseUses ? $" x{item.UsesLeft}" : "";
+                SetLabel(button, $"<b>{UiWorkshopText.ItemName(item)}</b>{uses}", equipment.Contains(itemId));
+                button.interactable = state.Phase == Phase.Evening;
+                TooltipTrigger tooltip = button.GetComponent<TooltipTrigger>();
+                if (tooltip != null)
+                    tooltip.Text = UiWorkshopText.ItemTooltip(state, item);
+            }
+            int used = EquipmentRules.CrewSlots(EquipmentRules.Items(state, equipment));
+            equipmentTitle.text = UiStyle.Caption("Przedmioty") + "  " + UiStyle.Secondary(equipmentButtons.Count == 0
+                ? "brak: robi sie je w Warsztacie"
+                : $"(zajete miejsca {used} z {Crew().Count}: jedno na osobe)");
+        }
+
+        private void ToggleEquipment(int itemId)
+        {
+            if (!equipment.Remove(itemId))
+                equipment.Add(itemId);
             Refresh();
         }
 
@@ -250,7 +273,7 @@ namespace UI
         {
             SetPlanningControlsVisible(false);
             targetText.text = UiExpeditionText.TargetHeader(state, state.Labyrinth.Get(active.Target));
-            string history = UiExpeditionText.History(active);
+            string history = UiExpeditionText.History(state, active);
             string historyBlock = history.Length > 0 ? $"\n\n<size={UiStyle.SecondarySize}>{history}</size>" : "";
 
             // Decyzja czeka w osobnym oknie; tu tylko przypomnienie.
@@ -348,7 +371,7 @@ namespace UI
                 members.AddRange(plan.MemberIds);
             reserve = plan.ExtraSupplyDay;
             equipment.Clear();
-            equipment.AddRange(plan.EquipmentIds);
+            equipment.AddRange(plan.ItemIds);
         }
 
         // Ucieczka jest możliwa tylko przy zaznaczonym Wyjściu.

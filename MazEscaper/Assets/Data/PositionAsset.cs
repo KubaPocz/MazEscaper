@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Data
 {
     /// <summary>
-    /// Rola: stanowisko produkcyjne jako asset (co produkuje, ile punktów dziennie przyjmuje).
+    /// Rola: stanowisko produkcyjne jako asset (co produkuje, ile kości dziennie przyjmuje, ile surowca daje oczko).
     /// Grze daje czystą PositionDefinition.
     /// Używane przez: GameContentAsset.
     /// </summary>
@@ -15,6 +15,8 @@ namespace Data
         [SerializeField] private string displayName = "";
         [SerializeField] private ResourceType resource;
         [SerializeField] private int diceLimitPerDay = 6;
+        [Tooltip("Tyle surowca daje jedno oczko.")]
+        [SerializeField] private int unitsPerPip = 1;
         [Tooltip("Status, ktory moze dostac pracujacy tu mieszkaniec (GDD 5.6). Puste = bez ryzyka.")]
         [SerializeField] private StatusAsset riskStatus;
 
@@ -23,7 +25,7 @@ namespace Data
         public PositionDefinition ToDefinition()
         {
             return new PositionDefinition(id, displayName, resource, diceLimitPerDay,
-                riskStatus != null ? riskStatus.Id : null);
+                riskStatus != null ? riskStatus.Id : null, unitsPerPip);
         }
     }
 }

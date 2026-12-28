@@ -18,19 +18,17 @@ namespace Core
         public int MissionTimeBudget = 9; // GDD 3.5, ROBOCZE
 
         // ---------- Część 1: dzień i surowce ----------
-        public int FoodPerResidentPerDay = 4; // GDD 4.5
-        public int WaterPerResidentPerDay = 4; // GDD 4.5
+        public int FoodPerResidentPerDay = 5; // GDD 4.5, balans z symulacji (przy 4 jedzenia prawie nigdy nie brakowało)
+        public int WaterPerResidentPerDay = 5; // GDD 4.5
         public float FoodSpoilageRate = 0.05f; // GDD 4.7 (zaokrąglane w dół)
         public int FoodSpoilageMinStock = 20; // GDD 4.7 (poniżej tego zapasu nic się nie psuje)
         public int FoodWaterStorageCapacity = 400; // ROBOCZE: przy 400 próg Zatrucia (GDD 4.9) jest osiągalny
         public int WoodStoneStorageCapacity = 100; // ROBOCZE
-        public int PartsStorageCapacity = 100; // ROBOCZE
         public int MedicineStorageCapacity = 100; // ROBOCZE
-        public int StartingFood = 80; // ROBOCZE: 4 dni zużycia przy 5 osobach
+        public int StartingFood = 80; // ROBOCZE: niewiele ponad 3 dni zużycia przy 5 osobach
         public int StartingWater = 80; // ROBOCZE
         public int StartingWood = 40; // ROBOCZE
         public int StartingStone = 20; // ROBOCZE
-        public int StartingParts = 0; // GDD 4.1 (tylko z labiryntu)
         public int StartingMedicine = 0; // GDD 4.1 (tylko z labiryntu)
         public int ForecastHorizonDays = 10; // GDD 4.7
         public int ForecastRedDays = 1; // GDD 4.7: czerwony przy zapasie na 1 dzień lub krócej
@@ -38,10 +36,10 @@ namespace Core
 
         // ---------- Część 2: mieszkańcy i kości ----------
         public int StartingResidentCount = 5; // GDD 13.1 (4-6)
-        // Stanowisko: 1 oczko = 1 surowca, a suma oczek od progu daje premię (tylko najwyższy osiągnięty próg). ROBOCZE.
+        // Oczko daje tyle surowca, ile mówi stanowisko (UnitsPerPip), a suma oczek od progu daje premię (tylko najwyższy osiągnięty próg). ROBOCZE.
         public YieldThreshold[] YieldThresholds =
         {
-            new YieldThreshold(6, 3), new YieldThreshold(12, 8), new YieldThreshold(18, 15), new YieldThreshold(24, 22)
+            new YieldThreshold(6, 2), new YieldThreshold(12, 5), new YieldThreshold(18, 10), new YieldThreshold(24, 16)
         };
         // Każdy ma cechę osadową i labiryntową; tę samą cechę mają na starcie najwyżej dwie osoby (GDD 5.7).
         public int MaxResidentsPerTrait = 2;
@@ -64,8 +62,8 @@ namespace Core
         // ---------- Część 4: ekspedycja ----------
         public int MinCrewSize = 2; // GDD 3.3
         public int MaxCrewSize = 4; // GDD 3.3
-        public int ExpeditionFoodPerPersonPerDay = 4; // GDD 3.4
-        public int ExpeditionWaterPerPersonPerDay = 4; // GDD 3.4
+        public int ExpeditionFoodPerPersonPerDay = 5; // GDD 3.4 (tyle co w osadzie)
+        public int ExpeditionWaterPerPersonPerDay = 5; // GDD 3.4
         public int SearchLocationTimeCost = 2; // GDD 3.5
         public int ExpeditionDurationWithNightDays = 2; // GDD 2.2
         public int MaxActiveExpeditions = 1; // ROBOCZE: jedna wyprawa naraz (prostsze planowanie w prototypie)
@@ -94,6 +92,15 @@ namespace Core
         public int LootPerDistance = 10; // ROBOCZE: dalej bogaciej
         public int RareLootMinDistance = 2; // GDD 4.1: części i leki tylko z labiryntu, ROBOCZE: od 2 przejść
         public int RareLootPercent = 60; // ROBOCZE (Etap 4): tyle % sektorów od tej odległości ma części albo leki
+        public int PartsPerSectorMin = 2; // GDD 4.10, ROBOCZE: sektor z częściami ma tyle sztuk zamiast surowca
+        public int PartsPerSectorMax = 3;
+        public int PartKindsPerGame = 6; // GDD 4.10: tyle rodzajów części trafia się w jednej grze
+        public int MinHazardsAnswered = 4; // GDD 4.10: na tyle rodzajów zagrożeń musi się dać zrobić przedmiot
+        public int SchematicUpgradeSlots = 1; // GDD 4.10: dodatkowe miejsce na ulepszenie w przedmiocie ze znanym schematem
+        public int SchematicPartWood = 10; // GDD 4.10, ROBOCZE: koszt części robionej według schematu
+        public int SchematicPartStone = 10;
+        public int WorkshopUpgradeSlots = 1; // GDD 4.10: miejsca na ulepszenia w przedmiocie (Majsterkowicz ma więcej)
+        public int ConstructionDice = 3; // GDD 4.2: tyle kości pracy trzeba na jedno ulepszenie osady
         public int GatherPerMemberMin = 6; // ROBOCZE: łup z przeszukania na osobę
         public int GatherPerMemberMax = 10; // ROBOCZE
         public int ExpeditionExperience = 3; // GDD 5.2
@@ -130,7 +137,7 @@ namespace Core
         public int StressReliefDayOff = 30; // dzień wolny
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 27; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 26; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

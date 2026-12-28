@@ -34,17 +34,20 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 0
     expertOnly: 1
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: lead
     label: Poprowadzic po omacku
     hint: Ktos idzie pierwszy z reka na scianie.
@@ -59,22 +62,25 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 25
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: lantern
-    label: Poswiecic latarka
-    hint: Latarka i tak wypala sie w drodze.
+    label: Poswiecic
+    hint: Wystarczy Latarka albo przedmiot z zarowka. Raz na wyprawe.
     effect:
-      text: Latarka oswietla korytarz. Droga wolna.
+      text: '{item} oswietla korytarz. Droga wolna.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -84,17 +90,21 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 11400000, guid: 471d62d1b1c511a439c338cfebaceffe, type: 2}
+    equipment:
+    - {fileID: 11400000, guid: 471d62d1b1c511a439c338cfebaceffe, type: 2}
+    upgradePart: {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
   - id: slow
     label: Isc powoli
     hint: Kosztuje czas.
@@ -109,14 +119,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

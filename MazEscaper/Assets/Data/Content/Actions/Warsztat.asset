@@ -15,9 +15,9 @@ MonoBehaviour:
   id: workshop
   displayName: Warsztat
   diceLimitPerDay: 1
-  costResource: 4
-  costPerDie: 4
+  costResource: 2
+  costPerDie: 0
   availableDuringEvent: {fileID: 0}
   kind: 2
-  minDieValue: 4
+  minDieValue: 1
   stressRelief: 0

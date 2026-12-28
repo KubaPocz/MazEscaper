@@ -34,8 +34,10 @@ MonoBehaviour:
       hasFind: 1
       findResource: 0
       findAmount: 10
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 11400000, guid: 2ce636053ba8dcd4581d049908e56f4e, type: 2}
@@ -44,7 +46,8 @@ MonoBehaviour:
     needsMember: 1
     stress: 0
     expertOnly: 1
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: lure
     label: Odciagnac
     hint: Ktos halasuje i odciaga stworzenie od ekipy.
@@ -59,8 +62,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -69,7 +74,66 @@ MonoBehaviour:
     needsMember: 1
     stress: 25
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: shoot
+    label: Strzelic z Kuszy
+    hint: Mieso trafi do magazynu.
+    effect:
+      text: '{item} trafia stworzenie (+10 zywnosci).'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 1
+      findResource: 0
+      findAmount: 10
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 5f43778fbf94ed649b474d655ee708ee, type: 2}
+    upgradePart: {fileID: 0}
+  - id: decoy
+    label: Podlozyc Wabik
+    hint: Halas odciagnie stworzenie.
+    effect:
+      text: '{item} halasuje w bocznym korytarzu. Droga wolna.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 64587a7a1f7124c40b7c8000b981ab6a, type: 2}
+    upgradePart: {fileID: 0}
   - id: wait
     label: Przeczekac
     hint: Kosztuje czas.
@@ -84,8 +148,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -94,7 +160,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: push
     label: Przedrzec sie
     hint: Bez straty czasu, ale ktos zostanie ranny.
@@ -109,8 +176,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -119,4 +188,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

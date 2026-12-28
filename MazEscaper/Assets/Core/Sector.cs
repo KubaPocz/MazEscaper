@@ -6,7 +6,7 @@ namespace Core
     /// <summary>
     /// Rola: jeden sektor labiryntu (GDD 6.1): stan wiedzy, zagrożenie, surowiec do zebrania, przejścia.
     /// Zagrożenie i rodzaj surowca są stałe od wygenerowania; gracz poznaje je po zmapowaniu.
-    /// Zmienia: State i LootRemaining tylko ExpeditionSystem; przejścia tylko Labyrinth.Connect.
+    /// Zmienia: State, IsScouted, LootRemaining i PartIds tylko ExpeditionSystem; przejścia tylko Labyrinth.Connect.
     /// </summary>
     public class Sector
     {
@@ -18,6 +18,10 @@ namespace Core
         public ResourceType LootResource { get; }
         public int LootRemaining { get; set; }
         public SectorState State { get; set; }
+        // Części do zabrania (id rodzajów), gdy LootResource to Parts; LootRemaining to wtedy ich liczba. Rozkłada PartSystem.
+        public List<string> PartIds { get; } = new List<string>();
+        // Łup widać mimo braku mapy (Luneta obejrzała sektor z sąsiedniego).
+        public bool IsScouted { get; set; }
         // Lokacja fabularna (ustawia generator) i czy Komora ma jeszcze element ucieczki.
         public SectorLocation Location { get; set; }
         public bool HasEscapeElement { get; set; }
@@ -53,6 +57,22 @@ namespace Core
             LootResource = lootResource;
             LootRemaining = isBase ? 0 : lootRemaining;
             State = isBase ? SectorState.Explored : state;
+        }
+
+        public void SetParts(IEnumerable<string> partIds)
+        {
+            PartIds.Clear();
+            PartIds.AddRange(partIds);
+            LootRemaining = PartIds.Count;
+        }
+
+        // Zabiera najwyżej count części (od pierwszej) i zwraca, jakie.
+        public List<string> TakeParts(int count)
+        {
+            List<string> taken = PartIds.GetRange(0, Math.Min(count, PartIds.Count));
+            PartIds.RemoveRange(0, taken.Count);
+            LootRemaining = PartIds.Count;
+            return taken;
         }
 
         public bool HasPassage(Direction direction)

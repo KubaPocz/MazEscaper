@@ -27,16 +27,21 @@ namespace Data
             public bool hasFind;
             public ResourceType findResource = ResourceType.Wood;
             public int findAmount;
+            [Tooltip("Tyle losowych czesci z rodzajow tej gry (rozbrojona pulapka); {part} w tekscie zastepuja ich nazwy.")]
+            public int findParts;
             [Tooltip("Slad: wskazowka o polozeniu Komory albo Wyjscia.")]
             public bool givesClue;
             [Tooltip("Komora mechanizmu: ekipa niesie element ucieczki, trafia do osady po powrocie.")]
             public bool takesElement;
 
+            [Tooltip("Skrytka rzemieslnika: 1 albo 2 = ktory schemat zabiera ekipa, 0 = zaden. {schematic} w tekscie i nazwie opcji to jego nazwa.")]
+            [Range(0, SchematicRules.OffersPerStash)] public int schematicOffer;
+
             public ExpeditionEffect ToEffect()
             {
                 return new ExpeditionEffect(text, timeCost, woundsMember, worsensWound, bonusLootPercent, turnBack, staysNight,
                     hasFind ? findResource : (ResourceType?)null, hasFind ? findAmount : 0, givesClue,
-                    takesElement);
+                    takesElement, findParts, schematicOffer);
             }
         }
 
@@ -60,14 +65,17 @@ namespace Data
             public int stress;
             [Tooltip("Tylko osoba z cecha trait.")]
             public bool expertOnly;
-            [Tooltip("Zuzywa ten przedmiot (Lina).")]
-            public EquipmentAsset equipment;
+            [Tooltip("Robi to jeden z tych przedmiotow i traci uzycie (Lom albo Rozporka).")]
+            public List<EquipmentAsset> equipment = new List<EquipmentAsset>();
+            [Tooltip("Przedmiot z tym ulepszeniem tez to zrobi, raz na wyprawe, bez utraty uzycia (Hak, Zarowka).")]
+            public PartAsset upgradePart;
 
             public ExpeditionOptionDefinition ToDefinition()
             {
                 return new ExpeditionOptionDefinition(id, label, hint, effect.ToEffect(),
                     DiceRequirement.Create(requirement, requirementValue), trait != null ? trait.Id : null, traitPips, minCrew,
-                    needsMember, stress, expertOnly, equipment != null ? equipment.Id : null);
+                    needsMember, stress, expertOnly, equipment.ConvertAll(item => item != null ? item.Id : ""),
+                    upgradePart != null ? upgradePart.Id : null);
             }
         }
 

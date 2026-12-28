@@ -202,7 +202,7 @@ namespace Tests
         // ---------- Wypoczęty ----------
 
         [Test]
-        public void Rested_DayOffAndFullRations_ActiveNextDayOnly()
+        public void Rested_DayOffAndFullRations_ActiveForTwoDays()
         {
             var state = DayState();
             Assign(state, 0, AssignmentPlan.RestId, 1);
@@ -210,6 +210,11 @@ namespace Tests
             NextDay(state);
             Assert.IsTrue(Has(state, 0, StatusIds.Rested));
             Assert.IsFalse(Has(state, 1, StatusIds.Rested));
+            Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft);
+
+            NextDay(state);
+            Assert.IsTrue(Has(state, 0, StatusIds.Rested), "drugi dzien");
+            Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft, "nowy przerzut kazdego dnia");
 
             NextDay(state);
             Assert.IsFalse(Has(state, 0, StatusIds.Rested));
@@ -261,7 +266,7 @@ namespace Tests
             Assert.IsFalse(Has(state, 1, StatusIds.Skill));
         }
 
-        // +1 oczko tylko na stanowisku Wprawy: 12 i 15 oczek na studni = 27, najwyższy próg +22.
+        // +1 oczko tylko na stanowisku Wprawy: 12 i 15 oczek na studni = 27 (po 2 wody), najwyższy próg +16.
         [Test]
         public void Skill_AddsPipOnItsPositionOnly()
         {
@@ -271,8 +276,8 @@ namespace Tests
             Assign(state, 1, "well", 3);
             Assign(state, 2, "farm", 3);
 
-            Assert.AreEqual(27 + 22, ProductionRules.Produced(state, ResourceType.Water));
-            Assert.AreEqual(12 + 8, ProductionRules.Produced(state, ResourceType.Food));
+            Assert.AreEqual(27 * 2 + 16, ProductionRules.Produced(state, ResourceType.Water));
+            Assert.AreEqual(12 * 2 + 5, ProductionRules.Produced(state, ResourceType.Food));
         }
 
         [Test]

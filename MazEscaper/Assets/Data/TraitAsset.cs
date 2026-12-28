@@ -20,8 +20,8 @@ namespace Data
         [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku wody (Wodonosz: 1).")]
         [SerializeField] private int waterPipBonus;
         [SerializeField] private int consumptionPercent;
-        [Tooltip("Dodatkowe oczka na kosci w warsztacie (Majsterkowicz: 1).")]
-        [SerializeField] private int workshopPipBonus;
+        [Tooltip("Dodatkowe miejsca na ulepszenia w przedmiocie z Warsztatu (Majsterkowicz: 1).")]
+        [SerializeField] private int workshopUpgradeSlots;
         [Tooltip("Dodatkowe oczka na kosci w Opiece i Rozmowie (Opiekun: 1).")]
         [SerializeField] private int carePipBonus;
 
@@ -30,7 +30,7 @@ namespace Data
         public TraitDefinition ToDefinition()
         {
             return new TraitDefinition(id, displayName, kind, foodPipBonus, waterPipBonus, consumptionPercent,
-                workshopPipBonus, carePipBonus);
+                workshopUpgradeSlots, carePipBonus);
         }
     }
 }

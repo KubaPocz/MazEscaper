@@ -37,6 +37,7 @@ namespace Simulation
             Line(b, "Dni wolne (czesc osobodni)", Percent(summary.DayOffShare));
             Line(b, "Stres sredni / czas w Strachu", $"{Number(summary.AverageStress)} / {Percent(summary.FearShare)}");
             Line(b, "Konflikty na gre", Number(summary.AverageConflicts));
+            Line(b, "Ulepszenia osady na gre", Number(summary.AverageUpgrades));
             b.AppendLine();
             b.AppendLine("Labirynt");
             Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
@@ -50,7 +51,7 @@ namespace Simulation
         }
 
         public const string CsvHeader =
-            "bot,seed,outcome,timed_out,last_day,survivors,fallen,wounds,expeditions,expeditions_lost,gatherings,items_used,crew_sum,crew_trips,top_two_trips,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,resident_evenings,days_off,stress_sum,fear_evenings,conflicts,commands";
+            "bot,seed,outcome,timed_out,last_day,survivors,fallen,wounds,expeditions,expeditions_lost,gatherings,items_used,crew_sum,crew_trips,top_two_trips,sectors_known,element_day,hunger_days,thirst_days,first_shortage_day,resident_evenings,days_off,stress_sum,fear_evenings,conflicts,upgrades,commands";
 
         // bot: nazwa w kolumnie, żeby kilka botów dało się zapisać do jednego pliku (nagłówek tylko raz).
         public static string Csv(IEnumerable<GameRecord> records, string bot = "", bool withHeader = true)
@@ -68,7 +69,7 @@ namespace Simulation
                     r.CrewSum.ToString(Invariant), r.CrewTrips.ToString(Invariant), r.TopTwoTrips.ToString(Invariant), r.SectorsKnown.ToString(Invariant), r.ElementDay.ToString(Invariant),
                     r.HungerDays.ToString(Invariant), r.ThirstDays.ToString(Invariant), r.FirstShortageDay.ToString(Invariant),
                     r.ResidentEvenings.ToString(Invariant), r.DaysOff.ToString(Invariant), r.StressSum.ToString(Invariant),
-                    r.FearEvenings.ToString(Invariant), r.Conflicts.ToString(Invariant), r.Commands.ToString(Invariant)
+                    r.FearEvenings.ToString(Invariant), r.Conflicts.ToString(Invariant), r.Upgrades.ToString(Invariant), r.Commands.ToString(Invariant)
                 }));
                 b.AppendLine();
             }

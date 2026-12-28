@@ -49,7 +49,7 @@ namespace Core
         private static int RollFor(GameState state, Resident owner)
         {
             int value = state.Random.NextInt(1, state.Config.DieFaces + 1);
-            return owner == null ? value : DiceRules.Clamp(state.Config, value - DiceRules.PipPenalty(state.Config, owner));
+            return owner == null ? value : DiceRules.Clamp(value - DiceRules.PipPenalty(state.Config, owner));
         }
     }
 }

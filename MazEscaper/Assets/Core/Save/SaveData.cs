@@ -16,8 +16,11 @@ namespace Core
         // 2: kości zamiast punktów akcji (prototyp 2.0, Etap 2). 3: stres osadników zamiast morale osady (Etap 3).
         // 4: kości ekipy i wyposażenie (Etap 4).
         // 5: wskazówki i punkty orientacyjne (Etap 5). 6: dwie cechy, stres w procentach, zagrożenia sektorów.
+        // 7: rodzaje części, przedmioty jako osobne sztuki z ulepszeniami, zlecenie Warsztatu (Etap 7).
+        // 8: schematy i części robione w Warsztacie.
+        // 9: ulepszenia osady i budowa.
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 9;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -30,9 +33,21 @@ namespace Core
         public int EscapeElementsFound;
         public GameOutcome Outcome;
         public List<int> Storehouse = new List<int>();
-        public List<EquipmentData> Equipment = new List<EquipmentData>();
-        public string WorkshopItemId = "";
-        public string CraftedItemId = "";
+        public List<PartCountData> Parts = new List<PartCountData>();
+        public List<string> PartKinds = new List<string>();
+        public List<EquipmentItemData> Equipment = new List<EquipmentItemData>();
+        public int NextEquipmentId = 1;
+        public bool HasWorkshopOrder;
+        public WorkshopOrderData WorkshopOrder = new WorkshopOrderData();
+        public List<SchematicData> Schematics = new List<SchematicData>();
+        public string CraftedPartId = "";
+        public bool HasCraftedItem;
+        public EquipmentItemData CraftedItem = new EquipmentItemData();
+        public List<string> SettlementUpgrades = new List<string>();
+        // Pusty tekst: nic się nie buduje (w ConstructionUpgradeId) albo nic nie skończono (w BuiltUpgradeId).
+        public string ConstructionUpgradeId = "";
+        public int ConstructionDiceDone;
+        public string BuiltUpgradeId = "";
         public List<ResidentData> Residents = new List<ResidentData>();
         public List<DiceData> Dice = new List<DiceData>();
         public List<AssignmentData> Assignments = new List<AssignmentData>();
@@ -150,6 +165,10 @@ namespace Core
         public int ProducedWater;
         public int LostFood;
         public int LostWater;
+        public int ProducedWood;
+        public int ProducedStone;
+        public int LostWood;
+        public int LostStone;
         public List<int> HungryResidentIds = new List<int>();
         public List<int> ThirstyResidentIds = new List<int>();
     }
@@ -171,6 +190,8 @@ namespace Core
         public ResourceType LootResource;
         public int LootRemaining;
         public SectorState State;
+        public List<string> PartIds = new List<string>();
+        public bool IsScouted;
         public SectorLocation Location;
         public bool HasEscapeElement;
         public Landmark Landmark;
@@ -192,7 +213,7 @@ namespace Core
         public int FoodPacked;
         public int WaterPacked;
         public bool ExtraSupplyDay;
-        public List<string> EquipmentIds = new List<string>();
+        public List<EquipmentItemData> Items = new List<EquipmentItemData>();
         public int ExtraTime;
         public List<PoolDieData> Dice = new List<PoolDieData>();
         public int RerollsLeft;
@@ -204,16 +225,45 @@ namespace Core
         public bool TurnedBack;
         public int BonusLootPercent;
         public List<FindData> Finds = new List<FindData>();
+        public List<string> PartFinds = new List<string>();
+        public List<SchematicData> SchematicFinds = new List<SchematicData>();
+        public List<string> ForeseenEventIds = new List<string>();
         public List<ExpeditionEventData> Events = new List<ExpeditionEventData>();
         public bool HasResult;
         public ExpeditionResultData Result = new ExpeditionResultData();
     }
 
     [Serializable]
-    public class EquipmentData
+    public class SchematicData
+    {
+        public SchematicKind Kind;
+        public string Id = "";
+    }
+
+    [Serializable]
+    public class PartCountData
     {
         public string Id = "";
         public int Count;
+    }
+
+    [Serializable]
+    public class EquipmentItemData
+    {
+        public int Id;
+        public string EquipmentId = "";
+        public List<string> UpgradePartIds = new List<string>();
+        public string ReturnPartId = "";
+        public int UsesLeft;
+    }
+
+    [Serializable]
+    public class WorkshopOrderData
+    {
+        public string PartId = "";
+        public string EquipmentId = "";
+        public List<string> UpgradePartIds = new List<string>();
+        public string ReturnPartId = "";
     }
 
     [Serializable]
@@ -238,9 +288,12 @@ namespace Core
         public int Day;
         public int SubjectId = SaveData.NoValue;
         public string ChosenOptionId = "";
+        public List<SchematicData> Schematics = new List<SchematicData>();
         public string Outcome = "";
         public int WoundedId = SaveData.NoValue;
         public int ActorId = SaveData.NoValue;
+        public int ItemId = SaveData.NoValue;
+        public bool ByUpgrade;
     }
 
     [Serializable]
@@ -258,6 +311,9 @@ namespace Core
         public bool Lost;
         public bool FoundEscapeElement;
         public bool Escaped;
+        public List<string> PartIds = new List<string>();
+        public List<int> WornOutItemIds = new List<int>();
+        public List<SchematicData> Schematics = new List<SchematicData>();
     }
 
     [Serializable]

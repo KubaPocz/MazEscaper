@@ -17,9 +17,18 @@ namespace UI
     {
         private const string RestLabel = "Odpoczynek";
         // Szerokość kolumny i odstęp: te same w komórkach wiersza i w nagłówkach, żeby kolumny się zgadzały.
-        // Pole mieści 3 kości obok siebie; przy 5 kolumnach (2 stanowiska, Ognisko, Opieka, odpoczynek) kości się zawijają.
-        private const float ColumnWidth = 96f;
+        // To najmniejsza szerokość: kolumny dzielą się całym miejscem, a w zwykły dzień jest ich 6-7. Tyle mieści się ich 10
+        // (cztery stanowiska, Ognisko, Opieka, Rozmowa, Warsztat, Budowa i odpoczynek); kości zawijają się wtedy w polu.
+        private const float ColumnWidth = 70f;
         private const float ColumnSpacing = 6f;
+        private const int ColumnsWithInlineCount = 6;
+        // Zapas na zaokrąglenia czcionki: nazwa równa kolumnie co do piksela potrafi się jeszcze złamać.
+        private const float TitleFill = 0.93f;
+        private const float TitleSize = 18f;
+        private const float TitleSizeCompact = 15f;
+        // Plon stanowiska w nagłówku; mniejszy, gdy kolumn jest dużo, żeby nazwa surowca nie łamała się w środku.
+        private const int YieldSize = 16;
+        private const int YieldSizeCompact = 13;
 
         [SerializeField] private Transform rowContainer;
         [SerializeField] private AssignmentRowView assignmentRowPrefab;
@@ -36,8 +45,10 @@ namespace UI
         public event Action<int, int, string> DieMoveRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
-        /// <summary>Kliknięty nagłówek Warsztatu: przedmiot, który ma powstać.</summary>
-        public event Action<string> WorkshopItemRequested;
+        /// <summary>Kliknięty nagłówek Warsztatu: gracz chce wybrać, co ma powstać.</summary>
+        public event Action WorkshopRequested;
+        /// <summary>Kliknięty nagłówek Budowy: gracz chce zobaczyć ulepszenia osady.</summary>
+        public event Action UpgradesRequested;
 
         public override void Render(GameState state)
         {
@@ -122,6 +133,8 @@ namespace UI
                 }
                 labelTexts.Add(label);
             }
+            // Rozmiar nazw zależy od szerokości kolumn, więc układ musi być policzony przed UpdateLabels.
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
         }
 
         private bool SameTargets(List<string> today)
@@ -149,8 +162,8 @@ namespace UI
                 if (position != null)
                 {
                     StationYield station = ProductionRules.Station(state, position.Id);
-                    labelTexts[i].text = $"{position.Name} {state.Assignments.DiceOn(position.Id)}/{position.DiceLimitPerDay}"
-                        + $"\n<size=16>{UiText.StationText(station)}</size>"
+                    labelTexts[i].text = ColumnTitle(i, position.Name, $"{state.Assignments.DiceOn(position.Id)}/{position.DiceLimitPerDay}")
+                        + $"\n<size={(targets.Count <= ColumnsWithInlineCount ? YieldSize : YieldSizeCompact)}>{UiText.StationText(station)}</size>"
                         + $"\n<size=14>{UiText.Colored(UiColors.MutedHex, UiText.NextThresholdText(station))}</size>"
                         + RiskLine(state, position);
                     if (bar != null)
@@ -160,46 +173,62 @@ namespace UI
                 else if (action != null)
                 {
                     string need = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
-                    string cost = action.Kind == ActionKind.Care
+                    string cost = action.Kind == ActionKind.Workshop ? "caly dzien"
+                        : action.Kind == ActionKind.Build ? need
+                        : action.Kind == ActionKind.Care
                         ? $"{need} · {CareRules.Patients(state).Count} rannych"
                         : action.CostPerDie > 0 ? $"{need} · -{UiText.Amount(action.CostPerDie, action.CostResource)}"
                         : $"{need} · {UiText.StressDelta(-action.StressRelief)}";
-                    labelTexts[i].text = $"{action.Name} {state.Assignments.DiceOn(action.Id)}/{ActionRules.DiceLimit(state, action)}"
+                    // Budowa trwa wiele dni, więc licznik obejmuje też kości z poprzednich.
+                    string count = action.Kind == ActionKind.Build ? UiSettlementUpgradeText.Progress(state)
+                        : $"{state.Assignments.DiceOn(action.Id)}/{ActionRules.DiceLimit(state, action)}";
+                    labelTexts[i].text = ColumnTitle(i, action.Name, count)
                         + $"\n<size=15>{cost}</size>";
                     if (action.Kind == ActionKind.Workshop)
-                        ShowWorkshopItem(state, labelTexts[i]);
+                        ShowWindowLink(labelTexts[i], UiWorkshopText.OrderLine(state), () => WorkshopRequested?.Invoke());
+                    if (action.Kind == ActionKind.Build && state.Construction != null)
+                        ShowWindowLink(labelTexts[i], $"{SettlementUpgradeRules.InProgress(state).Name} >", () => UpgradesRequested?.Invoke());
                     SetTooltip(labelTexts[i], UiTooltips.ActionHeader(state, action));
                 }
                 else
                 {
-                    labelTexts[i].text = $"{RestLabel}\n<size=13>{UiText.Colored(UiColors.MutedHex, "caly dzien wolny")}</size>";
+                    labelTexts[i].text = ColumnTitle(i, RestLabel, "") + $"\n<size=13>{UiText.Colored(UiColors.MutedHex, "caly dzien wolny")}</size>";
                     SetTooltip(labelTexts[i], UiTooltips.RestHeader(state));
                 }
             }
         }
 
-        // Trzecia linia nagłówka Warsztatu: co powstanie; kliknięcie wybiera następny przedmiot.
-        private void ShowWorkshopItem(GameState state, TMP_Text label)
+        // Nazwa kolumny i liczba kości: w jednej linii, a gdy kolumn jest dużo, licznik pod nazwą. Wszystkie nazwy mają ten sam
+        // rozmiar; mniejsza jest tylko ta, która nie zmieściłaby się w kolumnie (Kamieniolom).
+        private string ColumnTitle(int column, string name, string count)
         {
-            EquipmentDefinition item = EquipmentRules.WorkshopItem(state);
-            label.text += $"\n<size=15>{UiText.Colored(UiColors.PrimaryHex, $"<b>{item.Name}</b> >")}</size>";
+            bool inline = targets.Count <= ColumnsWithInlineCount;
+            string title = inline && count.Length > 0 ? $"{name} {count}" : name;
+            float size = inline ? TitleSize : TitleSizeCompact;
+            float width = labelTexts[column].rectTransform.rect.width;
+            if (width > 0f)
+                size = FittingSize(labelTexts[column], title, size, width);
+            return $"<size={size}><nobr>{title}</nobr></size>" + (inline || count.Length == 0 ? "" : $"\n<size={size}>{count}</size>");
+        }
+
+        // Największy rozmiar (najwyżej size), przy którym nazwa mieści się w kolumnie w jednej linii.
+        private static float FittingSize(TMP_Text label, string title, float size, float width)
+        {
+            float needed = label.GetPreferredValues($"<size={size}><nobr>{title}</nobr></size>", float.PositiveInfinity, float.PositiveInfinity).x;
+            float room = width * TitleFill;
+            return needed <= room ? size : Mathf.Floor(size * room / needed);
+        }
+
+        // Trzecia linia nagłówka Warsztatu i Budowy: co powstaje; kliknięcie otwiera okno, w którym się to wybiera.
+        private static void ShowWindowLink(TMP_Text label, string link, UnityEngine.Events.UnityAction open)
+        {
+            label.text += $"\n<size=15>{UiText.Colored(UiColors.PrimaryHex, $"<b>{link}</b>")}</size>";
             var button = label.GetComponent<Button>();
             if (button == null)
                 button = label.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.RemoveAllListeners();
-            string next = NextItem(state.Content.Equipment, item);
-            button.onClick.AddListener(() => WorkshopItemRequested?.Invoke(next));
-        }
-
-        private static string NextItem(IReadOnlyList<EquipmentDefinition> items, EquipmentDefinition current)
-        {
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (items[i] == current)
-                    return items[(i + 1) % items.Count].Id;
-            }
-            return current.Id;
+            button.onClick.AddListener(open);
         }
 
         // Ryzyko w osobnej linii (linie nagłówka: nazwa, dzisiejszy plon, następny próg, ryzyko).

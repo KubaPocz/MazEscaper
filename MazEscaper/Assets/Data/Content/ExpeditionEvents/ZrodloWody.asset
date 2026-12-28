@@ -34,8 +34,10 @@ MonoBehaviour:
       hasFind: 1
       findResource: 1
       findAmount: 15
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
@@ -44,7 +46,8 @@ MonoBehaviour:
     needsMember: 1
     stress: 10
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: take
     label: Zabrac bez pospiechu
     hint: Znalezisko trafi do magazynu po powrocie. Kosztuje czas.
@@ -59,8 +62,10 @@ MonoBehaviour:
       hasFind: 1
       findResource: 1
       findAmount: 15
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -69,7 +74,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: leave
     label: Zostawic
     hint: Bez straty czasu.
@@ -84,8 +90,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -94,4 +102,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

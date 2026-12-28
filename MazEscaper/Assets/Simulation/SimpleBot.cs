@@ -15,21 +15,24 @@ namespace Simulation
     /// - Ekipa: kogo, mówi ICrewPolicy; ile osób, zależy od misji (Komora i zbieranie większa ekipa, jeśli starcza zapasów).
     ///   crewSize narzuca wielkość każdej ekipy (pomiar).
     /// - Decyzje w labiryncie: opcja o najlepszej wartości (OptionValue) po odjęciu czasu, stresu i zużytego przedmiotu.
-    /// - Warsztat: Latarka albo Lina, której osada ma mniej; na wyprawę idzie to, co pomaga w danej misji.
+    /// - Warsztat i wyposażenie wyprawy: WorkshopPlanner. Ulepszenia osady (tylko styl budowniczy): ConstructionPlanner, na budowę idą kości 1-3.
     /// Racji nie wybiera (domyślna kolejność jedzenia z RationRules).
     /// Wybór sektora do zmapowania daje strategia eksploracji (domyślnie BlindExploration, czyli wiedza gracza).
     /// </summary>
     public class SimpleBot : IBot
     {
-        // Poniżej tylu części bot szuka ich w znanych sektorach (jeden przedmiot).
-        private const int PartsWanted = 4;
+        // Dzień w Warsztacie to dzień bez produkcji jednej osoby: dopiero przy takim zapasie.
+        private const int CraftReserveDays = 2;
         private const int LargeCrewReserveDays = 1;
         private const int LargeCrew = 3;
-        private const int SpareTimeWanted = 3;
         // Średni stres osady, od którego warto palić drewno, i stres osoby, od którego warto z nią porozmawiać.
         private const int CampfireStress = 25;
         private const int TalkStress = 35;
         private const int LowDie = 3;
+        // Drewno i kamień: przy mniejszym zapasie warte tyle, co żywność na MaterialDays dni; powyżej tylko wolne kości.
+        private const int MaterialWanted = 20;
+        private const double MaterialDays = 4;
+        private const double SpareMaterialDays = 100;
 
         private readonly IExplorationPolicy exploration;
         private readonly ICrewPolicy crewPolicy;
@@ -72,7 +75,7 @@ namespace Simulation
 
         // ---------- przydział kości ----------
 
-        private static IEnumerable<ICommand> Assign(GameState state)
+        private IEnumerable<ICommand> Assign(GameState state)
         {
             // Dzień wolny najpierw: zajmuje cały dzień, więc nie da się go dodać po położeniu kości na pracy.
             foreach (Resident resident in DaysOff(state))
@@ -85,13 +88,18 @@ namespace Simulation
                     yield return Suggested(state, resident, care.Id);
             }
 
-            string item = ScarcestItem(state);
-            if (item != null && item != state.WorkshopItemId)
-                yield return new SelectWorkshopItemCommand(item);
+            if (StockDays(state, ResourceType.Food) >= CraftReserveDays && StockDays(state, ResourceType.Water) >= CraftReserveDays)
+            {
+                foreach (ICommand command in WorkshopPlanner.Craft(state))
+                    yield return command;
+                SettlementUpgradeDefinition wanted = style.BuildsUpgrades ? ConstructionPlanner.Wanted(state) : null;
+                if (wanted != null && SettlementUpgradeRules.BlockReason(state, wanted.Id) == ConstructionBlockReason.None)
+                    yield return new StartConstructionCommand(wanted.Id);
+            }
 
             foreach (ActionDefinition action in state.Content.Actions)
             {
-                if (action.Kind == ActionKind.Care || !ActionRules.IsAvailable(state, action) || !IsWorthIt(state, action))
+                if (action.Kind == ActionKind.Care || action.Kind == ActionKind.Workshop || action.Kind == ActionKind.Build || !ActionRules.IsAvailable(state, action) || !IsWorthIt(state, action))
                     continue;
                 foreach (Resident resident in ExpeditionRules.AtHome(state))
                 {
@@ -103,12 +111,15 @@ namespace Simulation
 
             foreach (Resident resident in ExpeditionRules.AtHome(state))
             {
-                if (ActivityRules.IsDayOff(state, resident.Id))
+                if (ActivityRules.IsDayOff(state, resident.Id) || ActivityRules.IsCraftDay(state, resident.Id))
                     continue;
 
                 int low;
                 while ((low = LowRerollableDie(state, resident)) >= 0)
                     yield return new RerollDieCommand(resident.Id, low);
+
+                while (BuildingDie(state, resident, out string building))
+                    yield return Suggested(state, resident, building);
 
                 while (AssignmentRules.FreeDiceCount(state, resident.Id) > 0)
                 {
@@ -137,49 +148,6 @@ namespace Simulation
             return home.Count > 0 && stress >= CampfireStress * home.Count;
         }
 
-        // Przedmiot przydatny w każdej misji, którego osada ma najmniej (przy remisie wcześniejszy w treści).
-        private static string ScarcestItem(GameState state)
-        {
-            string best = null;
-            foreach (EquipmentDefinition item in state.Content.Equipment)
-            {
-                bool everyMission = item.ExtraTime > 0 || item.UsedInEvents;
-                if (everyMission && (best == null || state.Equipment.Count(item.Id) < state.Equipment.Count(best)))
-                    best = item.Id;
-            }
-            return best;
-        }
-
-        // Co bierze ekipa z tego, co osada ma: Plecak tylko przy zbieraniu, Latarka tylko przy krótkim czasie.
-        private static List<string> Gear(GameState state, MissionType mission, Sector target, List<int> crew)
-        {
-            ExpeditionEstimate bare = ExpeditionRules.Estimate(state, new ExpeditionPlan(mission, target.Position, crew));
-            bool shortOfTime = bare.Days > 1 || bare.TimeLimit - bare.TotalTime < SpareTimeWanted;
-            var gear = new List<string>();
-            foreach (EquipmentDefinition item in state.Content.Equipment)
-            {
-                bool useful = item.ComesBackUnused || Answers(state, target, item) || (item.LootPercent > 0 && mission == MissionType.Gathering)
-                    || (item.ExtraTime > 0 && shortOfTime);
-                if (useful && state.Equipment.Count(item.Id) > 0)
-                    gear.Add(item.Id);
-            }
-            return gear;
-        }
-
-        // Czy przedmiot rozwiązuje któreś z zapowiedzianych zagrożeń celu.
-        private static bool Answers(GameState state, Sector target, EquipmentDefinition item)
-        {
-            foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, target))
-            {
-                foreach (ExpeditionOptionDefinition option in hazard.Options)
-                {
-                    if (option.EquipmentId == item.Id)
-                        return true;
-                }
-            }
-            return false;
-        }
-
         private static AssignDieCommand Suggested(GameState state, Resident resident, string targetId)
         {
             return new AssignDieCommand(resident.Id, DiceRules.SuggestedDie(state, resident, targetId), targetId);
@@ -197,9 +165,22 @@ namespace Simulation
             return -1;
         }
 
+        // Budowa bierze każdą kość tak samo, więc idą na nią niskie, które na stanowisku dałyby niewiele.
+        private static bool BuildingDie(GameState state, Resident resident, out string targetId)
+        {
+            targetId = null;
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                if (action.Kind == ActionKind.Build && AssignmentRules.CanAssignAny(state, resident.Id, action.Id)
+                    && DiceRules.RawValue(state, resident.Id, DiceRules.SuggestedDie(state, resident, action.Id)) <= LowDie)
+                    targetId = action.Id;
+            }
+            return targetId != null;
+        }
+
         // Kto ma dziś wolne: kto i tak nie może pracować, a z potrzebujących najwyżej tylu, żeby osada pracowała na zmiany
         // (wszyscy naraz na dniu wolnym = dzień bez produkcji).
-        private static List<Resident> DaysOff(GameState state)
+        private List<Resident> DaysOff(GameState state)
         {
             var off = new List<Resident>();
             var waiting = new List<Resident>();
@@ -250,7 +231,7 @@ namespace Simulation
 
         // Stanowisko, na którym najlepsza wolna kość da najwięcej względem zapasu: im mniej surowca, tym więcej wart,
         // a próg sumy oczek przyciąga kość na stanowisko, któremu do niego niewiele brakuje.
-        private static string BestPosition(GameState state, Resident resident)
+        private string BestPosition(GameState state, Resident resident)
         {
             string best = null;
             double bestValue = 0;
@@ -259,7 +240,7 @@ namespace Simulation
                 if (!AssignmentRules.CanAssignAny(state, resident.Id, position.Id))
                     continue;
                 int gain = ProductionRules.DieGain(state, resident, DiceRules.SuggestedDie(state, resident, position.Id), position.Id);
-                double value = (gain + 1) / (1 + StockDays(state, position.Resource));
+                double value = (gain + 1) / (1 + SupplyDays(state, position.Resource));
                 if (value > bestValue)
                 {
                     bestValue = value;
@@ -267,6 +248,15 @@ namespace Simulation
                 }
             }
             return best;
+        }
+
+        private double SupplyDays(GameState state, ResourceType resource)
+        {
+            if (resource == ResourceType.Food || resource == ResourceType.Water)
+                return StockDays(state, resource);
+            int stock = state.Storehouse.Get(resource).CurrentAmount + ResourceForecastSystem.MaterialBalance(state, resource);
+            int wanted = style.BuildsUpgrades ? ConstructionPlanner.MaterialWanted(state, resource, MaterialWanted) : MaterialWanted;
+            return stock < wanted ? MaterialDays : SpareMaterialDays;
         }
 
         // Na ile dni wystarczy zapas po dzisiejszym wieczorze przy obecnym planie.
@@ -343,8 +333,8 @@ namespace Simulation
             if (chamber != null && chamber.IsKnown && chamber.HasEscapeElement)
                 yield return (MissionType.Gathering, chamber);
 
-            // Bez części nie ma wyposażenia: jedno zbieranie w znanym, bliskim sektorze (powrót tego samego dnia).
-            if (state.Storehouse.Parts.CurrentAmount < PartsWanted && !HasGear(state))
+            // Bez części i wyposażenia: jedno zbieranie w znanym, bliskim sektorze (powrót tego samego dnia).
+            if (state.Equipment.All.Count == 0 && !WorkshopRules.CanMakeAnything(state))
             {
                 foreach (Sector sector in labyrinth.All)
                 {
@@ -375,17 +365,7 @@ namespace Simulation
 
         private static ExpeditionPlan Plan(GameState state, MissionType mission, Sector target, List<int> crew)
         {
-            return new ExpeditionPlan(mission, target.Position, crew, false, Gear(state, mission, target, crew));
-        }
-
-        private static bool HasGear(GameState state)
-        {
-            foreach (EquipmentDefinition item in state.Content.Equipment)
-            {
-                if (state.Equipment.Count(item.Id) > 0)
-                    return true;
-            }
-            return false;
+            return new ExpeditionPlan(mission, target.Position, crew, false, WorkshopPlanner.Gear(state, mission, target, crew));
         }
 
         // Granica mapy: najpierw cele osiągalne w jeden dzień, w nich wg strategii eksploracji.
@@ -432,7 +412,7 @@ namespace Simulation
                 if (ExpeditionEventRules.OptionBlockReason(state, expedition, option) != ExpeditionChoiceBlockReason.None)
                     continue;
                 Resident member = ExpeditionEventRules.SuggestMember(state, expedition, option);
-                double value = OptionValue.Net(state, pending.Definition, option, member, slack, style);
+                double value = OptionValue.Net(state, expedition, option, member, slack, style);
                 if (value <= bestValue)
                     continue;
                 bestValue = value;

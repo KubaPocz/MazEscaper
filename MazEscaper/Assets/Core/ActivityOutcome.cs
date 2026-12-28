@@ -15,9 +15,10 @@ namespace Core
         public bool Rested { get; }
         public string SkillPositionId { get; }
         public IReadOnlyList<string> RiskStatusIds { get; }
+        public bool Crafted { get; }
 
         public ActivityOutcome(int residentId, bool dayOff, bool worked, bool rested,
-            string skillPositionId, IReadOnlyList<string> riskStatusIds)
+            string skillPositionId, IReadOnlyList<string> riskStatusIds, bool crafted = false)
         {
             ResidentId = residentId;
             DayOff = dayOff;
@@ -25,6 +26,7 @@ namespace Core
             Rested = rested;
             SkillPositionId = skillPositionId;
             RiskStatusIds = riskStatusIds ?? new string[0];
+            Crafted = crafted;
         }
     }
 }

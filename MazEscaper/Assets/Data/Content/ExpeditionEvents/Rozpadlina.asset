@@ -34,17 +34,20 @@ MonoBehaviour:
       hasFind: 1
       findResource: 1
       findAmount: 10
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 0
     expertOnly: 1
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: jump
     label: Przeskoczyc pierwszy
     hint: Ktos skacze i pomaga reszcie przejsc.
@@ -59,22 +62,25 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 1
     stress: 20
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: rope
     label: Przejsc po linie
-    hint: Lina wystarczy na jeden raz.
+    hint: Wystarczy Lina albo przedmiot z hakiem.
     effect:
-      text: Ekipa przeszla nad rozpadlina po linie.
+      text: '{item} utrzymuje ekipe nad rozpadlina.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -84,17 +90,21 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
+    equipment:
+    - {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
+    upgradePart: {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
   - id: around
     label: Obejsc
     hint: Kosztuje czas.
@@ -109,14 +119,17 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
-    requirementValue: 1
+    requirementValue: 0
     trait: {fileID: 0}
     traitPips: 0
     minCrew: 0
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

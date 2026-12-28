@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Core
 {
     /// <summary>
@@ -5,6 +7,8 @@ namespace Core
     /// LootStored może być mniejsze niż LootFound, gdy magazyn jest pełny (nadwyżka przepada).
     /// LootBonus: część LootFound ze zdarzeń (skrzynia), ponad zasób sektora. TurnedBack: misja przerwana.
     /// Lost: nikt z ekipy nie przeżył (zapasy i łup przepadają).
+    /// PartIds: przyniesione części (z sektora, skrzyni i pułapek). WornOutItemIds: przedmioty z Expedition.Items bez użyć.
+    /// Schematics: przyniesione schematy.
     /// </summary>
     public class ExpeditionResult
     {
@@ -20,10 +24,15 @@ namespace Core
         public bool Lost { get; }
         public bool FoundEscapeElement { get; }
         public bool Escaped { get; }
+        public IReadOnlyList<string> PartIds { get; }
+        public IReadOnlyList<int> WornOutItemIds { get; }
+        public IReadOnlyList<Schematic> Schematics { get; }
 
         public ExpeditionResult(bool mapped, ResourceType lootResource, int lootFound, int lootStored, int nights,
             int foodReturned, int waterReturned, int lootBonus = 0, bool turnedBack = false, bool lost = false,
-            bool foundEscapeElement = false, bool escaped = false)
+            bool foundEscapeElement = false, bool escaped = false,
+            IEnumerable<string> partIds = null, IEnumerable<int> wornOutItemIds = null,
+            IEnumerable<Schematic> schematics = null)
         {
             Mapped = mapped;
             LootResource = lootResource;
@@ -37,6 +46,9 @@ namespace Core
             Lost = lost;
             FoundEscapeElement = foundEscapeElement;
             Escaped = escaped;
+            PartIds = new List<string>(partIds ?? new string[0]);
+            WornOutItemIds = new List<int>(wornOutItemIds ?? new int[0]);
+            Schematics = new List<Schematic>(schematics ?? new Schematic[0]);
         }
     }
 }

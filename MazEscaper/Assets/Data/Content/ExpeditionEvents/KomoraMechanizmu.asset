@@ -35,8 +35,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 1
+      schematicOffer: 0
     requirement: 2
     requirementValue: 24
     trait: {fileID: 11400000, guid: 2bf605bdaa2dbd74d9a50b67fe6f2473, type: 2}
@@ -45,7 +47,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: take
     label: Rozebrac mechanizm
     hint: Bez kosci, ale kosztuje czas. Element trafi do osady po powrocie ekipy.
@@ -60,8 +63,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 1
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -70,7 +75,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: later
     label: Wrocic po niego pozniej
     hint: Bez straty czasu. Komora zostaje na mapie.
@@ -85,8 +91,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -95,4 +103,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

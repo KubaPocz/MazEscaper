@@ -22,23 +22,31 @@ namespace Simulation
         public const double MemberUsed = -0.5;
         public const double ItemUsed = -1.5;
         public const double Clue = 5;
-        public const double PerPart = 1;
+        public const double PerPart = 2;
+        public const double ItemSchematic = 2;
+        public const double PartSchematic = 3;
         public const double PerMedicine = 1;
         public const double PerCommonFind = 0.15;
 
         // member: kto się tym zajmie (null, gdy opcja nie wymaga osoby); slack: ile czasu zostało do nocy.
-        public static double Net(GameState state, ExpeditionEventDefinition pending, ExpeditionOptionDefinition option, Resident member, int slack, PlayStyle style)
+        public static double Net(GameState state, Expedition expedition, ExpeditionOptionDefinition option, Resident member, int slack, PlayStyle style)
         {
-            double value = Of(option.Effect, style);
+            // Ochraniacze: zamiast rany tylko utrata użycia.
+            double wound = EquipmentRules.WoundShield(expedition.Items) != null ? ItemUsed : style.Wound;
+            double value = Of(option.Effect, wound);
+            Schematic schematic = expedition.PendingEvent?.SchematicFor(option.Effect);
+            if (schematic != null)
+                value += schematic.Kind == SchematicKind.Item ? ItemSchematic : PartSchematic;
             if (option.Effect.TimeCost > 0 && option.Effect.TimeCost > slack)
                 value += OutOfTime;
-            if (option.EquipmentId != null)
+            EquipmentSolution solution = option.NeedsEquipment ? EquipmentRules.Solver(expedition, option) : null;
+            if (solution != null && !solution.ByUpgrade && !solution.Item.Definition.WorksWholeExpedition)
                 value += ItemUsed;
             if (member == null)
                 return value;
             int stress = ExpeditionEventRules.StressFor(option, member);
-            if (ExpeditionEventRules.WoundsActor(state, pending, option, member))
-                value += style.Wound;
+            if (ExpeditionEventRules.WoundsActor(state, expedition.PendingEvent.Definition, option, member))
+                value += wound;
             value += MemberUsed + stress * style.PerStress;
             // Osoba, której stres dojdzie do Strachu, wypada z następnych wypraw i wstrzymuje ucieczkę.
             if (stress > 0 && member.Stress + stress >= state.Config.StressFearMin)
@@ -46,11 +54,12 @@ namespace Simulation
             return value;
         }
 
-        public static double Of(ExpeditionEffect effect, PlayStyle style)
+        public static double Of(ExpeditionEffect effect, double wound)
         {
             double value = effect.TimeCost * PerTimeUnit + effect.BonusLootPercent * PerBonusLootPercent;
             if (effect.WoundsMember)
-                value += style.Wound;
+                value += wound;
+            value += effect.FindParts * PerPart;
             if (effect.WorsensWound)
                 value += WorseWound;
             if (effect.TurnBack)
@@ -70,7 +79,6 @@ namespace Simulation
         {
             switch (resource)
             {
-                case ResourceType.Parts: return PerPart;
                 case ResourceType.Medicine: return PerMedicine;
                 default: return PerCommonFind;
             }

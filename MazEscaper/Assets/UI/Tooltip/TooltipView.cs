@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -12,15 +13,19 @@ namespace UI
     {
         [SerializeField] private RectTransform panel;
         [SerializeField] private TMP_Text text;
+        [SerializeField] private LayoutElement textLayout;
         [SerializeField] private Vector2 offset = new Vector2(16f, -16f);
 
         public static TooltipView Current { get; private set; }
 
         private RectTransform canvasRect;
+        // Szerokość tekstu ustawiona w scenie to najwięcej; krótszy tekst zwęża okienko.
+        private float maxTextWidth;
 
         private void Awake()
         {
             canvasRect = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
+            maxTextWidth = textLayout.preferredWidth;
             panel.gameObject.SetActive(false);
         }
 
@@ -37,20 +42,18 @@ namespace UI
 
         public void Show(string content, Vector2 screenPosition)
         {
-            text.text = content;
             panel.gameObject.SetActive(true);
             panel.SetAsLastSibling();
-            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            SetContent(content);
             MoveTo(screenPosition);
         }
 
         // Okienko wyśrodkowane nad punktem (np. nad ikonką statusu); gdy nie mieści się nad, staje pod belowAnchor.
         public void ShowAbove(string content, Vector2 screenAnchor, Vector2 screenBelowAnchor)
         {
-            text.text = content;
             panel.gameObject.SetActive(true);
             panel.SetAsLastSibling();
-            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            SetContent(content);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenAnchor, null, out Vector2 above);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenBelowAnchor, null, out Vector2 below);
             Rect bounds = canvasRect.rect;
@@ -68,7 +71,8 @@ namespace UI
         public void SetContent(string content)
         {
             text.text = content;
-            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            textLayout.preferredWidth = Mathf.Min(maxTextWidth, Mathf.Ceil(text.GetPreferredValues(content, Mathf.Infinity, Mathf.Infinity).x));
+            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
         }
 
         public void Hide()

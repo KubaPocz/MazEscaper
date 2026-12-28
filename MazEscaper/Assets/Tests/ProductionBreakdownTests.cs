@@ -44,9 +44,9 @@ namespace Tests
             Assert.AreEqual((12, 3, 3, 18), (b.Base, b.TraitBonus, b.StatusBonus, b.Total));
         }
 
-        // Kość nie przekroczy szóstki, a części i tak sumują się do całości.
+        // Premia działa też na szóstce, a części sumują się do całości.
         [Test]
-        public void Breakdown_SixStaysSix()
+        public void Breakdown_BonusRaisesSixAboveFaces()
         {
             var state = DayState();
             TestHelpers.SetTrait(state, 0, "farmer");
@@ -55,7 +55,7 @@ namespace Tests
 
             var b = ProductionRules.Breakdown(state, 0, "farm");
 
-            Assert.AreEqual((11, 1, 0, 12), (b.Base, b.TraitBonus, b.StatusBonus, b.Total));
+            Assert.AreEqual((11, 2, 0, 13), (b.Base, b.TraitBonus, b.StatusBonus, b.Total));
         }
 
         [Test]

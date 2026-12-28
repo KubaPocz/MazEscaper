@@ -131,6 +131,8 @@ namespace Core
             {
                 if (ActivityRules.IsDayOff(state, residentId))
                     return AssignBlockReason.DayOff;
+                if (ActivityRules.IsCraftDay(state, residentId))
+                    return AssignBlockReason.CraftDay;
                 // Dzień wolny to cały dzień: kto ma już kość na pracy, nie odpoczywa.
                 if (state.Assignments.DiceUsedBy(residentId) > 0)
                     return AssignBlockReason.HasWork;
@@ -147,6 +149,14 @@ namespace Core
                 return AssignBlockReason.BlockedByStatus;
             if (ActivityRules.IsDayOff(state, residentId))
                 return AssignBlockReason.DayOff;
+            if (ActivityRules.IsCraftDay(state, residentId))
+                return AssignBlockReason.CraftDay;
+            if (action != null && action.Kind == ActionKind.Workshop)
+            {
+                AssignBlockReason workshop = WorkshopReason(state, resident);
+                if (workshop != AssignBlockReason.None)
+                    return workshop;
+            }
             if (StatusRules.ConflictPartnerOn(state, resident, targetId) != null)
                 return AssignBlockReason.ConflictWithPartner;
             if (action != null && action.Kind == ActionKind.Talk && TalkRules.Partner(state, residentId) == null)
@@ -159,6 +169,19 @@ namespace Core
             if (action != null && !ActionRules.CanAffordOneMore(state, action))
                 return AssignBlockReason.NotEnoughResources;
             return AssignBlockReason.None;
+        }
+
+        // Warsztat: najpierw wybór w oknie Warsztatu, potem jedna osoba na cały dzień (bez innej pracy), a dodatkowe
+        // ulepszenie (ponad miejsca ze schematu) zmieści tylko Majsterkowicz.
+        private static AssignBlockReason WorkshopReason(GameState state, Resident resident)
+        {
+            if (state.WorkshopOrder == null)
+                return AssignBlockReason.NoWorkshopOrder;
+            if (state.Assignments.DiceUsedBy(resident.Id) > 0)
+                return AssignBlockReason.HasWork;
+            return state.WorkshopOrder.UpgradePartIds.Count > WorkshopRules.UpgradeSlots(state, resident, WorkshopRules.Item(state, state.WorkshopOrder))
+                ? AssignBlockReason.NeedsCraftsman
+                : AssignBlockReason.None;
         }
     }
 }

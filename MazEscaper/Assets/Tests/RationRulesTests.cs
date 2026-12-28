@@ -67,12 +67,12 @@ namespace Tests
         [Test]
         public void IsShortage_CountsTodaysProduction()
         {
-            var state = DayState(food: 12, water: 80);
+            var state = DayState(food: 5, water: 80);
             Assert.IsTrue(RationRules.IsShortage(state));
 
-            TestHelpers.AddDie(state, 0, "farm"); // +4 -> 16, za malo
+            TestHelpers.AddDie(state, 0, "farm"); // +8 -> 13, za malo
             Assert.IsTrue(RationRules.IsShortage(state));
-            TestHelpers.AddDie(state, 0, "farm"); // 8 oczek + 3 za prog -> 23
+            TestHelpers.AddDie(state, 0, "farm"); // 8 oczek po 2 + 2 za prog -> 23
             Assert.IsFalse(RationRules.IsShortage(state));
         }
 

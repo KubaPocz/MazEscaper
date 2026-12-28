@@ -35,8 +35,8 @@ namespace UI
                 parts.Add($"+{trait.FoodPipBonus} {Resource(ResourceType.Food, "zywnosc")}");
             if (trait.WaterPipBonus != 0)
                 parts.Add($"+{trait.WaterPipBonus} {Resource(ResourceType.Water, "woda")}");
-            if (trait.WorkshopPipBonus != 0)
-                parts.Add($"+{trait.WorkshopPipBonus} warsztat");
+            if (trait.WorkshopUpgradeSlots != 0)
+                parts.Add($"+{trait.WorkshopUpgradeSlots} ulepszenie");
             if (trait.CarePipBonus != 0)
                 parts.Add($"+{trait.CarePipBonus} opieka");
             if (trait.ConsumptionPercent != 0)
@@ -211,22 +211,30 @@ namespace UI
             return label;
         }
 
-        // Progi premii stanowiska, np. "6: +3 · 12: +8 · 18: +15".
-        public static string Thresholds(GameConfig config)
+        // "6 oczek", "24 oczka".
+        public static string Pips(int count)
+        {
+            int last = count % 10;
+            bool few = last >= 2 && last <= 4 && (count % 100 < 12 || count % 100 > 14);
+            return $"{count} {(count == 1 ? "oczko" : few ? "oczka" : "oczek")}";
+        }
+
+        // Progi premii stanowiska razem z ulepszeniem osady, np. "6: +3 · 12: +8 · 18: +15".
+        public static string Thresholds(GameState state, string positionId)
         {
             var parts = new List<string>();
-            foreach (YieldThreshold threshold in config.YieldThresholds)
-                parts.Add($"{threshold.Pips}: +{threshold.Bonus}");
+            foreach (YieldThreshold threshold in state.Config.YieldThresholds)
+                parts.Add($"{threshold.Pips}: +{ProductionRules.BonusFor(state, positionId, threshold.Pips)}");
             return string.Join(" · ", parts);
         }
 
-        // Plon stanowiska: "14 +8 = 22 zyw" (oczka, premia progu, razem); bez premii samo "4 zyw".
+        // Plon stanowiska: "28 +5 = 33 zyw" (surowiec z oczek, premia progu, razem); bez premii samo "4 zyw".
         public static string StationText(StationYield station)
         {
             int extra = station.Bonus + station.EventBonus;
             return extra == 0
                 ? Amount(station.Total, station.Resource)
-                : $"{station.Pips} {Bonus(extra.ToString("+0;-0"))} = {Amount(station.Total, station.Resource)}";
+                : $"{station.Base} {Bonus(extra.ToString("+0;-0"))} = {Amount(station.Total, station.Resource)}";
         }
 
         // Ile oczek brakuje do następnego progu, np. "jeszcze 4 do +15".

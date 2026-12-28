@@ -281,7 +281,7 @@ namespace Tests
             Assert.Throws<System.ArgumentException>(() =>
                 new ExpeditionOptionDefinition("o", "O", "", effect, DiceRequirement.Single(4), needsMember: true));
             Assert.Throws<System.ArgumentException>(() =>
-                new ExpeditionOptionDefinition("o", "O", "", effect, needsMember: true, equipmentId: "rope"));
+                new ExpeditionOptionDefinition("o", "O", "", effect, needsMember: true, equipmentIds: new[] { "rope" }));
             Assert.Throws<System.ArgumentException>(() => new ExpeditionOptionDefinition("o", "O", "", effect, stress: 10));
             Assert.Throws<System.ArgumentException>(() =>
                 new ExpeditionOptionDefinition("o", "O", "", effect, needsMember: true, expertOnly: true));
@@ -479,7 +479,7 @@ namespace Tests
                 new ExpeditionOptionDefinition("dice", "Kosci", "", effect, DiceRequirement.Single(4)),
                 new ExpeditionOptionDefinition("crew", "Razem", "", effect, minCrew: 3),
                 new ExpeditionOptionDefinition("member", "Osoba", "", effect, needsMember: true),
-                new ExpeditionOptionDefinition("item", "Lina", "", effect, equipmentId: "rope")
+                new ExpeditionOptionDefinition("item", "Lina", "", effect, equipmentIds: new[] { "rope" })
             }));
         }
 

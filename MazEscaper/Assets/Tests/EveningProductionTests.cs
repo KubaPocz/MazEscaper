@@ -20,10 +20,10 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            // 80 + 20 = 100, zużycie 20 -> 80, psucie 4 -> 76
-            Assert.AreEqual(76, state.Storehouse.Food.CurrentAmount);
+            // 80 + 29 = 109, zużycie 20 -> 89, psucie 4 -> 85
+            Assert.AreEqual(85, state.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(60, state.Storehouse.Water.CurrentAmount);
-            Assert.AreEqual(20, state.EveningReport.ProducedFood);
+            Assert.AreEqual(29, state.EveningReport.ProducedFood);
             Assert.AreEqual(20, state.EveningReport.UsedFood);
             Assert.AreEqual(4, state.EveningReport.SpoiledFood);
         }
@@ -37,7 +37,7 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            Assert.AreEqual(15 + 8, state.EveningReport.ProducedFood);
+            Assert.AreEqual(15 * 2 + 5, state.EveningReport.ProducedFood);
         }
 
         [Test]
@@ -48,8 +48,8 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            // 395 + 20 -> przycięte do 400 (przepadło 15), zużycie 20 -> 380, psucie 19 -> 361
-            Assert.AreEqual(15, state.EveningReport.LostFood);
+            // 395 + 29 -> przycięte do 400 (przepadło 24), zużycie 20 -> 380, psucie 19 -> 361
+            Assert.AreEqual(24, state.EveningReport.LostFood);
             Assert.AreEqual(361, state.Storehouse.Food.CurrentAmount);
         }
 
@@ -77,8 +77,46 @@ namespace Tests
             foreach (EventLogEntry entry in state.EventLog.Entries)
                 texts.Add(entry.Text);
 
-            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 20 zywnosci")));
-            Assert.IsTrue(texts.Exists(t => t.Contains("przepadlo 15 zywnosci")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 29 zywnosci")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("przepadlo 24 zywnosci")));
+        }
+
+        // Drewno i kamień trafiają do magazynu, a nadwyżka przepada i jest w raporcie.
+        [Test]
+        public void ApplyPhase_WoodAndStone_GoToStorehouse()
+        {
+            var state = TestHelpers.MakeState(80, 80);
+            state.Phase = Phase.Day;
+            for (int i = 0; i < 3; i++)
+            {
+                TestHelpers.Assign(state, 0, "lumber");
+                TestHelpers.Assign(state, 1, "quarry");
+            }
+            ResourceStore stone = state.Storehouse.Stone;
+            stone.AddResource(stone.Capacity);
+            int wood = state.Storehouse.Wood.CurrentAmount;
+
+            Assert.AreEqual(17, ResourceForecastSystem.MaterialBalance(state, ResourceType.Wood), "12 oczek + prog 5");
+            Assert.AreEqual(0, ResourceForecastSystem.MaterialBalance(state, ResourceType.Stone), "pelny magazyn");
+            EveningPhaseSystem.ApplyPhase(state);
+
+            Assert.AreEqual(wood + 17, state.Storehouse.Wood.CurrentAmount);
+            Assert.AreEqual((17, 0), (state.EveningReport.ProducedWood, state.EveningReport.LostWood));
+            Assert.AreEqual((17, 17), (state.EveningReport.ProducedStone, state.EveningReport.LostStone));
+        }
+
+        // Prognoza drewna odejmuje dzisiejsze czynności; po rozliczeniu wieczoru nic już się nie zmieni.
+        [Test]
+        public void MaterialBalance_CountsActionCosts()
+        {
+            var state = TestHelpers.MakeState(80, 80);
+            state.Phase = Phase.Day;
+            TestHelpers.Assign(state, 0, "campfire");
+            int cost = state.Content.FindAction("campfire").CostPerDie;
+
+            Assert.AreEqual(-cost, ResourceForecastSystem.MaterialBalance(state, ResourceType.Wood));
+            state.Phase = Phase.Evening;
+            Assert.AreEqual(0, ResourceForecastSystem.MaterialBalance(state, ResourceType.Wood));
         }
 
         [Test]

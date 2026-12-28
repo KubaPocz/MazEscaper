@@ -34,8 +34,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 11400000, guid: 6f1ffbd0cb2b2aa4fbc8dfb0cbaba570, type: 2}
@@ -44,7 +46,37 @@ MonoBehaviour:
     needsMember: 1
     stress: 20
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: compass
+    label: Sprawdzic Kompas
+    hint: Kompas pokaze kierunek.
+    effect:
+      text: '{item} wskazuje droge.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 6c10bf366049d39438e6f7c144fe6317, type: 2}
+    upgradePart: {fileID: 0}
   - id: mark
     label: Znaczyc droge
     hint: Kosztuje czas.
@@ -59,8 +91,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -69,7 +103,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: back
     label: Wracac po sladach
     hint: 'Misja przerwana: bez mapy i lupu.'
@@ -84,8 +119,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -94,4 +131,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

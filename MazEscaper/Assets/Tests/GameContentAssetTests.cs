@@ -41,7 +41,7 @@ namespace Tests
                 Assert.AreEqual(expected.FoodPipBonus, actual.FoodPipBonus, expected.Id);
                 Assert.AreEqual(expected.WaterPipBonus, actual.WaterPipBonus, expected.Id);
                 Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
-                Assert.AreEqual(expected.WorkshopPipBonus, actual.WorkshopPipBonus, expected.Id);
+                Assert.AreEqual(expected.WorkshopUpgradeSlots, actual.WorkshopUpgradeSlots, expected.Id);
             }
         }
 
@@ -61,6 +61,7 @@ namespace Tests
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.Resource, actual.Resource, expected.Id);
                 Assert.AreEqual(expected.DiceLimitPerDay, actual.DiceLimitPerDay, expected.Id);
+                Assert.AreEqual(expected.UnitsPerPip, actual.UnitsPerPip, expected.Id);
                 Assert.AreEqual(expected.RiskStatusId, actual.RiskStatusId, expected.Id);
             }
         }
@@ -127,6 +128,28 @@ namespace Tests
         }
 
         [Test]
+        public void ToContent_SettlementUpgradesMatchPrototype()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.SettlementUpgrades.Count, fromAsset.SettlementUpgrades.Count);
+            for (int i = 0; i < prototype.SettlementUpgrades.Count; i++)
+            {
+                SettlementUpgradeDefinition expected = prototype.SettlementUpgrades[i];
+                SettlementUpgradeDefinition actual = fromAsset.SettlementUpgrades[i];
+                Assert.AreEqual(expected.Id, actual.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Description, actual.Description, expected.Id);
+                Assert.AreEqual(expected.WoodCost, actual.WoodCost, expected.Id);
+                Assert.AreEqual(expected.StoneCost, actual.StoneCost, expected.Id);
+                Assert.AreEqual(expected.PositionId, actual.PositionId, expected.Id);
+                Assert.AreEqual(expected.ThresholdBonus, actual.ThresholdBonus, expected.Id);
+                Assert.AreEqual(expected.RestStressRelief, actual.RestStressRelief, expected.Id);
+            }
+        }
+
+        [Test]
         public void ToContent_ExpeditionEventsMatchPrototype()
         {
             var fromAsset = LoadAssetContent();
@@ -161,7 +184,8 @@ namespace Tests
                     Assert.AreEqual(e.NeedsMember, a.NeedsMember, where);
                     Assert.AreEqual(e.Stress, a.Stress, where);
                     Assert.AreEqual(e.ExpertOnly, a.ExpertOnly, where);
-                    Assert.AreEqual(e.EquipmentId, a.EquipmentId, where);
+                    CollectionAssert.AreEqual(e.EquipmentIds, a.EquipmentIds, where);
+                    Assert.AreEqual(e.UpgradePartId, a.UpgradePartId, where);
                     AssertEffect(e.Effect, a.Effect, where);
                 }
             }
@@ -178,8 +202,10 @@ namespace Tests
             Assert.AreEqual(expected.StaysNight, actual.StaysNight, where);
             Assert.AreEqual(expected.FindResource, actual.FindResource, where);
             Assert.AreEqual(expected.FindAmount, actual.FindAmount, where);
+            Assert.AreEqual(expected.FindParts, actual.FindParts, where);
             Assert.AreEqual(expected.GivesClue, actual.GivesClue, where);
             Assert.AreEqual(expected.TakesElement, actual.TakesElement, where);
+            Assert.AreEqual(expected.SchematicOffer, actual.SchematicOffer, where);
         }
 
         [Test]
@@ -195,9 +221,39 @@ namespace Tests
                 EquipmentDefinition actual = fromAsset.Equipment[i];
                 Assert.AreEqual(expected.Id, actual.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Description, actual.Description, expected.Id);
                 Assert.AreEqual(expected.ExtraTime, actual.ExtraTime, expected.Id);
-                Assert.AreEqual(expected.UsedInEvents, actual.UsedInEvents, expected.Id);
+                CollectionAssert.AreEqual(expected.RecipePartIds, actual.RecipePartIds, expected.Id);
+                CollectionAssert.AreEqual(expected.UpgradePartIds, actual.UpgradePartIds, expected.Id);
+                Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);
+                Assert.AreEqual(expected.CostAmount, actual.CostAmount, expected.Id);
+                Assert.AreEqual(expected.ScoutsNeighbours, actual.ScoutsNeighbours, expected.Id);
+                Assert.AreEqual(expected.StopsWound, actual.StopsWound, expected.Id);
+                Assert.AreEqual(expected.NightRest, actual.NightRest, expected.Id);
                 Assert.AreEqual(expected.LootPercent, actual.LootPercent, expected.Id);
+            }
+        }
+
+        [Test]
+        public void ToContent_PartsMatchPrototypeInOrder()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            Assert.AreEqual(prototype.Parts.Count, fromAsset.Parts.Count);
+            for (int i = 0; i < prototype.Parts.Count; i++)
+            {
+                PartDefinition expected = prototype.Parts[i];
+                PartDefinition actual = fromAsset.Parts[i];
+                Assert.AreEqual(expected.Id, actual.Id);
+                Assert.AreEqual(expected.Name, actual.Name, expected.Id);
+                Assert.AreEqual(expected.Description, actual.Description, expected.Id);
+                Assert.AreEqual(expected.ExtraUses, actual.ExtraUses, expected.Id);
+                Assert.AreEqual(expected.ReturnsRecipePart, actual.ReturnsRecipePart, expected.Id);
+                Assert.AreEqual(expected.FreesCrewSlot, actual.FreesCrewSlot, expected.Id);
+                Assert.AreEqual(expected.StressReliefPerDay, actual.StressReliefPerDay, expected.Id);
+                Assert.AreEqual(expected.ExtraTime, actual.ExtraTime, expected.Id);
+                Assert.AreEqual(expected.RevealsSurprises, actual.RevealsSurprises, expected.Id);
             }
         }
 

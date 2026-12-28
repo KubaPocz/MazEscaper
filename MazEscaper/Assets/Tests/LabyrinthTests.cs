@@ -111,6 +111,12 @@ namespace Tests
                         continue;
                     if (sector.LootResource == ResourceType.Parts || sector.LootResource == ResourceType.Medicine)
                         Assert.GreaterOrEqual(distance, config.RareLootMinDistance, $"seed {seed} {sector.Label}");
+                    if (sector.LootResource == ResourceType.Parts)
+                    {
+                        Assert.That(sector.LootRemaining, Is.InRange(config.PartsPerSectorMin, config.PartsPerSectorMax));
+                        Assert.GreaterOrEqual((int)sector.Threat, (int)LabyrinthGenerator.ThreatForDistance(config, distance));
+                        continue;
+                    }
                     Assert.GreaterOrEqual(sector.LootRemaining, config.SectorLootMin + config.LootPerDistance * distance);
                     Assert.LessOrEqual(sector.LootRemaining, config.SectorLootMax + config.LootPerDistance * distance);
                     Assert.GreaterOrEqual((int)sector.Threat, (int)LabyrinthGenerator.ThreatForDistance(config, distance));

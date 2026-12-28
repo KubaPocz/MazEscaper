@@ -20,7 +20,7 @@ namespace Tests
             config.DicePerResident = 3;
             config.FoodPerResidentPerDay = 4;
             config.WaterPerResidentPerDay = 4;
-            config.YieldThresholds = new[] { new YieldThreshold(6, 3), new YieldThreshold(12, 8), new YieldThreshold(18, 15), new YieldThreshold(24, 22) };
+            config.YieldThresholds = new[] { new YieldThreshold(6, 2), new YieldThreshold(12, 5), new YieldThreshold(18, 10), new YieldThreshold(24, 16) };
             config.FoodSpoilageRate = 0.05f;
             config.FoodSpoilageMinStock = 20;
             config.FoodWaterStorageCapacity = 400;
@@ -169,7 +169,7 @@ namespace Tests
             GameContent prototype = GameContent.CreatePrototype();
             var positions = new System.Collections.Generic.List<PositionDefinition>();
             foreach (PositionDefinition p in prototype.Positions)
-                positions.Add(new PositionDefinition(p.Id, p.Name, p.Resource, p.DiceLimitPerDay));
+                positions.Add(new PositionDefinition(p.Id, p.Name, p.Resource, p.DiceLimitPerDay, unitsPerPip: p.UnitsPerPip));
             return new GameContent(prototype.Traits, positions, prototype.ResidentNames);
         }
 
@@ -179,7 +179,7 @@ namespace Tests
         {
             GameContent prototype = GameContent.CreatePrototype();
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
-                new ActionDefinition[0], new SettlementEventDefinition[0], equipment: prototype.Equipment);
+                new ActionDefinition[0], new SettlementEventDefinition[0], equipment: prototype.Equipment, parts: prototype.Parts);
         }
 
         // Jak NoEventsContent, ale z opieką i zdarzeniami wypraw prototypu: testy ran, śmierci i decyzji w labiryncie.
@@ -197,7 +197,14 @@ namespace Tests
                     events.Add(definition);
             }
             return new GameContent(prototype.Traits, prototype.Positions, prototype.ResidentNames, prototype.Statuses,
-                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], events, prototype.Equipment);
+                new[] { prototype.FindAction("care") }, new SettlementEventDefinition[0], events, prototype.Equipment, prototype.Parts);
+        }
+
+        // Gotowa sztuka w magazynie osady, z podanymi ulepszeniami.
+        public static EquipmentItem AddItem(GameState state, string equipmentId, params string[] upgradePartIds)
+        {
+            return state.Equipment.Create(state.Content.FindEquipment(equipmentId),
+                System.Array.ConvertAll(upgradePartIds, state.Content.FindPart), null);
         }
 
         // Labirynt size x size z bazą w środku i przejściami między wszystkimi sąsiadami.

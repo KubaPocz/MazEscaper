@@ -22,6 +22,9 @@ namespace Core
         NobodyToTalkTo,
         NoSuchDie,
         DieAlreadyAssigned,
-        DieTooLow
+        DieTooLow,
+        CraftDay,
+        NoWorkshopOrder,
+        NeedsCraftsman
     }
 }

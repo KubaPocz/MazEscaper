@@ -174,7 +174,7 @@ namespace Core
         }
 
         // Czy ta osoba przypłaci opcję raną: zmęczona albo mocno zestresowana bierze na siebie zagrożenie, na którym się nie zna.
-        // Skutek jest pewny i znany przed wyborem. pending: zdarzenie, którego dotyczy opcja.
+        // Skutek jest pewny i znany przed wyborem (Ochraniacze mogą ranę zatrzymać: EquipmentRules.WoundShield). pending: zdarzenie, którego dotyczy opcja.
         public static bool WoundsActor(GameState state, ExpeditionEventDefinition pending, ExpeditionOptionDefinition option, Resident resident)
         {
             if (!option.NeedsMember || !HazardRules.IsHazard(pending) || HazardRules.ExpertTraitIds(pending).Exists(resident.HasTrait)
@@ -211,24 +211,13 @@ namespace Core
         {
             if (CrewSize(state, expedition) < option.MinCrew)
                 return ExpeditionChoiceBlockReason.CrewTooSmall;
-            if (option.EquipmentId != null && !HasEquipment(expedition, option.EquipmentId))
+            if (option.NeedsEquipment && EquipmentRules.Solver(expedition, option) == null)
                 return ExpeditionChoiceBlockReason.EquipmentMissing;
             if (option.NeedsMember && AbleMembers(state, expedition, option).Count == 0)
                 return ExpeditionChoiceBlockReason.NobodyCanDoIt;
             return ExpeditionDiceRules.Suggest(expedition.Dice, ExpeditionDiceRules.Requirement(state, expedition, option)) == null
                 ? ExpeditionChoiceBlockReason.DiceNotEnough
                 : ExpeditionChoiceBlockReason.None;
-        }
-
-        // Ekipa zabrała ten przedmiot i jeszcze go nie zużyła.
-        public static bool HasEquipment(Expedition expedition, string equipmentId)
-        {
-            foreach (string id in expedition.EquipmentIds)
-            {
-                if (id == equipmentId)
-                    return !expedition.HasUsed(equipmentId);
-            }
-            return false;
         }
 
         // dice: indeksy kości z puli, które gracz wydaje (null albo puste: żadna); memberId: kto się tym zajmie.

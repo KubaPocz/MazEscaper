@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c522ba78ec0a004e9b71da10d3c28a7, type: 3}
+  m_Name: LepszaUprawa
+  m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
+  id: better_farm
+  displayName: Lepsza Uprawa
+  description: Nawozona ziemia i rowne grzadki. Oplaca sie, gdy czesto dobijasz do
+    progow.
+  woodCost: 20
+  stoneCost: 10
+  position: {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}
+  thresholdBonus: 6
+  restStressRelief: 0

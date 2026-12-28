@@ -17,19 +17,17 @@ MonoBehaviour:
     DieFaces: 6
     MazeSize: 5
     MissionTimeBudget: 9
-    FoodPerResidentPerDay: 4
-    WaterPerResidentPerDay: 4
+    FoodPerResidentPerDay: 5
+    WaterPerResidentPerDay: 5
     FoodSpoilageRate: 0.05
     FoodSpoilageMinStock: 20
     FoodWaterStorageCapacity: 400
     WoodStoneStorageCapacity: 100
-    PartsStorageCapacity: 100
     MedicineStorageCapacity: 100
     StartingFood: 80
     StartingWater: 80
     StartingWood: 40
     StartingStone: 20
-    StartingParts: 0
     StartingMedicine: 0
     ForecastHorizonDays: 10
     ForecastRedDays: 1
@@ -37,13 +35,13 @@ MonoBehaviour:
     StartingResidentCount: 5
     YieldThresholds:
     - Pips: 6
-      Bonus: 3
+      Bonus: 2
     - Pips: 12
-      Bonus: 8
+      Bonus: 5
     - Pips: 18
-      Bonus: 15
+      Bonus: 10
     - Pips: 24
-      Bonus: 22
+      Bonus: 16
     MaxResidentsPerTrait: 2
     RiskChancePerDie: 0.05
     MaxNegativeStatuses: 2
@@ -60,8 +58,8 @@ MonoBehaviour:
     FoodPoisoningSpoiledThreshold: 15
     MinCrewSize: 2
     MaxCrewSize: 4
-    ExpeditionFoodPerPersonPerDay: 4
-    ExpeditionWaterPerPersonPerDay: 4
+    ExpeditionFoodPerPersonPerDay: 5
+    ExpeditionWaterPerPersonPerDay: 5
     SearchLocationTimeCost: 2
     ExpeditionDurationWithNightDays: 2
     MaxActiveExpeditions: 1
@@ -83,6 +81,15 @@ MonoBehaviour:
     LootPerDistance: 10
     RareLootMinDistance: 2
     RareLootPercent: 60
+    PartsPerSectorMin: 2
+    PartsPerSectorMax: 3
+    PartKindsPerGame: 6
+    MinHazardsAnswered: 4
+    SchematicUpgradeSlots: 1
+    SchematicPartWood: 10
+    SchematicPartStone: 10
+    WorkshopUpgradeSlots: 1
+    ConstructionDice: 3
     GatherPerMemberMin: 6
     GatherPerMemberMax: 10
     ExpeditionExperience: 3
@@ -110,5 +117,5 @@ MonoBehaviour:
     StressFromCompanionDeath: 40
     StressReliefQuietNight: 5
     StressReliefDayOff: 30
-    ClosingCounterDays: 27
+    ClosingCounterDays: 26
     EscapeElementsRequired: 1

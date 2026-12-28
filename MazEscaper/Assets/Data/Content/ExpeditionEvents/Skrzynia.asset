@@ -34,8 +34,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 11400000, guid: 2bf605bdaa2dbd74d9a50b67fe6f2473, type: 2}
@@ -44,7 +46,37 @@ MonoBehaviour:
     needsMember: 1
     stress: 15
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: lockpick
+    label: Uzyc Wytrycha
+    hint: Zamek otworzy sie bez ryzyka.
+    effect:
+      text: '{item} otwiera zamek (+25% lupu).'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 25
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 3ad8929681f919546be786bfb195ccf2, type: 2}
+    upgradePart: {fileID: 0}
   - id: together
     label: Podniesc razem
     hint: 'Wieko jest ciezkie: potrzeba trzech osob.'
@@ -59,8 +91,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -69,7 +103,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: careful
     label: Otworzyc ostroznie
     hint: Kosztuje czas.
@@ -84,8 +119,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -94,7 +131,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: skip
     label: Zostawic
     hint: Bez straty czasu i bez lupu.
@@ -109,8 +147,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -119,4 +159,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

@@ -50,7 +50,7 @@ namespace UI
 
         private static readonly ResourceType[] StripOrder =
         {
-            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Parts, ResourceType.Medicine
+            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Medicine
         };
 
         private static ResourceForecast Forecast(GameState state, ResourceType type)
@@ -85,13 +85,16 @@ namespace UI
                 ResourceForecast forecast = Forecast(state, type);
                 if (forecast == null)
                 {
-                    rest.Add($"{UiText.ResourceName(type)} <color={UiColors.TextHex}>{Amount(state, type)}</color>");
+                    int balance = ResourceForecastSystem.MaterialBalance(state, type);
+                    string change = balance != 0 ? $" ({balance:+0;-0})" : "";
+                    rest.Add($"{UiText.ResourceName(type)} <color={UiColors.TextHex}>{Amount(state, type)}</color>{change}");
                     continue;
                 }
                 ResourceStore store = state.Storehouse.Get(type);
                 string tail = UiText.Colored(UiColors.MutedHex, $" /{store.Capacity} · jutro {forecast.DailyBalance:+0;-0;0}");
                 main.Add($"{UiText.Resource(type, UiText.ResourceName(type))} {Amount(state, type)}{tail}");
             }
+            rest.Add($"{UiText.ResourceName(ResourceType.Parts)} <color={UiColors.TextHex}><b>{state.Parts.Total}</b></color>");
             return string.Join("     ", main) + "     " + UiText.Colored(UiColors.MutedHex, string.Join(" · ", rest));
         }
 
@@ -114,6 +117,7 @@ namespace UI
                 }
                 b.AppendLine(line);
             }
+            b.AppendLine($"{UiText.Resource(ResourceType.Parts, UiText.ResourceName(ResourceType.Parts))}: {UiWorkshopText.OwnedParts(state)}");
             b.Append(UiText.Colored(UiColors.MutedHex, "Prognoza liczy obecny przydzial, racje i zapowiedziane wydarzenia."));
             return b.ToString();
         }
@@ -284,8 +288,8 @@ namespace UI
                 parts.Add($"+{trait.FoodPipBonus} oczko na kosciach przy zywnosci");
             if (trait.WaterPipBonus > 0)
                 parts.Add($"+{trait.WaterPipBonus} oczko na kosciach przy wodzie");
-            if (trait.WorkshopPipBonus > 0)
-                parts.Add($"+{trait.WorkshopPipBonus} oczko na kosci w warsztacie");
+            if (trait.WorkshopUpgradeSlots > 0)
+                parts.Add($"+{trait.WorkshopUpgradeSlots} ulepszenie w przedmiocie z Warsztatu");
             if (trait.CarePipBonus > 0)
                 parts.Add($"+{trait.CarePipBonus} oczko na kosci w Opiece i Rozmowie");
             if (trait.ConsumptionPercent != 0)
@@ -438,6 +442,12 @@ namespace UI
                     return "ma wolne";
                 case AssignBlockReason.HasWork:
                     return "juz pracuje";
+                case AssignBlockReason.CraftDay:
+                    return "w Warsztacie";
+                case AssignBlockReason.NoWorkshopOrder:
+                    return "wybierz przedmiot";
+                case AssignBlockReason.NeedsCraftsman:
+                    return "za duzo ulepszen";
                 case AssignBlockReason.NobodyToTalkTo:
                     return "nie ma z kim";
                 case AssignBlockReason.NotEnoughResources:
@@ -526,7 +536,14 @@ namespace UI
                 case AssignBlockReason.DayOff:
                     return "Ma dzis dzien wolny. Zdejmij kosc z Odpoczynku, zeby pracowal.";
                 case AssignBlockReason.HasWork:
-                    return "Dzien wolny to caly dzien: najpierw zdejmij kosci tej osoby z pracy.";
+                    return (targetId == AssignmentPlan.RestId ? "Dzien wolny" : "Praca w Warsztacie")
+                        + " to caly dzien: najpierw zdejmij kosci tej osoby z pracy.";
+                case AssignBlockReason.CraftDay:
+                    return "Pracuje dzis caly dzien w Warsztacie.";
+                case AssignBlockReason.NoWorkshopOrder:
+                    return "Najpierw wybierz, co zrobic: kliknij naglowek kolumny albo Warsztat na gornym pasku.";
+                case AssignBlockReason.NeedsCraftsman:
+                    return "Na tyle ulepszen potrzeba Majsterkowicza.";
                 default: return "Nie mozna przydzielic.";
             }
         }
@@ -542,8 +559,8 @@ namespace UI
             if (reason != AssignBlockReason.None && reason != AssignBlockReason.DayOff)
                 b.AppendLine(BlockReasonText(state, resident, AssignmentPlan.RestId, reason));
             b.AppendLine("Dowolna kosc = caly dzien wolny (pozostale kosci przepadaja):");
-            b.AppendLine($"- {UiText.Status(content, StatusIds.Rested)} na jutro, jesli osoba dostanie pelna dawke {UiText.Resource(ResourceType.Food, "jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")}");
-            b.AppendLine($"- {UiText.StressDelta(-state.Config.StressReliefDayOff)} stresu");
+            b.AppendLine($"- {UiText.Status(content, StatusIds.Rested)}{RestedDays(content)}, jesli osoba dostanie pelna dawke {UiText.Resource(ResourceType.Food, "jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")}");
+            b.AppendLine($"- {UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu");
             b.AppendLine($"- zeruje dni pracy ({UiText.Status(content, StatusIds.Fatigue)})");
             b.AppendLine($"- pomaga zdjac: {UiText.Status(content, StatusIds.Fatigue)}, {UiText.Status(content, StatusIds.Exhaustion)}");
             string tonight = TonightText(state, resident);
@@ -552,14 +569,21 @@ namespace UI
             return b.ToString().TrimEnd();
         }
 
+        // Jak długo trwa Wypoczęty, np. " na 2 dni"; bez stałego czasu pusty tekst.
+        private static string RestedDays(GameContent content)
+        {
+            int? days = content.FindStatus(StatusIds.Rested)?.DurationDays;
+            return !days.HasValue ? "" : days == 1 ? " na jutro" : $" na {days} dni";
+        }
+
         public static string RestHeader(GameState state)
         {
             GameContent content = state.Content;
             StatusDefinition rested = content.FindStatus(StatusIds.Rested);
             string restedText = rested != null ? $" ({StatusEffects(state, rested)})" : "";
             return $"<b>Odpoczynek</b>\nDowolna kosc = caly dzien wolny osadnika. Pozostale jego kosci przepadaja.\n"
-                + $"{UiText.StressDelta(-state.Config.StressReliefDayOff)} stresu, licznik dni pracy od zera.\n"
-                + $"Dzien wolny + pelna dawka = {UiText.Status(content, StatusIds.Rested)} na jutro{restedText}.\n"
+                + $"{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu, licznik dni pracy od zera.\n"
+                + $"Dzien wolny + pelna dawka = {UiText.Status(content, StatusIds.Rested)}{RestedDays(content)}{restedText}.\n"
                 + $"Zdejmuje {UiText.Status(content, StatusIds.Fatigue)} (1 dzien) i {UiText.Status(content, StatusIds.Exhaustion)} (2 dni).";
         }
 
@@ -578,8 +602,8 @@ namespace UI
         {
             var b = new StringBuilder();
             b.AppendLine($"<b>{position.Name}</b>");
-            b.AppendLine($"1 oczko = {UiText.Amount(1, position.Resource)}. Oczka wszystkich kosci sie sumuja.");
-            b.AppendLine($"Premia za sume oczek: {UiText.Thresholds(state.Config)}.");
+            b.AppendLine($"1 oczko = {UiText.Amount(position.UnitsPerPip, position.Resource)}. Oczka wszystkich kosci sie sumuja.");
+            b.AppendLine($"Premia za sume oczek: {UiText.Thresholds(state, position.Id)}.");
             b.AppendLine($"Limit: {position.DiceLimitPerDay} kosci dziennie (wszyscy razem).");
             AppendStation(b, state, position);
             StatusDefinition risk = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
@@ -619,16 +643,20 @@ namespace UI
             return $"<b>{action.Name}</b>\n{ActionDescription(state, action)}";
         }
 
-        // Co można zrobić w warsztacie, ile sztuk czeka i co powstanie dziś.
+        // Zasady Warsztatu, co powstanie dziś i co już czeka na wyprawę.
         private static void AppendWorkshop(StringBuilder b, GameState state)
         {
-            b.AppendLine("Przedmiot na wyprawe, gotowy wieczorem, starcza na jedna wyprawe (nieuzyta Lina wraca). Kliknij naglowek, zeby zmienic.");
-            EquipmentDefinition today = EquipmentRules.WorkshopItem(state);
-            foreach (EquipmentDefinition item in state.Content.Equipment)
-            {
-                string line = $"{item.Name}: {UiExpeditionText.EquipmentEffect(item)} (w osadzie {state.Equipment.Count(item.Id)})";
-                b.AppendLine(item == today ? $"<b>{line}</b>" : line);
-            }
+            b.AppendLine("Jedna osoba na caly dzien robi jeden przedmiot na wyprawe, gotowy wieczorem. Zdejmuje to z niej "
+                + $"{UiText.Status(state.Content, StatusIds.Fatigue)} i nie liczy sie jako dzien pracy.");
+            b.AppendLine("Kliknij naglowek, zeby otworzyc Warsztat i wybrac przedmiot.");
+            EquipmentDefinition item = WorkshopRules.Item(state, state.WorkshopOrder);
+            if (item != null)
+                b.AppendLine($"Wybrane: <b>{item.Name}</b> ({UiWorkshopText.Recipe(state.Content, item)}).");
+            PartDefinition part = WorkshopRules.MadePart(state, state.WorkshopOrder);
+            if (part != null)
+                b.AppendLine($"Wybrane: <b>{part.Name}</b> wedlug schematu ({UiWorkshopText.PartCost(state)}).");
+            foreach (EquipmentItem owned in state.Equipment.All)
+                b.AppendLine($"Gotowe: {UiWorkshopText.ItemName(owned)}");
         }
 
         // Co daje czynność (wydarzenia, które neutralizuje) i ile kosztuje wobec zapasu.
@@ -637,6 +665,8 @@ namespace UI
             var b = new StringBuilder();
             if (action.Kind == ActionKind.Care)
                 return CareDescription(state, action);
+            if (action.Kind == ActionKind.Build)
+                return UiSettlementUpgradeText.ColumnDescription(state);
             if (action.Kind == ActionKind.Workshop)
                 AppendWorkshop(b, state);
             foreach (SettlementEventDefinition settlementEvent in state.Content.Events)
@@ -725,7 +755,7 @@ namespace UI
                 + $"dzien w labiryncie +{config.StressFromLabyrinthDay} (o {config.StressLessPerExtraMember} mniej za kazda osobe ponad {config.MinCrewSize}), "
                 + $"noc tam +{config.StressFromLabyrinthNight} (w groznym sektorze +{config.StressFromDangerousNight}), zajecie sie zdarzeniem, "
                 + $"wieczor bez jedzenia lub wody +{config.StressFromShortage}, smierc towarzysza +{config.StressFromCompanionDeath}.");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzien wolny -{config.StressReliefDayOff}");
+            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzien wolny -{SettlementUpgradeRules.DayOffRelief(state)}");
             foreach (ActionDefinition action in state.Content.Actions)
             {
                 if (action.StressRelief > 0)

@@ -31,7 +31,8 @@ namespace Core
                     ActivityRules.IsWorkDay(state, resident),
                     ActivityRules.QualifiesForRested(state, resident, report),
                     ActivityRules.SkillPositionId(state, resident),
-                    risks));
+                    risks,
+                    ActivityRules.IsCraftDay(state, resident.Id)));
             }
             return outcomes;
         }
@@ -49,6 +50,8 @@ namespace Core
 
                 if (outcome.DayOff)
                     StatusSystem.CountRestDay(state, resident);
+                if (outcome.Crafted)
+                    StatusSystem.Remove(state, resident, StatusIds.Fatigue);
 
                 foreach (string statusId in outcome.RiskStatusIds)
                     GrantIfDefined(state, resident, content.FindStatus(statusId), true);

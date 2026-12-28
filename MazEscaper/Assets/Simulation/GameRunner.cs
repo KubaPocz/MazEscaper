@@ -102,6 +102,7 @@ namespace Simulation
             record.LastDay = Math.Min(state.CurrentDay, int.MaxValue);
             record.Survivors = state.Residents.Count;
             record.Fallen = state.Fallen.Count;
+            record.Upgrades = state.SettlementUpgrades.Count;
             var trips = new Dictionary<int, int>();
             foreach (Expedition expedition in state.Expeditions)
             {
@@ -109,7 +110,7 @@ namespace Simulation
                     continue;
                 record.Expeditions++;
                 record.CrewSum += expedition.MemberIds.Count;
-                record.ItemsUsed += expedition.EquipmentIds.Count;
+                record.ItemsUsed += expedition.Items.Count;
                 foreach (int id in expedition.Mission != MissionType.Escape ? expedition.MemberIds : new int[0])
                 {
                     trips.TryGetValue(id, out int count);

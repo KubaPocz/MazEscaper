@@ -7,7 +7,6 @@ namespace Core
         public ResourceStore Food { get; }
         public ResourceStore Wood { get; }
         public ResourceStore Stone { get; }
-        public ResourceStore Parts { get; }
         public ResourceStore Medicine { get; }
 
         public Storehouse(GameConfig config)
@@ -20,8 +19,6 @@ namespace Core
             Wood.AddResource(config.StartingWood);
             Stone = new ResourceStore(config.WoodStoneStorageCapacity);
             Stone.AddResource(config.StartingStone);
-            Parts = new ResourceStore(config.PartsStorageCapacity);
-            Parts.AddResource(config.StartingParts);
             Medicine = new ResourceStore(config.MedicineStorageCapacity);
             Medicine.AddResource(config.StartingMedicine);
         }
@@ -38,8 +35,6 @@ namespace Core
                     return Wood;
                 case ResourceType.Stone:
                     return Stone;
-                case ResourceType.Parts:
-                    return Parts;
                 case ResourceType.Medicine:
                     return Medicine;
                 default:

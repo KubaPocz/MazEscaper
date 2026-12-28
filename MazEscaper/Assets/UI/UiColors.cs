@@ -26,6 +26,8 @@ namespace UI
         // Akcja główna i wybór (niebieski); niewybrany przełącznik to zwykły przycisk.
         public static readonly Color Primary = new Color32(0x4C, 0x8D, 0xD6, 0xFF);
         public static readonly Color ToggleOn = Primary;
+        // Wnętrze wybranego kafelka z niebieską obwódką (tekst zostaje czytelny).
+        public static readonly Color SelectedFill = new Color32(0x25, 0x38, 0x4C, 0xFF);
         public static readonly Color ToggleOff = ControlBorder;
 
         // Postęp wyprawy: rozstrzygnięte, czekające na decyzję, przed ekipą.

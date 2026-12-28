@@ -25,6 +25,8 @@ MonoBehaviour:
   positions:
   - {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}
   - {fileID: 11400000, guid: 08151670696aaa14c9f0c62cc9609d46, type: 2}
+  - {fileID: 11400000, guid: 42f357da64606e1438a9aadd6d23db58, type: 2}
+  - {fileID: 11400000, guid: fc6d10a4e350ee04a97c53c258bef4bb, type: 2}
   statuses:
   - {fileID: 11400000, guid: 28829ee221d34c54485ca2e9741193fd, type: 2}
   - {fileID: 11400000, guid: cf98f118705c08242a510bc4e642e486, type: 2}
@@ -42,6 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7664dbe57649f1342aef2cc6fe35c9a3, type: 2}
   - {fileID: 11400000, guid: 2a8ba45b089f934498155ee14ab0a367, type: 2}
   - {fileID: 11400000, guid: 6da510acb409766468ada10ad259fa36, type: 2}
+  - {fileID: 11400000, guid: b467da7b760e47346b054b7ff8c181e9, type: 2}
   events:
   - {fileID: 11400000, guid: d6f1b1a6bda948149992811e8d49a256, type: 2}
   - {fileID: 11400000, guid: bb1a6a4c17be42d40b9beec36ded2a19, type: 2}
@@ -57,6 +60,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ad5a89c908e9ca24397ae68dcbd2f2fd, type: 2}
   - {fileID: 11400000, guid: 49e78399bcb021a4daa6143df83ce3b6, type: 2}
   - {fileID: 11400000, guid: 43225023fa1e7b049bc962029ccec0dc, type: 2}
+  - {fileID: 11400000, guid: 99831d7365c295943b40560db08938bf, type: 2}
   - {fileID: 11400000, guid: 6b7351a1b1b688c46b6ee51319d6e09c, type: 2}
   - {fileID: 11400000, guid: f098da4da6979574f97cf604f6789425, type: 2}
   - {fileID: 11400000, guid: 6efba7c1d10908a44b79b22ec34997ba, type: 2}
@@ -70,10 +74,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f3993bab57a4ec8458e0212a5ee713f8, type: 2}
   - {fileID: 11400000, guid: a43f07b10c36a724982371906af61b67, type: 2}
   - {fileID: 11400000, guid: 48fa88a1073542a09b8877c545b338a9, type: 2}
+  parts:
+  - {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
+  - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
+  - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
+  - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
+  - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
+  - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
+  - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
+  - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   equipment:
   - {fileID: 11400000, guid: 471d62d1b1c511a439c338cfebaceffe, type: 2}
+  - {fileID: 11400000, guid: c8462a00ff57e8847bc4c872f2a6d371, type: 2}
   - {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
+  - {fileID: 11400000, guid: 32431f8545558654193a628160048e39, type: 2}
+  - {fileID: 11400000, guid: 9805e053b5b7e7b4ca41337aed95253a, type: 2}
+  - {fileID: 11400000, guid: 3ad8929681f919546be786bfb195ccf2, type: 2}
+  - {fileID: 11400000, guid: 6c10bf366049d39438e6f7c144fe6317, type: 2}
+  - {fileID: 11400000, guid: 64587a7a1f7124c40b7c8000b981ab6a, type: 2}
+  - {fileID: 11400000, guid: 5f43778fbf94ed649b474d655ee708ee, type: 2}
+  - {fileID: 11400000, guid: 3135fed38aaf51f45adf65f5d4c82076, type: 2}
+  - {fileID: 11400000, guid: e72107b5d6bd6214490fb77f610020f1, type: 2}
+  - {fileID: 11400000, guid: 089ce2f50b844bf41aceb0c08f17b312, type: 2}
   - {fileID: 11400000, guid: 6a0a38abbcbaa4c4799869797dadc0cb, type: 2}
+  - {fileID: 11400000, guid: e592cbf2d56fee54aac8152cd0bf39f7, type: 2}
+  settlementUpgrades:
+  - {fileID: 11400000, guid: 3d503725914b0ba44988f2d30fa322df, type: 2}
+  - {fileID: 11400000, guid: e5809ec4359aaae4fb5d973de4622f96, type: 2}
+  - {fileID: 11400000, guid: b1617eaf5a010f140bd349d864e0bea6, type: 2}
   residentNames:
   - Anna
   - Marek

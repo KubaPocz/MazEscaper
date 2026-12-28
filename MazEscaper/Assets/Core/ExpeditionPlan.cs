@@ -13,16 +13,17 @@ namespace Core
         public GridPosition Target { get; }
         public IReadOnlyList<int> MemberIds { get; }
         public bool ExtraSupplyDay { get; }
-        public IReadOnlyList<string> EquipmentIds { get; }
+        // Numery sztuk z EquipmentStore.
+        public IReadOnlyList<int> ItemIds { get; }
 
         public ExpeditionPlan(MissionType mission, GridPosition target, IEnumerable<int> memberIds, bool extraSupplyDay = false,
-            IEnumerable<string> equipmentIds = null)
+            IEnumerable<int> itemIds = null)
         {
             Mission = mission;
             Target = target;
             MemberIds = new List<int>(memberIds ?? new int[0]);
             ExtraSupplyDay = extraSupplyDay;
-            EquipmentIds = new List<string>(equipmentIds ?? new string[0]);
+            ItemIds = new List<int>(itemIds ?? new int[0]);
         }
     }
 }

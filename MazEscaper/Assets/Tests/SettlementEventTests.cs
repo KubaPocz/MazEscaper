@@ -185,7 +185,7 @@ namespace Tests
             state.SettlementEvents.Add(new SettlementEvent(Event(state, "drought"), state.CurrentDay, 2));
 
             StationYield well = ProductionRules.Station(state, "well");
-            Assert.AreEqual((4, -2, 2), (well.Pips, well.EventBonus, well.Total));
+            Assert.AreEqual((4, -4, 4), (well.Pips, well.EventBonus, well.Total));
             Assert.AreEqual(normalNeed * 3 / 2, ConsumptionRules.NeededWater(state));
         }
 
@@ -196,7 +196,7 @@ namespace Tests
             TestHelpers.Assign(state, 0, "farm");
             SettlementEventSystem.Schedule(state, Event(state, "harvest"));
 
-            Assert.AreEqual((4, 1, 5), (ProductionRules.Station(state, "farm").Pips, ProductionRules.Station(state, "farm").EventBonus,
+            Assert.AreEqual((4, 2, 10), (ProductionRules.Station(state, "farm").Pips, ProductionRules.Station(state, "farm").EventBonus,
                 ProductionRules.Produced(state, ResourceType.Food)));
         }
 
@@ -258,11 +258,11 @@ namespace Tests
         public void TargetsToday_TalkColumnOnlyWhenSomeoneIsStressed()
         {
             var state = DayState(new FakeRandom());
-            CollectionAssert.AreEqual(new[] { "farm", "well", "campfire", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
+            CollectionAssert.AreEqual(new[] { "farm", "well", "lumber", "quarry", "campfire", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
 
             state.Residents[2].Stress = 10;
 
-            CollectionAssert.AreEqual(new[] { "farm", "well", "campfire", "talk", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
+            CollectionAssert.AreEqual(new[] { "farm", "well", "lumber", "quarry", "campfire", "talk", AssignmentPlan.RestId }, AssignmentRules.TargetsToday(state));
         }
 
         // Choroba (Przeziębienie z GDD wchłonięte): 3 dni, dzień z odpoczynkiem skraca o 1.

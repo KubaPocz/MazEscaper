@@ -19,6 +19,17 @@ namespace Core
             return state.Assignments.DiceCount(residentId, AssignmentPlan.RestId) > 0;
         }
 
+        // Dzień w Warsztacie: też cały dzień, ale spokojny. Zdejmuje Zmęczenie i nie liczy się jako dzień pracy.
+        public static bool IsCraftDay(GameState state, int residentId)
+        {
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                if (action.Kind == ActionKind.Workshop && state.Assignments.DiceCount(residentId, action.Id) > 0)
+                    return true;
+            }
+            return false;
+        }
+
         // Szansa (0..1) na status ryzyka stanowiska przy dzisiejszych kościach mieszkańca na nim.
         public static float RiskChance(GameState state, Resident resident, PositionDefinition position)
         {
@@ -33,7 +44,7 @@ namespace Core
         public static bool IsWorkDay(GameState state, Resident resident)
         {
             return ExpeditionRules.IsAwayToday(state, resident.Id)
-                || (!IsDayOff(state, resident.Id) && state.Assignments.DiceUsedBy(resident.Id) > 0);
+                || (!IsDayOff(state, resident.Id) && !IsCraftDay(state, resident.Id) && state.Assignments.DiceUsedBy(resident.Id) > 0);
         }
 
         public static bool QualifiesForRested(GameState state, Resident resident, EveningReport report)
@@ -94,8 +105,11 @@ namespace Core
             }
 
             ResidentStatus fatigue = StatusRules.Find(resident, StatusIds.Fatigue);
+            bool crafting = IsCraftDay(state, resident.Id);
+            if (crafting && fatigue != null)
+                result.Add(new StatusForecast(fatigue.Definition, removes: true));
             StatusDefinition exhaustion = content.FindStatus(StatusIds.Exhaustion);
-            if (fatigue != null && exhaustion != null && ExhaustionDue(state.Config, fatigue.DaysActive + 1, dayOff))
+            if (fatigue != null && !crafting && exhaustion != null && ExhaustionDue(state.Config, fatigue.DaysActive + 1, dayOff))
                 result.Add(new StatusForecast(exhaustion));
             else
             {

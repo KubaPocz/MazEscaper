@@ -33,8 +33,8 @@ namespace Core
             state.Expeditions.RemoveAt(index);
             state.Storehouse.Food.AddResource(expedition.FoodPacked);
             state.Storehouse.Water.AddResource(expedition.WaterPacked);
-            foreach (string id in expedition.EquipmentIds)
-                state.Equipment.Add(id);
+            foreach (EquipmentItem item in expedition.Items)
+                state.Equipment.Add(item);
             removed = expedition;
         }
 
@@ -44,8 +44,8 @@ namespace Core
                 throw new InvalidOperationException("Nie ma czego cofnac.");
             state.Storehouse.Food.RemoveResource(removed.FoodPacked);
             state.Storehouse.Water.RemoveResource(removed.WaterPacked);
-            foreach (string id in removed.EquipmentIds)
-                state.Equipment.Remove(id);
+            foreach (EquipmentItem item in removed.Items)
+                state.Equipment.Remove(item.Id);
             state.Expeditions.Insert(Math.Min(index, state.Expeditions.Count), removed);
             removed = null;
         }

@@ -18,5 +18,5 @@ MonoBehaviour:
   foodPipBonus: 0
   waterPipBonus: 0
   consumptionPercent: 0
-  workshopPipBonus: 0
+  workshopUpgradeSlots: 0
   carePipBonus: 1

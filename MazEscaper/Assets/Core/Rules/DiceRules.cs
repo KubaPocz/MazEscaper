@@ -6,7 +6,7 @@ namespace Core
     /// <summary>
     /// Rola: czyste reguły kości (prototyp 2.0, Etap 2).
     /// - wartość kości na celu: wyrzucone oczka minus kary (Choroba, stres) plus premie stanowiska (cecha, Wprawa),
-    ///   w granicach 1..DieFaces;
+    ///   nie mniej niż 1, ale z premią także ponad DieFaces;
     /// - wymaganie celu (Opieka 4+) i wybór kości do celu (wysoka do produkcji, najniższa wystarczająca do reszty).
     /// Zmienia: nic. Używane przez: AssignmentRules, ProductionRules, DiceSystem, widoki, boty.
     /// </summary>
@@ -47,7 +47,7 @@ namespace Core
             return StatusRules.PipPenalty(resident) + StressRules.PipPenalty(config, resident);
         }
 
-        // Premia oczek na celu: cecha (Rolnik, Wodonosz, Majsterkowicz, Opiekun) i status na tym stanowisku (Wprawa).
+        // Premia oczek na celu: cecha (Rolnik, Wodonosz, Opiekun) i status na tym stanowisku (Wprawa).
         public static int PipBonus(GameState state, Resident resident, string targetId)
         {
             return TraitPipBonus(state, resident, targetId) + StatusRules.PipBonus(resident, targetId);
@@ -67,7 +67,6 @@ namespace Core
         {
             switch (kind)
             {
-                case ActionKind.Workshop: return trait.WorkshopPipBonus;
                 case ActionKind.Care:
                 case ActionKind.Talk: return trait.CarePipBonus;
                 default: return 0;
@@ -84,15 +83,16 @@ namespace Core
             }
         }
 
-        public static int Clamp(GameConfig config, int value)
+        // Kara nie zbije kości poniżej 1, a premia może ją podnieść ponad liczbę ścianek (szóstka Rolnika = 7).
+        public static int Clamp(int value)
         {
-            return Math.Max(1, Math.Min(config.DieFaces, value));
+            return Math.Max(1, value);
         }
 
         // Wartość kości liczona na tym celu (wymaganie czynności, suma stanowiska).
         public static int EffectiveValue(GameState state, Resident resident, int dieIndex, string targetId)
         {
-            return Clamp(state.Config, RawValue(state, resident.Id, dieIndex) + PipModifier(state, resident, targetId));
+            return Clamp(RawValue(state, resident.Id, dieIndex) + PipModifier(state, resident, targetId));
         }
 
         // Najmniejsza wartość kości dla celu: wymaganie czynności, inaczej dowolna kość.

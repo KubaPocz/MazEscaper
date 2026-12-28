@@ -65,6 +65,13 @@ namespace UI
             Paint(image, Surface, border, scale);
         }
 
+        // Kafelek z obwódką w dowolnym kolorze i osobnym wnętrzem: fill leży nad border, mniejszy o grubość obwódki.
+        public static void PaintOutlined(Image border, Image fill, Color borderColor, Color fillColor, float scale)
+        {
+            PaintFlat(border, borderColor, scale);
+            PaintFlat(fill, fillColor, scale);
+        }
+
         private static void Paint(Image image, Sprite sprite, Color color, float scale)
         {
             image.sprite = sprite;

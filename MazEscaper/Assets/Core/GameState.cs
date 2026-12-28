@@ -22,11 +22,21 @@ namespace Core
         public List<StatusChange> RecentStatusChanges { get; } = new List<StatusChange>();
         // Wydarzenia w osadzie: trwające, zapowiedziane (start w przyszłości) i wczorajsze (do reguły "nie dzień po dniu").
         public List<SettlementEvent> SettlementEvents { get; } = new List<SettlementEvent>();
-        // Wyposażenie na wyprawy (Etap 4): gotowe sztuki, przedmiot wybrany w warsztacie (null = pierwszy z treści)
+        // Części (GDD 4.10): co ma osada i które rodzaje trafiają się w tej grze (losuje PartSystem).
+        public PartStore Parts { get; } = new PartStore();
+        public List<string> PartKinds { get; } = new List<string>();
+        // Wyposażenie na wyprawy: gotowe sztuki, zlecenie wybrane w oknie Warsztatu (null = nic nie wybrano)
         // i to, co powstało ostatniego wieczoru (raport).
         public EquipmentStore Equipment { get; } = new EquipmentStore();
-        public string WorkshopItemId { get; set; }
-        public string CraftedItemId { get; set; }
+        public WorkshopOrder WorkshopOrder { get; set; }
+        public EquipmentItem CraftedItem { get; set; }
+        public string CraftedPartId { get; set; }
+        // Schematy ze Skrytki rzemieślnika (GDD 4.10): osada zna je do końca gry.
+        public List<Schematic> Schematics { get; } = new List<Schematic>();
+        // Ulepszenia osady (GDD 4.2): id zbudowanych, trwająca budowa (null = nic) i to, co skończono ostatniego wieczoru (raport).
+        public List<string> SettlementUpgrades { get; } = new List<string>();
+        public Construction Construction { get; set; }
+        public string BuiltUpgradeId { get; set; }
         // Labirynt tej rozgrywki (GDD 6.1) i wyprawy: trwające oraz zakończone (raport, historia).
         public Labyrinth Labyrinth { get; }
         public List<Expedition> Expeditions { get; } = new List<Expedition>();
@@ -51,6 +61,7 @@ namespace Core
         // losowano wcześniej, a losowania rozgrywki nie zależą od wielkości mapy.
         private const int LabyrinthSeedSalt = 0x4D415A45;
         private const int HazardSeedSalt = 0x48415A44;
+        private const int PartSeedSalt = 0x50415254;
 
         public GameState(GameConfig config, IRandom random, GameContent content = null, Labyrinth labyrinth = null)
         {
@@ -68,6 +79,7 @@ namespace Core
             // Gotowy labirynt (testy) ma tylko te zagrożenia, które mu nadano.
             if (labyrinth == null)
                 HazardSystem.RollAll(this, new SeededRandom(random.Seed ^ HazardSeedSalt));
+            PartSystem.Setup(this, new SeededRandom(random.Seed ^ PartSeedSalt));
             DiceSystem.RollMorning(this);
         }
 

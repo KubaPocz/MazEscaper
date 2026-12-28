@@ -169,9 +169,44 @@ Stan (2026-12-23): 6.1 i 6.3 zrobione, 6.2 czeka na partie testowe. Decyzje z po
 
 Ryzykant ma wygrywać mniej więcej tak samo często jak rozsądny gracz, ale z częstymi brakami i ranami (GDD 9.2). W symulacji: 41,8% i 41,0%.
 
+### Etap 7: części, warsztat i nowe stanowiska (projekt zaakceptowany 2026-12-27, gotowy 2026-12-28)
+
+Notatki z partii: wygrana w 26. dniu z 27. Podpowiedzi i podświetlanie możliwych sektorów Komory i Wyjścia zostają bez zmian. Pełny projekt jest w GDD: warsztat i wyposażenie w 4.10, stanowiska i ulepszenia osady w 4.2 i 4.6, wyposażenie wyprawy w 3.4, zdarzenia w 7.4. GDD i prototyp są zgodne.
+
+Zasady projektu:
+
+- Ulepszenie musi mieć fizyczny sens. Każda część działa wszędzie tak samo (blacha wzmacnia, pasek uwalnia ręce, żarówka świeci), a przedmiot przyjmuje tylko trzy części, które do niego pasują.
+- Kosztem ulepszenia jest sama część, bo brakuje jej wtedy na inny przedmiot. Nie ma sztucznych wad ani losowania.
+- Jedna osoba niesie jeden przedmiot, więc wielkość ekipy decyduje też o wyposażeniu.
+- Każde z 8 zagrożeń ma przedmiot, który na nie odpowiada, ale w jednej grze da się wytworzyć tylko 6-9 z 14 przedmiotów (sprawdzone dla wszystkich 28 zestawów części). Zestaw części musi dawać odpowiedź na co najmniej 4 zagrożenia; spełnia to 24 z 28.
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 7.1 | Oczka ponad 6, Wypoczęty 2 dni. | Testy, kość pokazuje 7. |
+| 7.2 | Wyrąb i Kamieniołom, 2 jednostki za oczko żywności i wody, nowe progi. | Testy, cztery stanowiska w tabeli przydziału. |
+| 7.3 | Osiem rodzajów części, pula 6 na grę, części w sektorach, nowa wersja zapisu. | Testy, mapa pokazuje części. |
+| 7.4 | 14 przedmiotów, użycia, jeden przedmiot na osobę, nowe opcje w zdarzeniach. | Testy każdego przedmiotu. |
+| 7.5 | Okno Warsztatu i ulepszenia. | Akceptacja projektu ekranu przed budową, testy, akceptacja w grze. |
+| 7.6 | Dzień pracy w Warsztacie, Majsterkowicz z dodatkowym ulepszeniem. | Testy. |
+| 7.7 | Skrytka rzemieślnika i schematy. | Testy. |
+| 7.8 | Budowa i trzy ulepszenia osady. | Symulacja: opłacają się, ale nie w każdej grze. |
+| 7.9 | Boty i balans do około 40% wygranych rozsądnego bota, PROJECT_STATE, ARCHITECTURE. | Cele z GDD 9.2. |
+
+Wynik balansu (3000 gier na seedach, których nie użyto do strojenia): rozsądny gracz budujący ulepszenia 38,9% wygranych, bez budowania 35,0%, ryzykant 32,1%. Liczby i powody są w PROJECT_STATE, Etap 7.
+
+Nadal ROBOCZE, do sprawdzenia w partiach z ludźmi: koszty przepisów i schematów, liczba części w sektorze, częstość Skrytki rzemieślnika.
+
 ## Kolejność i zależności
 
 - Etap 0 i etap 1 są niezależne.
 - Etap 2 zmienia ekonomię i jest podstawą etapów 3 i 4.
 - Etap 5 wymaga etapu 1, bo punkty orientacyjne powstają w generatorze.
 - Boty i symulator są aktualizowane w każdym etapie, żeby gra zawsze dawała się zbalansować i testy były zielone.
+
+## Po prototypie: osada i labirynt w 3D
+
+Prototyp jest cały w UI. Po jego zamknięciu osada i labirynt przechodzą do 3D, a stały układ ekranu znika.
+
+- Z 2D zostają pojedyncze okienka: wysuwane z boku albo otwierane kliknięciem w obiekt (raporty, dziennik, mapa labiryntu, Warsztat).
+- Już w prototypie każda funkcja jest osobnym oknem (`WindowView`), które może otworzyć dowolny obiekt. Okna otwierają się zawsze; ograniczona bywa tylko akcja w środku.
+- Reguły w `Core` nie znają widoków, więc przebudowa dotyczy tylko `UI`.

@@ -153,11 +153,12 @@ namespace Tests
             state.Labyrinth.Get(North).HazardIds.Add("trap");
             var tired = new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 });
             var fit = new ExpeditionPlan(MissionType.Mapping, North, new[] { 1, 2 });
-            ExpeditionEventDefinition trap = state.Content.FindExpeditionEvent("trap");
 
             StringAssert.Contains("RYZYKO", UiExpeditionText.Estimate(state, tired, ExpeditionRules.Estimate(state, tired)));
             StringAssert.DoesNotContain("Ryzyko", UiExpeditionText.Estimate(state, fit, ExpeditionRules.Estimate(state, fit)));
-            StringAssert.Contains("rana", UiExpeditionText.OptionStatus(state, trap, trap.FindOption("run"), DiceRequirement.None, null,
+            state.Labyrinth.Get(North).HazardIds.Clear();
+            Expedition expedition = AtTrap(state);
+            StringAssert.Contains("rana", UiExpeditionText.OptionStatus(state, expedition, expedition.PendingEvent.Definition.FindOption("run"), DiceRequirement.None, null,
                 state.Residents[0], ExpeditionChoiceBlockReason.None));
         }
 

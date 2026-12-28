@@ -45,7 +45,7 @@ namespace Tests
             return state.Storehouse.Get(type).CurrentAmount;
         }
 
-        // Dwie osoby z samymi czwórkami: 12 oczek + 8 = 20, dokładnie dzienne zużycie; żywność powoli się psuje.
+        // Dwie osoby z samymi czwórkami: 12 oczek po 2 + 5 = 29, a osada zużywa 20: zapas rośnie o 9 wody dziennie.
         [Test]
         public void GoodPlan_TenDays_NoShortage()
         {
@@ -57,7 +57,7 @@ namespace Tests
 
                 Assert.AreEqual(0, report.MissingFood, "zywnosc, dzien " + day);
                 Assert.AreEqual(0, report.MissingWater, "woda, dzien " + day);
-                Assert.AreEqual(80, Stock(state, ResourceType.Water), "zapas wody, dzien " + day);
+                Assert.AreEqual(80 + 9 * day, Stock(state, ResourceType.Water), "zapas wody, dzien " + day);
             }
         }
 
@@ -98,13 +98,14 @@ namespace Tests
             Assert.AreEqual(20, fifth.MissingWater);
         }
 
-        // Utrzymanie pięciu osób zajmuje dwie z nich przy przeciętnych kościach (3-4 oczka).
+        // Utrzymanie pięciu osób: po 9 oczek na żywność i wodę (2-3 kości), reszta kości zostaje na inne prace.
         [Test]
-        public void Maintenance_ThreeAverageDicePerStation()
+        public void Maintenance_NinePipsPerStation()
         {
             GameState state = TestHelpers.MakeState(80, 80, null);
 
-            Assert.AreEqual(ConsumptionRules.NeededFood(state), 12 + ProductionRules.BonusFor(state.Config, 12));
+            Assert.AreEqual(ConsumptionRules.NeededFood(state),
+                9 * state.Content.FindPosition(Farm).UnitsPerPip + ProductionRules.BonusFor(state.Config, 9));
         }
     }
 }

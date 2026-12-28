@@ -22,7 +22,7 @@ Ten plik razem z `ARCHITECTURE.md` (zasady kodu) i GDD (reguły gry) wystarcza, 
 
 MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, kości), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
 
-Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 4-6 mieszkańców, dwa stanowiska produkcji (uprawa, studnia).
+Prototyp: zwykły ekran UI (bez izometrii), labirynt jako siatka 5x5 danych, 5 mieszkańców, cztery stanowiska produkcji (Uprawa, Studnia, Wyrąb, Kamieniołom), Warsztat i trzy ulepszenia osady. Prototyp 2.0 (sekcja 8) zastępuje liczby i część reguł z wcześniejszych opisów.
 
 ### Plan prototypu (części)
 
@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 513 zielonych, stan 2026-12-23)
+## 7. Testy (EditMode, 610 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -597,6 +597,33 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Dlaczego Rana trwa 4 dni: przy 3 bot, który bierze ok. 6 ran na grę, wygrywał częściej od ostrożnego (51,7% do 44,2%), przy 5 wyraźnie rzadziej (39,7% do 42,7%), przy 4 równo.
 - Ryzykant wygrywa tak samo często jak rozsądny bot, ale płaci brakami i ranami (cel z GDD 9.2); bez żadnej rezerwy zapasów wygrywa 31,6%.
 - Otwarte: partie testowe graczy (6.2) jeszcze się nie odbyły.
+
+**Etap 7 (2026-12-28): części, Warsztat, nowe stanowiska, ulepszenia osady, balans.** Zastępuje opisane wyżej: dwa stanowiska, 1 surowiec za oczko, progi +3/+8/+15/+22, części jako jedną liczbę, dwa przedmioty, zużycie 4 na osobę, Ranę na 4 dni i 27 dni licznika.
+- Stanowiska: Uprawa i Studnia (2 jednostki za oczko, `PositionDefinition.UnitsPerPip`), Wyrąb i Kamieniołom (1 za oczko). Progi sumy oczek: 6 → +2, 12 → +5, 18 → +10, 24 → +16.
+- Części (`PartDefinition`, `PartStore`, `PartKindRules`): 8 rodzajów, w jednej grze trafia się 6.
+- Warsztat (`WorkshopRules`, `WorkshopOrder`, `SetWorkshopOrderCommand`, `WorkshopSystem`): dzień pracy jednej osoby, 14 przedmiotów, ulepszenia z części, schematy ze Skrytki rzemieślnika (`SchematicRules`). Każda sztuka to osobny `EquipmentItem` z użyciami i ulepszeniami; na wyprawie jedna osoba niesie jeden przedmiot.
+- Ulepszenia osady (`SettlementUpgradeRules`, `StartConstructionCommand`, `ConstructionSystem`): surowce od razu, 3 dowolne kości w kolumnie Budowa, działa od następnego dnia. Lepsza Uprawa i Głębsza Studnia: premie z progów +6. Kąt do odpoczynku: dzień wolny -60% stresu zamiast -30%.
+- UI: okna Warsztatu (`WorkshopView`) i ulepszeń (`SettlementUpgradesView`) otwierają się w każdej fazie, ograniczona jest tylko akcja w środku.
+- Zapis w wersji 9; starsze zapisy są odrzucane.
+- Boty: `PlayStyle.Builder` i `ConstructionPlanner` (konsola: `--bot builder`) to rozsądny bot, który buduje ulepszenia. Kąt stawia dopiero, gdy stres komuś psuje kości.
+- Testy: 610. Symulacja 3000 gier na seedach 40001-43000, których nie użyto do strojenia:
+
+| Bot | Wygrane | Gry z brakami | Rany na grę | Gry z poległym |
+|---|---|---|---|---|
+| rozsądny, buduje ulepszenia | 38,9% | 8,2% | 1,0 | 0,0% |
+| rozsądny, bez budowania | 35,0% | 14,6% | 0,9 | 0,1% |
+| ryzykant | 32,1% | 57,6% | 6,8 | 0,8% |
+| zawsze ta sama dwójka | 8,2% | 0,0% | 1,3 | 0,0% |
+| wyrocznia | 91,5% | 5,7% | 0,7 | 0,1% |
+| losowy | 0,0% | 100,0% | 0,3 | 96,2% |
+
+- Dlaczego te liczby:
+  - zużycie 4 → 5 na osobę (osada i wyprawy): przy 4 jedzenia prawie nigdy nie brakowało i nawet trzy darmowe ulepszenia dawały tylko około +2 punkty wygranych;
+  - ulepszenia tańsze (30, 30 i 20 surowca, 3 kości) i mocniejsze (+6): przy 60 surowca, 4 kościach i +4 budowanie obniżało wygrane;
+  - Rana 4 → 6 dni: przy 4 ryzykant wygrywał 47% do 37% ostrożnego, przy 6 równo, przy 8 wyraźnie rzadziej (25%);
+  - licznik 27 → 26 dni: środek w okolicy 40%;
+  - Skromny -25% → -20%: przy 5 jednostkach -25% zaokrąglało się do -40%.
+- Otwarte: Kąt do odpoczynku jest dla rozsądnego bota neutralny (pomaga, gdy chodzą wciąż te same osoby); koszty przepisów i schematów nie były strojone osobno; przydałyby się partie testowe z ludźmi.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

@@ -14,7 +14,7 @@ namespace Core
     {
         private static readonly ResourceType[] StoreOrder =
         {
-            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Parts, ResourceType.Medicine
+            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Medicine
         };
 
         // ---------- stan -> zapis ----------
@@ -38,10 +38,31 @@ namespace Core
 
             foreach (ResourceType type in StoreOrder)
                 data.Storehouse.Add(state.Storehouse.Get(type).CurrentAmount);
-            foreach (KeyValuePair<string, int> item in state.Equipment.All)
-                data.Equipment.Add(new EquipmentData { Id = item.Key, Count = item.Value });
-            data.WorkshopItemId = state.WorkshopItemId ?? "";
-            data.CraftedItemId = state.CraftedItemId ?? "";
+            foreach (KeyValuePair<string, int> part in state.Parts.All)
+                data.Parts.Add(new PartCountData { Id = part.Key, Count = part.Value });
+            data.PartKinds.AddRange(state.PartKinds);
+            foreach (EquipmentItem item in state.Equipment.All)
+                data.Equipment.Add(ToData(item));
+            data.NextEquipmentId = state.Equipment.NextId;
+            data.Schematics = ToData(state.Schematics);
+            data.CraftedPartId = state.CraftedPartId ?? "";
+            data.HasWorkshopOrder = state.WorkshopOrder != null;
+            if (data.HasWorkshopOrder)
+            {
+                data.WorkshopOrder = new WorkshopOrderData
+                {
+                    EquipmentId = state.WorkshopOrder.EquipmentId ?? "", PartId = state.WorkshopOrder.PartId ?? "",
+                    UpgradePartIds = new List<string>(state.WorkshopOrder.UpgradePartIds),
+                    ReturnPartId = state.WorkshopOrder.ReturnPartId ?? ""
+                };
+            }
+            data.HasCraftedItem = state.CraftedItem != null;
+            if (data.HasCraftedItem)
+                data.CraftedItem = ToData(state.CraftedItem);
+            data.SettlementUpgrades.AddRange(state.SettlementUpgrades);
+            data.ConstructionUpgradeId = state.Construction?.UpgradeId ?? "";
+            data.ConstructionDiceDone = state.Construction?.DiceDone ?? 0;
+            data.BuiltUpgradeId = state.BuiltUpgradeId ?? "";
             foreach (Resident resident in state.Residents)
                 data.Residents.Add(ToData(resident));
             foreach (ResidentDice dice in state.Dice.All)
@@ -94,6 +115,7 @@ namespace Core
                 {
                     X = sector.Position.X, Y = sector.Position.Y, IsBase = sector.IsBase, Threat = sector.Threat,
                     LootResource = sector.LootResource, LootRemaining = sector.LootRemaining, State = sector.State,
+                    PartIds = new List<string>(sector.PartIds), IsScouted = sector.IsScouted,
                     Location = sector.Location, HasEscapeElement = sector.HasEscapeElement, Landmark = sector.Landmark,
                     Passages = new List<Direction>(sector.Passages), HazardIds = new List<string>(sector.HazardIds)
                 });
@@ -103,6 +125,18 @@ namespace Core
                 data.Expeditions.Add(ToData(expedition));
             foreach (FallenResident fallen in state.Fallen)
                 data.Fallen.Add(new FallenData { Id = fallen.Id, Name = fallen.Name, Day = fallen.Day, Cause = fallen.Cause });
+            return data;
+        }
+
+        private static EquipmentItemData ToData(EquipmentItem item)
+        {
+            var data = new EquipmentItemData
+            {
+                Id = item.Id, EquipmentId = item.Definition.Id, UsesLeft = item.UsesLeft,
+                ReturnPartId = item.ReturnPart != null ? item.ReturnPart.Id : ""
+            };
+            foreach (PartDefinition upgrade in item.Upgrades)
+                data.UpgradePartIds.Add(upgrade.Id);
             return data;
         }
 
@@ -142,6 +176,8 @@ namespace Core
                 NeededFood = report.NeededFood, UsedFood = report.UsedFood, SpoiledFood = report.SpoiledFood,
                 NeededWater = report.NeededWater, UsedWater = report.UsedWater, ProducedFood = report.ProducedFood,
                 ProducedWater = report.ProducedWater, LostFood = report.LostFood, LostWater = report.LostWater,
+                ProducedWood = report.ProducedWood, ProducedStone = report.ProducedStone, LostWood = report.LostWood,
+                LostStone = report.LostStone,
                 HungryResidentIds = new List<int>(report.HungryResidentIds),
                 ThirstyResidentIds = new List<int>(report.ThirstyResidentIds)
             };
@@ -157,12 +193,17 @@ namespace Core
                 FoodPacked = expedition.FoodPacked, WaterPacked = expedition.WaterPacked,
                 ExtraSupplyDay = expedition.ExtraSupplyDay, ReturnDay = expedition.ReturnDay,
                 TimeSpent = expedition.TimeSpent, FoodLeft = expedition.FoodLeft, WaterLeft = expedition.WaterLeft,
-                EquipmentIds = new List<string>(expedition.EquipmentIds), ExtraTime = expedition.ExtraTime,
+                ExtraTime = expedition.ExtraTime, PartFinds = new List<string>(expedition.PartFinds),
+                SchematicFinds = ToData(expedition.SchematicFinds),
                 RerollsLeft = expedition.Dice.RerollsLeft,
                 CarriesElement = expedition.CarriesElement,
                 TurnedBack = expedition.TurnedBack, BonusLootPercent = expedition.BonusLootPercent,
                 HasResult = expedition.Result != null
             };
+            foreach (EquipmentItem item in expedition.Items)
+                data.Items.Add(ToData(item));
+            foreach (ExpeditionEventDefinition foreseen in expedition.Foreseen)
+                data.ForeseenEventIds.Add(foreseen.Id);
             foreach (PoolDie die in expedition.Dice.Dice)
                 data.Dice.Add(new PoolDieData { OwnerId = die.OwnerId ?? SaveData.NoValue, Value = die.Value, Spent = die.Spent });
             foreach (KeyValuePair<ResourceType, int> find in expedition.Finds)
@@ -174,7 +215,9 @@ namespace Core
                     EventId = instance.Definition.Id, Day = instance.Day, SubjectId = instance.SubjectId ?? SaveData.NoValue,
                     ChosenOptionId = instance.Chosen != null ? instance.Chosen.Id : "",
                     Outcome = instance.Outcome ?? "", WoundedId = instance.WoundedId ?? SaveData.NoValue,
-                    ActorId = instance.ActorId ?? SaveData.NoValue
+                    ActorId = instance.ActorId ?? SaveData.NoValue,
+                    ItemId = instance.ItemId ?? SaveData.NoValue, ByUpgrade = instance.ByUpgrade,
+                    Schematics = ToData(instance.Schematics)
                 });
             }
             ExpeditionResult result = expedition.Result;
@@ -186,9 +229,18 @@ namespace Core
                     LootStored = result.LootStored, Nights = result.Nights,
                     FoodReturned = result.FoodReturned, WaterReturned = result.WaterReturned, LootBonus = result.LootBonus,
                     TurnedBack = result.TurnedBack, Lost = result.Lost, FoundEscapeElement = result.FoundEscapeElement,
-                    Escaped = result.Escaped
+                    Escaped = result.Escaped, PartIds = new List<string>(result.PartIds),
+                    WornOutItemIds = new List<int>(result.WornOutItemIds), Schematics = ToData(result.Schematics)
                 };
             }
+            return data;
+        }
+
+        private static List<SchematicData> ToData(IEnumerable<Schematic> schematics)
+        {
+            var data = new List<SchematicData>();
+            foreach (Schematic schematic in schematics)
+                data.Add(new SchematicData { Kind = schematic.Kind, Id = schematic.Id });
             return data;
         }
 
@@ -224,10 +276,22 @@ namespace Core
             for (int i = 0; i < StoreOrder.Length; i++)
                 state.Storehouse.Get(StoreOrder[i]).SetAmount(data.Storehouse[i]);
 
-            foreach (EquipmentData item in data.Equipment)
-                state.Equipment.Add(Equipment(content, item.Id), item.Count);
-            state.WorkshopItemId = data.WorkshopItemId.Length > 0 ? Equipment(content, data.WorkshopItemId) : null;
-            state.CraftedItemId = data.CraftedItemId.Length > 0 ? Equipment(content, data.CraftedItemId) : null;
+            foreach (PartCountData part in data.Parts)
+                state.Parts.Add(Part(content, part.Id).Id, part.Count);
+            state.PartKinds.AddRange(data.PartKinds.ConvertAll(id => Part(content, id).Id));
+            foreach (EquipmentItemData item in data.Equipment)
+                state.Equipment.Add(ToItem(item, content));
+            state.Equipment.NextId = data.NextEquipmentId;
+            if (data.HasWorkshopOrder)
+                state.WorkshopOrder = ToOrder(data.WorkshopOrder, content);
+            state.Schematics.AddRange(ToSchematics(data.Schematics, content));
+            state.CraftedPartId = OptionalPart(content, data.CraftedPartId)?.Id;
+            state.CraftedItem = data.HasCraftedItem ? ToItem(data.CraftedItem, content) : null;
+            state.SettlementUpgrades.AddRange(data.SettlementUpgrades.ConvertAll(id => SettlementUpgrade(content, id).Id));
+            if (!string.IsNullOrEmpty(data.ConstructionUpgradeId))
+                state.Construction = new Construction(SettlementUpgrade(content, data.ConstructionUpgradeId).Id, data.ConstructionDiceDone);
+            if (!string.IsNullOrEmpty(data.BuiltUpgradeId))
+                state.BuiltUpgradeId = SettlementUpgrade(content, data.BuiltUpgradeId).Id;
             foreach (DiceData dice in data.Dice)
                 state.Dice.Set(dice.ResidentId, dice.Values, dice.RerollsLeft);
             FillAssignments(data.Assignments, state.Assignments);
@@ -297,8 +361,10 @@ namespace Core
                 {
                     Location = sector.Location,
                     HasEscapeElement = sector.HasEscapeElement,
-                    Landmark = sector.Landmark
+                    Landmark = sector.Landmark,
+                    IsScouted = sector.IsScouted
                 };
+                restored.PartIds.AddRange(sector.PartIds.ConvertAll(id => Part(content, id).Id));
                 foreach (Direction direction in sector.Passages)
                     restored.AddPassage(direction);
                 foreach (string hazardId in sector.HazardIds)
@@ -318,14 +384,15 @@ namespace Core
         {
             return new EveningReport(data.NeededFood, data.UsedFood, data.SpoiledFood, data.NeededWater, data.UsedWater,
                 data.ProducedFood, data.ProducedWater, data.LostFood, data.LostWater,
-                new List<int>(data.HungryResidentIds), new List<int>(data.ThirstyResidentIds));
+                new List<int>(data.HungryResidentIds), new List<int>(data.ThirstyResidentIds),
+                data.ProducedWood, data.ProducedStone, data.LostWood, data.LostStone);
         }
 
         private static Expedition ToExpedition(ExpeditionData data, GameContent content)
         {
             var expedition = new Expedition(data.Id, data.Mission, new GridPosition(data.TargetX, data.TargetY), data.MemberIds,
                 data.DepartureDay, data.PlannedReturnDay, data.PlannedTime, data.FoodPacked, data.WaterPacked,
-                data.ExtraSupplyDay, data.EquipmentIds.ConvertAll(id => Equipment(content, id)), data.ExtraTime)
+                data.ExtraSupplyDay, data.Items.ConvertAll(item => ToItem(item, content)), data.ExtraTime)
             {
                 ReturnDay = data.ReturnDay,
                 TimeSpent = data.TimeSpent,
@@ -338,15 +405,20 @@ namespace Core
             expedition.Dice.Set(data.Dice.ConvertAll(die => new PoolDie(Optional(die.OwnerId), die.Value, die.Spent)), data.RerollsLeft);
             foreach (FindData find in data.Finds)
                 expedition.AddFind(find.Resource, find.Amount);
+            expedition.PartFinds.AddRange(data.PartFinds.ConvertAll(id => Part(content, id).Id));
+            expedition.SchematicFinds.AddRange(ToSchematics(data.SchematicFinds, content));
+            expedition.Foreseen.AddRange(data.ForeseenEventIds.ConvertAll(id => FindExpeditionEvent(content, id)));
             foreach (ExpeditionEventData eventData in data.Events)
             {
                 ExpeditionEventDefinition definition = FindExpeditionEvent(content, eventData.EventId);
-                var instance = new ExpeditionEventInstance(definition, eventData.Day, Optional(eventData.SubjectId));
+                var instance = new ExpeditionEventInstance(definition, eventData.Day, Optional(eventData.SubjectId),
+                    ToSchematics(eventData.Schematics, content));
                 if (eventData.ChosenOptionId.Length > 0)
                 {
                     ExpeditionOptionDefinition option = definition.FindOption(eventData.ChosenOptionId)
                         ?? throw new SaveFormatException($"Nieznana opcja '{eventData.ChosenOptionId}' w '{eventData.EventId}'.");
-                    instance.Resolve(option, eventData.Outcome, Optional(eventData.WoundedId), Optional(eventData.ActorId));
+                    instance.Resolve(option, eventData.Outcome, Optional(eventData.WoundedId), Optional(eventData.ActorId),
+                        Optional(eventData.ItemId), eventData.ByUpgrade);
                 }
                 expedition.Events.Add(instance);
             }
@@ -354,7 +426,8 @@ namespace Core
             {
                 ExpeditionResultData r = data.Result;
                 expedition.Result = new ExpeditionResult(r.Mapped, r.LootResource, r.LootFound, r.LootStored, r.Nights,
-                    r.FoodReturned, r.WaterReturned, r.LootBonus, r.TurnedBack, r.Lost, r.FoundEscapeElement, r.Escaped);
+                    r.FoodReturned, r.WaterReturned, r.LootBonus, r.TurnedBack, r.Lost, r.FoundEscapeElement, r.Escaped,
+                    r.PartIds.ConvertAll(id => Part(content, id).Id), r.WornOutItemIds, ToSchematics(r.Schematics, content));
             }
             return expedition;
         }
@@ -364,10 +437,45 @@ namespace Core
             return content.FindExpeditionEvent(id) ?? throw new SaveFormatException($"Nieznane zdarzenie wyprawy '{id}'.");
         }
 
-        // Id przedmiotu, sprawdzone w treści gry.
-        private static string Equipment(GameContent content, string id)
+        private static SettlementUpgradeDefinition SettlementUpgrade(GameContent content, string id)
         {
-            return content.FindEquipment(id) != null ? id : throw new SaveFormatException($"Nieznane wyposazenie '{id}'.");
+            return content.FindSettlementUpgrade(id) ?? throw new SaveFormatException($"Nieznane ulepszenie osady '{id}'.");
+        }
+
+        private static WorkshopOrder ToOrder(WorkshopOrderData data, GameContent content)
+        {
+            if (data.PartId.Length > 0)
+                return WorkshopOrder.ForPart(Part(content, data.PartId).Id);
+            return new WorkshopOrder(Equipment(content, data.EquipmentId).Id,
+                data.UpgradePartIds.ConvertAll(id => Part(content, id).Id), OptionalPart(content, data.ReturnPartId)?.Id);
+        }
+
+        private static List<Schematic> ToSchematics(List<SchematicData> data, GameContent content)
+        {
+            return data.ConvertAll(schematic => new Schematic(schematic.Kind,
+                schematic.Kind == SchematicKind.Item ? Equipment(content, schematic.Id).Id : Part(content, schematic.Id).Id));
+        }
+
+        // Id przedmiotu, sprawdzone w treści gry.
+        private static EquipmentItem ToItem(EquipmentItemData data, GameContent content)
+        {
+            return new EquipmentItem(data.Id, Equipment(content, data.EquipmentId), data.UpgradePartIds.ConvertAll(id => Part(content, id)),
+                OptionalPart(content, data.ReturnPartId), data.UsesLeft);
+        }
+
+        private static EquipmentDefinition Equipment(GameContent content, string id)
+        {
+            return content.FindEquipment(id) ?? throw new SaveFormatException($"Nieznane wyposazenie '{id}'.");
+        }
+
+        private static PartDefinition Part(GameContent content, string id)
+        {
+            return content.FindPart(id) ?? throw new SaveFormatException($"Nieznana czesc '{id}'.");
+        }
+
+        private static PartDefinition OptionalPart(GameContent content, string id)
+        {
+            return id.Length > 0 ? Part(content, id) : null;
         }
 
         private static StatusDefinition Status(GameContent content, string id)

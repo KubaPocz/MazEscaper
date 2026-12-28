@@ -14,6 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: lantern
   displayName: Latarka
+  description: Oswietla droge, wiec ekipa idzie szybciej.
+  recipe:
+  - {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
+  - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
+  costResource: 2
+  costAmount: 6
+  upgrades:
+  - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
+  - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
+  - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
   extraTime: 4
   lootPercent: 0
-  usedInEvents: 1
+  scoutsNeighbours: 0
+  stopsWound: 0
+  nightRest: 0

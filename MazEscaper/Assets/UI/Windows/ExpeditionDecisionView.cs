@@ -87,7 +87,7 @@ namespace UI
             headerText.text = UiExpeditionText.DecisionHeader(expedition);
             steps.Show(expedition);
             titleText.text = pending.Definition.Name;
-            string history = UiExpeditionText.History(expedition);
+            string history = UiExpeditionText.History(state, expedition);
             bodyText.text = UiExpeditionText.WithName(state, pending.Definition.Description, pending.SubjectId)
                 + (history.Length > 0 ? $"\n{UiStyle.Secondary(history)}" : "");
             infoText.text = UiExpeditionText.MissionInfo(state, expedition);

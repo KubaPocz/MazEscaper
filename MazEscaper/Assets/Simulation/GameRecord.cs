@@ -8,6 +8,7 @@ namespace Simulation
     /// Osobowieczory: ResidentEvenings (wszyscy żywi), DaysOff (dzień wolny), StressSum (suma stresu), FearEvenings (Strach).
     /// Gatherings, ItemsUsed, CrewSum: wyprawy po surowce, zabrane przedmioty i suma osób w ekipach (Etap 4).
     /// TopTwoTrips, CrewTrips: udziały w wyprawach (bez ucieczki) dwóch najczęściej wysyłanych osób i wszystkich.
+    /// Upgrades: zbudowane ulepszenia osady.
     /// Conflicts: ile razy dwie osoby się pokłóciły.
     /// </summary>
     public class GameRecord
@@ -36,6 +37,7 @@ namespace Simulation
         public int StressSum { get; set; }
         public int FearEvenings { get; set; }
         public int Conflicts { get; set; }
+        public int Upgrades { get; set; }
         public int Commands { get; set; }
     }
 }

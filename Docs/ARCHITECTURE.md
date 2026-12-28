@@ -36,7 +36,9 @@ Dokument dla całej gry, nie tylko prototypu. Odpowiada na pytania: gdzie umieś
       ├─ Data/           ScriptableObjecty i ich pliki .asset
       ├─ UI/             wszystko, co widać i co dotyka Unity
       │  ├─ Views/       widoki
+      │  ├─ Windows/     okna otwierane na wierzchu ekranu (WindowView)
       │  └─ Prefabs/     prefaby ekranów i elementów
+      ├─ Simulation/     boty i statystyki do balansu (tylko Core)
       ├─ Scenes/         scena Prototype.unity
       ├─ Tests/          testy EditMode
       ├─ Settings/       ustawienia URP (tworzy Unity)
@@ -79,12 +81,14 @@ Reguła dla namespace'ów: podfolder nie zmienia namespace'a. Folder jest do por
 | `MazEscaper.Core` | nikogo (No Engine References = ON) | Unity, Data, UI |
 | `MazEscaper.Data` | Core | UI |
 | `MazEscaper.UI` | Core, Data, TextMeshPro, UnityEngine.UI | Tests |
-| `MazEscaper.Tests` | Core, Data, TestRunner, NUnit (tylko Editor) | UI |
+| `MazEscaper.Simulation` | Core | Unity, Data, UI |
+| `MazEscaper.Tests` | Core, Data, UI, Simulation, TestRunner, NUnit (tylko Editor) | |
 
 ```
 UI ──► Data ──► Core
 UI ──► Core
-Tests ──► Core, Data
+Simulation ──► Core
+Tests ──► Core, Data, UI, Simulation
 ```
 
 Zasady:
@@ -151,6 +155,8 @@ Zasady:
 - Widok może wywołać **czystą** funkcję obliczającą (np. prognozę), ale nigdy funkcji, która zmienia stan.
 - Tłumaczenie enumów i identyfikatorów na tekst dla gracza robi widok. Kolory trzymaj w polach Inspectora.
 - Widok musi radzić sobie z danymi, które jeszcze nie istnieją (np. brak pierwszego raportu).
+- **Każda funkcja to osobne okno** (`WindowView`), które może otworzyć dowolny obiekt: przycisk, karta, a po prototypie model 3D. Okno otwiera się zawsze; gdy czegoś nie wolno, blokuje się tylko akcja w środku i widok podaje powód.
+- Teksty z liczbami składają klasy `Ui...Text` bez stanu, żeby dało się je testować bez sceny.
 
 ---
 
@@ -291,7 +297,9 @@ Nad metodą, gdy nie jest oczywista: `// Czysta: niczego nie zmienia.` albo `// 
 - Każdy test zaczyna od świeżego stanu zbudowanego pomocnikiem, który **jawnie ustawia** wszystkie liczby, od których zależy wynik (stawki, pojemności, progi). Test nie zależy od wartości domyślnych configu.
 - Przypadki z różnymi liczbami: `[TestCase(...)]`.
 - **Co testować:** arytmetykę i zaokrąglenia, reguły z gałęziami, wartości graniczne, zgodność dwóch ścieżek liczenia (np. prognoza kontra rzeczywisty wynik), że metody obliczające niczego nie zmieniają.
-- **Czego nie testować:** getterów, tego, że stała ma wartość z configu, kodu widoków.
+- **Czego nie testować:** getterów, tego, że stała ma wartość z configu, układu widoków (teksty z `Ui...Text` testujemy).
+- Liczby stroi się symulacją, więc test zasady bierze koszt albo czas z treści gry, zamiast wpisywać go na sztywno.
+- Balans: warianty porównuje się plikiem `--config` w `Tools/SimulationCli`, a wynik potwierdza na seedach, których nie użyto do strojenia.
 - Test dopisujesz tam, gdzie logika jest wrażliwa, albo po błędzie, który cię ugryzł.
 - Czytanie błędu: komunikat `Expected / But was` z liczbą wyraźnie mniejszą od oczekiwanej często oznacza ucięcie przez pojemność magazynu w stanie startowym testu.
 - Folder testów odzwierciedla strukturę Core, gdy testów robi się dużo.
@@ -317,7 +325,7 @@ Nad metodą, gdy nie jest oczywista: `// Czysta: niczego nie zmienia.` albo `// 
 - `.gitignore` z szablonu "Unity". `.gitattributes`: `* text=auto` i `eol=lf` dla `.unity`, `.prefab`, `.asset`, `.meta`.
 - Commitujemy `Assets/`, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/` zawsze razem z plikami `.meta`.
 - Pliki przenoś w oknie Project w Unity, nie w Eksploratorze (inaczej gubisz `.meta`).
-- Commit po każdym skończonym kroku, z zielonymi testami. Wiadomość mówi, co dodano (np. `Część 2, krok 3: przydział punktów`).
+- Jeden commit na cały etap prototypu, z zielonymi testami. Wiadomość po angielsku mówi, co dodano (np. `Prototype 2.0 stage 6: balance, new hazards and wounds of strained crew`).
 - Smart Merge (UnityYAMLMerge) konfigurowany lokalnie i używany przez `git mergetool` przy konflikcie w scenie lub prefabie.
 - Git LFS dla grafiki i audio dopiero, gdy będą potrzebne.
 

@@ -18,6 +18,8 @@ namespace Core
     public static class ExpeditionEventSystem
     {
         public const string NamePlaceholder = "{name}";
+        public const string ItemPlaceholder = "{item}";
+        public const string PartPlaceholder = "{part}";
 
         // Dzień wymarszu: niespodzianki (ExpeditionEventRules.DepartureSurprises), a po nich wszystkie zagrożenia sektora.
         public static void RollRandomEvents(GameState state, Expedition expedition)
@@ -25,6 +27,10 @@ namespace Core
             Sector target = state.Labyrinth.Get(expedition.Target);
             ExpeditionEventRules.DepartureSurprises(state.Config, expedition.Mission, out int min, out int max);
             AddSurprises(state, expedition, state.Random.NextInt(min, max + 1));
+            // Szkło: ekipa zna też niespodzianki kolejnych planowanych dni.
+            if (EquipmentRules.RevealsSurprises(expedition.Items))
+                expedition.Foreseen.AddRange(PickSurprises(state, expedition,
+                    (expedition.PlannedReturnDay - expedition.DepartureDay) * state.Config.SurprisesPerExtraDay));
             foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, target))
                 expedition.Events.Add(new ExpeditionEventInstance(hazard, state.CurrentDay));
         }
@@ -32,18 +38,40 @@ namespace Core
         // Każdy kolejny dzień w labiryncie. Ekipa, która zawróciła, już tylko wraca.
         public static void RollExtraDayEvents(GameState state, Expedition expedition)
         {
-            if (!expedition.TurnedBack)
-                AddSurprises(state, expedition, state.Config.SurprisesPerExtraDay);
+            if (expedition.TurnedBack)
+                return;
+            int count = state.Config.SurprisesPerExtraDay;
+            while (count > 0 && expedition.Foreseen.Count > 0)
+            {
+                expedition.Events.Add(Surprise(state, expedition.Foreseen[0]));
+                expedition.Foreseen.RemoveAt(0);
+                count--;
+            }
+            AddSurprises(state, expedition, count);
+        }
+
+        private static void AddSurprises(GameState state, Expedition expedition, int count)
+        {
+            foreach (ExpeditionEventDefinition picked in PickSurprises(state, expedition, count))
+                expedition.Events.Add(Surprise(state, picked));
+        }
+
+        // Skrytka rzemieślnika od razu wie, co w niej leży, bo gracz widzi to przed wyborem.
+        private static ExpeditionEventInstance Surprise(GameState state, ExpeditionEventDefinition definition)
+        {
+            return new ExpeditionEventInstance(definition, state.CurrentDay, null,
+                SchematicRules.OffersSchematics(definition) ? SchematicSystem.RollOffers(state) : null);
         }
 
         // Niespodzianka nie powtarza się w tej samej wyprawie.
-        private static void AddSurprises(GameState state, Expedition expedition, int count)
+        private static List<ExpeditionEventDefinition> PickSurprises(GameState state, Expedition expedition, int count)
         {
             List<ExpeditionEventDefinition> candidates = ExpeditionEventRules.Surprises(state.Content, expedition.Mission);
-            candidates.RemoveAll(candidate => Met(expedition, candidate));
+            candidates.RemoveAll(candidate => Met(expedition, candidate) || expedition.Foreseen.Contains(candidate));
+            if (!SchematicRules.CanFindStash(state))
+                candidates.RemoveAll(SchematicRules.OffersSchematics);
             ThreatLevel threat = state.Labyrinth.Get(expedition.Target).Threat;
-            foreach (ExpeditionEventDefinition picked in ExpeditionEventRules.PickWeighted(state.Random, candidates, threat, count))
-                expedition.Events.Add(new ExpeditionEventInstance(picked, state.CurrentDay));
+            return ExpeditionEventRules.PickWeighted(state.Random, candidates, threat, count);
         }
 
         private static bool Met(Expedition expedition, ExpeditionEventDefinition definition)
@@ -61,23 +89,45 @@ namespace Core
             Resident actor = memberId.HasValue ? AssignmentRules.FindResident(state, memberId.Value) : null;
             bool woundsActor = actor != null && ExpeditionEventRules.WoundsActor(state, instance.Definition, option, actor);
             ExpeditionDiceSystem.Spend(expedition, dice);
+            EquipmentSolution solution = option.NeedsEquipment ? EquipmentRules.Solver(expedition, option) : null;
+            // Przedmiot działający całą drogę traci użycie dopiero po powrocie (ExpeditionSystem), ulepszenie wcale.
+            if (solution != null && !solution.ByUpgrade && !solution.Item.Definition.WorksWholeExpedition)
+                solution.Item.Use();
 
-            int? woundedId = Apply(state, expedition, instance, effect);
-            if (woundsActor)
+            int partsBefore = expedition.PartFinds.Count;
+            int? woundedId = null;
+            Apply(state, expedition, instance, effect);
+            // Ochraniacze: rana, która miała paść, nie pada.
+            Resident victim = effect.WoundsMember ? PickVictim(state, expedition) : woundsActor ? actor : null;
+            EquipmentItem shield = victim != null ? EquipmentRules.WoundShield(expedition.Items) : null;
+            if (shield != null)
             {
-                StatusSystem.Grant(state, actor, state.Content.FindStatus(StatusIds.Wounded), false);
-                woundedId = actor.Id;
+                shield.Use();
+            }
+            else if (victim != null)
+            {
+                StatusSystem.Grant(state, victim, state.Content.FindStatus(StatusIds.Wounded), false);
+                woundedId = victim.Id;
             }
             int? namedId = woundedId ?? instance.SubjectId ?? memberId;
-            string outcome = effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
+            string outcome = shield != null && effect.WoundsMember
+                ? $"{victim.Name}: ranie zapobiegl przedmiot {shield.Name}."
+                : effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
+            if (solution != null)
+                outcome = outcome.Replace(ItemPlaceholder, solution.Item.Name);
+            if (effect.FindParts > 0)
+                outcome = outcome.Replace(PartPlaceholder, PartNames(state, expedition, partsBefore));
+            Schematic schematic = instance.SchematicFor(effect);
+            outcome = SchematicRules.Fill(state.Content, outcome, schematic);
             if (effect.GivesClue)
                 outcome += " " + ClueWords.Sentence(state.Labyrinth, ClueSystem.FromTrail(state));
             if (woundsActor)
-                outcome += $" {actor.Name} nie ma sil i odnosi rane.";
-            instance.Resolve(option, outcome, woundedId, memberId);
+                outcome += shield != null ? $" {actor.Name} nie ma sil, ale ranie zapobiegl przedmiot {shield.Name}."
+                    : $" {actor.Name} nie ma sil i odnosi rane.";
+            instance.Resolve(option, outcome, woundedId, memberId, solution?.Item.Id, solution != null && solution.ByUpgrade);
             string who = actor != null ? $" ({actor.Name})" : "";
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {option.Label.ToLowerInvariant()}{who}. {outcome}");
+                $"Wyprawa do {expedition.Target.Label}, {instance.Definition.Name}: {SchematicRules.Fill(state.Content, option.Label.ToLowerInvariant(), schematic)}{who}. {outcome}");
             int stress = actor != null ? ExpeditionEventRules.StressFor(option, actor) : 0;
             if (stress > 0)
                 StressSystem.Apply(state, actor, StressReason.LabyrinthEvent, stress);
@@ -163,9 +213,17 @@ namespace Core
                 $"Wyprawa do {expedition.Target.Label}: zabraklo czasu, ekipa nie wroci na noc.");
         }
 
-        // Zwraca id członka ekipy, który został ranny (albo null).
-        private static int? Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect)
+        private static void Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect)
         {
+            for (int i = 0; i < effect.FindParts; i++)
+            {
+                string part = PartSystem.RandomPart(state);
+                if (part != null)
+                    expedition.PartFinds.Add(part);
+            }
+            Schematic schematic = instance.SchematicFor(effect);
+            if (schematic != null)
+                expedition.SchematicFinds.Add(schematic);
             if (effect.FindResource.HasValue)
                 expedition.AddFind(effect.FindResource.Value, effect.FindAmount);
             expedition.TimeSpent = Math.Max(0, expedition.TimeSpent + effect.TimeCost);
@@ -178,10 +236,10 @@ namespace Core
                 expedition.ReturnDay++;
             if (effect.WorsensWound)
                 WorsenWound(state, expedition, instance.SubjectId);
-            return effect.WoundsMember ? WoundRandomMember(state, expedition) : null;
         }
 
-        private static int? WoundRandomMember(GameState state, Expedition expedition)
+        // Losowa osoba z ekipy, która może zostać ranna, albo null.
+        private static Resident PickVictim(GameState state, Expedition expedition)
         {
             StatusDefinition wound = state.Content.FindStatus(StatusIds.Wounded);
             if (wound == null)
@@ -193,11 +251,7 @@ namespace Core
                 if (member != null && StatusRules.CanReceive(state, member, wound, false))
                     eligible.Add(member);
             }
-            if (eligible.Count == 0)
-                return null;
-            Resident victim = eligible[state.Random.NextInt(0, eligible.Count)];
-            StatusSystem.Grant(state, victim, wound, false);
-            return victim.Id;
+            return eligible.Count > 0 ? eligible[state.Random.NextInt(0, eligible.Count)] : null;
         }
 
         private static void WorsenWound(GameState state, Expedition expedition, int? subjectId)
@@ -213,6 +267,14 @@ namespace Core
                 if (member != null && StatusSystem.Escalate(state, member, StatusIds.Wounded, severe))
                     return;
             }
+        }
+
+        private static string PartNames(GameState state, Expedition expedition, int from)
+        {
+            var names = new List<string>();
+            for (int i = from; i < expedition.PartFinds.Count; i++)
+                names.Add(state.Content.FindPart(expedition.PartFinds[i]).Name);
+            return names.Count > 0 ? string.Join(", ", names) : "nic";
         }
 
         private static string MemberName(GameState state, int? id)

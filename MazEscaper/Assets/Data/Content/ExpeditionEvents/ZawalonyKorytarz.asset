@@ -34,8 +34,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
@@ -44,12 +46,13 @@ MonoBehaviour:
     needsMember: 1
     stress: 25
     expertOnly: 0
-    equipment: {fileID: 0}
-  - id: rope
-    label: Odciagnac belke lina
-    hint: Lina wystarczy na jeden raz.
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: lever
+    label: Podwazyc gruz
+    hint: Wystarczy Lom albo Rozporka.
     effect:
-      text: Lina odciagnela belke. Droga wolna.
+      text: '{item} podnosi strop. Droga wolna.'
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -59,8 +62,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -69,7 +74,10 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
+    equipment:
+    - {fileID: 11400000, guid: 32431f8545558654193a628160048e39, type: 2}
+    - {fileID: 11400000, guid: 9805e053b5b7e7b4ca41337aed95253a, type: 2}
+    upgradePart: {fileID: 0}
   - id: together
     label: Odgruzowac razem
     hint: Trzy osoby uporaja sie z tym szybciej.
@@ -84,8 +92,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -94,7 +104,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: clear
     label: Oczyscic
     hint: Kosztuje duzo czasu.
@@ -109,8 +120,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -119,7 +132,8 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}
   - id: back
     label: Zawrocic
     hint: 'Misja przerwana: bez mapy i lupu.'
@@ -134,8 +148,10 @@ MonoBehaviour:
       hasFind: 0
       findResource: 2
       findAmount: 0
+      findParts: 0
       givesClue: 0
       takesElement: 0
+      schematicOffer: 0
     requirement: 0
     requirementValue: 0
     trait: {fileID: 0}
@@ -144,4 +160,5 @@ MonoBehaviour:
     needsMember: 0
     stress: 0
     expertOnly: 0
-    equipment: {fileID: 0}
+    equipment: []
+    upgradePart: {fileID: 0}

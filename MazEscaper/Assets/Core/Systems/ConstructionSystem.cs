@@ -1,0 +1,31 @@
+namespace Core
+{
+    /// <summary>
+    /// Rola: wieczorny postęp budowy ulepszenia osady (GDD 4.2): dolicza kości z dzisiejszego planu; skończone ulepszenie
+    /// zostaje na stałe i działa od następnego dnia (dlatego po produkcji i stresie tego wieczoru).
+    /// Zmienia: GameState.Construction, SettlementUpgrades, BuiltUpgradeId (raport), EventLog. Używane przez: EveningPhaseSystem.
+    /// </summary>
+    public static class ConstructionSystem
+    {
+        public static void Evening(GameState state)
+        {
+            state.BuiltUpgradeId = null;
+            SettlementUpgradeDefinition upgrade = SettlementUpgradeRules.InProgress(state);
+            int dice = SettlementUpgradeRules.DiceToday(state);
+            if (upgrade == null || dice == 0)
+                return;
+
+            state.Construction.DiceDone += dice;
+            int needed = state.Config.ConstructionDice;
+            if (state.Construction.DiceDone < needed)
+            {
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: {upgrade.Name} {state.Construction.DiceDone}/{needed} kosci.");
+                return;
+            }
+            state.Construction = null;
+            state.SettlementUpgrades.Add(upgrade.Id);
+            state.BuiltUpgradeId = upgrade.Id;
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: gotowe {upgrade.Name}, dziala od jutra.");
+        }
+    }
+}

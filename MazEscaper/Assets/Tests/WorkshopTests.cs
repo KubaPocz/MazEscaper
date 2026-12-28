@@ -1,223 +1,211 @@
+using System.Linq;
 using Core;
 using NUnit.Framework;
 
 namespace Tests
 {
-    // Warsztat i wyposażenie (prototyp 2.0, Etap 4): kość 4+ i części dają wieczorem przedmiot, który zużywa się na wyprawie.
+    // Warsztat (GDD 4.10): jedna osoba przez cały dzień robi wybrany przedmiot z dwóch części i surowca.
     public class WorkshopTests
     {
         private const string Workshop = "workshop";
-        private static readonly GridPosition North = new GridPosition(2, 1);
 
-        private static GameState DayState(int parts)
+        private static GameState DayState(params string[] parts)
         {
             GameState state = TestHelpers.MakeState(random: new FakeRandom(), labyrinth: TestHelpers.OpenLabyrinth());
             state.Phase = Phase.Day;
-            ResourceStore store = state.Storehouse.Parts;
-            store.RemoveResource(store.CurrentAmount);
-            store.AddResource(parts);
+            state.Storehouse.Stone.AddResource(20);
+            foreach (string part in parts)
+                state.Parts.Add(part);
             return state;
         }
 
-        private static int Cost(GameState state)
+        private static WorkshopOrder Order(GameState state, string equipmentId, params string[] upgrades)
         {
-            return state.Content.FindAction(Workshop).CostPerDie;
+            return WorkshopRules.CreateOrder(state.Content, equipmentId, upgrades);
+        }
+
+        private static void Choose(GameState state, string equipmentId, params string[] upgrades)
+        {
+            new SetWorkshopOrderCommand(Order(state, equipmentId, upgrades)).Execute(state);
+        }
+
+        // ---------- wybór ----------
+
+        [Test]
+        public void Column_VisibleOnceSettlementHasAnyPart()
+        {
+            CollectionAssert.DoesNotContain(AssignmentRules.TargetsToday(DayState()), Workshop);
+            CollectionAssert.Contains(AssignmentRules.TargetsToday(DayState("wire")), Workshop);
         }
 
         [Test]
-        public void Workshop_AvailableOnlyWithParts()
+        public void Order_NeedsBothRecipeParts()
         {
-            GameState state = DayState(0);
-            CollectionAssert.DoesNotContain(AssignmentRules.TargetsToday(state), Workshop);
-
-            state.Storehouse.Parts.AddResource(Cost(state));
-            CollectionAssert.Contains(AssignmentRules.TargetsToday(state), Workshop);
+            Assert.AreEqual(WorkshopBlockReason.PartMissing, WorkshopRules.BlockReason(DayState("wire"), new WorkshopOrder("rope")));
+            GameState state = DayState("wire", "hook");
+            Assert.AreEqual(WorkshopBlockReason.None, WorkshopRules.BlockReason(state, new WorkshopOrder("rope")));
+            CollectionAssert.AreEqual(new[] { "bulb" }, WorkshopRules.MissingParts(state, state.Content.FindEquipment("lantern")));
         }
 
         [Test]
-        public void Workshop_NeedsDieFourPlus()
+        public void Order_NeedsMaterialAndDay()
         {
-            GameState state = DayState(20);
-            TestHelpers.SetDice(state, 3);
-            Assert.IsFalse(AssignmentRules.CanAssign(state, 0, 0, Workshop));
-
-            TestHelpers.SetTrait(state, 0, "handyman");
-            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, 0, Workshop), "Majsterkowicz: 3 + 1");
+            GameState state = DayState("wire", "hook");
+            state.Storehouse.Wood.RemoveResource(state.Storehouse.Wood.CurrentAmount);
+            Assert.AreEqual(WorkshopBlockReason.NotEnoughMaterial, WorkshopRules.BlockReason(state, new WorkshopOrder("rope")));
+            state.Phase = Phase.Evening;
+            Assert.AreEqual(WorkshopBlockReason.NotDayPhase, WorkshopRules.BlockReason(state, new WorkshopOrder("rope")));
         }
 
         [Test]
-        public void Evening_MakesSelectedItem_PaysParts()
+        public void Upgrade_BlockReasons()
         {
-            GameState state = DayState(20);
-            new SelectWorkshopItemCommand("rope").Execute(state);
+            GameState state = DayState("wire", "hook", "cloth", "strap", "plate");
+            EquipmentDefinition rope = state.Content.FindEquipment("rope");
+            var none = new string[0];
+
+            Assert.AreEqual(WorkshopBlockReason.None, WorkshopRules.UpgradeBlockReason(state, rope, none, "cloth"));
+            Assert.AreEqual(WorkshopBlockReason.UpgradeDoesNotFit, WorkshopRules.UpgradeBlockReason(state, rope, none, "plate"));
+            Assert.AreEqual(WorkshopBlockReason.NoSparePart, WorkshopRules.UpgradeBlockReason(state, rope, none, "spring"));
+            Assert.AreEqual(WorkshopBlockReason.UpgradeRepeated, WorkshopRules.UpgradeBlockReason(state, rope, new[] { "cloth" }, "cloth"));
+            Assert.AreEqual(WorkshopBlockReason.NoFreeSlot, WorkshopRules.UpgradeBlockReason(state, rope, new[] { "cloth" }, "strap"));
+            Assert.AreEqual(WorkshopBlockReason.PartMissing,
+                WorkshopRules.UpgradeBlockReason(state, state.Content.FindEquipment("lantern"), none, "strap"));
+        }
+
+        [Test]
+        public void Select_UndoRestoresPrevious()
+        {
+            GameState state = DayState("wire", "hook", "cloth", "strap");
+            Choose(state, "rope");
+            WorkshopOrder first = state.WorkshopOrder;
+            var command = new SetWorkshopOrderCommand(Order(state, "backpack"));
+
+            command.Execute(state);
+            Assert.AreEqual("backpack", state.WorkshopOrder.EquipmentId);
+            command.Undo(state);
+
+            Assert.AreSame(first, state.WorkshopOrder);
+            Assert.Throws<System.InvalidOperationException>(() => new SetWorkshopOrderCommand(new WorkshopOrder("sword")).Execute(state));
+        }
+
+        [Test]
+        public void Order_SameAs_IgnoresUpgradeOrder()
+        {
+            var order = new WorkshopOrder("rope", new[] { "cloth", "strap" });
+            Assert.IsTrue(order.SameAs(new WorkshopOrder("rope", new[] { "strap", "cloth" })));
+            Assert.IsFalse(order.SameAs(new WorkshopOrder("rope", new[] { "cloth" })));
+            Assert.IsFalse(order.SameAs(null));
+        }
+
+        // ---------- dzień w Warsztacie ----------
+
+        [Test]
+        public void Die_NeedsOrderFirst_ThenAnyValueWorks()
+        {
+            GameState state = DayState("wire", "hook");
+            TestHelpers.SetDice(state, 1);
+            Assert.AreEqual(AssignBlockReason.NoWorkshopOrder, AssignmentRules.BlockReason(state, 0, 0, Workshop));
+
+            Choose(state, "rope");
+            Assert.IsTrue(AssignmentRules.CanAssign(state, 0, 0, Workshop));
+        }
+
+        [Test]
+        public void CraftDay_TakesWholeDay_OnePerson()
+        {
+            GameState state = DayState("wire", "hook");
+            Choose(state, "rope");
+            TestHelpers.Assign(state, 1, "farm");
+            Assert.AreEqual(AssignBlockReason.HasWork, AssignmentRules.BlockReasonAny(state, 1, Workshop));
+
             TestHelpers.Assign(state, 0, Workshop);
+
+            Assert.IsTrue(ActivityRules.IsCraftDay(state, 0));
+            Assert.AreEqual(AssignBlockReason.CraftDay, AssignmentRules.BlockReasonAny(state, 0, "farm"));
+            Assert.AreEqual(AssignBlockReason.CraftDay, AssignmentRules.BlockReasonAny(state, 0, AssignmentPlan.RestId));
+            Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.BlockReasonAny(state, 2, Workshop));
+        }
+
+        [Test]
+        public void SecondUpgrade_OnlyHandyman()
+        {
+            GameState state = DayState("wire", "hook", "cloth", "strap");
+            TestHelpers.SetTrait(state, 0, "handyman");
+            Choose(state, "rope", "cloth", "strap");
+
+            Assert.AreEqual(AssignBlockReason.NeedsCraftsman, AssignmentRules.BlockReasonAny(state, 1, Workshop));
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, Workshop));
+        }
+
+        [Test]
+        public void Evening_MakesItem_TakesPartsAndMaterialOnce()
+        {
+            GameState state = DayState("wire", "wire", "hook", "cloth");
+            int wood = state.Storehouse.Wood.CurrentAmount;
+            Choose(state, "rope", "cloth");
+            Assert.AreEqual(0, ActionRules.CostToday(state, ResourceType.Wood), "nikt jeszcze nad tym nie pracuje");
+            TestHelpers.Assign(state, 0, Workshop);
+            Assert.AreEqual(6, ActionRules.CostToday(state, ResourceType.Wood));
 
             PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(1, state.Equipment.Count("rope"));
-            Assert.AreEqual(20 - Cost(state), state.Storehouse.Parts.CurrentAmount);
-            Assert.AreEqual("rope", state.CraftedItemId);
-
+            Assert.AreEqual(wood - 6, state.Storehouse.Wood.CurrentAmount);
+            Assert.AreEqual(1, state.Parts.Total);
+            Assert.AreEqual(1, state.Parts.Count("wire"));
+            Assert.IsTrue(state.CraftedItem.HasUpgrade("cloth"));
+            Assert.IsNull(state.WorkshopOrder);
             for (int i = 0; i < 3; i++)
                 PhaseSystem.NextPhase(state);
-            Assert.IsNull(state.CraftedItemId, "nastepny wieczor bez pracy w warsztacie");
+            Assert.IsNull(state.CraftedItem, "nastepny wieczor bez pracy w Warsztacie");
         }
 
         [Test]
-        public void Select_UndoRestoresPrevious_DefaultIsFirst()
+        public void Evening_OrderWithoutPerson_Waits()
         {
-            GameState state = DayState(20);
-            Assert.AreSame(state.Content.Equipment[0], EquipmentRules.WorkshopItem(state));
-            var command = new SelectWorkshopItemCommand("backpack");
-
-            command.Execute(state);
-            Assert.AreEqual("backpack", EquipmentRules.WorkshopItem(state).Id);
-            command.Undo(state);
-
-            Assert.AreSame(state.Content.Equipment[0], EquipmentRules.WorkshopItem(state));
-            Assert.Throws<System.InvalidOperationException>(() => new SelectWorkshopItemCommand("sword").Execute(state));
-        }
-
-        // ---------- na wyprawie ----------
-
-        private static GameState EveningState(params string[] items)
-        {
-            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.NoEventsContent(),
-                labyrinth: TestHelpers.OpenLabyrinth());
-            state.Phase = Phase.Evening;
-            foreach (string item in items)
-                state.Equipment.Add(item);
-            return state;
-        }
-
-        private static ExpeditionPlan Plan(MissionType mission, params string[] items)
-        {
-            return new ExpeditionPlan(mission, North, new[] { 0, 1 }, false, items);
-        }
-
-        [Test]
-        public void Plan_TakesItems_UndoAndCancelReturnThem()
-        {
-            GameState state = EveningState("lantern");
-            var plan = new PlanExpeditionCommand(Plan(MissionType.Mapping, "lantern"));
-
-            plan.Execute(state);
-            Assert.AreEqual(0, state.Equipment.Count("lantern"));
-            var cancel = new CancelExpeditionCommand(plan.Expedition.Id);
-            cancel.Execute(state);
-            Assert.AreEqual(1, state.Equipment.Count("lantern"));
-            cancel.Undo(state);
-            Assert.AreEqual(0, state.Equipment.Count("lantern"));
-            CollectionAssert.AreEqual(new[] { "lantern" }, plan.Expedition.ToPlan().EquipmentIds);
-
-            plan.Undo(state);
-            Assert.AreEqual(1, state.Equipment.Count("lantern"));
-        }
-
-        [Test]
-        public void Plan_MissingOrRepeatedItem_Blocked()
-        {
-            GameState state = EveningState("rope");
-
-            Assert.AreEqual(ExpeditionBlockReason.EquipmentMissing,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, "lantern")).BlockReason);
-            Assert.AreEqual(ExpeditionBlockReason.EquipmentMissing,
-                ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, "rope", "rope")).BlockReason);
-            Assert.IsTrue(ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, "rope")).CanSend);
-        }
-
-        // 5 + 1 + 5 = 11 ponad budżet 10: Latarka oszczędza nocleg.
-        [Test]
-        public void Lantern_ExtendsTimeLimit()
-        {
-            GameState state = EveningState("lantern");
-            state.Config.TravelTimePerSector = 5;
-
-            Assert.AreEqual(2, ExpeditionRules.Estimate(state, Plan(MissionType.Mapping)).Days);
-            ExpeditionEstimate lit = ExpeditionRules.Estimate(state, Plan(MissionType.Mapping, "lantern"));
-            Assert.AreEqual(1, lit.Days);
-            Assert.AreEqual(10 + state.Content.FindEquipment("lantern").ExtraTime, lit.TimeLimit);
-
-            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, "lantern"));
-            command.Execute(state);
-            Assert.AreEqual(lit.TimeLimit, ExpeditionRules.TimeBudget(state.Config, command.Expedition));
-        }
-
-        [Test]
-        public void Backpack_MoreLoot_ItemUsedUp()
-        {
-            GameState state = EveningState("backpack");
-            state.Labyrinth.Get(North).State = SectorState.Mapped;
-            ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, "backpack"));
-            Assert.AreEqual(18, estimate.LootMin, "2 x 6 + 50%");
-
-            var command = new PlanExpeditionCommand(Plan(MissionType.Gathering, "backpack"));
-            command.Execute(state);
-            for (int i = 0; i < 3; i++)
-                PhaseSystem.NextPhase(state);
-
-            Assert.AreEqual(18, command.Expedition.Result.LootFound);
-            Assert.AreEqual(0, state.Equipment.Count("backpack"), "zuzyty");
-        }
-
-        [Test]
-        public void Estimate_CrewDice_CountsPeople()
-        {
-            GameState state = EveningState();
-
-            Assert.AreEqual(6, ExpeditionRules.Estimate(state, Plan(MissionType.Mapping)).CrewDice);
-            Assert.AreEqual(9, ExpeditionRules.Estimate(state,
-                new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1, 2 })).CrewDice);
-        }
-
-        // Lina rozwiązuje jedno zdarzenie; nieużyta wraca do osady.
-        [TestCase(true)]
-        [TestCase(false)]
-        public void Rope_SolvesOneEvent_UnusedComesBack(bool use)
-        {
-            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
-                labyrinth: TestHelpers.OpenLabyrinth());
-            state.Labyrinth.Get(North).HazardIds.Add("trap");
-            state.Phase = Phase.Evening;
-            state.Equipment.Add("rope");
-            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping, "rope"));
-            command.Execute(state);
-            PhaseSystem.NextPhase(state);
-            int time = command.Expedition.TimeSpent;
-
-            new ResolveExpeditionEventCommand(command.Expedition.Id, use ? "rope" : "around").Execute(state);
-            Assert.AreEqual(use ? time : time + 3, command.Expedition.TimeSpent);
-            Assert.AreEqual(!use, ExpeditionEventRules.HasEquipment(command.Expedition, "rope"));
-            PhaseSystem.NextPhase(state);
+            GameState state = DayState("wire", "hook");
+            Choose(state, "rope");
             PhaseSystem.NextPhase(state);
 
-            Assert.IsTrue(command.Expedition.IsFinished);
-            Assert.AreEqual(use ? 0 : 1, state.Equipment.Count("rope"));
-        }
-
-        // Latarka świeci całą drogę, więc zużywa się także wtedy, gdy nie rozwiązała zdarzenia.
-        [Test]
-        public void Lantern_NeverComesBack_RopeDoes()
-        {
-            GameContent content = GameContent.CreatePrototype();
-            Assert.IsTrue(content.FindEquipment("lantern").UsedInEvents);
-            Assert.IsFalse(content.FindEquipment("lantern").ComesBackUnused);
-            Assert.IsTrue(content.FindEquipment("rope").ComesBackUnused);
+            Assert.AreEqual(0, state.Equipment.All.Count);
+            Assert.AreEqual(2, state.Parts.Total);
+            Assert.AreEqual("rope", state.WorkshopOrder.EquipmentId);
         }
 
         [Test]
-        public void Rope_NotTaken_OptionBlocked()
+        public void CraftDay_RemovesFatigue_NotAWorkDay()
         {
-            GameState state = TestHelpers.MakeState(random: new FakeRandom(), content: TestHelpers.WoundContent("trap"),
-                labyrinth: TestHelpers.OpenLabyrinth());
-            state.Labyrinth.Get(North).HazardIds.Add("trap");
-            state.Phase = Phase.Evening;
-            var command = new PlanExpeditionCommand(Plan(MissionType.Mapping));
-            command.Execute(state);
+            GameState state = DayState("wire", "hook");
+            Choose(state, "rope");
+            Resident crafter = state.Residents[0];
+            StatusSystem.Grant(state, crafter, state.Content.FindStatus(StatusIds.Fatigue), false);
+            int streak = crafter.ConsecutiveWorkDays;
+            TestHelpers.Assign(state, 0, Workshop);
+            Assert.IsTrue(ActivityRules.ForecastTonight(state, crafter).Any(f => f.Removes && f.Status.Id == StatusIds.Fatigue));
+
             PhaseSystem.NextPhase(state);
 
-            Assert.AreEqual(ExpeditionChoiceBlockReason.EquipmentMissing,
-                ExpeditionEventRules.BlockReason(state, command.Expedition.Id, "rope"));
+            Assert.IsFalse(StatusRules.Has(crafter, StatusIds.Fatigue));
+            Assert.IsFalse(StatusRules.Has(crafter, StatusIds.Rested));
+            Assert.AreEqual(streak, crafter.ConsecutiveWorkDays);
+        }
+
+        [Test]
+        public void Order_SurvivesSaveAndLoad()
+        {
+            GameState state = TestHelpers.MakeState(random: new SeededRandom(3));
+            state.Phase = Phase.Day;
+            state.Storehouse.Stone.AddResource(20);
+            foreach (string part in new[] { "bulb", "glass", "wire" })
+                state.Parts.Add(part);
+            Choose(state, "lamp", "wire");
+            GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
+
+            Assert.IsTrue(state.WorkshopOrder.SameAs(loaded.WorkshopOrder));
+            Assert.AreEqual("bulb", loaded.WorkshopOrder.ReturnPartId, "Drut oddaje domyslnie pierwsza czesc");
+            Assert.AreEqual(3, loaded.Parts.Total);
+            CollectionAssert.AreEqual(state.PartKinds, loaded.PartKinds);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -8,7 +9,8 @@ namespace Core
     /// Czym się płaci (najwyżej jedno z trzech, poza tym czas w skutku):
     /// - NeedsMember: robi to wskazana osoba (raz na wyprawę) i dostaje Stress; osoba z cechą TraitId bez stresu,
     ///   a przy ExpertOnly tylko ona może to zrobić;
-    /// - EquipmentId: zużywa zabrany przedmiot (Lina);
+    /// - EquipmentIds: robi to jeden z tych przedmiotów (Łom albo Rozpórka) i traci użycie, a przedmiot z ulepszeniem
+    ///   UpgradePartId (Żarówka, Hak) zrobi to samo raz na wyprawę bez utraty użycia; wybiera EquipmentRules.Solver;
     /// - Requirement: kości z puli ekipy; tu cecha TraitId w ekipie obniża wymaganie o TraitPips.
     /// MinCrew: opcja tylko dla ekipy co najmniej tylu osób (0 = każda).
     /// </summary>
@@ -25,17 +27,24 @@ namespace Core
         public bool NeedsMember { get; }
         public int Stress { get; }
         public bool ExpertOnly { get; }
-        public string EquipmentId { get; }
+        public IReadOnlyList<string> EquipmentIds { get; }
+        public string UpgradePartId { get; }
+
+        public bool NeedsEquipment
+        {
+            get { return EquipmentIds.Count > 0; }
+        }
 
         // Zawsze dostępna: bez kości, osoby i przedmiotu, dla każdej ekipy.
         public bool IsFree
         {
-            get { return Requirement.Kind == DiceRequirementKind.None && MinCrew == 0 && !NeedsMember && EquipmentId == null; }
+            get { return Requirement.Kind == DiceRequirementKind.None && MinCrew == 0 && !NeedsMember && !NeedsEquipment; }
         }
 
         public ExpeditionOptionDefinition(string id, string label, string hint, ExpeditionEffect effect,
             DiceRequirement requirement = null, string traitId = null, int traitPips = 0, int minCrew = 0,
-            bool needsMember = false, int stress = 0, bool expertOnly = false, string equipmentId = null)
+            bool needsMember = false, int stress = 0, bool expertOnly = false,
+            IReadOnlyList<string> equipmentIds = null, string upgradePartId = null)
         {
             if (effect == null)
                 throw new ArgumentException($"Opcja '{id}': brak skutku.");
@@ -47,7 +56,9 @@ namespace Core
             if (expertOnly && traitId == null)
                 throw new ArgumentException($"Opcja '{id}': opcja specjalisty musi wskazywac ceche.");
             bool needsDice = requirement != null && requirement.Kind != DiceRequirementKind.None;
-            bool needsItem = !string.IsNullOrEmpty(equipmentId);
+            bool needsItem = equipmentIds != null && equipmentIds.Count > 0;
+            if (!needsItem && !string.IsNullOrEmpty(upgradePartId))
+                throw new ArgumentException($"Opcja '{id}': ulepszenie zastepuje przedmiot, wiec opcja musi go wymagac.");
             if ((needsMember ? 1 : 0) + (needsDice ? 1 : 0) + (needsItem ? 1 : 0) > 1)
                 throw new ArgumentException($"Opcja '{id}': placi sie osoba, przedmiotem albo koscmi, nie kilkoma naraz.");
 
@@ -62,7 +73,18 @@ namespace Core
             NeedsMember = needsMember;
             Stress = stress;
             ExpertOnly = expertOnly;
-            EquipmentId = needsItem ? equipmentId : null;
+            EquipmentIds = new List<string>(equipmentIds ?? new string[0]);
+            UpgradePartId = string.IsNullOrEmpty(upgradePartId) ? null : upgradePartId;
+        }
+
+        public bool AcceptsEquipment(string equipmentId)
+        {
+            foreach (string id in EquipmentIds)
+            {
+                if (id == equipmentId)
+                    return true;
+            }
+            return false;
         }
     }
 }

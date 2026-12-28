@@ -18,7 +18,9 @@ namespace Data
         [SerializeField] private List<ActionAsset> actions = new List<ActionAsset>();
         [SerializeField] private List<SettlementEventAsset> events = new List<SettlementEventAsset>();
         [SerializeField] private List<ExpeditionEventAsset> expeditionEvents = new List<ExpeditionEventAsset>();
+        [SerializeField] private List<PartAsset> parts = new List<PartAsset>();
         [SerializeField] private List<EquipmentAsset> equipment = new List<EquipmentAsset>();
+        [SerializeField] private List<SettlementUpgradeAsset> settlementUpgrades = new List<SettlementUpgradeAsset>();
         [SerializeField] private List<string> residentNames = new List<string>();
 
         public GameContent ToContent()
@@ -51,8 +53,17 @@ namespace Data
             foreach (EquipmentAsset item in equipment)
                 equipmentDefinitions.Add(item != null ? item.ToDefinition() : null);
 
+            var partDefinitions = new List<PartDefinition>();
+            foreach (PartAsset part in parts)
+                partDefinitions.Add(part != null ? part.ToDefinition() : null);
+
+            var settlementUpgradeDefinitions = new List<SettlementUpgradeDefinition>();
+            foreach (SettlementUpgradeAsset upgrade in settlementUpgrades)
+                settlementUpgradeDefinitions.Add(upgrade != null ? upgrade.ToDefinition() : null);
+
             return new GameContent(traitDefinitions, positionDefinitions, new List<string>(residentNames), statusDefinitions,
-                actionDefinitions, eventDefinitions, expeditionEventDefinitions, equipmentDefinitions);
+                actionDefinitions, eventDefinitions, expeditionEventDefinitions, equipmentDefinitions, partDefinitions,
+                settlementUpgradeDefinitions);
         }
     }
 }

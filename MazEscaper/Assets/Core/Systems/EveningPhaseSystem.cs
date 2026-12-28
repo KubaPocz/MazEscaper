@@ -22,6 +22,8 @@ namespace Core
 
             int producedFood = ProductionRules.Produced(state, ResourceType.Food);
             int producedWater = ProductionRules.Produced(state, ResourceType.Water);
+            int producedWood = ProductionRules.Produced(state, ResourceType.Wood);
+            int producedStone = ProductionRules.Produced(state, ResourceType.Stone);
             int neededFood = ConsumptionRules.NeededFood(state);
             int neededWater = ConsumptionRules.NeededWater(state);
 
@@ -40,11 +42,17 @@ namespace Core
             List<int> thirsty = RationRules.Unfed(state, waterAfterProduction, ResourceType.Water);
 
             return new EveningReport(neededFood, usedFood, spoiledFood, neededWater, usedWater,
-                producedFood, producedWater, lostFood, lostWater, hungry, thirsty);
+                producedFood, producedWater, lostFood, lostWater, hungry, thirsty,
+                producedWood, producedStone, Overflow(state.Storehouse.Wood, producedWood), Overflow(state.Storehouse.Stone, producedStone));
+        }
+
+        // Ile z produkcji nie zmieści się w magazynie.
+        private static int Overflow(ResourceStore store, int produced)
+        {
+            return Math.Max(0, store.CurrentAmount + produced - store.Capacity);
         }
 
         // Zmienia stan: dodaje produkcję, zdejmuje zużycie i psucie, zapisuje raport, dopisuje wpisy do logu.
-        // Produkcja dotyczy na razie tylko żywności i wody (jedyne stanowiska w prototypie).
         public static void ApplyPhase(GameState state)
         {
             EveningReport report = CalculateReport(state);
@@ -53,6 +61,8 @@ namespace Core
 
             state.Storehouse.Food.AddResource(report.ProducedFood);
             state.Storehouse.Water.AddResource(report.ProducedWater);
+            state.Storehouse.Wood.AddResource(report.ProducedWood);
+            state.Storehouse.Stone.AddResource(report.ProducedStone);
 
             state.Storehouse.Food.RemoveResource(report.UsedFood);
             state.Storehouse.Food.RemoveResource(report.SpoiledFood);
@@ -77,6 +87,8 @@ namespace Core
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
             ExpeditionSystem.Evening(state);
             SettlementEventSystem.Evening(state);
+            // Po produkcji i stresie: ulepszenie skończone dziś działa od jutra.
+            ConstructionSystem.Evening(state);
             GameEndSystem.Evening(state);
 
             state.PreviousAssignments.CopyFrom(state.Assignments);
@@ -130,10 +142,17 @@ namespace Core
             if (report.ProducedFood > 0 || report.ProducedWater > 0)
                 log.Add(day, phase, $"Wyprodukowano {report.ProducedFood} zywnosci i {report.ProducedWater} wody.");
 
+            if (report.ProducedWood > 0 || report.ProducedStone > 0)
+                log.Add(day, phase, $"Wyprodukowano {report.ProducedWood} drewna i {report.ProducedStone} kamienia.");
+
             if (report.LostFood > 0)
                 log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostFood} zywnosci.");
             if (report.LostWater > 0)
                 log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostWater} wody.");
+            if (report.LostWood > 0)
+                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostWood} drewna.");
+            if (report.LostStone > 0)
+                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostStone} kamienia.");
 
             log.Add(day, phase, $"Zuzyto {report.UsedFood} zywnosci i {report.UsedWater} wody.");
 

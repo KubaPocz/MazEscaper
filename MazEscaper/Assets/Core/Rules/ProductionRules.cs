@@ -1,8 +1,8 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: produkcja z planu dnia. Stanowisko sumuje oczka wszystkich leżących na nim kości: 1 oczko = 1 surowca,
-    /// a suma od progów YieldThresholds daje premię (tylko najwyższy osiągnięty próg).
+    /// Rola: produkcja z planu dnia. Stanowisko sumuje oczka wszystkich leżących na nim kości; oczko daje PositionDefinition.UnitsPerPip surowca,
+    /// a suma od progów YieldThresholds daje premię (tylko najwyższy osiągnięty próg), większą po ulepszeniu stanowiska.
     /// Oczka kości: wyrzucone minus kary (Choroba, stres), plus cecha (Rolnik, Wodonosz), plus status stanowiska (Wprawa).
     /// Wydarzenia w osadzie (Susza) zmieniają procentowo plon całego stanowiska.
     /// Station to jedno źródło liczb dla wieczoru, prognozy i ekranu; Breakdown mówi, ile dokłada jedna osoba.
@@ -22,6 +22,13 @@ namespace Core
             return reached?.Bonus ?? 0;
         }
 
+        // Premia na tym stanowisku: ulepszenie osady podnosi każdy osiągnięty próg.
+        public static int BonusFor(GameState state, string positionId, int pips)
+        {
+            int bonus = BonusFor(state.Config, pips);
+            return bonus == 0 ? 0 : bonus + SettlementUpgradeRules.ThresholdBonus(state, positionId);
+        }
+
         // Najbliższy próg powyżej tej sumy albo null, gdy najwyższy jest osiągnięty.
         public static YieldThreshold? NextThreshold(GameConfig config, int pips)
         {
@@ -35,7 +42,7 @@ namespace Core
         }
 
         // Oczka osoby na stanowisku z kości położonych dziś. Nieznane stanowisko albo osoba: zero.
-        // Części liczone kolejno (granice 1..DieFaces), więc ich suma zawsze równa się całości.
+        // Części liczone kolejno (każda suma co najmniej 1), więc ich suma zawsze równa się całości.
         public static ProductionBreakdown Breakdown(GameState state, int residentId, string positionId)
         {
             PositionDefinition position = state.Content.FindPosition(positionId);
@@ -53,9 +60,9 @@ namespace Core
             foreach (int index in state.Assignments.DiceIndexes(residentId, positionId))
             {
                 int raw = state.Dice.Value(residentId, index);
-                int plain = DiceRules.Clamp(config, raw - penalty);
-                int withTrait = DiceRules.Clamp(config, raw - penalty + traitPips);
-                int full = DiceRules.Clamp(config, raw - penalty + traitPips + statusPips);
+                int plain = DiceRules.Clamp(raw - penalty);
+                int withTrait = DiceRules.Clamp(raw - penalty + traitPips);
+                int full = DiceRules.Clamp(raw - penalty + traitPips + statusPips);
                 basePips += plain;
                 traitBonus += withTrait - plain;
                 statusBonus += full - withTrait;
@@ -107,10 +114,12 @@ namespace Core
             PositionDefinition position = state.Content.FindPosition(positionId);
             if (position == null)
                 return default;
-            int bonus = BonusFor(state.Config, pips);
-            int eventBonus = (pips + bonus) * SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset) / 100;
+            int bonus = BonusFor(state, positionId, pips);
+            int baseAmount = pips * position.UnitsPerPip;
+            int eventBonus = (baseAmount + bonus) * SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset) / 100;
             YieldThreshold? next = NextThreshold(state.Config, pips);
-            return new StationYield(position.Resource, pips, bonus, eventBonus, next?.Pips ?? 0, next?.Bonus ?? 0);
+            int nextBonus = next.HasValue ? BonusFor(state, positionId, next.Value.Pips) : 0;
+            return new StationYield(position.Resource, pips, baseAmount, bonus, eventBonus, next?.Pips ?? 0, nextBonus);
         }
     }
 }

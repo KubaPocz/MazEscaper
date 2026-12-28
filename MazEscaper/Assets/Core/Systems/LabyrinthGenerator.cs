@@ -48,8 +48,9 @@ namespace Core
                         continue;
                     }
                     int distance = distances[position];
-                    sectors.Add(new Sector(position, false, RollThreat(config, random, distance),
-                        RollLootResource(config, random, distance), RollLootAmount(config, random, distance)));
+                    ThreatLevel threat = RollThreat(config, random, distance);
+                    ResourceType loot = RollLootResource(config, random, distance);
+                    sectors.Add(new Sector(position, false, threat, loot, RollLootAmount(config, random, loot, distance)));
                 }
             }
 
@@ -191,8 +192,11 @@ namespace Core
             return pool[random.NextInt(0, pool.Length)];
         }
 
-        private static int RollLootAmount(GameConfig config, IRandom random, int distance)
+        // Części jest kilka sztuk (które, losuje PartSystem), surowca tym więcej, im dalej od bazy.
+        private static int RollLootAmount(GameConfig config, IRandom random, ResourceType loot, int distance)
         {
+            if (loot == ResourceType.Parts)
+                return random.NextInt(config.PartsPerSectorMin, config.PartsPerSectorMax + 1);
             return random.NextInt(config.SectorLootMin, config.SectorLootMax + 1) + config.LootPerDistance * distance;
         }
 

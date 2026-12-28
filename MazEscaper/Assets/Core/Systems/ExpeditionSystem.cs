@@ -44,23 +44,27 @@ namespace Core
                 if (expedition.IsFinished || !expedition.IsAwayOn(state.CurrentDay))
                     continue;
 
-                EatSupplies(state, expedition);
+                bool night = state.CurrentDay != expedition.ReturnDay;
+                // Hamak: noc bez stresu i Zmęczenia.
+                EquipmentItem hammock = night ? EquipmentRules.NightRest(expedition.Items) : null;
+                EatSupplies(state, expedition, night && hammock == null);
 
-                if (state.CurrentDay == expedition.ReturnDay)
-                    Resolve(state, expedition);
+                if (night)
+                    SpendNight(state, expedition, hammock);
                 else
-                    SpendNight(state, expedition);
+                    Resolve(state, expedition);
             }
         }
 
         // Każdy członek ekipy dostaje całą dawkę z zapasów wyprawy albo nic (jak racje w osadzie, GDD 4.5).
         // Stres całego dnia (labirynt, brak, noc) rozliczany razem.
-        private static void EatSupplies(GameState state, Expedition expedition)
+        private static void EatSupplies(GameState state, Expedition expedition, bool hardNight)
         {
             GameConfig config = state.Config;
             StatusDefinition hunger = state.Content.FindStatus(StatusIds.Hunger);
             StatusDefinition thirst = state.Content.FindStatus(StatusIds.Thirst);
-            int labyrinthDay = StressRules.LabyrinthDay(config, ExpeditionEventRules.CrewSize(state, expedition));
+            int labyrinthDay = StressRules.LabyrinthDay(config, ExpeditionEventRules.CrewSize(state, expedition),
+                EquipmentRules.StressReliefPerDay(expedition.Items));
             foreach (Resident member in Members(state, expedition))
             {
                 bool shortage = expedition.FoodLeft < config.ExpeditionFoodPerPersonPerDay
@@ -78,15 +82,21 @@ namespace Core
                 var stress = new List<StressFactor> { new StressFactor(StressReason.LabyrinthDay, labyrinthDay) };
                 if (shortage)
                     stress.Add(new StressFactor(StressReason.Shortage, config.StressFromShortage));
-                if (state.CurrentDay != expedition.ReturnDay)
+                if (hardNight)
                     stress.Add(StressRules.LabyrinthNight(state, expedition.Target));
                 StressSystem.Apply(state, member, stress);
             }
         }
 
-        private static void SpendNight(GameState state, Expedition expedition)
+        private static void SpendNight(GameState state, Expedition expedition, EquipmentItem hammock)
         {
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label}: ekipa nocuje w labiryncie.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {expedition.Target.Label}: ekipa nocuje w labiryncie"
+                + (hammock != null ? $" ({hammock.Name}: bez Zmeczenia i dodatkowego stresu)." : "."));
+            if (hammock != null)
+            {
+                hammock.Use();
+                return;
+            }
             StatusDefinition fatigue = state.Content.FindStatus(StatusIds.Fatigue);
             foreach (Resident member in Members(state, expedition))
             {
@@ -103,6 +113,7 @@ namespace Core
             int found = 0;
             int bonus = 0;
             int stored = 0;
+            var parts = new List<string>();
             List<Resident> survivors = Members(state, expedition);
 
             if (survivors.Count == 0)
@@ -132,12 +143,27 @@ namespace Core
                 if (target.State == SectorState.Unknown)
                     target.State = SectorState.Mapped;
                 mapped = true;
+                // Kto zmapował sektor z częściami, zabiera od razu jedną.
+                parts.AddRange(target.TakeParts(1));
+                if (EquipmentRules.ScoutsNeighbours(expedition.Items))
+                    ScoutNeighbours(state, target);
+            }
+            else if (target.LootResource == ResourceType.Parts)
+            {
+                parts.AddRange(target.TakeParts(target.PartIds.Count));
+                target.State = SectorState.Explored;
+                // Skrzynia w sektorze z częściami: procent od kilku sztuk to nic, więc jest w niej jedna część.
+                string extra = expedition.BonusLootPercent > 0 ? PartSystem.RandomPart(state) : null;
+                if (extra != null)
+                    parts.Add(extra);
+                bonus = extra != null ? 1 : 0;
+                found = stored = parts.Count;
             }
             else
             {
                 foreach (int unused in expedition.MemberIds)
                     found += state.Random.NextInt(config.GatherPerMemberMin, config.GatherPerMemberMax + 1);
-                found = Math.Min(ExpeditionRules.WithLootBonus(state, expedition.EquipmentIds, found), target.LootRemaining);
+                found = Math.Min(ExpeditionRules.WithLootBonus(expedition.Items, found), target.LootRemaining);
                 target.LootRemaining -= found;
                 target.State = SectorState.Explored;
                 // Dodatek ze zdarzeń (skrzynia) jest ponad zasób sektora.
@@ -158,7 +184,10 @@ namespace Core
             }
 
             StoreFinds(state, expedition);
-            ReturnUnusedEquipment(state, expedition);
+            parts.AddRange(expedition.PartFinds);
+            StoreParts(state, expedition, parts);
+            StoreSchematics(state, expedition);
+            List<int> wornOut = ReturnEquipment(state, expedition);
             HazardSystem.Roll(state, target, state.Random);
             int foodReturned = state.Storehouse.Food.AddResource(expedition.FoodLeft);
             int waterReturned = state.Storehouse.Water.AddResource(expedition.WaterLeft);
@@ -167,20 +196,69 @@ namespace Core
 
             int nights = expedition.ReturnDay - expedition.DepartureDay;
             expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored,
-                nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped);
+                nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped,
+                parts, wornOut, expedition.SchematicFinds);
             state.EventLog.Add(state.CurrentDay, state.Phase, ResultText(expedition));
             if (foundElement)
                 LogEscapeElement(state);
         }
 
-        // Przedmiot do zdarzeń (Lina), którego nikt nie użył, wraca do osady.
-        private static void ReturnUnusedEquipment(GameState state, Expedition expedition)
+        // Przedmioty działające całą drogę (Latarka) tracą użycie; co ma jeszcze użycia, wraca do osady, a ze zużytych
+        // zostaje najwyżej część odzyskana dzięki Drutowi. Zwraca numery zużytych.
+        private static List<int> ReturnEquipment(GameState state, Expedition expedition)
         {
-            foreach (string id in expedition.EquipmentIds)
+            var wornOut = new List<int>();
+            foreach (EquipmentItem item in expedition.Items)
             {
-                EquipmentDefinition item = state.Content.FindEquipment(id);
-                if (item != null && item.ComesBackUnused && !expedition.HasUsed(id))
-                    state.Equipment.Add(id);
+                if (item.Definition.WorksWholeExpedition)
+                    item.Use();
+                if (!item.IsWornOut)
+                {
+                    state.Equipment.Add(item);
+                    continue;
+                }
+                wornOut.Add(item.Id);
+                if (item.ReturnPart != null)
+                    state.Parts.Add(item.ReturnPart.Id);
+                state.EventLog.Add(state.CurrentDay, state.Phase, item.ReturnPart != null
+                    ? $"{item.Name}: zuzyty przedmiot, odzyskana czesc: {item.ReturnPart.Name}."
+                    : $"{item.Name}: zuzyty przedmiot.");
+            }
+            return wornOut;
+        }
+
+        private static void StoreParts(GameState state, Expedition expedition, List<string> parts)
+        {
+            if (parts.Count == 0)
+                return;
+            var names = new List<string>();
+            foreach (string id in parts)
+            {
+                state.Parts.Add(id);
+                names.Add(state.Content.FindPart(id).Name);
+            }
+            state.EventLog.Add(state.CurrentDay, state.Phase,
+                $"Wyprawa do {expedition.Target.Label} przyniosla czesci: {string.Join(", ", names)}.");
+        }
+
+        private static void StoreSchematics(GameState state, Expedition expedition)
+        {
+            foreach (Schematic schematic in expedition.SchematicFinds)
+            {
+                state.Schematics.Add(schematic);
+                state.EventLog.Add(state.CurrentDay, state.Phase,
+                    $"Wyprawa do {expedition.Target.Label} przyniosla schemat: {SchematicRules.Name(state.Content, schematic)}.");
+            }
+        }
+
+        // Luneta: z nowego sektora widać łup w sąsiednich, do których prowadzi przejście.
+        private static void ScoutNeighbours(GameState state, Sector sector)
+        {
+            foreach (Direction direction in sector.Passages)
+            {
+                Sector neighbour = state.Labyrinth.Neighbor(sector, direction);
+                if (neighbour != null && !neighbour.IsKnown)
+                    neighbour.IsScouted = true;
             }
         }
 
@@ -228,6 +306,8 @@ namespace Core
                 return $"Osada dotarla do Wyjscia w {expedition.Target.Label}. Ucieczka!";
             if (result.Mapped)
                 return head + ": sektor zmapowany.";
+            if (result.LootResource == ResourceType.Parts)
+                return head + ": sektor przeszukany.";
             string text = $"{head}: przyniesiono {result.LootFound} {ResourceWords.Genitive(result.LootResource)}";
             if (result.LootStored < result.LootFound)
                 text += $" (magazyn pelny: przepadlo {result.LootFound - result.LootStored})";

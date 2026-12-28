@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -30,9 +31,10 @@ namespace Core
 
             state.Storehouse.Food.RemoveResource(estimate.Food);
             state.Storehouse.Water.RemoveResource(estimate.Water);
-            foreach (string id in plan.EquipmentIds)
-                state.Equipment.Remove(id);
-            expedition = new Expedition(NextId(state), plan, estimate);
+            var items = new List<EquipmentItem>();
+            foreach (int id in plan.ItemIds)
+                items.Add(state.Equipment.Remove(id));
+            expedition = new Expedition(NextId(state), plan, estimate, items);
             state.Expeditions.Add(expedition);
         }
 
@@ -42,8 +44,8 @@ namespace Core
                 throw new InvalidOperationException("Nie ma czego cofnac.");
             state.Storehouse.Food.AddResource(expedition.FoodPacked);
             state.Storehouse.Water.AddResource(expedition.WaterPacked);
-            foreach (string id in expedition.EquipmentIds)
-                state.Equipment.Add(id);
+            foreach (EquipmentItem item in expedition.Items)
+                state.Equipment.Add(item);
             expedition = null;
         }
 

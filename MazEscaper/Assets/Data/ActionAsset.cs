@@ -18,7 +18,7 @@ namespace Data
         [SerializeField] private int costPerDie;
         [Tooltip("Czynnosc dostepna tylko w dniu tego wydarzenia. Puste = zawsze.")]
         [SerializeField] private SettlementEventAsset availableDuringEvent;
-        [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki). Workshop: warsztat (kosc i czesci daja wyposazenie). Talk: rozmowa z najbardziej zestresowana osoba.")]
+        [Tooltip("Care: opieka nad rannymi (dostepna, gdy sa ranni; limit = ranni x koszt opieki). Workshop: Warsztat (kosc i caly dzien jednej osoby daja przedmiot wybrany w oknie Warsztatu). Talk: rozmowa z najbardziej zestresowana osoba. Build: budowa ulepszenia osady (dostepna, gdy cos sie buduje; limit = ile kosci brakuje).")]
         [SerializeField] private ActionKind kind = ActionKind.EventResponse;
         [Tooltip("Najmniejsza wartosc kosci (Opieka: 4; 1 = dowolna kosc).")]
         [SerializeField] private int minDieValue = 1;

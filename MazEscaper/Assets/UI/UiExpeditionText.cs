@@ -67,12 +67,12 @@ namespace UI
             }
         }
 
-        // Zapowiedziane zagrożenia sektora i cecha, która sobie z nimi radzi: "Pulapka (Saper), Zgubiona droga (Tropiciel)".
+        // Zapowiedziane zagrożenia sektora i co sobie z nimi radzi (cecha, przedmioty): "Pulapka (Saper, Lina)".
         public static string Hazards(GameState state, Sector sector)
         {
             var parts = new List<string>();
             foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, sector))
-                parts.Add($"<b>{hazard.Name}</b> ({ExpertNames(state, hazard)})");
+                parts.Add($"<b>{hazard.Name}</b> ({Answers(state, hazard)})");
             return string.Join(", ", parts);
         }
 
@@ -91,17 +91,50 @@ namespace UI
             return string.Join(", ", names);
         }
 
+        // Cecha i przedmioty, które rozwiązują zagrożenie bez strat: "Saper, Lina".
+        private static string Answers(GameState state, ExpeditionEventDefinition definition)
+        {
+            var names = new List<string> { ExpertNames(state, definition) };
+            foreach (EquipmentDefinition item in state.Content.Equipment)
+            {
+                if (IsAnsweredBy(definition, item.Id))
+                    names.Add(item.Name);
+            }
+            return string.Join(", ", names);
+        }
+
+        private static bool IsAnsweredBy(ExpeditionEventDefinition definition, string equipmentId)
+        {
+            foreach (ExpeditionOptionDefinition option in definition.Options)
+            {
+                if (option.AcceptsEquipment(equipmentId))
+                    return true;
+            }
+            return false;
+        }
+
+        // Zabrany przedmiot, który załatwi zagrożenie sam albo ulepszeniem; każdy liczy się tu raz, więc znika z listy free.
+        private static EquipmentItem TakeAnswer(List<EquipmentItem> free, ExpeditionEventDefinition hazard)
+        {
+            EquipmentItem found = free.Find(item => IsAnsweredBy(hazard, item.Definition.Id)
+                || System.Linq.Enumerable.Any(hazard.Options, option => item.HasUpgrade(option.UpgradePartId)));
+            if (found != null)
+                free.Remove(found);
+            return found;
+        }
+
         private static string ExpertNames(GameState state, ExpeditionEventDefinition definition)
         {
             return string.Join(", ", HazardRules.ExpertTraitIds(definition).ConvertAll(id => TraitName(state, id)));
         }
 
-        // Zagrożenia celu wobec wybranej ekipy: przy każdym, kto sobie z nim poradzi, albo jakiej cechy brakuje.
+        // Zagrożenia celu wobec planu: przy każdym osoba albo przedmiot, który sobie z nim poradzi, albo czego brakuje.
         // Każda osoba zajmuje się jednym zdarzeniem, więc przy dwóch zagrożeniach potrzeba dwóch osób.
         private static string HazardsForCrew(GameState state, ExpeditionPlan plan)
         {
             var parts = new List<string>();
             var free = new List<int>(plan.MemberIds);
+            List<EquipmentItem> items = EquipmentRules.Items(state, plan.ItemIds);
             foreach (ExpeditionEventDefinition hazard in HazardRules.Of(state.Content, state.Labyrinth.Get(plan.Target)))
             {
                 List<string> experts = HazardRules.ExpertTraitIds(hazard);
@@ -117,8 +150,10 @@ namespace UI
                 }
                 if (expert != null)
                     free.Remove(expert.Id);
+                EquipmentItem item = expert == null ? TakeAnswer(items, hazard) : null;
                 parts.Add($"<b>{hazard.Name}</b> " + (expert != null
                     ? UiText.Colored(UiColors.PositiveStatusHex, expert.Name)
+                    : item != null ? UiText.Colored(UiColors.PositiveStatusHex, item.Name)
                     : UiStyle.Secondary($"brak: {ExpertNames(state, hazard)}")));
             }
             return string.Join(", ", parts);
@@ -137,6 +172,9 @@ namespace UI
             if (!sector.IsKnown)
             {
                 bool frontier = LabyrinthRules.IsFrontier(state.Labyrinth, sector);
+                // Łup podejrzany przez Lunetę.
+                if (sector.IsScouted)
+                    return $"{label}{(frontier ? " <b>?</b>" : "")}\n{UiText.Amount(sector.LootRemaining, sector.LootResource)}{marker}";
                 string possible = UiClueText.PossibleMarks(state, UiClueText.PossibleGoals(state, sector));
                 if (possible.Length > 0)
                     return $"{label}{(frontier ? " <b>?</b>" : "")}\n{possible}{marker}";
@@ -175,7 +213,10 @@ namespace UI
                 {
                     b.AppendLine($"Znana droga: {path} przejsc od bazy.");
                     AppendHazards(b, state, sector);
-                    b.Append(UiText.Colored(UiColors.MutedHex, "Zagrozenie i surowiec nieznane: wyslij mapowanie."));
+                    if (sector.IsScouted)
+                        b.AppendLine($"Z Lunety widac: {Loot(state, sector)}");
+                    b.Append(UiText.Colored(UiColors.MutedHex, sector.IsScouted
+                        ? "Zagrozenie nieznane: wyslij mapowanie." : "Zagrozenie i surowiec nieznane: wyslij mapowanie."));
                 }
                 else
                 {
@@ -186,11 +227,19 @@ namespace UI
 
             b.AppendLine($"Zagrozenie: {UiText.Colored(UiColors.DangerHex, ThreatName(sector.Threat))}");
             b.AppendLine(sector.LootRemaining > 0
-                ? $"Do zebrania: {UiText.Amount(sector.LootRemaining, sector.LootResource)}"
+                ? $"Do zebrania: {Loot(state, sector)}"
                 : "Do zebrania: nic (przeszukany do konca)");
             AppendHazards(b, state, sector);
             b.Append(path.HasValue ? $"Znana droga: {path} przejsc od bazy." : "Brak znanej drogi.");
             return b.ToString();
+        }
+
+        // Łup sektora: surowiec z liczbą albo nazwy części.
+        private static string Loot(GameState state, Sector sector)
+        {
+            return sector.LootResource == ResourceType.Parts && sector.PartIds.Count > 0
+                ? $"{UiText.Resource(ResourceType.Parts, "czesci")}: {UiWorkshopText.PartNames(state.Content, sector.PartIds)}"
+                : UiText.Amount(sector.LootRemaining, sector.LootResource);
         }
 
         private static void AppendHazards(StringBuilder b, GameState state, Sector sector)
@@ -232,7 +281,9 @@ namespace UI
                 case ExpeditionBlockReason.TooFewMembers: return $"Wybierz ekipe: co najmniej {config.MinCrewSize} osoby.";
                 case ExpeditionBlockReason.TooManyMembers: return $"Ekipa: najwyzej {config.MaxCrewSize} osoby.";
                 case ExpeditionBlockReason.MemberUnavailable: return "Ktos z ekipy nie moze isc.";
-                case ExpeditionBlockReason.EquipmentMissing: return "Tego wyposazenia nie ma juz w osadzie.";
+                case ExpeditionBlockReason.EquipmentMissing: return "Tego przedmiotu nie ma juz w osadzie.";
+                case ExpeditionBlockReason.EquipmentRepeated: return "Najwyzej jeden przedmiot tego samego rodzaju.";
+                case ExpeditionBlockReason.TooMuchEquipment: return "Za duzo przedmiotow: tyle, ile osob w ekipie (z Paskiem nie zajmuje miejsca).";
                 case ExpeditionBlockReason.TooFar: return "Za daleko: ekipa nie zdazy nawet z noclegiem.";
                 case ExpeditionBlockReason.NotEnoughSupplies: return "Za malo zapasow w magazynie.";
                 default: return "";
@@ -288,7 +339,7 @@ namespace UI
             }
             string strained = StrainedMembers(state, plan);
             if (strained.Length > 0)
-                b.AppendLine(UiStyle.Row("Ryzyko", $"{UiText.Colored(UiColors.DangerHex, strained)} " + UiStyle.Secondary("rana przy zagrozeniu bez swojej cechy")));
+                b.AppendLine(UiStyle.Row("Ryzyko", $"{UiText.Colored(UiColors.DangerHex, strained)} " + UiStyle.Secondary("rana przy zagrozeniu bez swojej cechy" + ShieldNote(EquipmentRules.Items(state, plan.ItemIds)))));
             if (HasClimax(state, plan) && estimate.CrewDice > 0)
                 b.AppendLine(UiStyle.Row("Kosci", $"{UiStyle.Key(estimate.CrewDice.ToString())} "
                     + UiStyle.Secondary(plan.Mission == MissionType.Escape ? "na brame przed Wyjsciem" : "na mechanizm w Komorze")));
@@ -297,7 +348,10 @@ namespace UI
             {
                 Sector target = state.Labyrinth.Get(plan.Target);
                 string range = estimate.LootMin == estimate.LootMax ? $"{estimate.LootMax}" : $"{estimate.LootMin}-{estimate.LootMax}";
-                b.AppendLine(UiStyle.Row("Lup", $"{UiStyle.Key(range)} {UiText.Resource(target.LootResource, UiText.ResourceShort(target.LootResource))}"));
+                if (target.LootResource == ResourceType.Parts)
+                    b.AppendLine(UiStyle.Row("Lup", Loot(state, target)));
+                else
+                    b.AppendLine(UiStyle.Row("Lup", $"{UiStyle.Key(range)} {UiText.Resource(target.LootResource, UiText.ResourceShort(target.LootResource))}"));
             }
             else if (plan.Mission == MissionType.Escape)
             {
@@ -305,7 +359,7 @@ namespace UI
             }
             else if (plan.Mission == MissionType.Mapping)
             {
-                b.AppendLine(UiStyle.Row("Lup", UiStyle.Secondary("mapa: zagrozenie, surowiec, przejscia")));
+                b.AppendLine(UiStyle.Row("Lup", UiStyle.Secondary("mapa sektora; gdy sa tam czesci, od razu jedna")));
             }
 
             string days = estimate.SupplyDays == 1 ? "1 dzien" : $"{estimate.SupplyDays} dni";
@@ -333,6 +387,9 @@ namespace UI
         // Co kosztuje planowany nocleg: Zmęczenie i stres (w znanym groźnym sektorze większy).
         private static string NightCost(GameState state, ExpeditionPlan plan)
         {
+            EquipmentItem hammock = EquipmentRules.NightRest(EquipmentRules.Items(state, plan.ItemIds));
+            if (hammock != null)
+                return $"{hammock.Name}: bez Zmeczenia i dodatkowego stresu";
             Sector target = state.Labyrinth.Get(plan.Target);
             int stress = target != null && target.IsKnown && StressRules.IsDangerousNight(state, plan.Target)
                 ? state.Config.StressFromDangerousNight
@@ -348,7 +405,9 @@ namespace UI
             string details = StateName(sector.State);
             if (sector.IsKnown)
                 details += $", zagrozenie {ThreatName(sector.Threat)}"
-                    + (sector.LootRemaining > 0 ? $", do zebrania {sector.LootRemaining} {UiText.ResourceShort(sector.LootResource)}" : "");
+                    + (sector.LootRemaining > 0 ? $", do zebrania {(sector.LootResource == ResourceType.Parts ? UiWorkshopText.PartNames(state.Content, sector.PartIds) : $"{sector.LootRemaining} {UiText.ResourceShort(sector.LootResource)}")}" : "");
+            else if (sector.IsScouted)
+                details += $", z Lunety widac: {Loot(state, sector)}";
             string hazards = Hazards(state, sector);
             return $"{title}\n{UiStyle.Secondary(details)}" + (hazards.Length > 0 ? $"\n{UiStyle.Secondary("Czeka: " + hazards)}" : "");
         }
@@ -368,12 +427,28 @@ namespace UI
             return $"{UiStyle.Key(head)}\n"
                 + UiStyle.Row("Misja", $"{mission} {expedition.Target.Label}") + "\n"
                 + UiStyle.Row("Ekipa", team) + "\n"
-                + (expedition.EquipmentIds.Count > 0 ? UiStyle.Row("Sprzet", EquipmentNames(state, expedition.EquipmentIds)) + "\n" : "")
+                + (expedition.Items.Count > 0 ? UiStyle.Row("Sprzet", EquipmentNames(expedition.Items)) + "\n" : "")
+                + ForeseenLine(expedition)
                 + UiStyle.Row(ArrivalName(expedition.Mission), $"dzien {expedition.PlannedReturnDay} {UiStyle.Secondary($"wieczorem ({when})")}")
                 + (withProgress && expedition.DepartureDay <= state.CurrentDay ? "\n" + UiStyle.Row("Postep", Progress(state, expedition, null)) : "");
         }
 
-        // Raport ekspedycji (GDD 3.7) do raportu wieczornego.
+        // Szkło: nazwy wszystkich niespodzianek, które ekipa jeszcze spotka.
+        private static string ForeseenLine(Expedition expedition)
+        {
+            if (!EquipmentRules.RevealsSurprises(expedition.Items))
+                return "";
+            var names = new List<string>();
+            foreach (ExpeditionEventInstance instance in expedition.Events)
+            {
+                if (!instance.IsResolved && instance.Definition.Kind == ExpeditionEventKind.Random && !HazardRules.IsHazard(instance.Definition))
+                    names.Add(instance.Definition.Name);
+            }
+            foreach (ExpeditionEventDefinition definition in expedition.Foreseen)
+                names.Add(definition.Name);
+            return names.Count > 0 ? UiStyle.Row("Przed ekipa", string.Join(", ", names)) + "\n" : "";
+        }
+
         // ---------- zdarzenia w trakcie wyprawy ----------
 
         public static string WithName(GameState state, string text, int? residentId)
@@ -464,18 +539,24 @@ namespace UI
         // Opcja w oknie decyzji: nazwa i wymaganie, pod spodem pewny skutek.
         public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
-            return $"<b>{option.Label}</b>   {UiText.Colored(UiColors.MutedHex, OptionNeeds(state, expedition, option))}\n"
+            return $"<b>{OptionName(state, expedition, option)}</b>   {UiText.Colored(UiColors.MutedHex, OptionNeeds(state, expedition, option))}\n"
                 + EffectText(state, expedition, option.Effect);
         }
 
-        // Czym się płaci: "suma 24+ (Saper -6)", "osoba +20% (Zwinny bez stresu)", "tylko Saper, bez stresu", "zuzywa: Lina".
+        // Nazwa opcji; w Skrytce rzemieślnika z nazwą schematu, który daje.
+        private static string OptionName(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        {
+            return SchematicRules.Fill(state.Content, option.Label, expedition.PendingEvent?.SchematicFor(option.Effect));
+        }
+
+        // Czym się płaci: "suma 24+ (Saper -6)", "osoba +20% (Zwinny bez stresu)", "tylko Saper, bez stresu", "Lina, -1 uzycie".
         public static string OptionNeeds(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
             var parts = new List<string>();
             if (option.MinCrew > 0)
                 parts.Add($"ekipa {option.MinCrew}+");
-            if (option.EquipmentId != null)
-                parts.Add($"zuzywa: {EquipmentName(state, option.EquipmentId)}");
+            if (option.NeedsEquipment)
+                parts.Add(EquipmentNeed(state, expedition, option));
             if (option.ExpertOnly)
                 parts.Add($"tylko {TraitName(state, option.TraitId)}, bez stresu");
             else if (option.NeedsMember)
@@ -488,10 +569,25 @@ namespace UI
             return string.Join(", ", parts);
         }
 
-        private static string EquipmentName(GameState state, string id)
+        // Czym ekipa to zrobi i co za to straci; gdy nie ma czym, co by się nadało.
+        private static string EquipmentNeed(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
         {
-            EquipmentDefinition item = state.Content.FindEquipment(id);
-            return item != null ? item.Name : id;
+            EquipmentSolution solution = EquipmentRules.Solver(expedition, option);
+            if (solution == null)
+                return AcceptedEquipment(state, option);
+            if (solution.ByUpgrade)
+                return $"{UiWorkshopText.ItemName(solution.Item)}, bez utraty uzycia";
+            return solution.Item.Definition.WorksWholeExpedition ? $"{solution.Item.Name}, raz na wyprawe" : $"{solution.Item.Name}, -1 uzycie";
+        }
+
+        private static string AcceptedEquipment(GameState state, ExpeditionOptionDefinition option)
+        {
+            var names = new List<string>();
+            foreach (string id in option.EquipmentIds)
+                names.Add(state.Content.FindEquipment(id).Name);
+            if (option.UpgradePartId != null)
+                names.Add($"przedmiot + {UiWorkshopText.PartName(state.Content, option.UpgradePartId)}");
+            return string.Join(" / ", names);
         }
 
         public static string RequirementText(DiceRequirement requirement)
@@ -520,8 +616,14 @@ namespace UI
                 parts.Add($"+{effect.BonusLootPercent}% lupu");
             if (effect.FindResource.HasValue && effect.FindAmount > 0)
                 parts.Add("+" + UiText.Amount(effect.FindAmount, effect.FindResource.Value));
+            if (effect.FindParts > 0)
+                parts.Add($"+{effect.FindParts} losowa {UiText.Resource(ResourceType.Parts, "czesc")}");
+            Schematic schematic = expedition.PendingEvent?.SchematicFor(effect);
+            if (schematic != null)
+                parts.Add(UiWorkshopText.SchematicEffect(state, schematic));
+            EquipmentItem shield = EquipmentRules.WoundShield(expedition.Items);
             if (effect.WoundsMember)
-                parts.Add(UiText.Colored(UiColors.DangerHex, "ktos zostanie ranny"));
+                parts.Add(shield != null ? $"{shield.Name} zatrzymaja rane" : UiText.Colored(UiColors.DangerHex, "ktos zostanie ranny"));
             if (effect.WorsensWound)
                 parts.Add(UiText.Colored(UiColors.DangerHex, "rana stanie sie ciezka"));
             if (effect.TurnBack)
@@ -530,13 +632,13 @@ namespace UI
         }
 
         // Czego jeszcze brakuje na opcji albo co kosztuje wybraną osobę; puste, gdy można zatwierdzić od razu.
-        public static string OptionStatus(GameState state, ExpeditionEventDefinition pending, ExpeditionOptionDefinition option, DiceRequirement requirement,
+        public static string OptionStatus(GameState state, Expedition expedition, ExpeditionOptionDefinition option, DiceRequirement requirement,
             IReadOnlyList<int> values, Resident actor, ExpeditionChoiceBlockReason possible)
         {
             switch (possible)
             {
                 case ExpeditionChoiceBlockReason.CrewTooSmall: return $"potrzeba {option.MinCrew} osob";
-                case ExpeditionChoiceBlockReason.EquipmentMissing: return $"brak: {EquipmentName(state, option.EquipmentId)}";
+                case ExpeditionChoiceBlockReason.EquipmentMissing: return "brak przedmiotu";
                 case ExpeditionChoiceBlockReason.NobodyCanDoIt:
                     return option.ExpertOnly ? $"brak: {TraitName(state, option.TraitId)}" : "nikt wolny";
             }
@@ -545,8 +647,12 @@ namespace UI
                 if (actor == null)
                     return "";
                 int stress = ExpeditionEventRules.StressFor(option, actor);
-                if (ExpeditionEventRules.WoundsActor(state, pending, option, actor))
-                    return $"{UiText.StressDelta(stress)}, {UiText.Colored(UiColors.DangerHex, "rana")}";
+                if (ExpeditionEventRules.WoundsActor(state, expedition.PendingEvent.Definition, option, actor))
+                {
+                    EquipmentItem shield = EquipmentRules.WoundShield(expedition.Items);
+                    return $"{UiText.StressDelta(stress)}, "
+                        + (shield != null ? $"{shield.Name}: -1 uzycie" : UiText.Colored(UiColors.DangerHex, "rana"));
+                }
                 return stress > 0 ? UiText.StressDelta(stress) : UiText.Colored(UiColors.PositiveStatusHex, "bez stresu");
             }
             if (requirement.Kind == DiceRequirementKind.None)
@@ -584,7 +690,7 @@ namespace UI
         private static bool RisksWound(GameState state, Expedition expedition, Resident resident)
         {
             ExpeditionEventDefinition pending = expedition.PendingEvent?.Definition;
-            if (pending == null)
+            if (pending == null || EquipmentRules.WoundShield(expedition.Items) != null)
                 return false;
             foreach (ExpeditionOptionDefinition option in pending.Options)
             {
@@ -605,17 +711,11 @@ namespace UI
             return note + UiTooltips.Resident(state, resident);
         }
 
-        // "czas misji +4", "rozwiazuje jedno zdarzenie", "+50% lupu".
-        public static string EquipmentEffect(EquipmentDefinition item)
+        // ", ale pierwsza zatrzymaja Ochraniacze" albo puste, gdy ekipa ich nie bierze.
+        private static string ShieldNote(IEnumerable<EquipmentItem> items)
         {
-            var parts = new List<string>();
-            if (item.ExtraTime > 0)
-                parts.Add($"czas misji +{item.ExtraTime}");
-            if (item.UsedInEvents)
-                parts.Add(item.ComesBackUnused ? "rozwiazuje jedno zdarzenie, nieuzyta wraca" : "rozwiazuje jedno zdarzenie");
-            if (item.LootPercent > 0)
-                parts.Add($"+{item.LootPercent}% lupu");
-            return string.Join(", ", parts);
+            EquipmentItem shield = EquipmentRules.WoundShield(items);
+            return shield != null ? $" (pierwsza zatrzymaja {shield.Name})" : "";
         }
 
         private static string TraitName(GameState state, string traitId)
@@ -660,7 +760,7 @@ namespace UI
         {
             var b = new StringBuilder();
             string needs = OptionNeeds(state, expedition, option);
-            b.AppendLine($"<b>{option.Label}</b>" + (needs.Length > 0 ? $" ({needs})" : ""));
+            b.AppendLine($"<b>{OptionName(state, expedition, option)}</b>" + (needs.Length > 0 ? $" ({needs})" : ""));
             if (option.Hint.Length > 0)
                 b.AppendLine(option.Hint);
             b.Append("Skutek: " + EffectText(state, expedition, option.Effect));
@@ -668,7 +768,7 @@ namespace UI
         }
 
         // Co już się wydarzyło w tej wyprawie, po linii na zdarzenie.
-        public static string History(Expedition expedition)
+        public static string History(GameState state, Expedition expedition)
         {
             var lines = new List<string>();
             foreach (ExpeditionEventInstance instance in expedition.Events)
@@ -678,7 +778,7 @@ namespace UI
                 string outcome = instance.WoundedId.HasValue
                     ? UiText.Colored(UiColors.DangerHex, instance.Outcome)
                     : instance.Outcome;
-                lines.Add($"<b>{instance.Definition.Name}</b>: {instance.Chosen.Label.ToLowerInvariant()}. {outcome}");
+                lines.Add($"<b>{instance.Definition.Name}</b>: {SchematicRules.Fill(state.Content, instance.Chosen.Label.ToLowerInvariant(), instance.SchematicFor(instance.Chosen.Effect))}. {outcome}");
             }
             return string.Join("\n", lines);
         }
@@ -701,12 +801,16 @@ namespace UI
             {
                 Sector sector = state.Labyrinth.Get(expedition.Target);
                 lines.Add(head + $"sektor zmapowany, zagrozenie {ThreatName(sector.Threat)}, "
-                    + $"do zebrania {UiText.Amount(sector.LootRemaining, sector.LootResource)}");
+                    + (sector.LootRemaining > 0 ? $"do zebrania {Loot(state, sector)}" : "nic wiecej do zebrania"));
                 if (sector.Landmark != Landmark.None)
                 {
                     Clue clue = state.Clues.Find(c => c.FromLandmark && c.Day == expedition.ReturnDay);
                     lines.Add($"<b>{ClueWords.Name(sector.Landmark)}</b>: {ClueWords.Sentence(state.Labyrinth, clue)}");
                 }
+            }
+            else if (result.LootResource == ResourceType.Parts)
+            {
+                lines.Add(head + "sektor przeszukany");
             }
             else
             {
@@ -717,22 +821,35 @@ namespace UI
                     loot += UiText.Colored(UiColors.DangerHex, $" (przepadlo {result.LootFound - result.LootStored}: pelny magazyn)");
                 lines.Add(head + loot);
             }
-            var used = new List<string>(expedition.EquipmentIds);
-            used.RemoveAll(id => state.Content.FindEquipment(id) is EquipmentDefinition item && item.ComesBackUnused && !expedition.HasUsed(id));
-            if (used.Count > 0)
-                lines.Add(UiText.Colored(UiColors.MutedHex, "Zuzyte wyposazenie: ") + EquipmentNames(state, used));
+            if (result.PartIds.Count > 0)
+                lines.Add($"{UiText.Resource(ResourceType.Parts, "Czesci")}: <b>{UiWorkshopText.PartNames(state.Content, result.PartIds)}</b>");
+            foreach (Schematic schematic in result.Schematics)
+                lines.Add($"Nowy schemat: <b>{SchematicRules.Name(state.Content, schematic)}</b> ({UiWorkshopText.SchematicEffect(state, schematic)})");
+            AppendWornOut(lines, expedition);
             if (expedition.ReturnDay > expedition.PlannedReturnDay)
                 lines.Add("Powrot po nieplanowanym noclegu.");
             if (result.FoundEscapeElement)
                 lines.Add($"<b>Zdobyto element ucieczki</b> ({state.EscapeElementsFound}/{state.Config.EscapeElementsRequired})"
                     + (EscapeRules.IsExitOpen(state) ? ": otworzylo sie Wyjscie" + (EscapeRules.CanPlanEscape(state) ? "." : ", trzeba je znalezc.") : "."));
-            string history = History(expedition);
+            string history = History(state, expedition);
             if (history.Length > 0)
                 lines.Add($"<size={UiStyle.SecondarySize}>{history}</size>");
             if (result.FoodReturned > 0 || result.WaterReturned > 0)
                 lines.Add(UiText.Colored(UiColors.MutedHex, "Niezjedzone zapasy wrocily do magazynu: ")
                     + $"{UiText.Amount(result.FoodReturned, ResourceType.Food)}, {UiText.Amount(result.WaterReturned, ResourceType.Water)}");
             return string.Join("\n", lines);
+        }
+
+        private static void AppendWornOut(List<string> lines, Expedition expedition)
+        {
+            var names = new List<string>();
+            foreach (EquipmentItem item in expedition.Items)
+            {
+                if (System.Linq.Enumerable.Contains(expedition.Result.WornOutItemIds, item.Id))
+                    names.Add(item.ReturnPart != null ? $"{item.Name} (odzyskano: {item.ReturnPart.Name})" : item.Name);
+            }
+            if (names.Count > 0)
+                lines.Add(UiText.Colored(UiColors.MutedHex, "Zuzyte przedmioty: ") + string.Join(", ", names));
         }
 
         // Krótka linia pod imieniem w ekranie przydziału.
@@ -755,15 +872,11 @@ namespace UI
             return string.Join(", ", names);
         }
 
-        public static string EquipmentNames(GameState state, IEnumerable<string> equipmentIds)
+        public static string EquipmentNames(IEnumerable<EquipmentItem> items)
         {
             var names = new List<string>();
-            foreach (string id in equipmentIds)
-            {
-                EquipmentDefinition item = state.Content.FindEquipment(id);
-                if (item != null)
-                    names.Add(item.Name);
-            }
+            foreach (EquipmentItem item in items)
+                names.Add(UiWorkshopText.ItemName(item));
             return string.Join(", ", names);
         }
     }

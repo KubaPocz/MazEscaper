@@ -29,8 +29,12 @@ namespace UI
             string water = UiText.Resource(ResourceType.Water, "wody");
             if (report.ProducedFood > 0 || report.ProducedWater > 0)
                 builder.AppendLine($"Wyprodukowano: {report.ProducedFood} {food}, {report.ProducedWater} {water}");
+            if (report.ProducedWood > 0 || report.ProducedStone > 0)
+                builder.AppendLine($"Wydobyto: {UiText.Amount(report.ProducedWood, ResourceType.Wood)}, {UiText.Amount(report.ProducedStone, ResourceType.Stone)}");
             if (report.LostFood > 0 || report.LostWater > 0)
                 builder.AppendLine($"Przepadlo (pelny magazyn): {report.LostFood} {food}, {report.LostWater} {water}");
+            if (report.LostWood > 0 || report.LostStone > 0)
+                builder.AppendLine($"Przepadlo (pelny magazyn): {UiText.Amount(report.LostWood, ResourceType.Wood)}, {UiText.Amount(report.LostStone, ResourceType.Stone)}");
 
             builder.AppendLine($"{UiText.Resource(ResourceType.Food, "Zywnosc")}: zjedzono {report.UsedFood} z {report.NeededFood}");
             builder.AppendLine($"{UiText.Resource(ResourceType.Water, "Woda")}: wypito {report.UsedWater} z {report.NeededWater}");
@@ -46,9 +50,16 @@ namespace UI
             if (report.ThirstyResidentIds.Count > 0)
                 builder.AppendLine($"Bez {water} ({UiText.Status(state.Content, StatusIds.Thirst)}): {Names(state, report.ThirstyResidentIds)}");
 
-            EquipmentDefinition crafted = state.Content.FindEquipment(state.CraftedItemId);
+            EquipmentItem crafted = state.CraftedItem;
             if (crafted != null)
-                builder.AppendLine($"Warsztat: gotowe wyposazenie <b>{crafted.Name}</b> ({UiExpeditionText.EquipmentEffect(crafted)})");
+                builder.AppendLine($"Warsztat: gotowy przedmiot <b>{UiWorkshopText.ItemName(crafted)}</b> ({UiWorkshopText.ItemEffect(state.Content, crafted.Definition)})");
+
+            if (state.CraftedPartId != null)
+                builder.AppendLine($"Warsztat: gotowa czesc <b>{UiWorkshopText.PartName(state.Content, state.CraftedPartId)}</b>");
+
+            string built = UiSettlementUpgradeText.ReportLine(state);
+            if (built.Length > 0)
+                builder.AppendLine(built);
 
             AppendExpeditions(state);
             AppendDeaths(state);

@@ -25,6 +25,17 @@ namespace Core
                     ConsumptionRules.NeededWater(state, day), capacity));
         }
 
+        // Drewno i kamień: o ile zmieni się zapas dziś wieczorem (produkcja bez nadwyżki minus koszt czynności).
+        // Nie mają stałego zużycia, więc nie ma dla nich prognozy na dni. Wieczorem dzień jest już rozliczony.
+        public static int MaterialBalance(GameState state, ResourceType resource)
+        {
+            if (state.Phase == Phase.Evening)
+                return 0;
+            ResourceStore store = state.Storehouse.Get(resource);
+            int after = ConsumptionRules.StockAfterProduction(store.CurrentAmount, ProductionRules.Produced(state, resource), store.Capacity);
+            return after - ActionRules.CostToday(state, resource) - store.CurrentAmount;
+        }
+
         // Wspólna część: nextDay to funkcja "(zapas, dzień od dziś) -> zapas po tym dniu" dla danego zasobu.
         // Dzień 0 to dzisiejszy wieczór; kolejne dni powtarzają dzisiejszy plan, ale z wydarzeniami
         // tych dni (trwająca i zapowiedziana pogoda, GDD 4.9).

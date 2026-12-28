@@ -14,6 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: rope
   displayName: Lina
+  description: Pozwala przejsc gora i nad przepascia.
+  recipe:
+  - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
+  - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
+  costResource: 2
+  costAmount: 6
+  upgrades:
+  - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
+  - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
+  - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
   extraTime: 0
   lootPercent: 0
-  usedInEvents: 1
+  scoutsNeighbours: 0
+  stopsWound: 0
+  nightRest: 0

@@ -155,7 +155,8 @@ namespace Core
             int back = ReturnTime(plan.Mission, travel);
             int total = travel + action + back;
             int budget = config.MissionTimeBudget;
-            int extraTime = EquipmentRules.ExtraTime(state.Content, plan.EquipmentIds);
+            List<EquipmentItem> items = EquipmentRules.Items(state, plan.ItemIds);
+            int extraTime = EquipmentRules.ExtraTime(items);
             int days = total <= budget + extraTime ? 1 : config.ExpeditionDurationWithNightDays;
             int supplyDays = days + (plan.ExtraSupplyDay ? 1 : 0);
             int food = members * config.ExpeditionFoodPerPersonPerDay * supplyDays;
@@ -173,8 +174,10 @@ namespace Core
             int lootMax = 0;
             if (target != null && target.IsKnown && plan.Mission == MissionType.Gathering)
             {
-                lootMin = Math.Min(target.LootRemaining, WithLootBonus(state, plan.EquipmentIds, members * config.GatherPerMemberMin));
-                lootMax = Math.Min(target.LootRemaining, WithLootBonus(state, plan.EquipmentIds, members * config.GatherPerMemberMax));
+                // Części ekipa zabiera wszystkie, niezależnie od liczby osób i Plecaka.
+                bool parts = target.LootResource == ResourceType.Parts;
+                lootMin = parts ? target.LootRemaining : Math.Min(target.LootRemaining, WithLootBonus(items, members * config.GatherPerMemberMin));
+                lootMax = parts ? target.LootRemaining : Math.Min(target.LootRemaining, WithLootBonus(items, members * config.GatherPerMemberMax));
             }
 
             int eventsMin = 0;
@@ -182,19 +185,19 @@ namespace Core
             if (target != null)
                 ExpeditionEventRules.EventCount(state, plan.Mission, target, days, out eventsMin, out eventsMax);
 
-            ExpeditionBlockReason reason = BlockReason(state, plan, target, path, total, days, food, water, departureDay);
+            ExpeditionBlockReason reason = BlockReason(state, plan, target, path, total, days, food, water, departureDay, extraTime);
             return new ExpeditionEstimate(reason, travel, action, budget, days, supplyDays, food, water,
                 lootMin, lootMax, departureDay, crewDice, extraTime, back, eventsMin, eventsMax);
         }
 
         // Łup z przeszukania z premią wyposażenia (Plecak); limit zasobu sektora sprawdza wołający.
-        public static int WithLootBonus(GameState state, IEnumerable<string> equipmentIds, int loot)
+        public static int WithLootBonus(IEnumerable<EquipmentItem> items, int loot)
         {
-            return loot * (100 + EquipmentRules.LootPercent(state.Content, equipmentIds)) / 100;
+            return loot * (100 + EquipmentRules.LootPercent(items)) / 100;
         }
 
         private static ExpeditionBlockReason BlockReason(GameState state, ExpeditionPlan plan, Sector target, int? path,
-            int total, int days, int food, int water, int departureDay)
+            int total, int days, int food, int water, int departureDay, int extraTime)
         {
             GameConfig config = state.Config;
             if (state.IsOver)
@@ -236,10 +239,10 @@ namespace Core
                     return escape ? ExpeditionBlockReason.SettlementNotReady : ExpeditionBlockReason.MemberUnavailable;
             }
 
-            if (!EquipmentRules.CanTake(state, plan.EquipmentIds))
-                return ExpeditionBlockReason.EquipmentMissing;
-            if (total > config.MissionTimeBudget * config.ExpeditionDurationWithNightDays
-                + EquipmentRules.ExtraTime(state.Content, plan.EquipmentIds))
+            ExpeditionBlockReason equipment = EquipmentRules.BlockReason(state, plan.ItemIds, plan.MemberIds.Count);
+            if (equipment != ExpeditionBlockReason.None)
+                return equipment;
+            if (total > config.MissionTimeBudget * config.ExpeditionDurationWithNightDays + extraTime)
                 return ExpeditionBlockReason.TooFar;
             if (food > state.Storehouse.Food.CurrentAmount || water > state.Storehouse.Water.CurrentAmount)
                 return ExpeditionBlockReason.NotEnoughSupplies;

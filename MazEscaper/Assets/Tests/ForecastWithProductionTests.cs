@@ -21,8 +21,8 @@ namespace Tests
 
             AssignThree(state, 0, "farm");
 
-            // 80 + 20 - 20 = 80, psucie 4 -> 76
-            Assert.AreEqual(76, ResourceForecastSystem.ForecastFood(state).TomorrowAmount);
+            // 80 + 29 - 20 = 89, psucie 4 -> 85
+            Assert.AreEqual(85, ResourceForecastSystem.ForecastFood(state).TomorrowAmount);
         }
 
         [Test]
@@ -31,7 +31,7 @@ namespace Tests
             var state = TestHelpers.MakeState(80, 80);
             state.Phase = Phase.Day;
             AssignThree(state, 0, "farm");
-            AssignThree(state, 1, "farm"); // 48 > 20 zużycia
+            AssignThree(state, 1, "farm"); // 64 > 20 zużycia
 
             var forecast = ResourceForecastSystem.ForecastFood(state);
 

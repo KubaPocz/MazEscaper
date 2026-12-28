@@ -33,7 +33,7 @@ namespace Tests
         }
 
         // Cel to Komora z elementem, a treść nie ma zdarzeń losowych: ekipa rano od razu staje przed mechanizmem i rzuca.
-        private static Expedition Depart(GameState state, params string[] equipment)
+        private static Expedition Depart(GameState state, params int[] equipment)
         {
             var command = new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, North, new[] { 0, 1 }, false, equipment));
             command.Execute(state);
@@ -152,10 +152,8 @@ namespace Tests
         public void Pool_SurvivesSaveAndLoad()
         {
             GameState state = EveningState(new SeededRandom(7));
-            state.Equipment.Add("rope", 2);
-            Expedition expedition = Depart(state, "rope");
+            Expedition expedition = Depart(state);
             expedition.Dice.Set(new List<PoolDie> { new PoolDie(1, 5, true), new PoolDie(null, 3) }, 1);
-            state.WorkshopItemId = "backpack";
 
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
             Expedition copy = ExpeditionRules.FindActive(loaded);
@@ -166,9 +164,6 @@ namespace Tests
             Assert.IsNull(copy.Dice.Dice[1].OwnerId);
             Assert.AreEqual(3, copy.Dice.Dice[1].Value);
             Assert.AreEqual(1, copy.Dice.RerollsLeft);
-            CollectionAssert.AreEqual(new[] { "rope" }, copy.EquipmentIds);
-            Assert.AreEqual(1, loaded.Equipment.Count("rope"));
-            Assert.AreEqual("backpack", loaded.WorkshopItemId);
         }
 
         // ---------- szkic w oknie decyzji ----------
