@@ -99,7 +99,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** każda funkcja starego ekranu ma nowe miejsce. Sprawdzamy to z listą.
 
-### Etap 6: osadnicy w osadzie
+### Etap 6: osadnicy w osadzie (gotowy 2026-12-28)
 
 - Każdy osadnik ma swoją postać i idzie do pracy, do której dostał kości.
 - Animacja pasuje do zajęcia: motyka, młot, siedzenie przy ognisku, odpoczynek.

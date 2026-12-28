@@ -64,6 +64,7 @@ Transform:
   - {fileID: 9179935464179001922}
   - {fileID: 4125309098646055170}
   - {fileID: 8527490249298176317}
+  - {fileID: 8468703962644927061}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7449261388829402161
@@ -91,6 +92,54 @@ MonoBehaviour:
   - UpgradeId: stove
     Built: {fileID: 278595340413787097}
     Replaced: {fileID: 0}
+--- !u!1 &470261525287594367
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7665964310693099211}
+  - component: {fileID: 2069504356616920774}
+  m_Layer: 0
+  m_Name: Camp_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7665964310693099211
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470261525287594367}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.99196696, z: 0, w: 0.12649722}
+  m_LocalPosition: {x: -1.12, y: 0, z: 4.32}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2069504356616920774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470261525287594367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - camp
+  pose: 1
+  leavesSettlement: 0
 --- !u!1 &576959279601738911
 GameObject:
   m_ObjectHideFlags: 0
@@ -122,6 +171,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4007115081426447385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &876714940137173759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8085941483659363334}
+  - component: {fileID: 7625468957382159570}
+  m_Layer: 0
+  m_Name: Sawmill_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8085941483659363334
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876714940137173759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7984032, z: 0, w: 0.6021232}
+  m_LocalPosition: {x: 1.6743369, y: 0, z: -19.475431}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7625468957382159570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876714940137173759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - lumber
+  pose: 6
+  leavesSettlement: 0
 --- !u!1 &1030773398029423174
 GameObject:
   m_ObjectHideFlags: 0
@@ -206,6 +303,102 @@ MonoBehaviour:
   labelHeight: 3.6
   area: {fileID: 2591066114227426237}
   dropZone: {fileID: 8202508990044522395}
+--- !u!1 &1034932309170069918
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1217774696477273866}
+  - component: {fileID: 1099790697034697064}
+  m_Layer: 0
+  m_Name: Build_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1217774696477273866
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1034932309170069918}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9957089, z: 0, w: 0.092541374}
+  m_LocalPosition: {x: -0.6, y: 0, z: 3.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8333843855925812972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1099790697034697064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1034932309170069918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - build
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &1070109058918373964
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6586223347198527122}
+  - component: {fileID: 7884224427129360387}
+  m_Layer: 0
+  m_Name: TentStand_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6586223347198527122
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070109058918373964}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.038321692, z: -0, w: 0.9992655}
+  m_LocalPosition: {x: 7.0973325, y: 0, z: -4.542714}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7884224427129360387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070109058918373964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - rest
+  pose: 1
+  leavesSettlement: 0
 --- !u!1 &1072861466323566340
 GameObject:
   m_ObjectHideFlags: 0
@@ -236,6 +429,75 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4007115081426447385}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1119796149649653366
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3946702877031098651}
+  m_Layer: 0
+  m_Name: Spots
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3946702877031098651
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119796149649653366}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1857067527177119873}
+  - {fileID: 1079019419425797248}
+  - {fileID: 7050466347640445131}
+  - {fileID: 5556339520710764541}
+  - {fileID: 7665964310693099211}
+  - {fileID: 1181854035452429663}
+  - {fileID: 1082339413577324237}
+  - {fileID: 2940282774407038844}
+  - {fileID: 1282005775867951318}
+  - {fileID: 8091909012117823326}
+  - {fileID: 6822544958292903971}
+  - {fileID: 370788373565691412}
+  - {fileID: 1676943798729096647}
+  - {fileID: 625118708664330040}
+  - {fileID: 6463468782802333153}
+  - {fileID: 7337171235350702630}
+  - {fileID: 6187272013538930739}
+  - {fileID: 7279123302032326262}
+  - {fileID: 4656505892762010532}
+  - {fileID: 4026902857595381555}
+  - {fileID: 4918126621826257739}
+  - {fileID: 3251875517143259926}
+  - {fileID: 271129716792456851}
+  - {fileID: 8133371509287514266}
+  - {fileID: 6893679610289383651}
+  - {fileID: 6586223347198527122}
+  - {fileID: 6035801970492681050}
+  - {fileID: 8779091424944510456}
+  - {fileID: 8085941483659363334}
+  - {fileID: 8009276706052109616}
+  - {fileID: 8244186648126670842}
+  - {fileID: 8653847220619028968}
+  - {fileID: 3771698906698122414}
+  - {fileID: 5806746209903895212}
+  - {fileID: 8710117756828388129}
+  - {fileID: 2316235863931515326}
+  - {fileID: 8565888753669400501}
+  - {fileID: 310742736850973391}
+  m_Father: {fileID: 8468703962644927061}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1200872948897171150
 GameObject:
@@ -282,6 +544,345 @@ Transform:
   - {fileID: 477109620316476067}
   m_Father: {fileID: 2087212170384655999}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1343625995419779541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6474402567965597863}
+  - component: {fileID: 1353799927871502073}
+  m_Layer: 0
+  m_Name: Pond
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6474402567965597863
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343625995419779541}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8468703962644927061}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1353799927871502073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343625995419779541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 60, y: 3.4, z: 50}
+  m_Center: {x: 41, y: -2, z: 24}
+  m_Area: 1
+  m_AffectedAgents: ffffffff
+--- !u!1 &1442287668162249599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3771698906698122414}
+  - component: {fileID: 2994678279393424754}
+  m_Layer: 0
+  m_Name: Quarry_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3771698906698122414
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442287668162249599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7967242, z: 0, w: 0.6043431}
+  m_LocalPosition: {x: -25.012499, y: 0, z: -15.778475}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2994678279393424754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442287668162249599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - quarry
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &1697409667110586054
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8710117756828388129}
+  - component: {fileID: 8914452612835754029}
+  m_Layer: 0
+  m_Name: Quarry_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8710117756828388129
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697409667110586054}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.8859981, z: 0, w: 0.4636889}
+  m_LocalPosition: {x: -25.522724, y: 0, z: -17.011784}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8914452612835754029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697409667110586054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - quarry
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &1771715773028962988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1181854035452429663}
+  - component: {fileID: 7821632195126539845}
+  m_Layer: 0
+  m_Name: Campfire
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1181854035452429663
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771715773028962988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.46725962, z: 0, w: 0.88412017}
+  m_LocalPosition: {x: -1.76, y: 0, z: -1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7821632195126539845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771715773028962988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - campfire
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &1798458020051858320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7337171235350702630}
+  - component: {fileID: 6975070307093932743}
+  m_Layer: 0
+  m_Name: Well_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7337171235350702630
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798458020051858320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.8673072, z: 0, w: 0.4977733}
+  m_LocalPosition: {x: 7.782327, y: 0, z: 13.739081}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6975070307093932743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798458020051858320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - well
+  - ration_water
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &1986857900083546426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2940282774407038844}
+  - component: {fileID: 7908963971269324047}
+  m_Layer: 0
+  m_Name: Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2940282774407038844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986857900083546426}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.54006726, z: 0, w: 0.8416219}
+  m_LocalPosition: {x: -3.84, y: 0, z: -1.76}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7908963971269324047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986857900083546426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - talk
+  pose: 0
+  leavesSettlement: 0
+--- !u!1 &2067388827478743330
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7279123302032326262}
+  - component: {fileID: 4608321830808117471}
+  m_Layer: 0
+  m_Name: Well_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7279123302032326262
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2067388827478743330}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.95906067, z: 0, w: 0.28320074}
+  m_LocalPosition: {x: 9.969202, y: 0, z: 15.233001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4608321830808117471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2067388827478743330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - well
+  - ration_water
+  pose: 4
+  leavesSettlement: 0
 --- !u!1 &2133797855088544125
 GameObject:
   m_ObjectHideFlags: 0
@@ -372,6 +973,102 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2179274297486027080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1676943798729096647}
+  - component: {fileID: 7776325012085209913}
+  m_Layer: 0
+  m_Name: Farm_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1676943798729096647
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2179274297486027080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.89370775, z: 0, w: 0.44864962}
+  m_LocalPosition: {x: 1.7961708, y: 0, z: 21.931887}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7776325012085209913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2179274297486027080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - farm
+  pose: 5
+  leavesSettlement: 0
+--- !u!1 &2280164521665089027
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 310742736850973391}
+  - component: {fileID: 6285294715842280716}
+  m_Layer: 0
+  m_Name: Gate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &310742736850973391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2280164521665089027}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 61, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6285294715842280716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2280164521665089027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - gate
+  pose: 0
+  leavesSettlement: 1
 --- !u!1 &2298844302817846868
 GameObject:
   m_ObjectHideFlags: 0
@@ -613,6 +1310,288 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.World::World.GroundRing
   line: {fileID: 1254043722296463127}
   height: 0.4
+--- !u!1 &2528628251798855074
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8565888753669400501}
+  - component: {fileID: 7177055213541414316}
+  m_Layer: 0
+  m_Name: Quarry_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8565888753669400501
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2528628251798855074}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.98467046, z: 0, w: 0.17442504}
+  m_LocalPosition: {x: -24.069658, y: 0, z: -14.474093}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7177055213541414316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2528628251798855074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - quarry
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &2787070781856492536
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6822544958292903971}
+  - component: {fileID: 3790025999032200976}
+  m_Layer: 0
+  m_Name: Farm_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6822544958292903971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2787070781856492536}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.89753574, z: 0, w: 0.44094172}
+  m_LocalPosition: {x: 2.5769713, y: 0, z: 25.966562}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3790025999032200976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2787070781856492536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - farm
+  pose: 5
+  leavesSettlement: 0
+--- !u!1 &2792054655462884285
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3251875517143259926}
+  - component: {fileID: 6992201611837028198}
+  m_Layer: 0
+  m_Name: Care_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3251875517143259926
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2792054655462884285}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.94298136, z: 0, w: 0.33284554}
+  m_LocalPosition: {x: -12.994721, y: 0, z: -4.1097126}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6992201611837028198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2792054655462884285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - care
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &2909987292739645227
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8779091424944510456}
+  - component: {fileID: 1222174087068197145}
+  m_Layer: 0
+  m_Name: Sawmill_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8779091424944510456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2909987292739645227}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.98550916, z: 0, w: 0.16962227}
+  m_LocalPosition: {x: 4.411895, y: 0, z: -20.663181}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1222174087068197145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2909987292739645227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - lumber
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &3068666904398391828
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4127311319962294704}
+  - component: {fileID: 3855926032254612901}
+  - component: {fileID: 8669091093725928011}
+  m_Layer: 0
+  m_Name: Stump
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4127311319962294704
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3068666904398391828}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.00000003487548, y: -0.38268346, z: -0.000000014445899, w: 0.9238795}
+  m_LocalPosition: {x: 5.565599, y: -0.021098958, z: -6.3336234}
+  m_LocalScale: {x: 1.5999999, y: 1.6, z: 1.5999999}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8468703962644927061}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &3855926032254612901
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3068666904398391828}
+  m_Mesh: {fileID: 1212960723851113636, guid: 2227ed496405f9e46995ad2579db05f1, type: 3}
+--- !u!23 &8669091093725928011
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3068666904398391828}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: b6b589deb5e42e0449feba6fda33efb2, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3685934778459324229
 GameObject:
   m_ObjectHideFlags: 0
@@ -744,6 +1723,54 @@ Transform:
   - {fileID: 1199703206721622881}
   m_Father: {fileID: 8333843855925812972}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3861848068435030421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8133371509287514266}
+  - component: {fileID: 6981277304652163752}
+  m_Layer: 0
+  m_Name: Tent_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8133371509287514266
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3861848068435030421}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.2221683, z: -0, w: 0.97500837}
+  m_LocalPosition: {x: 8.757583, y: 0, z: -5.2066593}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6981277304652163752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3861848068435030421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - rest
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &4068317580786688097
 GameObject:
   m_ObjectHideFlags: 0
@@ -872,6 +1899,386 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4863649709656996373
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8091909012117823326}
+  - component: {fileID: 1506681945769297509}
+  m_Layer: 0
+  m_Name: Farm_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8091909012117823326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4863649709656996373}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.89753544, z: 0, w: 0.44094232}
+  m_LocalPosition: {x: 0.74124426, y: 0, z: 24.647322}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1506681945769297509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4863649709656996373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - farm
+  pose: 5
+  leavesSettlement: 0
+--- !u!1 &4895687381907577399
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6290818961687460363}
+  - component: {fileID: 3590776395003269940}
+  m_Layer: 0
+  m_Name: Build_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6290818961687460363
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4895687381907577399}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7695091, z: 0, w: 0.6386359}
+  m_LocalPosition: {x: -3.2, y: 0, z: 0.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8333843855925812972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3590776395003269940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4895687381907577399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - build
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &4974684409002077688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8453241567286338195}
+  - component: {fileID: 1883173815302672330}
+  - component: {fileID: 988726926842314104}
+  m_Layer: 0
+  m_Name: Stump
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8453241567286338195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974684409002077688}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.00000003487548, y: -0.38268346, z: -0.000000014445899, w: 0.9238795}
+  m_LocalPosition: {x: 10.528274, y: -0.021098958, z: -4.9863644}
+  m_LocalScale: {x: 1.5999999, y: 1.6, z: 1.5999999}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8468703962644927061}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &1883173815302672330
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974684409002077688}
+  m_Mesh: {fileID: 1212960723851113636, guid: 2227ed496405f9e46995ad2579db05f1, type: 3}
+--- !u!23 &988726926842314104
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974684409002077688}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: b6b589deb5e42e0449feba6fda33efb2, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5143194657591503161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6463468782802333153}
+  - component: {fileID: 3027947613679529559}
+  m_Layer: 0
+  m_Name: Well_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6463468782802333153
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5143194657591503161}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9482056, z: 0, w: 0.31765726}
+  m_LocalPosition: {x: 8.647616, y: 0, z: 14.4236}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3027947613679529559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5143194657591503161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - well
+  - ration_water
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &5159709070157343364
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4656505892762010532}
+  - component: {fileID: 2332054515084657532}
+  m_Layer: 0
+  m_Name: Well_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4656505892762010532
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5159709070157343364}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.29926315, z: 0, w: 0.95417064}
+  m_LocalPosition: {x: 8.838781, y: 0, z: 10.939093}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2332054515084657532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5159709070157343364}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - well
+  - ration_water
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &5345989342669587727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8009276706052109616}
+  - component: {fileID: 6976334578411383422}
+  m_Layer: 0
+  m_Name: Sawmill_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8009276706052109616
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5345989342669587727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9720073, z: 0, w: 0.23495066}
+  m_LocalPosition: {x: 3.6791708, y: 0, z: -18.159248}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6976334578411383422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5345989342669587727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - lumber
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &5357291934501816614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4918126621826257739}
+  - component: {fileID: 7163071714831560823}
+  m_Layer: 0
+  m_Name: Care_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4918126621826257739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5357291934501816614}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.92387956, z: 0, w: 0.38268346}
+  m_LocalPosition: {x: -13.224816, y: 0, z: -5.0973234}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7163071714831560823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5357291934501816614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - care
+  pose: 4
+  leavesSettlement: 0
 --- !u!1 &5456078316498619390
 GameObject:
   m_ObjectHideFlags: 0
@@ -993,6 +2400,54 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5533098645423770844
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1082339413577324237}
+  - component: {fileID: 5834467763441028203}
+  m_Layer: 0
+  m_Name: Boil
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1082339413577324237
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5533098645423770844}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.8838297, z: 0, w: -0.46780875}
+  m_LocalPosition: {x: 2, y: 0, z: 1.36}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5834467763441028203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5533098645423770844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - boil
+  pose: 4
+  leavesSettlement: 0
 --- !u!1 &5725618654596722876
 GameObject:
   m_ObjectHideFlags: 0
@@ -1077,6 +2532,96 @@ MonoBehaviour:
   labelHeight: 5.4
   area: {fileID: 205028867160861660}
   dropZone: {fileID: 3927575859684903933}
+--- !u!1 &5756510250148740411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8556210939726725206}
+  - component: {fileID: 274894230647738620}
+  - component: {fileID: 3463682140463916394}
+  m_Layer: 0
+  m_Name: Stump
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8556210939726725206
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5756510250148740411}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.00000003487548, y: -0.38268346, z: -0.000000014445899, w: 0.9238795}
+  m_LocalPosition: {x: 8.7572365, y: -0.021098958, z: -5.2079377}
+  m_LocalScale: {x: 1.5999999, y: 1.6, z: 1.5999999}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8468703962644927061}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &274894230647738620
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5756510250148740411}
+  m_Mesh: {fileID: 1212960723851113636, guid: 2227ed496405f9e46995ad2579db05f1, type: 3}
+--- !u!23 &3463682140463916394
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5756510250148740411}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: b6b589deb5e42e0449feba6fda33efb2, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &5775377551473710528
 GameObject:
   m_ObjectHideFlags: 0
@@ -1221,6 +2766,103 @@ LineRenderer:
   m_UseWorldSpace: 0
   m_Loop: 1
   m_ApplyActiveColorSpace: 1
+--- !u!1 &5937565765153170218
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6187272013538930739}
+  - component: {fileID: 4537150089303209456}
+  m_Layer: 0
+  m_Name: Well_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6187272013538930739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5937565765153170218}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.5333657, z: 0, w: 0.8458848}
+  m_LocalPosition: {x: 8.429938, y: 0, z: 11.735388}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4537150089303209456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5937565765153170218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - well
+  - ration_water
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &5965227679558913435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6893679610289383651}
+  - component: {fileID: 6453289592670895374}
+  m_Layer: 0
+  m_Name: Tent_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6893679610289383651
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5965227679558913435}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.16573708, z: 0, w: 0.98617}
+  m_LocalPosition: {x: 5.565945, y: 0, z: -6.332345}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6453289592670895374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5965227679558913435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - rest
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &6131928933907159111
 GameObject:
   m_ObjectHideFlags: 0
@@ -1305,6 +2947,150 @@ MonoBehaviour:
   labelHeight: 3.8
   area: {fileID: 3206704399761071774}
   dropZone: {fileID: 520885152535413778}
+--- !u!1 &6271497389764372639
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1282005775867951318}
+  - component: {fileID: 7471469982320891687}
+  m_Layer: 0
+  m_Name: Rats
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1282005775867951318
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6271497389764372639}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.38268346, z: -0, w: 0.9238795}
+  m_LocalPosition: {x: 4.32, y: 0, z: -1.92}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7471469982320891687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6271497389764372639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - catch_rats
+  pose: 4
+  leavesSettlement: 0
+--- !u!1 &6292460719160003431
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2316235863931515326}
+  - component: {fileID: 4632912724527233102}
+  m_Layer: 0
+  m_Name: Quarry_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2316235863931515326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292460719160003431}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.66575587, z: 0, w: 0.7461696}
+  m_LocalPosition: {x: -29.530714, y: 0, z: -21.140287}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4632912724527233102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292460719160003431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - quarry
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &6462222913996771311
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5806746209903895212}
+  - component: {fileID: 4378166810080553540}
+  m_Layer: 0
+  m_Name: Quarry_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5806746209903895212
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6462222913996771311}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9650405, z: 0, w: 0.26210082}
+  m_LocalPosition: {x: -28.693293, y: 0, z: -19.459269}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4378166810080553540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6462222913996771311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - quarry
+  pose: 6
+  leavesSettlement: 0
 --- !u!1 &6550079718218631435
 GameObject:
   m_ObjectHideFlags: 0
@@ -1510,6 +3296,54 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7123842897984540581
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1079019419425797248}
+  - component: {fileID: 8470283321714407230}
+  m_Layer: 0
+  m_Name: Camp_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1079019419425797248
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7123842897984540581}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.11791156, z: 0, w: 0.9930241}
+  m_LocalPosition: {x: -0.66, y: 0, z: -2.74}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8470283321714407230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7123842897984540581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - camp
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &7253546521636766322
 GameObject:
   m_ObjectHideFlags: 0
@@ -1594,6 +3428,54 @@ MonoBehaviour:
   labelHeight: 5
   area: {fileID: 543017068457578548}
   dropZone: {fileID: 5799937200960520897}
+--- !u!1 &7373839760261185470
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8244186648126670842}
+  - component: {fileID: 6926547861197549601}
+  m_Layer: 0
+  m_Name: Sawmill_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8244186648126670842
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7373839760261185470}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.69634145, z: 0, w: 0.7177107}
+  m_LocalPosition: {x: 3.935211, y: 0, z: -16.112715}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6926547861197549601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7373839760261185470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - lumber
+  pose: 6
+  leavesSettlement: 0
 --- !u!1 &7430981581752407472
 GameObject:
   m_ObjectHideFlags: 0
@@ -1684,6 +3566,54 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7616021692439557908
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 625118708664330040}
+  - component: {fileID: 3020806353595916961}
+  m_Layer: 0
+  m_Name: Farm_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &625118708664330040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7616021692439557908}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.90389806, z: 0, w: 0.42774796}
+  m_LocalPosition: {x: 2.9749255, y: 0, z: 21.251286}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3020806353595916961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7616021692439557908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - farm
+  pose: 5
+  leavesSettlement: 0
 --- !u!1 &7626895023224996648
 GameObject:
   m_ObjectHideFlags: 0
@@ -1768,6 +3698,150 @@ MonoBehaviour:
   labelHeight: 10
   area: {fileID: 8146582519327684777}
   dropZone: {fileID: 4087344557652226868}
+--- !u!1 &7627347189891361037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8653847220619028968}
+  - component: {fileID: 5962589450742534360}
+  m_Layer: 0
+  m_Name: Sawmill_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8653847220619028968
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7627347189891361037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.60522145, z: 0, w: 0.7960572}
+  m_LocalPosition: {x: 3.7106767, y: 0, z: -22.397375}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5962589450742534360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7627347189891361037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - lumber
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &7897110678035722605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3206453940325231891}
+  - component: {fileID: 7596151224401215251}
+  m_Layer: 0
+  m_Name: Build_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3206453940325231891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897110678035722605}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.92387956, z: 0, w: 0.38268346}
+  m_LocalPosition: {x: -2.7, y: 0, z: 2.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8333843855925812972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7596151224401215251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897110678035722605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - build
+  pose: 6
+  leavesSettlement: 0
+--- !u!1 &7924961663452455377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5556339520710764541}
+  - component: {fileID: 4816249620627571361}
+  m_Layer: 0
+  m_Name: Camp_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5556339520710764541
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7924961663452455377}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.753154, z: 0, w: 0.65784436}
+  m_LocalPosition: {x: -2.8, y: 0, z: 0.38}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4816249620627571361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7924961663452455377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - camp
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &8113409546045633643
 GameObject:
   m_ObjectHideFlags: 0
@@ -1858,6 +3932,54 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8145434723427947231
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4026902857595381555}
+  - component: {fileID: 7025586113849363266}
+  m_Layer: 0
+  m_Name: Workshop_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4026902857595381555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8145434723427947231}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.97088903, z: 0, w: 0.23952977}
+  m_LocalPosition: {x: -14.0436945, y: 0, z: 8.284389}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7025586113849363266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8145434723427947231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - workshop
+  pose: 6
+  leavesSettlement: 0
 --- !u!1 &8358998515290277022
 GameObject:
   m_ObjectHideFlags: 0
@@ -1942,6 +4064,54 @@ MonoBehaviour:
   labelHeight: 4.4
   area: {fileID: 3290714463411292033}
   dropZone: {fileID: 6716436640424161422}
+--- !u!1 &8548223377206163315
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1857067527177119873}
+  - component: {fileID: 6056244103902205873}
+  m_Layer: 0
+  m_Name: Camp_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1857067527177119873
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8548223377206163315}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.90486676, z: 0, w: 0.4256949}
+  m_LocalPosition: {x: -2.32, y: 0, z: 1.92}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6056244103902205873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8548223377206163315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - camp
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &8594552901773513645
 GameObject:
   m_ObjectHideFlags: 0
@@ -2122,6 +4292,186 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8661287061614336179
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6035801970492681050}
+  - component: {fileID: 2420560880789257162}
+  m_Layer: 0
+  m_Name: TentStandB_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6035801970492681050
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8661287061614336179}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7605713, z: 0, w: 0.64925444}
+  m_LocalPosition: {x: 10.408924, y: 0, z: -3.0388305}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2420560880789257162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8661287061614336179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - rest
+  pose: 2
+  leavesSettlement: 0
+--- !u!1 &8692756890419654952
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8468703962644927061}
+  - component: {fileID: 7398054522957022504}
+  - component: {fileID: 2277750492237245917}
+  m_Layer: 0
+  m_Name: Settlers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8468703962644927061
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8692756890419654952}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3946702877031098651}
+  - {fileID: 8453241567286338195}
+  - {fileID: 8556210939726725206}
+  - {fileID: 4127311319962294704}
+  - {fileID: 6474402567965597863}
+  m_Father: {fileID: 2087212170384655999}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7398054522957022504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8692756890419654952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c3c194310735e49a2774bb3ce57f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlersView
+  controller: {fileID: 9100000, guid: aedb5ce288e75144aa2280105a3247ba, type: 2}
+  tools:
+  - Pose: 5
+    Prefab: {fileID: 8133570993348257697, guid: 1b7b914a13a8e7f4d8f03fc6d3db4427, type: 3}
+  - Pose: 6
+    Prefab: {fileID: 366375875285666225, guid: 9409529322b625940919760dd5d8d87a, type: 3}
+  spots:
+  - {fileID: 6056244103902205873}
+  - {fileID: 8470283321714407230}
+  - {fileID: 6409661163521343652}
+  - {fileID: 4816249620627571361}
+  - {fileID: 2069504356616920774}
+  - {fileID: 7821632195126539845}
+  - {fileID: 5834467763441028203}
+  - {fileID: 7908963971269324047}
+  - {fileID: 7471469982320891687}
+  - {fileID: 1506681945769297509}
+  - {fileID: 3790025999032200976}
+  - {fileID: 1318594401383232380}
+  - {fileID: 7776325012085209913}
+  - {fileID: 3020806353595916961}
+  - {fileID: 3027947613679529559}
+  - {fileID: 6975070307093932743}
+  - {fileID: 4537150089303209456}
+  - {fileID: 4608321830808117471}
+  - {fileID: 2332054515084657532}
+  - {fileID: 7025586113849363266}
+  - {fileID: 7163071714831560823}
+  - {fileID: 6992201611837028198}
+  - {fileID: 1883556162557266889}
+  - {fileID: 6981277304652163752}
+  - {fileID: 6453289592670895374}
+  - {fileID: 7884224427129360387}
+  - {fileID: 2420560880789257162}
+  - {fileID: 1222174087068197145}
+  - {fileID: 7625468957382159570}
+  - {fileID: 6976334578411383422}
+  - {fileID: 6926547861197549601}
+  - {fileID: 5962589450742534360}
+  - {fileID: 2994678279393424754}
+  - {fileID: 4378166810080553540}
+  - {fileID: 8914452612835754029}
+  - {fileID: 4632912724527233102}
+  - {fileID: 7177055213541414316}
+  - {fileID: 7596151224401215251}
+  - {fileID: 1099790697034697064}
+  - {fileID: 3590776395003269940}
+  - {fileID: 6285294715842280716}
+  figureScale: 1.6
+  walkPace: 1.6
+--- !u!114 &2277750492237245917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8692756890419654952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 23800000, guid: 4b1855ebe5e47bf4dba917759bbc8263, type: 2}
+  m_BuildHeightMesh: 0
 --- !u!1 &8775416176332797697
 GameObject:
   m_ObjectHideFlags: 0
@@ -2207,6 +4557,102 @@ MonoBehaviour:
   labelHeight: 3.2
   area: {fileID: 1220262547982541617}
   dropZone: {fileID: 8542788186964991913}
+--- !u!1 &8874514797698923558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 370788373565691412}
+  - component: {fileID: 1318594401383232380}
+  m_Layer: 0
+  m_Name: Farm_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &370788373565691412
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8874514797698923558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.8937078, z: 0, w: 0.44864956}
+  m_LocalPosition: {x: 2.8055174, y: 0, z: 24.077507}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1318594401383232380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8874514797698923558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - farm
+  pose: 5
+  leavesSettlement: 0
+--- !u!1 &8943146669993373940
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7050466347640445131}
+  - component: {fileID: 6409661163521343652}
+  m_Layer: 0
+  m_Name: Camp_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7050466347640445131
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8943146669993373940}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9851452, z: 0, w: -0.17172343}
+  m_LocalPosition: {x: 0.96, y: 0, z: 2.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6409661163521343652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8943146669993373940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - camp
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &8948455636800739661
 GameObject:
   m_ObjectHideFlags: 0
@@ -2281,6 +4727,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4007115081426447385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9053293628267672479
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 271129716792456851}
+  - component: {fileID: 1883556162557266889}
+  m_Layer: 0
+  m_Name: Tent_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &271129716792456851
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9053293628267672479}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.48317698, z: -0, w: 0.87552273}
+  m_LocalPosition: {x: 10.52862, y: 0, z: -4.985086}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3946702877031098651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1883556162557266889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9053293628267672479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71d68c873e6ec7c46af2a3893d1931cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlerSpot
+  placeIds:
+  - rest
+  pose: 3
+  leavesSettlement: 0
 --- !u!1 &9064018074989931226
 GameObject:
   m_ObjectHideFlags: 0
@@ -2437,6 +4931,9 @@ Transform:
   m_Children:
   - {fileID: 8618726981165418963}
   - {fileID: 2834289323939918105}
+  - {fileID: 3206453940325231891}
+  - {fileID: 1217774696477273866}
+  - {fileID: 6290818961687460363}
   m_Father: {fileID: 8527490249298176317}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &8519918453138396198
@@ -10339,6 +12836,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4125309098646055170}
     m_Modifications:
+    - target: {fileID: 1290557268323981703, guid: cdc6ee10e40f72b4faae41e698d26025, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1290557268323981703, guid: cdc6ee10e40f72b4faae41e698d26025, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1290557268323981703, guid: cdc6ee10e40f72b4faae41e698d26025, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.6
+      objectReference: {fileID: 0}
     - target: {fileID: 1290557268323981703, guid: cdc6ee10e40f72b4faae41e698d26025, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

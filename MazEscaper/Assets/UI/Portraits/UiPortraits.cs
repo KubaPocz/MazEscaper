@@ -36,6 +36,14 @@ namespace UI
             return new SettlerPortrait(looks[index]?.Photo, roster[index].Name, repeated);
         }
 
+        // Wygląd tej samej osoby, co na zdjęciu; null, gdy nie ma takiej osoby.
+        public static SettlerLook LookOf(GameState state, int residentId)
+        {
+            List<(int Id, string Name)> roster = Roster(state);
+            int index = roster.FindIndex(person => person.Id == residentId);
+            return index < 0 ? null : SettlerLooks.Assign(roster.ConvertAll(person => person.Name), Looks)[index];
+        }
+
         // Żywi i polegli w kolejności id, czyli zawsze ta sama lista przez całą grę.
         private static List<(int Id, string Name)> Roster(GameState state)
         {

@@ -15,6 +15,7 @@ MonoBehaviour:
   looks:
   - id: SettlerA
     photo: {fileID: 21300000, guid: a3b3677aa30772c4988cefecb4e9e5fe, type: 3}
+    model: {fileID: 9125998677762024088, guid: 3b462e6034477ff429b9cd3aba644f4d, type: 3}
     names:
     - Marek
     - Piotr
@@ -24,6 +25,7 @@ MonoBehaviour:
     - Staszek
   - id: SettlerB
     photo: {fileID: 21300000, guid: 00277969e79f6ec4392f7a2f7a1ec3db, type: 3}
+    model: {fileID: 4049452198597696875, guid: 0677b4bd65781c9498db9859e36fdb1b, type: 3}
     names:
     - Marek
     - Piotr
@@ -33,6 +35,7 @@ MonoBehaviour:
     - Staszek
   - id: SettlerC
     photo: {fileID: 21300000, guid: a8eab1a58cdbb4a429bb648b1111abfd, type: 3}
+    model: {fileID: 1168718349513139001, guid: 4105d698304d58f4cb5f62320fe0d320, type: 3}
     names:
     - Anna
     - Ola
@@ -42,6 +45,7 @@ MonoBehaviour:
     - Magda
   - id: SettlerD
     photo: {fileID: 21300000, guid: 1ac8d558dbb7bd34aaf2ebc647d6d972, type: 3}
+    model: {fileID: 1111887099945045338, guid: 71e456a327f8af342b48f3fea12ff8fe, type: 3}
     names:
     - Marek
     - Piotr
@@ -51,6 +55,7 @@ MonoBehaviour:
     - Staszek
   - id: SettlerE
     photo: {fileID: 21300000, guid: 9b0fdb92840b4b14b8faa7f38800ac07, type: 3}
+    model: {fileID: 5231356160958366755, guid: 91fd754f05532e04a8f6d07d86d56a9c, type: 3}
     names:
     - Anna
     - Ola
@@ -60,6 +65,7 @@ MonoBehaviour:
     - Magda
   - id: SettlerF
     photo: {fileID: 21300000, guid: 0ef0a20d00b522d45af77d0c6e3de9c6, type: 3}
+    model: {fileID: 6288398389110656705, guid: 088516073fff7934bbcbd4efc2bf3f80, type: 3}
     names:
     - Anna
     - Ola

@@ -750,6 +750,15 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Tabliczki budynków odsuwają się od wszystkich paneli naraz (`LabelPlacement`).
 - `Assets/UI/Prefabs`: PartToken, SectorCell, UpgradeSlot i WorkshopTile są nieużywane i mają brakujące skrypty.
 
+**Etap 6: osadnicy w osadzie (2026-12-28).** Kod w `Assets/World/Settlers`.
+
+- `SettlersView` tworzy po jednej postaci na osobę. Model bierze z `SettlerLook.Model`, więc postać wygląda tak jak zdjęcie.
+- Gdzie iść, mówi `SettlerActivity`: tam, gdzie leży najwięcej kości; bez kości i wieczorem do ogniska (`camp`), a na wyprawę przez bramę (`gate`), za którą postać znika. Chód zależy od stanu: ranny, zmęczony lub chory, wypoczęty, zwykły.
+- `SettlerSpot` w scenie to punkt dla jednej osoby: id miejsca, poza i kierunek. Nowe miejsce pracy wymaga tylko nowych punktów na liście `spots`. Punkty dzieli `SpotAllocation`, po kolei z listy, więc pierwsze mają być te bliżej kamery: dalsze zasłania tabliczka z kośćmi.
+- `SettlerFigure` idzie po siatce nawigacji (`SettlementNavMesh.asset`, `NavMeshSurface` na obiekcie Settlers). Po zmianie budynków siatkę trzeba policzyć od nowa, z włączonymi modelami ulepszeń. Gra nigdy nie czeka na postać.
+- Postacie są 1,6 raza większe od budynków (`figureScale`), żeby było je widać z domyślnego oddalenia. Ognisko i pieńki przy namiotach mają tę samą skalę, bo się na nich siedzi.
+- Motyka i młotek (`World/Prefabs/Tools`) są tymczasowe: animacje nie mają własnych narzędzi. Wyrąb i Kamieniołom używają animacji młotka, bo nie ma siekiery ani kilofa.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

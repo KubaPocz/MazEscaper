@@ -48177,6 +48177,17 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1547234569 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7398054522957022504, guid: 7df54fa300ce3ad4abddb0b6aab6d5f2, type: 3}
+  m_PrefabInstance: {fileID: 656603062}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c3c194310735e49a2774bb3ce57f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.World::World.SettlersView
 --- !u!1 &1547639928
 GameObject:
   m_ObjectHideFlags: 0
@@ -48774,6 +48785,7 @@ MonoBehaviour:
   - {fileID: 1711567437}
   - {fileID: 1537804088}
   - {fileID: 983934638}
+  - {fileID: 1547234569}
   settlerListView: {fileID: 832828130}
   placesViews:
   - {fileID: 956123542}
