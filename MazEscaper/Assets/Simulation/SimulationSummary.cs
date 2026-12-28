@@ -31,6 +31,7 @@ namespace Simulation
         public double AverageExpeditions { get; }
         public double AverageGatherings { get; }
         public double AverageItemsUsed { get; }
+        public double AverageItemsMade { get; }
         public double AverageCrew { get; }
         public double TopTwoShare { get; }
         public double AverageSectorsKnown { get; }
@@ -63,7 +64,7 @@ namespace Simulation
             double wounds = 0;
             int fallenGames = 0;
             double evenings = 0, daysOff = 0, stress = 0, fear = 0, conflicts = 0, upgrades = 0;
-            double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, gatherings = 0, items = 0, crew = 0, sectors = 0, lastDaySum = 0, trips = 0, topTwo = 0;
+            double fallen = 0, hunger = 0, thirst = 0, expeditions = 0, gatherings = 0, items = 0, itemsMade = 0, crew = 0, sectors = 0, lastDaySum = 0, trips = 0, topTwo = 0;
             foreach (GameRecord record in records)
             {
                 switch (record.Outcome)
@@ -97,6 +98,7 @@ namespace Simulation
                 expeditions += record.Expeditions;
                 gatherings += record.Gatherings;
                 items += record.ItemsUsed;
+                itemsMade += record.ItemsMade;
                 crew += record.CrewSum;
                 sectors += record.SectorsKnown;
                 trips += record.CrewTrips;
@@ -149,6 +151,7 @@ namespace Simulation
             AverageExpeditions = expeditions / Games;
             AverageGatherings = gatherings / Games;
             AverageItemsUsed = items / Games;
+            AverageItemsMade = itemsMade / Games;
             AverageCrew = expeditions == 0 ? 0 : crew / expeditions;
             TopTwoShare = trips == 0 ? 0 : topTwo / trips;
             AverageSectorsKnown = sectors / Games;

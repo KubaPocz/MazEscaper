@@ -244,6 +244,8 @@ namespace UI
             b.AppendLine($"<b>{resident.Name}</b>");
             foreach (TraitDefinition trait in resident.Traits)
                 b.AppendLine(TraitLine(state, trait));
+            if (resident.Wish != null)
+                b.AppendLine($"<b>Pragnienie:</b> {WishWords.Name(resident.Wish)}, {UiWishText.Progress(resident.Wish)}");
             b.AppendLine($"{UiText.Stress(state.Config, resident.Stress)}{StressEffectNow(state.Config, resident)}");
             if (resident.Statuses.Count == 0)
                 b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusow."));

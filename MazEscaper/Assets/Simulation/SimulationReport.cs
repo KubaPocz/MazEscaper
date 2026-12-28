@@ -55,7 +55,8 @@ namespace Simulation
             Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
             Line(b, "Dzien zdobycia (srednio)", Number(summary.AverageElementDay));
             Line(b, "Wyprawy na gre", Number(summary.AverageExpeditions));
-            Line(b, "W tym zbieranie / przedmioty", $"{Number(summary.AverageGatherings)} / {Number(summary.AverageItemsUsed)}");
+            Line(b, "W tym zbieranie", Number(summary.AverageGatherings));
+            Line(b, "Przedmioty zrobione / zabrane", $"{Number(summary.AverageItemsMade)} / {Number(summary.AverageItemsUsed)}");
             Line(b, "Osoby w ekipie (srednio)", Number(summary.AverageCrew));
             Line(b, "Udzial dwoch najczesciej wysylanych", Percent(summary.TopTwoShare));
             Line(b, "Znane sektory na gre", Number(summary.AverageSectorsKnown));

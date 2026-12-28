@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 741 zielone, stan 2026-12-28)
+## 7. Testy (EditMode, 742 zielone, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -688,6 +688,13 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Gra nie zna płci osadnika, dlatego teksty o osobach są bez rodzaju.
 - Zapis w wersji 13.
 - Symulacja 1000 gier: rozsądny 45,9%, budujący 40,4%, ryzykant 44,1%. Za łatwo wobec celu 40%, do wyrównania w Etapie 12.
+
+**Etap 12 (2026-12-28): balans.**
+
+- `ClosingCounterDays` 30 (wcześniej 32). Rozsądny bot 38,1%, ryzykant 36,6%, wszechwiedzący 83,9%, losowy 0% (1000 gier). Tabela i wnioski są w PROTOTYPE_2, Etap 12.
+- Raport symulacji podaje osobno przedmioty zrobione i zabrane na wyprawy. Wcześniej była tylko liczba zabranych.
+- Sytuację startową przypomina nagłówek panelu "Dzis w osadzie" (`UiSituationText`), a pragnienie podpowiedź przy osobie.
+- Zostały partie testowe z ludźmi (12.2).
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

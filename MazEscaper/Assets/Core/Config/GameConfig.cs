@@ -162,7 +162,7 @@ namespace Core
         public int WishRerolls = 1; // GDD 5.10: tyle przerzutów dziennie daje na stałe spełnione pragnienie
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 32; // ROBOCZE: prototyp ma jeden etap (GDD 6.4)
+        public int ClosingCounterDays = 30; // balans z symulacji (Etap 12): prototyp ma jeden etap (GDD 6.4)
         // Losowane na początku gry (GDD 4.11, 5.10). Wyłączone np. w testach, które liczą samą ekonomię.
         public bool HasStartingSituation = true;
         public bool HasWishes = true;

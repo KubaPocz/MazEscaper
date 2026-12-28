@@ -200,7 +200,7 @@ Nadal ROBOCZE, do sprawdzenia w partiach z ludźmi: koszty przepisów i schemat�
 
 Notatki z partii: ucieczka w 21. dniu. Drewno i kamień były prawie niepotrzebne, o jedzenie nie trzeba było się martwić, części i przedmiotów było mało, a Szczury nie miały szans wystąpić. Latarka była jednorazowa, a Kusza z Hakiem działała bez końca. Pomiar przed zmianami (1000 gier rozsądnego bota): Szczury i Zatrucie 0 razy, 6,3 części i 1,3 przedmiotu na grę, 0,7 wyprawy po surowce na grę.
 
-Pełny projekt jest w GDD. **Do końca Etapu 12 GDD wyprzedza prototyp w miejscach opisanych niżej.** Wszystkie liczby są ROBOCZE.
+Pełny projekt jest w GDD. GDD i prototyp są zgodne od 2026-12-28. Liczby są ROBOCZE do partii testowych.
 
 Zasady projektu:
 
@@ -260,7 +260,21 @@ Wynik (1000 gier): rozsądny bot 45,9% wygranych, ryzykant 44,1%, budujący 40,4
 | 11.3 | Osiem pragnień osadników (5.10). | Testy każdego; w symulacji każde da się spełnić. |
 | 11.4 | Podsumowanie po grze i epilog (8.3). | Makieta zaakceptowana przed budową. |
 
-### Etap 12: zamknięcie prototypu
+### Etap 12: zamknięcie prototypu (balans gotowy 2026-12-28, zostały partie testowe)
+
+Licznik 30 dni zamiast 32. Wynik (1000 gier na bota):
+
+| Bot | Wygrane | Gry z brakami | Rany na grę |
+|---|---|---|---|
+| rozsądny | 38,1% | 0,8% | 1,0 |
+| ryzykant | 36,6% | 33,2% | 7,0 |
+| budujący ulepszenia | 32,7% | 0,2% | 1,1 |
+| zawsze ta sama para | 21,4% | - | - |
+| zna położenie Komory i Wyjścia | 83,9% | - | - |
+| losowy | 0% | 100% | 0,3 |
+
+- Przedmioty: rozsądny bot robi 2,2 na grę. Nie z braku części: gdy każe się mu robić więcej (2,7), wygrywa 35% zamiast 39%, bo każdy przedmiot to dzień pracy. Cel „3-5 przedmiotów” z kroku 10.2 zostaje do sprawdzenia na żywych graczach.
+- Ulepszenia osady obniżają wygrane bota o kilka punktów. Bot buduje je bez patrzenia na sytuację, więc to też trzeba sprawdzić w partiach.
 
 | Krok | Zakres | Gotowe, gdy |
 |---|---|---|

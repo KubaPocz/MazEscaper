@@ -14,7 +14,8 @@ namespace UI
     /// </summary>
     public class SettlementDayView : MonoBehaviour
     {
-        [SerializeField] private TMP_Text dayText;
+        [SerializeField] private TMP_Text situationText;
+        [SerializeField] private TooltipTrigger situationTooltip;
         [SerializeField] private RectTransform cardContainer;
         [SerializeField] private DayCardView cardPrefab;
         [SerializeField] private TMP_Text emptyText;
@@ -42,7 +43,13 @@ namespace UI
 
         public void Render(GameState state)
         {
-            dayText.text = UiText.Colored(UiColors.MutedHex, $"dzien {state.CurrentDay}");
+            // Przypomnienie sytuacji startowej: działa przez całą grę.
+            situationText.gameObject.SetActive(state.Situation != null);
+            if (state.Situation != null)
+            {
+                situationText.text = state.Situation.Name;
+                situationTooltip.Text = UiSituationText.Tooltip(state.Situation);
+            }
             ShowCards(UiDayCards.Build(state));
             riskText.text = UiDayCards.Risks(state);
             riskText.gameObject.SetActive(riskText.text.Length > 0);

@@ -138,7 +138,7 @@ MonoBehaviour:
     StressReliefDayOff: 30
     StressReliefWish: 30
     WishRerolls: 1
-    ClosingCounterDays: 32
+    ClosingCounterDays: 30
     HasStartingSituation: 1
     HasWishes: 1
     EscapeElementsRequired: 1

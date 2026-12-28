@@ -92,6 +92,17 @@ namespace Tests
         }
 
         [Test]
+        public void Tooltips_NameWishAndSituation()
+        {
+            GameState state = Generated();
+            Resident resident = state.Residents[0];
+            StringAssert.Contains(WishWords.Name(resident.Wish), UiTooltips.Resident(state, resident));
+            string situation = UiSituationText.Tooltip(state.Situation);
+            StringAssert.Contains(state.Situation.HarderText, situation);
+            StringAssert.Contains(state.Situation.EasierText, situation);
+        }
+
+        [Test]
         public void History_OwnEntriesOnly_KeepsLatest()
         {
             GameState state = Generated();

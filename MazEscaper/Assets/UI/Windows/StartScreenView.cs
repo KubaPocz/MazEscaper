@@ -73,7 +73,7 @@ namespace UI
             situationIcon.sprite = UiItemIcons.Get(situation.Id);
             situationName.text = situation.Name;
             situationText.text = situation.Description;
-            situationEffects.text = $"{UiText.Colored(UiColors.WarningHex, $"<b>Trudniej:</b> {situation.HarderText}")}\n{UiText.Colored(UiColors.PositiveStatusHex, $"<b>Latwiej:</b> {situation.EasierText}")}";
+            situationEffects.text = UiSituationText.Effects(situation);
         }
 
         private void OnKitClicked(string equipmentId)

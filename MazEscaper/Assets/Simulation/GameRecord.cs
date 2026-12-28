@@ -6,7 +6,7 @@ namespace Simulation
     /// (0 = nie zdobyty). HungerDays / ThirstDays: wieczory, w których ktoś nie dostał jedzenia / wody.
     /// FirstShortageDay: pierwszy taki wieczór (0 = nigdy). Wounds: rany ze zdarzeń w wyprawach.
     /// Osobowieczory: ResidentEvenings (wszyscy żywi), DaysOff (dzień wolny), StressSum (suma stresu), FearEvenings (Strach).
-    /// Gatherings, ItemsUsed, CrewSum: wyprawy po surowce, zabrane przedmioty i suma osób w ekipach (Etap 4).
+    /// Gatherings, ItemsUsed, CrewSum: wyprawy po surowce, zabrane przedmioty i suma osób w ekipach (Etap 4). ItemsMade: przedmioty zrobione w Warsztacie.
     /// TopTwoTrips, CrewTrips: udziały w wyprawach (bez ucieczki) dwóch najczęściej wysyłanych osób i wszystkich.
     /// Upgrades: zbudowane ulepszenia osady.
     /// Conflicts: ile razy dwie osoby się pokłóciły.
@@ -23,6 +23,7 @@ namespace Simulation
         public int ExpeditionsLost { get; set; }
         public int Gatherings { get; set; }
         public int ItemsUsed { get; set; }
+        public int ItemsMade { get; set; }
         public int CrewSum { get; set; }
         public int TopTwoTrips { get; set; }
         public int CrewTrips { get; set; }

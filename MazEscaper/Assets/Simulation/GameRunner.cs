@@ -119,6 +119,8 @@ namespace Simulation
             {
                 if (entry.Kind == ChronicleKind.WishFulfilled)
                     record.WishesFulfilled.Add(entry.Detail);
+                if (entry.Kind == ChronicleKind.ItemMade)
+                    record.ItemsMade++;
             }
             var trips = new Dictionary<int, int>();
             foreach (Expedition expedition in state.Expeditions)
