@@ -27,6 +27,12 @@ namespace World
             return new Mood(TimeOf(state), DreadOf(state.ClosingDaysLeft), events);
         }
 
+        /// <summary>Pod menu głównym zawsze jest spokojna noc, bez wydarzeń i bez śladów końca.</summary>
+        public static Mood InMenu()
+        {
+            return new Mood(DayTime.Evening, 0, new string[0]);
+        }
+
         // Pierwsza położona kość zaczyna dzień pracy. Jej cofnięcie cofa też światło.
         private static DayTime TimeOf(GameState state)
         {

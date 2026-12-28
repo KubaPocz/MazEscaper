@@ -36,6 +36,20 @@ namespace UI
             draft.Changed -= Refresh;
         }
 
+        /// <summary>Kości pierwszej osoby, która może jeszcze jakąś położyć; null, gdy nikt nie może.</summary>
+        public Rect? FreeDiceArea
+        {
+            get
+            {
+                foreach (SettlerRowView view in views)
+                {
+                    if (view.gameObject.activeInHierarchy && view.FreeDiceArea is Rect area)
+                        return area;
+                }
+                return null;
+            }
+        }
+
         public override void Render(GameState gameState)
         {
             state = gameState;

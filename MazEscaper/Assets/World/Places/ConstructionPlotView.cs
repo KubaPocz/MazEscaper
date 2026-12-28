@@ -16,12 +16,16 @@ namespace World
         [SerializeField] private List<ConstructionSite> sites = new List<ConstructionSite>();
         // Drewno i kamień na placu: tylko w czasie budowy.
         [SerializeField] private GameObject materials;
+        [Tooltip("Obrys placu; pod menu głównym go nie ma.")]
+        [SerializeField] private GameObject outline;
+        [SerializeField] private MainMenuView menu;
 
         public override void Render(GameState state)
         {
             SettlementUpgradeDefinition upgrade = SettlementUpgradeRules.InProgress(state);
             transform.position = upgrade == null ? freeSpot.position : SiteOf(upgrade.Id).position;
             materials.SetActive(upgrade != null);
+            outline.SetActive(!menu.IsOpen);
         }
 
         private Transform SiteOf(string upgradeId)

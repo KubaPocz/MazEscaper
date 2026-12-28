@@ -19,16 +19,16 @@ namespace Tests
         // ---------- interfejs i postacie ----------
 
         [Test]
-        public void GameplayUi_HiddenBeforeStartAndAfterEnd()
+        public void Running_OnlyBetweenKitAndEnd()
         {
             GameState state = State();
             state.StartingKits.Clear();
-            Assert.IsTrue(GameplayUi.IsShown(state));
+            Assert.IsTrue(GameplayUi.IsRunning(state));
             state.StartingKits.Add("rope");
-            Assert.IsFalse(GameplayUi.IsShown(state));
+            Assert.IsFalse(GameplayUi.IsRunning(state));
             state.StartingKits.Clear();
             state.Outcome = GameOutcome.LabyrinthClosed;
-            Assert.IsFalse(GameplayUi.IsShown(state));
+            Assert.IsFalse(GameplayUi.IsRunning(state));
         }
 
         [TestCase(GameOutcome.Escaped, SettlerActivity.EscapeId)]

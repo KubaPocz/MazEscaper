@@ -797,6 +797,15 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - `SceneShots` ustawia ujęcia kamery pod ekranem nowej gry i zakończeniami, a `GameplayUi` chowa wtedy interfejs rozgrywki. Ucieczka: `EscapeGate` obraca ujęcie tak, żeby każda brama wyglądała tak samo, i chowa drzewa zasłaniające osadników.
 - Ekran nowej gry: tabliczki osób połączone liniami z postaciami przy ognisku (`StartTagView`, układ liczy `TagColumn`). Cechy i opisy pragnień pod Shiftem.
 
+**Etap 10: menu, dźwięk i samouczek (2026-12-28).** Makieta zaakceptowana. Kod w `Assets/UI/Menu`, `Assets/UI/Settings`, `Assets/UI/Tutorial` i `Assets/World/Sound`.
+
+- `MainMenuView`: nocna osada, "Kontynuuj" tylko przy trwającej grze. Nowa gra w trakcie innej pyta o zgodę. `GameLaunch` omija menu przy "Spróbuj jeszcze raz".
+- Zapis idzie po każdym ruchu (`GameController.AfterMove`), a nie na granicy faz. Gra bez wybranego kompletu części się nie zapisuje. W edytorze zapis jest wyłączony (`useSave`), w buildzie włączony.
+- `PauseView`: Esc zamyka najpierw okno na wierzchu, a gdy nic nie jest otwarte, włącza pauzę. Czas zatrzymuje tylko `GamePause`.
+- `SettingsService` trzyma ustawienia w PlayerPrefs. Jakość to poziomy projektu Low, Medium i PC z własnymi plikami URP.
+- Samouczek pierwszego dnia: pięć podpowiedzi, które idą dalej po zrobieniu tego, o czym mówią (`TutorialProgress`). Po ukończeniu lub pominięciu wyłącza się w ustawieniach.
+- `SoundDirector` dobiera tła do nastroju z `SettlementAtmosphere`, a odgłosy gra po zmianach stanu gry (`SoundMoment`). Pliki, warunki i głośność są w `SoundBank.asset`; brak pliku oznacza ciszę. Nagrania leżą w `Assets/Audio`, wszystkie CC0, źródła w `Assets/Audio/LICENSES.md`.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

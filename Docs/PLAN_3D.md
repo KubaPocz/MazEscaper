@@ -147,6 +147,8 @@ Czego brakuje:
 
 **Gotowe, gdy:** nowa osoba uruchamia grę i zaczyna partię bez pomocy.
 
+**Stan (2026-12-28):** menu, pauza, ustawienia, samouczek, muzyka i dźwięki są w grze. Do odsłuchania: dobór nagrań i głośność.
+
 ### Etap 11: testy z ludźmi i domknięcie
 
 - Płynność na słabszym komputerze i różne rozdzielczości.

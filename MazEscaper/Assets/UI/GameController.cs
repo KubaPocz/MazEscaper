@@ -42,8 +42,10 @@ namespace UI
         [SerializeField] private DiaryPageView diaryPageView;
         [SerializeField] private SettlerView settlerView;
         [SerializeField] private StartScreenView startScreenView;
+        [SerializeField] private MainMenuView mainMenu;
+        [SerializeField] private PauseView pauseView;
         [SerializeField] private ConfirmDialogView confirmDialog;
-        [Tooltip("Autozapis na początku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
+        [Tooltip("Autozapis po każdym ruchu gracza; wczytanie przy starcie.")]
         [SerializeField] private bool useSave = true;
 
         private CommandHistory commandHistory;
@@ -56,6 +58,7 @@ namespace UI
             saveStore = new JsonFileSaveStore();
             GameContent content = contentAsset.ToContent();
             state = (useSave ? TryLoad(content) : null) ?? NewGame(content);
+            mainMenu.SetOpen(!GameLaunch.TakeSkipMenu());
             RenderViews();
             
             foreach (PlacesView places in placesViews)
@@ -91,6 +94,9 @@ namespace UI
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             endingView.NewGameRequested += OnNewGameRequested;
             startScreenView.KitChosen += OnStartingKitChosen;
+            mainMenu.ContinueRequested += OnContinueRequested;
+            mainMenu.NewGameRequested += OnNewGameFromMenuRequested;
+            pauseView.MenuRequested += OnMenuRequested;
             journalView.MapRequested += ShowLabyrinth;
             journalView.PageRequested += diaryPageView.Open;
             diaryPageView.MapRequested += ShowLabyrinth;
@@ -122,10 +128,10 @@ namespace UI
             }
         }
 
-        // GDD 10.4: autozapis; po końcu gry zapis znika (nie ma czego kontynuować).
+        // GDD 10.4: autozapis; po końcu gry zapis znika (nie ma czego kontynuować). Gra bez wybranego kompletu jeszcze się nie zaczęła.
         private void AutoSave()
         {
-            if (!useSave)
+            if (!useSave || state.StartingKits.Count > 0)
                 return;
             if (state.IsOver)
                 saveStore.Delete();
@@ -136,7 +142,48 @@ namespace UI
         private void OnNewGameRequested()
         {
             saveStore.Delete();
+            GameLaunch.SkipMenuOnce();
+            ReloadScene();
+        }
+
+        private static void ReloadScene()
+        {
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void OnContinueRequested()
+        {
+            mainMenu.SetOpen(false);
+            RenderViews();
+        }
+
+        // Trwająca gra przepada, więc najpierw pytanie. Bez niej pod menu czeka już nowa.
+        private void OnNewGameFromMenuRequested()
+        {
+            if (GameplayUi.IsRunning(state))
+                confirmDialog.Ask("Zacząć nową grę?", $"Obecna gra z dnia {state.CurrentDay} zniknie.", "Zacznij nową", OnNewGameRequested);
+            else
+                OnContinueRequested();
+        }
+
+        // Po końcu gry menu dostaje od razu świeżą.
+        private void OnMenuRequested()
+        {
+            if (state.IsOver)
+            {
+                ReloadScene();
+                return;
+            }
+            windowGroup.CloseCurrent();
+            mainMenu.SetOpen(true);
+            RenderViews();
+        }
+
+        // Po każdej zmianie stanu gry: zapis i odświeżenie widoków.
+        private void AfterMove()
+        {
+            AutoSave();
+            RenderViews();
         }
 
         void OnDestroy()
@@ -173,6 +220,9 @@ namespace UI
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             endingView.NewGameRequested -= OnNewGameRequested;
             startScreenView.KitChosen -= OnStartingKitChosen;
+            mainMenu.ContinueRequested -= OnContinueRequested;
+            mainMenu.NewGameRequested -= OnNewGameFromMenuRequested;
+            pauseView.MenuRequested -= OnMenuRequested;
             journalView.MapRequested -= ShowLabyrinth;
             journalView.PageRequested -= diaryPageView.Open;
             diaryPageView.MapRequested -= ShowLabyrinth;
@@ -213,8 +263,7 @@ namespace UI
             var advancePhaseCommand = new AdvancePhaseCommand();
             advancePhaseCommand.Execute(state);
             commandHistory.Clear();
-            AutoSave();
-            RenderViews();
+            AfterMove();
         }
 
         private void OnPlaceClicked(PlaceBadgeView place)
@@ -278,7 +327,7 @@ namespace UI
             {
                 Execute(new AssignDieCommand(residentId, dieIndex, targetId));
             }
-            RenderViews();
+            AfterMove();
         }
 
         // Przerzutu nie da się cofnąć; historia znika, bo cofnięcie wcześniejszego zdjęcia kości położyłoby ją
@@ -289,21 +338,21 @@ namespace UI
                 return;
             new RerollDieCommand(residentId, dieIndex).Execute(state);
             commandHistory.Clear();
-            RenderViews();
+            AfterMove();
         }
 
         private void Execute(IUndoableCommand command)
         {
             command.Execute(state);
             commandHistory.Add(command);
-            RenderViews();
+            AfterMove();
         }
 
         // Wybór, który zmienia się kolejnym wyborem, więc nie trafia pod przycisk Cofnij.
         private void Choose(ICommand command)
         {
             command.Execute(state);
-            RenderViews();
+            AfterMove();
         }
 
         private void OnWorkshopOrderRequested(WorkshopOrder order, int crafterId)
@@ -348,18 +397,16 @@ namespace UI
         private void OnPageRead(Landmark landmark)
         {
             new ReadPageCommand(landmark).Execute(state);
-            AutoSave();
-            RenderViews();
+            AfterMove();
         }
 
-        // Decyzja otwierająca grę: bez cofania, zapis od razu.
+        // Decyzja otwierająca grę: bez cofania.
         private void OnStartingKitChosen(string equipmentId)
         {
             if (!state.StartingKits.Contains(equipmentId))
                 return;
             new ChooseStartingKitCommand(equipmentId).Execute(state);
-            AutoSave();
-            RenderViews();
+            AfterMove();
         }
 
         private void OnBuildRequested(string upgradeId)
@@ -390,7 +437,7 @@ namespace UI
             var command = new PlanExpeditionCommand(plan);
             command.Execute(state);
             commandHistory.Add(command);
-            RenderViews();
+            AfterMove();
         }
 
         // Po odwołaniu plan wraca do panelu: gracz poprawia cel, ekipę lub zapas i wysyła ponownie.
@@ -399,7 +446,7 @@ namespace UI
             var command = new CancelExpeditionCommand(expedition.Id);
             command.Execute(state);
             commandHistory.Add(command);
-            RenderViews();
+            AfterMove();
             expeditionDraft.Restore(expedition);
         }
 
@@ -407,23 +454,20 @@ namespace UI
         private void OnExpeditionOptionChosen(int expeditionId, string optionId, IReadOnlyList<int> dice, int? memberId)
         {
             new ResolveExpeditionEventCommand(expeditionId, optionId, dice, memberId).Execute(state);
-            AutoSave();
-            RenderViews();
+            AfterMove();
         }
 
-        // Zapis od razu: bez niego wczytanie gry dawałoby przerzut jeszcze raz.
         private void OnPoolRerollRequested(int expeditionId, int dieIndex)
         {
             new RerollPoolDieCommand(expeditionId, dieIndex).Execute(state);
-            AutoSave();
-            RenderViews();
+            AfterMove();
         }
 
         private void OnUndoButtonClicked()
         {
             if (commandHistory.CanUndo(state))
                 commandHistory.Remove(state);
-            RenderViews();
+            AfterMove();
         }
     }
 }

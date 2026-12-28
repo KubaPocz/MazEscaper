@@ -22,6 +22,20 @@ namespace UI
             this.onCreated = onCreated;
         }
 
+        /// <summary>Prostokąt ekranu obejmujący pokazane widoki; null, gdy nie ma żadnego.</summary>
+        public Rect? Area()
+        {
+            Rect? area = null;
+            foreach (TView view in views)
+            {
+                if (!view.gameObject.activeSelf)
+                    continue;
+                Rect own = UiRects.OnScreen((RectTransform)view.transform);
+                area = area.HasValue ? UiRects.Union(area.Value, own) : own;
+            }
+            return area;
+        }
+
         public void Show<TModel>(IReadOnlyList<TModel> models, Action<TView, TModel> bind)
         {
             container.gameObject.SetActive(models.Count > 0);

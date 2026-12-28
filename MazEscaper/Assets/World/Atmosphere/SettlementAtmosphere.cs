@@ -24,6 +24,7 @@ namespace World
         [SerializeField] private Light sun;
         [SerializeField] private SettlementCamera worldCamera;
         [SerializeField] private MoodGround ground;
+        [SerializeField] private MainMenuView menu;
         [SerializeField] private float sharpness = 2.2f;
 
         private MoodEffect[] effects;
@@ -35,6 +36,9 @@ namespace World
         private Vignette vignette;
         private Bloom bloom;
         private VolumeProfile profile;
+
+        /// <summary>Nastrój, który teraz widać; ten sam słychać.</summary>
+        public Mood Mood => mood;
 
         private void Awake()
         {
@@ -64,7 +68,7 @@ namespace World
         {
             bool atOnce = shown != state;
             shown = state;
-            mood = MoodRules.Of(state);
+            mood = menu.IsOpen ? MoodRules.InMenu() : MoodRules.Of(state);
             ground.Apply(mood);
             foreach (MoodEffect effect in effects)
                 effect.Apply(mood, atOnce);

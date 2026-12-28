@@ -46,6 +46,8 @@ namespace UI
         private bool selected;
 
         public int ResidentId => residentId;
+        /// <summary>Miejsce kości na ekranie; null, gdy osoba nie ma żadnej do położenia.</summary>
+        public Rect? FreeDiceArea => row != null && row.Dice.Exists(die => die.Draggable && !die.IsPlaced) ? slots.Area() : null;
 
         public event Action<int> PersonClicked;
         /// <summary>Osoba z układanej ekipy odłożona z powrotem na listę.</summary>

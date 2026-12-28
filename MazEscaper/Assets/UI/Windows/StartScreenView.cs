@@ -16,6 +16,7 @@ namespace UI
     public class StartScreenView : GameView
     {
         [SerializeField] private GameObject overlay;
+        [SerializeField] private MainMenuView menu;
         [SerializeField] private TMP_Text introText;
         [SerializeField] private GameObject situationCard;
         [SerializeField] private Image situationIcon;
@@ -66,7 +67,7 @@ namespace UI
         public override void Render(GameState gameState)
         {
             state = gameState;
-            open = state.StartingKits.Count > 0;
+            open = state.StartingKits.Count > 0 && !menu.IsOpen;
             overlay.SetActive(open);
             placed = false;
             if (open)

@@ -27,10 +27,15 @@ namespace UI
             shade.gameObject.SetActive(false);
         }
 
-        public void CloseCurrent()
+        public bool HasOpen => current != null;
+
+        /// <summary>Zwraca, czy było co zamknąć.</summary>
+        public bool CloseCurrent()
         {
-            if (current != null)
-                current.Close();
+            if (current == null)
+                return false;
+            current.Close();
+            return true;
         }
 
         private void OnOpened(WindowView opened)

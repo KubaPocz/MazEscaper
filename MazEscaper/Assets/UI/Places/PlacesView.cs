@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace UI
 {
@@ -18,6 +19,12 @@ namespace UI
         // Miejsce, którego okienko jest otwarte (null: żadne), ma niebieską obwódkę.
         public virtual void Select(string placeId)
         {
+        }
+
+        /// <summary>Prostokąt ekranu z budynkiem i jego tabliczką; null, gdy takiego miejsca tu nie ma.</summary>
+        public virtual Rect? AreaOf(string placeId)
+        {
+            return null;
         }
 
         protected void Listen(PlaceBadgeView view)

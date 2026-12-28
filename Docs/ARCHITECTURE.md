@@ -38,10 +38,14 @@
       │  ├─ SettlerList/ lista osadników z boku ekranu
       │  ├─ Places/      tabliczki budynków i wydarzeń, przeciąganie kości
       │  ├─ Details/     szczegóły pod przytrzymanym klawiszem
+      │  ├─ Menu/        menu główne i pauza
+      │  ├─ Settings/    ustawienia gracza
+      │  ├─ Tutorial/    podpowiedzi pierwszego dnia
       │  ├─ Portraits/   zdjęcia osadników i ich przydział do imion
       │  └─ Prefabs/     prefaby ekranów i elementów
       ├─ World/          świat 3D: kamera, osada, widoki modeli
       │  └─ Prefabs/     złożona osada (Settlement)
+      ├─ Audio/          muzyka, tła i odgłosy (źródła: LICENSES.md)
       ├─ Art/3D/         modele, animacje, materiał i tekstura
       ├─ Prefabs/        prefaby pojedynczych modeli z koliderami
       ├─ Simulation/     boty i statystyki do balansu (tylko Core)
@@ -171,6 +175,8 @@ Zasady:
 - **Na ekranie stoją ikony, a nazwy i skutki pokazuje klawisz szczegółów.** Jedno źródło: `DetailsMode`. Do samego pokazania obiektu wystarczy komponent `DetailsOnly`; żaden widok nie czyta klawiatury sam.
 - **Labirynt ma jedno źródło kształtu i wyglądu.** Mapa 2D i model 3D biorą kształty z `MapGeometry`, wygląd stref z `ZoneLooks`, a wybraną strefę z `LabyrinthSelection`.
 - **Położenie ekipy wynika ze stanu gry.** Liczy je `ExpeditionStops`, a postacie tylko do niego dochodzą. UI pyta o punkty na ekranie i o dojście ekipy przez bazę `CrewStage`, więc nie zna świata 3D.
+- **Dźwięk ma jednego właściciela.** Gra go tylko `SoundDirector`. Nowe nagranie to wpis w `SoundBank.asset`; widoki i komendy nie odtwarzają nic same.
+- **Każda zmiana stanu gry kończy się w `GameController.AfterMove`** (zapis i odświeżenie widoków).
 - **Światło ma jednego właściciela.** Słońce, światło otoczenia i kolory obrazu ustawia tylko `SettlementAtmosphere`, według `MoodRules` i `MoodPalette`. Nowy nastrój to wpis w palecie, a nowy efekt to obiekt z `MoodEffect` i warunkiem, bez zmian w kodzie.
 - **Szkic wyprawy żyje poza stanem gry** (`ExpeditionDraft`), dopóki gracz nie wyśle ekipy komendą.
 - **Pole upuszczania najpierw odkłada żeton na miejsce, potem zgłasza upuszczenie** (`DragToken.ReturnHome`), bo odświeżony widok może ten żeton schować.

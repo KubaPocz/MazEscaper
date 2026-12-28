@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e143c5ec2e4d6bf469fac31f9c28bc9d, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: MazEscaper.World::World.SoundBank
+  loops:
+  - Clip: {fileID: 8300000, guid: b391cb0a0e34c9a4a96a0b1c5c573963, type: 3}
+    IsMusic: 1
+    When:
+      Times: 29
+      EventId: 
+      MinDread: 0
+    Where: 3
+    Volume: 0.5
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: 54596d5010709ba48adef52870745c42, type: 3}
+    IsMusic: 1
+    When:
+      Times: 2
+      EventId: 
+      MinDread: 0
+    Where: 3
+    Volume: 0.35
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: 5402893829528944ca685a5bd385260f, type: 3}
+    IsMusic: 0
+    When:
+      Times: 19
+      EventId: 
+      MinDread: 0
+    Where: 1
+    Volume: 0.35
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: fa11f04bbb29c8a4e8be9a746b92168c, type: 3}
+    IsMusic: 0
+    When:
+      Times: 2
+      EventId: 
+      MinDread: 0
+    Where: 1
+    Volume: 0.7
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: 8c75a33af53f5c040aec0fef9600c84e, type: 3}
+    IsMusic: 0
+    When:
+      Times: 13
+      EventId: 
+      MinDread: 0
+    Where: 1
+    Volume: 0.5
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: 095915d9d37576047b5436ab4b954c95, type: 3}
+    IsMusic: 0
+    When:
+      Times: 12
+      EventId: 
+      MinDread: 0
+    Where: 1
+    Volume: 0.45
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: b8a50034b477ac445b141c3075a560b7, type: 3}
+    IsMusic: 0
+    When:
+      Times: 31
+      EventId: 
+      MinDread: 0
+    Where: 2
+    Volume: 0.7
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: d7fbb70bbcd8b4b4a95df16119751e70, type: 3}
+    IsMusic: 0
+    When:
+      Times: 31
+      EventId: 
+      MinDread: 0
+    Where: 3
+    Volume: 0.35
+    GrowsWithDread: 1
+  - Clip: {fileID: 8300000, guid: c5a7e91953844ba4f9c9a3d1976d8f70, type: 3}
+    IsMusic: 0
+    When:
+      Times: 31
+      EventId: frost
+      MinDread: 0
+    Where: 1
+    Volume: 0.6
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: c87f1057d4eec63448234acff2aa1336, type: 3}
+    IsMusic: 0
+    When:
+      Times: 31
+      EventId: drought
+      MinDread: 0
+    Where: 1
+    Volume: 0.3
+    GrowsWithDread: 0
+  - Clip: {fileID: 8300000, guid: 59ea5382243a56c41b91e1c84c5dbda1, type: 3}
+    IsMusic: 0
+    When:
+      Times: 31
+      EventId: rats
+      MinDread: 0
+    Where: 1
+    Volume: 0.7
+    GrowsWithDread: 0
+  cues:
+  - Id: 0
+    Clips:
+    - {fileID: 8300000, guid: fe1746b38f52119439c7ac5de7f44004, type: 3}
+    Volume: 0.5
+  - Id: 1
+    Clips:
+    - {fileID: 8300000, guid: c499a7b75b3e60c40b91de0c9f1160ad, type: 3}
+    - {fileID: 8300000, guid: ab44f48f4b6abf84ca785d8d1bc55f0b, type: 3}
+    - {fileID: 8300000, guid: 9b3c892e34c705d41b00c4bb60517d06, type: 3}
+    - {fileID: 8300000, guid: 804e4655ac549be429d86d0ad3960dbb, type: 3}
+    Volume: 1
+  - Id: 2
+    Clips:
+    - {fileID: 8300000, guid: def21f22bf37d144491cb17fb2031bd0, type: 3}
+    - {fileID: 8300000, guid: c94bd4c0979945a4583400df7c6e082d, type: 3}
+    - {fileID: 8300000, guid: 3c4dfc4472dec204481c97bf4f9d2aef, type: 3}
+    Volume: 1
+  - Id: 3
+    Clips:
+    - {fileID: 8300000, guid: bc95ba82c44e1e043831f19d4ccc0c9d, type: 3}
+    Volume: 0.9
+  - Id: 4
+    Clips:
+    - {fileID: 8300000, guid: 1e054bbeb32d17f419edabd27d767a7e, type: 3}
+    Volume: 0.8
+  - Id: 5
+    Clips:
+    - {fileID: 8300000, guid: b9eea032b24112c41825dc2fc45a2344, type: 3}
+    Volume: 0.5
+  - Id: 6
+    Clips:
+    - {fileID: 8300000, guid: 9d3c20fe77d40f842b47f09860804d21, type: 3}
+    Volume: 0.5
+  - Id: 7
+    Clips:
+    - {fileID: 8300000, guid: c3cfff278bd26d445810ce1dce2db4e1, type: 3}
+    Volume: 0.5
+  - Id: 8
+    Clips:
+    - {fileID: 8300000, guid: 95d1147a7f4f87945b902afe9e26cf12, type: 3}
+    - {fileID: 8300000, guid: fdad1a6f57d4d3a40851adddc1410820, type: 3}
+    Volume: 1
+  - Id: 9
+    Clips:
+    - {fileID: 8300000, guid: 96a5258065cd1ca43822c9410e4ef80d, type: 3}
+    Volume: 0.7
+  - Id: 10
+    Clips:
+    - {fileID: 8300000, guid: b32a905711d39cc41a2be9449e0c410a, type: 3}
+    Volume: 0.6
+  - Id: 11
+    Clips:
+    - {fileID: 8300000, guid: 57fb8f390129d9b48b7a5daf0ecf508e, type: 3}
+    Volume: 0.6

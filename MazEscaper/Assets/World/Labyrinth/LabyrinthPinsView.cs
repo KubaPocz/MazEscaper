@@ -10,7 +10,7 @@ namespace World
     /// Treść układa UiZonePins; ten widok trzyma je nad właściwym miejscem świata.
     /// Zmienia: tylko własne UI i wspólny wybór celu. Używane przez: GameController (lista widoków).
     /// </summary>
-    public class LabyrinthPinsView : GameView
+    public class LabyrinthPinsView : LabyrinthStage
     {
         // Tabliczka wisi nad dachem albo murem, a nie na podłodze.
         private const float PinHeight = LabyrinthWalls.Height;
@@ -30,6 +30,20 @@ namespace World
         private GameState state;
         private Vector2 closingPoint;
         private List<int> route;
+
+        // Kamera nad całym labiryntem nie jest obrócona, więc wystarczą cztery skrajne punkty.
+        public override Rect FirstRing
+        {
+            get
+            {
+                float radius = (float)RingGeometry.OuterRadius(1);
+                Vector2 left = OnScreen(Vector2.left * radius);
+                Vector2 right = OnScreen(Vector2.right * radius);
+                Vector2 bottom = OnScreen(Vector2.down * radius);
+                Vector2 top = OnScreen(Vector2.up * radius);
+                return Rect.MinMaxRect(left.x, bottom.y, right.x, top.y);
+            }
+        }
 
         public override void Render(GameState gameState)
         {
@@ -97,6 +111,11 @@ namespace World
                 worldCamera.Show(WorldPlace.Settlement);
             else
                 selection.Toggle(sectorId);
+        }
+
+        private Vector2 OnScreen(Vector2 mapPoint)
+        {
+            return camera.WorldToScreenPoint(LabyrinthSpace.ToWorld(mapPoint, PinHeight * worldCamera.LabyrinthHeight));
         }
 
         // Płótno leży na ekranie (Overlay), więc jego współrzędne świata to piksele.

@@ -66,6 +66,8 @@ namespace World
         // 1, gdy kamera jest przy ekipie; pośrednie wartości w czasie przejścia.
         private float nearCrew;
         private CameraShot shot;
+        // Ujęcie, do którego kamera dochodzi, gdy jedno zmienia się w drugie (menu i ognisko nowej gry).
+        private CameraShot shotTarget;
         private bool holding;
         // 1, gdy widać gotowe ujęcie; pośrednie wartości w czasie przejścia.
         private float held;
@@ -97,18 +99,13 @@ namespace World
         private void OnEnable()
         {
             move.action.actionMap.Enable();
-            pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            if (pipeline != null)
-                shadowDistance = pipeline.shadowDistance;
             Apply();
         }
 
         private void OnDisable()
         {
             move.action.actionMap.Disable();
-            // Ustawienia grafiki to plik projektu: zmiana z trybu gry zostałaby w edytorze.
-            if (pipeline != null)
-                pipeline.shadowDistance = shadowDistance;
+            RestoreShadows();
         }
 
         public override void Show(WorldPlace target)
@@ -124,7 +121,9 @@ namespace World
         /// <summary>Kamera stoi na podanym ujęciu, a gracz nią nie rusza. atOnce: bez przelotu.</summary>
         public void Hold(CameraShot target, bool atOnce)
         {
-            shot = target;
+            shotTarget = target;
+            if (atOnce || held == 0)
+                shot = target;
             if (!holding)
                 Show(WorldPlace.Settlement);
             holding = true;
@@ -157,8 +156,11 @@ namespace World
         private void Update()
         {
             held = Mathf.MoveTowards(held, holding ? 1 : 0, Time.unscaledDeltaTime / holdSeconds);
-            bool overUi = holding || IsOverUi();
-            Vector2 pan = holding ? Vector2.zero : move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
+            shot = CameraShot.Lerp(shot, shotTarget, FlightPart());
+            // W pauzie stoi także to, co nie zależy od czasu świata.
+            bool still = holding || GamePause.Active;
+            bool overUi = still || IsOverUi();
+            Vector2 pan = still ? Vector2.zero : move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
 
             // Przeciąganie zaczęte nad mapą trwa także wtedy, gdy kursor wjedzie na interfejs.
             if (drag.action.WasPressedThisFrame())
@@ -236,6 +238,29 @@ namespace World
             return hit.module is GraphicRaycaster && hit.gameObject != null && hit.gameObject.GetComponentInParent<WorldLabels>() == null;
         }
 
+        // Każdy poziom jakości ma własny plik ustawień grafiki, więc po zmianie w ustawieniach poprzedni wraca do swojej wartości.
+        private void UseShadows(float distance)
+        {
+            var current = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (current != pipeline)
+            {
+                RestoreShadows();
+                pipeline = current;
+                if (pipeline != null)
+                    shadowDistance = pipeline.shadowDistance;
+            }
+            if (pipeline != null)
+                pipeline.shadowDistance = distance;
+        }
+
+        // Ustawienia grafiki to plik projektu: zmiana z trybu gry zostałaby w edytorze.
+        private void RestoreShadows()
+        {
+            if (pipeline != null)
+                pipeline.shadowDistance = shadowDistance;
+            pipeline = null;
+        }
+
         private void Apply()
         {
             float part = Mathf.SmoothStep(0, 1, held);
@@ -245,8 +270,7 @@ namespace World
             transform.position = new Vector3(view.Focus.x, 0, view.Focus.y) - transform.forward * distance;
             camera.orthographicSize = view.Size;
             camera.farClipPlane = distance * FarPerDistance;
-            if (pipeline != null)
-                pipeline.shadowDistance = distance * ShadowPerDistance;
+            UseShadows(distance * ShadowPerDistance);
         }
     }
 }

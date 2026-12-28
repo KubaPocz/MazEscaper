@@ -45,11 +45,19 @@ namespace World
                 stack.Select(placeId);
         }
 
+        public override Rect? AreaOf(string placeId)
+        {
+            int index = places.FindIndex(place => ((IList<string>)place.Ids).Contains(placeId));
+            if (index < 0)
+                return null;
+            return UiRects.Union(places[index].ScreenArea(camera), UiRects.OnScreen((RectTransform)stacks[index].transform));
+        }
+
         // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
         private void LateUpdate()
         {
             for (int i = 0; i < panels.Length; i++)
-                panelRects[i] = ScreenRect(panels[i]);
+                panelRects[i] = UiRects.OnScreen(panels[i]);
             BuildingPlace target = null;
             for (int i = 0; i < stacks.Count; i++)
             {
@@ -67,14 +75,7 @@ namespace World
         private void PlaceLabel(RectTransform label, Vector2 anchor)
         {
             label.position = new Vector3(Mathf.Round(anchor.x), Mathf.Round(anchor.y), 0);
-            label.position += (Vector3)LabelPlacement.PushOut(ScreenRect(label), anchor, panelRects, panelGap * label.lossyScale.x);
-        }
-
-        private static Rect ScreenRect(RectTransform rect)
-        {
-            Vector2 min = rect.TransformPoint(rect.rect.min);
-            Vector2 max = rect.TransformPoint(rect.rect.max);
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            label.position += (Vector3)LabelPlacement.PushOut(UiRects.OnScreen(label), anchor, panelRects, panelGap * label.lossyScale.x);
         }
 
         // Nad labiryntem tabliczki są ukryte, a budynki nie łapią myszy.
