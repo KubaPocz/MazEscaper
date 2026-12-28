@@ -117,11 +117,48 @@ namespace UI
                         : $"starczy na ponad {state.Config.ForecastHorizonDays} dni";
                     line += $", jutro {forecast.TomorrowAmount} ({forecast.DailyBalance:+0;-0;0}), {days}";
                 }
+                else
+                {
+                    line += UiText.Colored(UiColors.MutedHex, $" ({ResourceUse(state, type)})");
+                }
                 b.AppendLine(line);
             }
             b.AppendLine($"{UiText.Resource(ResourceType.Parts, UiText.ResourceName(ResourceType.Parts))}: {UiWorkshopText.OwnedParts(state)}");
             b.Append(UiText.Colored(UiColors.MutedHex, "Prognoza liczy obecny przydzial, racje i zapowiedziane wydarzenia."));
             return b.ToString();
+        }
+
+        // Do czego służy surowiec, którego nikt nie je ani nie pije: z treści gry, więc zgadza się z jej zmianami.
+        public static string ResourceUse(GameState state, ResourceType type)
+        {
+            var uses = new List<string>();
+            foreach (PositionDefinition position in state.Content.Positions)
+            {
+                if (position.UpkeepAmount > 0 && position.UpkeepResource == type)
+                    uses.Add(position.Name);
+            }
+            foreach (ActionDefinition action in state.Content.Actions)
+            {
+                if (action.CostPerDie > 0 && action.CostResource == type)
+                    uses.Add(action.Name);
+            }
+            foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
+            {
+                if (type == ResourceType.Wood && upgrade.WoodCost > 0 || type == ResourceType.Stone && upgrade.StoneCost > 0)
+                {
+                    uses.Add("ulepszenia osady");
+                    break;
+                }
+            }
+            foreach (EquipmentDefinition item in state.Content.Equipment)
+            {
+                if (item.CostAmount > 0 && item.CostResource == type)
+                {
+                    uses.Add("przedmioty w Warsztacie");
+                    break;
+                }
+            }
+            return "potrzebne: " + string.Join(", ", uses);
         }
 
         // Okienko nad ikonką statusu i karta "Nowy status": w pierwszym wierszu ikonka i nazwa, niżej krótki opis,
@@ -468,6 +505,8 @@ namespace UI
             if (position.UpkeepAmount > 0)
                 b.AppendLine($"Zuzywa {UiText.Amount(UpkeepRules.Amount(state, position), position.UpkeepResource)} w dniu pracy. "
                     + $"Bez tego 1 oczko = {UiText.Amount(position.UnitsWithoutUpkeep, position.Resource)}.");
+            if (position.HasDeposit)
+                b.AppendLine($"{UiText.Resource(position.Resource, UiText.ResourceName(position.Resource))} {ResourceUse(state, position.Resource)}.");
             b.AppendLine($"Premia za sume oczek: {UiText.Thresholds(state, position.Id)}.");
             if (position.PairBonus > 0)
                 b.AppendLine($"Para kosci z tym samym wynikiem: {UiText.Bonus("+" + position.PairBonus)}.");

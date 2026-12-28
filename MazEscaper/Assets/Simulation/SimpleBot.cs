@@ -316,12 +316,16 @@ namespace Simulation
             if (state.IsOver || ExpeditionRules.ActiveCount(state) >= state.Config.MaxActiveExpeditions)
                 return null;
 
-            // Znane, otwarte Wyjście: tylko ucieczka. Gdy ktoś nie może iść albo brakuje zapasów, osada czeka w komplecie.
+            // Otwarte Wyjście o pewnym miejscu: tylko ucieczka. Gdy ktoś nie może iść albo brakuje zapasów, osada czeka w komplecie.
+            // Bez znanej drogi w zasięgu bot mapuje dalej, żeby ją znaleźć.
             if (EscapeRules.CanPlanEscape(state))
             {
-                Sector exit = EscapeRules.Find(state.Labyrinth, SectorLocation.Exit);
-                ExpeditionPlan escape = Plan(state, MissionType.Escape, exit, EscapeRules.Crew(state));
-                return ExpeditionRules.Estimate(state, escape).CanSend ? escape : null;
+                ExpeditionPlan escape = Plan(state, MissionType.Escape, EscapeRules.LocatedExit(state), EscapeRules.Crew(state));
+                ExpeditionBlockReason reason = ExpeditionRules.Estimate(state, escape).BlockReason;
+                if (reason == ExpeditionBlockReason.None)
+                    return escape;
+                if (reason != ExpeditionBlockReason.TargetUnreachable && reason != ExpeditionBlockReason.TooFar)
+                    return null;
             }
 
             foreach ((MissionType mission, Sector target) in Candidates(state))

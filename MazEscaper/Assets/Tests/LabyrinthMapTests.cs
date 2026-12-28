@@ -101,7 +101,9 @@ namespace Tests
             chamber.HasEscapeElement = true;
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Ring, Sector.BaseId, 3, false));
             StringAssert.Contains("Pasuje 12 stref", UiClueText.Card(state, ClueRules.SearchedGoals(state)));
-            StringAssert.DoesNotContain("Komora?", UiMapText.Label(state, chamber, null), "za malo zawezone, zeby malowac mape");
+            foreach (Sector sector in state.Labyrinth.All)
+                Assert.AreEqual(sector.Shape.IsInRing(3) && !sector.IsBase, UiMapText.Label(state, sector, null).Contains("Komora?"),
+                    $"{sector.Label}: mapa zaznacza dokladnie strefy z karty, takze gdy jest ich duzo");
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, TestHelpers.Beyond, 1, false));
             string card = UiClueText.Card(state, ClueRules.SearchedGoals(state));
             StringAssert.Contains("Lezy w trzecim kregu.", card);

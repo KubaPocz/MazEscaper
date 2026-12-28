@@ -49,7 +49,7 @@ namespace UI
         {
             if (sector.IsBase)
                 return UiColors.MapSettlement;
-            if (EscapeRules.IsLocationVisible(sector) || UiClueText.MarkedGoals(state, sector).Count > 0)
+            if (EscapeRules.IsLocationVisible(sector) || UiClueText.PossibleGoals(state, sector).Count > 0)
                 return UiColors.MapClue;
             return sector.IsKnown ? UiColors.MapKnown : UiColors.MapUnknown;
         }

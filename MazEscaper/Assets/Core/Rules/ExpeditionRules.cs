@@ -78,10 +78,10 @@ namespace Core
             return returned;
         }
 
-        // Domyślna misja dla wybranego sektora: nieznany mapujemy, znany przeszukujemy.
+        // Domyślna misja dla wybranego sektora: nieznany mapujemy, znany przeszukujemy, a do otwartego Wyjścia ucieka osada.
         public static MissionType DefaultMission(GameState state, Sector sector)
         {
-            if (sector.Location == SectorLocation.Exit && EscapeRules.CanPlanEscape(state))
+            if (EscapeRules.CanPlanEscape(state) && sector == EscapeRules.LocatedExit(state))
                 return MissionType.Escape;
             return sector.IsKnown ? MissionType.Gathering : MissionType.Mapping;
         }
@@ -212,7 +212,7 @@ namespace Core
                 return ExpeditionBlockReason.TargetIsBase;
             if (!path.HasValue)
                 return ExpeditionBlockReason.TargetUnreachable;
-            if (plan.Mission == MissionType.Escape && (target.Location != SectorLocation.Exit || !target.IsKnown))
+            if (plan.Mission == MissionType.Escape && target != EscapeRules.LocatedExit(state))
                 return ExpeditionBlockReason.NotAnExit;
             if (plan.Mission == MissionType.Escape && !EscapeRules.IsExitOpen(state))
                 return ExpeditionBlockReason.ExitClosed;
