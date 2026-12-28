@@ -6,10 +6,11 @@ namespace Core
     /// Rola: przebieg wydarzeń w osadzie (GDD 4.9).
     /// Rano (Morning): zapowiedziane na dziś zaczyna się na pewno; inaczej rzut DailyEventChance i losowanie z wagami
     /// spośród dozwolonych (SettlementEventRules.Candidates). Pogoda wylosowana rano jest zapowiedzią na jutro,
-    /// reszta zaczyna się od razu (skutki startowe: utrata żywności, statusy).
-    /// Wieczorem (Evening, po upływie czasu statusów): skutki nocne trwających wydarzeń, chyba że zneutralizowane.
+    /// reszta zaczyna się od razu, ale każdy zły skutek przychodzi dopiero wieczorem, więc w dzień można odpowiedzieć.
+    /// Wieczorem (Evening, po upływie czasu statusów): statusy z trwających wydarzeń, słabsze po odpowiedzi, żadne przy ochronie osady.
+    /// Stratę żywności liczy EveningPhaseSystem (kolejność: zużycie, strata, psucie); tu tylko wpis do dziennika.
     /// Najwyżej jedno nowe wydarzenie dziennie.
-    /// Zmienia: GameState.SettlementEvents, Storehouse (żywność), statusy mieszkańców, EventLog.
+    /// Zmienia: GameState.SettlementEvents, statusy mieszkańców, EventLog.
     /// </summary>
     public static class SettlementEventSystem
     {
@@ -30,10 +31,11 @@ namespace Core
                 return;
 
             List<SettlementEventDefinition> candidates = SettlementEventRules.Candidates(state);
-            int totalWeight = SettlementEventRules.TotalWeight(candidates);
+            bool late = SettlementEventRules.IsLate(state);
+            int totalWeight = SettlementEventRules.TotalWeight(candidates, late);
             if (totalWeight == 0)
                 return;
-            SettlementEventDefinition picked = SettlementEventRules.PickWeighted(candidates, state.Random.NextInt(0, totalWeight));
+            SettlementEventDefinition picked = SettlementEventRules.PickWeighted(candidates, state.Random.NextInt(0, totalWeight), late);
             Schedule(state, picked);
         }
 
@@ -56,13 +58,21 @@ namespace Core
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
             {
                 SettlementEventDefinition definition = settlementEvent.Definition;
-                if (definition.NightStatusId == null)
-                    continue;
-                if (SettlementEventRules.IsCountered(state, definition))
+                SettlementUpgradeDefinition protection = SettlementUpgradeRules.ProtectionFrom(state, definition.Id);
+                if (protection != null)
                 {
-                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: osada ochroniona ({CounterName(state, definition)}).");
+                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: osada ochroniona ({protection.Name}).");
                     continue;
                 }
+                bool countered = SettlementEventRules.IsCountered(state, definition);
+                if (countered)
+                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: osada odpowiedziala ({CounterName(state, definition)}).");
+                if (definition.FoodLossPercent > 0 && state.EveningReport != null)
+                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: stracono {state.EveningReport.EventLostFood} zywnosci.");
+                if (definition.EveningStatusId != null)
+                    GrantToRandomResidents(state, state.Content.FindStatus(definition.EveningStatusId), SettlementEventRules.StatusCount(state, definition));
+                if (definition.NightStatusId == null || countered)
+                    continue;
 
                 StatusDefinition status = state.Content.FindStatus(definition.NightStatusId);
                 if (status == null)
@@ -80,18 +90,6 @@ namespace Core
         {
             SettlementEventDefinition definition = settlementEvent.Definition;
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Wydarzenie: {definition.Name} ({DaysText(settlementEvent.DurationDays)}).");
-
-            if (definition.FoodLossPercent > 0)
-            {
-                ResourceStore food = state.Storehouse.Food;
-                int lost = food.CurrentAmount * definition.FoodLossPercent / 100;
-                food.RemoveResource(lost);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: stracono {lost} zywnosci.");
-            }
-
-            StatusDefinition startStatus = definition.StartStatusId != null ? state.Content.FindStatus(definition.StartStatusId) : null;
-            if (startStatus != null)
-                GrantToRandomResidents(state, startStatus, definition.StartStatusCount);
         }
 
         // Status dla count losowych mieszkańców spośród tych, którzy mogą go dostać.

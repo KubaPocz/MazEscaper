@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Core
 {
@@ -14,27 +15,95 @@ namespace Core
             return state.SettlementUpgrades.Contains(upgradeId);
         }
 
+        private static IEnumerable<SettlementUpgradeDefinition> Built(GameState state)
+        {
+            foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
+            {
+                if (IsBuilt(state, upgrade.Id))
+                    yield return upgrade;
+            }
+        }
+
         // O ile więcej daje każdy próg na tym stanowisku.
         public static int ThresholdBonus(GameState state, string positionId)
         {
             int bonus = 0;
-            foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
             {
-                if (upgrade.PositionId == positionId && IsBuilt(state, upgrade.Id))
+                if (upgrade.PositionId == positionId)
                     bonus += upgrade.ThresholdBonus;
             }
             return bonus;
+        }
+
+        // O ile mniej materiału dziennie zużywa to stanowisko (Piec).
+        public static int UpkeepReduction(GameState state, string positionId)
+        {
+            int reduction = 0;
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+            {
+                if (upgrade.UpkeepPositionId == positionId)
+                    reduction += upgrade.UpkeepReduction;
+            }
+            return reduction;
+        }
+
+        // Jaka część żywności psuje się w tej osadzie (100 = zwykły magazyn, ze Spichlerzem mniej).
+        public static int SpoilagePercent(GameState state)
+        {
+            int percent = 100;
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+                percent = percent * upgrade.SpoilagePercent / 100;
+            return percent;
+        }
+
+        // Czy osada jest na stałe zabezpieczona przed tym wydarzeniem.
+        public static bool IsImmune(GameState state, string eventId)
+        {
+            return ProtectionFrom(state, eventId) != null;
+        }
+
+        // Ulepszenie, które chroni przed tym wydarzeniem, albo null.
+        public static SettlementUpgradeDefinition ProtectionFrom(GameState state, string eventId)
+        {
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+            {
+                foreach (string id in upgrade.ImmuneEventIds)
+                {
+                    if (id == eventId)
+                        return upgrade;
+                }
+            }
+            return null;
+        }
+
+        // O ile procent słabsza jest kara do produkcji z tego wydarzenia (Cysterna w Suszę).
+        public static int SoftenPercent(GameState state, string eventId)
+        {
+            int percent = 0;
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+            {
+                if (upgrade.SoftenedEventId == eventId)
+                    percent += upgrade.SoftenPercent;
+            }
+            return Math.Min(100, percent);
+        }
+
+        // O ile dni dłużej trwa Wypoczęty.
+        public static int RestedExtraDays(GameState state)
+        {
+            int days = 0;
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+                days += upgrade.RestedExtraDays;
+            return days;
         }
 
         // Ile stresu zdejmuje dzień wolny w tej osadzie.
         public static int DayOffRelief(GameState state)
         {
             int relief = state.Config.StressReliefDayOff;
-            foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
-            {
-                if (IsBuilt(state, upgrade.Id))
-                    relief += upgrade.RestStressRelief;
-            }
+            foreach (SettlementUpgradeDefinition upgrade in Built(state))
+                relief += upgrade.RestStressRelief;
             return relief;
         }
 

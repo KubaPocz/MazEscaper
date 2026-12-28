@@ -7,19 +7,20 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: jedno pole ekranu przydziału (jeden mieszkaniec, jeden cel): kości położone na tym celu, przycisk
-    /// "+ wstaw" (kładzie najlepszą pasującą kość) i krótka linia (produkcja, koszt albo status, który blokuje).
+    /// Rola: jedno pole tabeli przydziału (osadnik i cel): położone kości, puste miejsce "+" (kliknięcie kładzie najlepszą pasującą kość),
+    /// ikonka statusu, który blokuje, albo kreska, gdy dziś nic tu nie położy.
     /// W czasie przeciągania kości pole podświetla się, gdy kość może tu trafić, i pokazuje, co da albo czemu nie.
     /// Wejście: id mieszkańca i celu (Setup), stan gry (Refresh, ShowDragPreview).
     /// Zmienia: tylko własne UI; upuszczenie i kliknięcie przekazuje zdarzeniami.
     /// Używane przez: AssignmentRowView (wkłada kości do DiceContainer).
     /// </summary>
     [RequireComponent(typeof(DieDropZone))]
-    public class AssignmentCellView : MonoBehaviour
+    public class AssignmentCellView : MonoBehaviour, IDicePlace
     {
         [SerializeField] private RectTransform diceContainer;
         [SerializeField] private Button insertButton;
-        [SerializeField] private TMP_Text production;
+        [SerializeField] private TMP_Text note;
+        [SerializeField] private TMP_Text preview;
         [SerializeField] private TooltipTrigger tooltip;
         [SerializeField] private Image background;
         [SerializeField] private DieDropZone dropZone;
@@ -52,25 +53,30 @@ namespace UI
 
         public void Refresh(GameState state)
         {
-            int assigned = state.Assignments.DiceCount(residentId, targetId);
-            bool canInsert = assigned == 0 && AssignmentRules.CanAssignAny(state, residentId, targetId);
-            insertButton.gameObject.SetActive(canInsert);
-            production.text = UiTooltips.CellLine(state, residentId, targetId);
+            bool empty = state.Assignments.DiceCount(residentId, targetId) == 0;
+            AssignBlockReason reason = AssignmentRules.BlockReasonAny(state, residentId, targetId);
+            bool open = empty && IsOpen(reason);
+            insertButton.gameObject.SetActive(open);
+            note.text = !empty || open ? "" : UiTooltips.CellNote(state, residentId, targetId);
+            preview.text = "";
             tooltip.Text = UiTooltips.Cell(state, residentId, targetId);
             SetHighlight(false);
         }
 
-        // Podgląd na czas przeciągania kości tego mieszkańca: pole, na które może trafić, jest podświetlone
-        // i pokazuje plon albo koszt tej kości; pozostałe mówią krótko, czemu nie.
-        public void ShowDragPreview(GameState state, int dieIndex)
+        // Miejsce jest otwarte także bez wolnych kości: można tu przenieść kość z innego pola.
+        private static bool IsOpen(AssignBlockReason reason)
         {
-            if (state.Assignments.TargetOf(residentId, dieIndex) == targetId)
+            return reason == AssignBlockReason.None || reason == AssignBlockReason.NoFreeDice;
+        }
+
+        public void ShowDragPreview(GameState state, int draggedResidentId, int dieIndex)
+        {
+            if (draggedResidentId != residentId || state.Assignments.TargetOf(residentId, dieIndex) == targetId)
                 return;
-            AssignBlockReason reason = state.Assignments.IsAssigned(residentId, dieIndex)
-                ? AssignmentRules.MoveBlockReason(state, residentId, dieIndex, targetId)
-                : AssignmentRules.BlockReason(state, residentId, dieIndex, targetId);
+            AssignBlockReason reason = AssignmentRules.DropBlockReason(state, residentId, dieIndex, targetId);
             insertButton.gameObject.SetActive(false);
-            production.text = UiTooltips.DropPreview(state, residentId, dieIndex, targetId, reason);
+            note.text = "";
+            preview.text = UiTooltips.DropPreview(state, residentId, dieIndex, targetId, reason);
             SetHighlight(reason == AssignBlockReason.None);
         }
 

@@ -39,6 +39,8 @@ namespace Simulation
         public double FearShare { get; }
         public double AverageConflicts { get; }
         public double AverageUpgrades { get; }
+        // Id wydarzenia -> średnia liczba wystąpień na grę, w stałej kolejności (alfabetycznie).
+        public SortedDictionary<string, double> AverageEvents { get; } = new SortedDictionary<string, double>(StringComparer.Ordinal);
 
         public double WinRate
         {
@@ -102,6 +104,11 @@ namespace Simulation
                 fear += record.FearEvenings;
                 conflicts += record.Conflicts;
                 upgrades += record.Upgrades;
+                foreach (KeyValuePair<string, int> pair in record.Events)
+                {
+                    AverageEvents.TryGetValue(pair.Key, out double average);
+                    AverageEvents[pair.Key] = average + (double)pair.Value / Games;
+                }
                 if (record.FirstShortageDay > 0)
                 {
                     shortageGames++;

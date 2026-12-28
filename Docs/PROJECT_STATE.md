@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 610 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 671 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -625,7 +625,32 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - Skromny -25% → -20%: przy 5 jednostkach -25% zaokrąglało się do -40%.
 - Otwarte: Kąt do odpoczynku jest dla rozsądnego bota neutralny (pomaga, gdy chodzą wciąż te same osoby); koszty przepisów i schematów nie były strojone osobno; przydałyby się partie testowe z ludźmi.
 
-**Etapy 8-12 (zaprojektowane 2026-12-28, niezaczęte): dopracowanie prototypu.** Kolejno: gospodarka i osada, okrągły labirynt, Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2. GDD opisuje już stan po Etapie 12, a kod nadal stan po Etapie 7 (kwadratowa mapa 5x5, stare liczby). Pierwszy krok to 8.1. Nowe ekrany najpierw jako makiety w designerze; makieta okrągłej mapy jest zaakceptowana.
+**Etap 8 (2026-12-28): gospodarka i osada.** Zastępuje opisane wyżej: start 80/80/40/20, magazyn żywności i wody 400, wybór racji, kolumny Opieka, Ognisko, Rozmowa i Budowa, Wypoczętego na 2 dni i 26 dni licznika.
+- Opłaty (`UpkeepRules`): Uprawa 2 drewna, Studnia 2 kamienie dziennie, płacone wieczorem; bez materiału połowa jednostek za oczko.
+- Porcje (`PortionRules`, `FoodPortion`, `SetPortionCommand`): skromna 3, zwykła 5, obfita 8 na osobę, z różnym stresem.
+- Złoża drewna i kamienia (`DepositStore`, `DepositSystem`): start 60, +40 za zmapowany sektor z tym surowcem. Para na Wyrębie +4, każda 5 i 6 w Kamieniołomie +2.
+- Wydarzenia: Szczury od 90 żywności z zapowiedzią, Zatrucie od 5 zepsutych, odpowiedź za kość (`SettlementEventDefinition.CounterActionId`), Mroźna noc dwa razy częściej od 14. dnia. Ulepszenie osady może chronić na stałe (`SettlementUpgradeRules.ProtectionFrom`).
+- Ulepszenia: Spichlerz, Cysterna i Piec obok trzech z Etapu 7. Wypoczęty 1 dzień, z Kątem do odpoczynku 2 dni.
+- Rozliczenie wieczoru (`EveningLedger`, w zapisie): stan przed i po oraz każda zmiana żywności, wody, drewna i kamienia. Raport pokazuje dokładnie te wpisy.
+- UI:
+  - tabela przydziału ma tylko stanowiska, dzień wolny i Warsztat (`StationHeaderView`); osadnik to kafelek z miejscem na zdjęcie;
+  - panel „Dziś w osadzie” (`SettlementDayView`, `DayCardView`): wydarzenia, czynności i budowa jako karty z polem na kość, pod nimi porcja jedzenia. Komórkę tabeli i kartę łączy `IDicePlace`;
+  - raport wieczorny jako rozliczenia, okno ulepszeń z grupami i porównaniem przed i po.
+- Zapis w wersji 10; starsze zapisy są odrzucane.
+- Symulator podaje liczbę wydarzeń na grę (`GameRecord.Events`); test pilnuje, że każde wydarzenie się zdarza.
+- Testy: 671. Symulacja 1000 gier:
+
+| Bot | Wygrane | Szczury / Zatrucie na grę |
+|---|---|---|
+| rozsądny, bez budowania | 40,3% | 0,44 / 0,37 |
+| rozsądny, buduje ulepszenia | 37,3% | 0,49 / 0,17 |
+| ryzykant | 35,1% | 0,26 / 0,28 |
+| losowy | 0,0% | 0,01 / 0,63 |
+
+- Licznik 26 → 32 dni: przy opłatach i złożach rozsądny bot wygrywał 18% gier przy 26 dniach i 31% przy 30. Ostateczna długość w Etapie 12.
+- Otwarte: budowanie ulepszeń nie podnosi wygranych bota (37,3% do 40,3%), do sprawdzenia w Etapie 12.
+
+**Etapy 9-12 (zaprojektowane 2026-12-28, do zrobienia).** Kolejno: okrągły labirynt, Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2, makiety wszystkich ekranów są zaakceptowane. GDD opisuje już stan po Etapie 12, a kod nadal kwadratową mapę 5x5 i Warsztat z Etapu 7.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

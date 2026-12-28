@@ -17,4 +17,11 @@ MonoBehaviour:
   resource: 1
   diceLimitPerDay: 6
   unitsPerPip: 2
+  upkeepResource: 3
+  upkeepAmount: 2
+  unitsWithoutUpkeep: 1
+  pairBonus: 0
+  highDieMin: 0
+  highDieBonus: 0
+  hasDeposit: 0
   riskStatus: {fileID: 0}

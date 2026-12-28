@@ -33,6 +33,14 @@ namespace Core
             currentAmount = Math.Max(0, Math.Min(capacity, amount));
         }
 
+        // Rozbudowa magazynu (ulepszenia osady): na stałe, zapas się nie zmienia.
+        internal void Expand(int extra)
+        {
+            if (extra < 0)
+                throw new ArgumentOutOfRangeException(nameof(extra), "Extra capacity cannot be negative");
+            capacity += extra;
+        }
+
         public int AddResource(int amount)
         {
             if (amount < 0)

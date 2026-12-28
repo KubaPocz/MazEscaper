@@ -36,8 +36,9 @@ namespace Tests
             config.ExhaustionDaysThreshold = 2;
             config.SkillMinDice = 3;
             config.StartingWood = 40;
+            config.StartingStone = 20;
             config.DailyEventChance = 0.30f;
-            config.RatsFoodFillPercent = 75;
+            config.RatsMinFood = 300;
             config.PoisoningSpoiledFoodThreshold = 15;
             config.MazeSize = 5;
             config.MissionTimeBudget = 10;

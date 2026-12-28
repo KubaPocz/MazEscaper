@@ -22,14 +22,23 @@ namespace Core
         public int WaterPerResidentPerDay = 5; // GDD 4.5
         public float FoodSpoilageRate = 0.05f; // GDD 4.7 (zaokrąglane w dół)
         public int FoodSpoilageMinStock = 20; // GDD 4.7 (poniżej tego zapasu nic się nie psuje)
-        public int FoodWaterStorageCapacity = 400; // ROBOCZE: przy 400 próg Zatrucia (GDD 4.9) jest osiągalny
+        public int FoodWaterStorageCapacity = 150; // GDD 4.1 (Spichlerz i Cysterna powiększają)
         public int WoodStoneStorageCapacity = 100; // ROBOCZE
         public int MedicineStorageCapacity = 100; // ROBOCZE
-        public int StartingFood = 80; // ROBOCZE: niewiele ponad 3 dni zużycia przy 5 osobach
-        public int StartingWater = 80; // ROBOCZE
-        public int StartingWood = 40; // ROBOCZE
-        public int StartingStone = 20; // ROBOCZE
+        public int StartingFood = 60; // GDD 4.1: niewiele ponad 2 dni zużycia przy 5 osobach
+        public int StartingWater = 60; // GDD 4.1
+        public int StartingWood = 20; // GDD 4.1
+        public int StartingStone = 20; // GDD 4.1
         public int StartingMedicine = 0; // GDD 4.1 (tylko z labiryntu)
+        // Złoża przy osadzie (GDD 4.6): po wyczerpaniu stanowisko daje DepletedYieldPercent plonu; odnawia je mapowanie sektorów z tym surowcem.
+        public int DepositStart = 60;
+        public int DepositPerSector = 40;
+        public int DepletedYieldPercent = 50;
+        // Porcje żywności (GDD 4.5): zwykła to FoodPerResidentPerDay.
+        public int ModestPortionFood = 3;
+        public int LavishPortionFood = 8;
+        public int StressFromModestPortion = 10;
+        public int StressReliefLavishPortion = 15;
         public int ForecastHorizonDays = 10; // GDD 4.7
         public int ForecastRedDays = 1; // GDD 4.7: czerwony przy zapasie na 1 dzień lub krócej
         public int ForecastYellowDays = 3; // GDD 4.7: żółty przy 2-3 dniach
@@ -53,11 +62,11 @@ namespace Core
         public int FatigueWorkDaysThreshold = 4; // GDD 5.8, ROBOCZE po symulacji (dni pracy z rzędu bez dnia wolnego)
         public int ExhaustionDaysThreshold = 2; // GDD 5.8
         public int SkillMinDice = 3; // GDD 5.8 (Wprawa: tyle kości na tę samą czynność dwa dni z rzędu)
-        public int RatsFoodFillPercent = 75; // GDD 4.9 (Szczury: "pełny magazyn żywności"), ROBOCZE
-        public int PoisoningSpoiledFoodThreshold = 15; // GDD 4.9 (Zatrucie: tyle zepsutej żywności jednego wieczoru)
+        public int RatsMinFood = 90; // GDD 4.9 (Szczury: od takiego zapasu żywności)
+        public int PoisoningSpoiledFoodThreshold = 5; // GDD 4.9 (Zatrucie: tyle zepsutej żywności jednego wieczoru)
         public float DailyEventChance = 0.30f; // GDD 4.9
         public int MaxSettlementEventsPerDay = 1; // GDD 4.9
-        public int FoodPoisoningSpoiledThreshold = 15; // GDD 4.9 (Zatrucie pokarmowe)
+        public int LateEventsFromDay = 14; // GDD 4.9: od tego dnia wydarzenia losują się z późną wagą (Mroźna noc częściej)
 
         // ---------- Część 4: ekspedycja ----------
         public int MinCrewSize = 2; // GDD 3.3
@@ -137,7 +146,7 @@ namespace Core
         public int StressReliefDayOff = 30; // dzień wolny
 
         // ---------- Część 6: zamknięcie pętli ----------
-        public int ClosingCounterDays = 26; // ROBOCZE: prototyp ma jeden etap (GDD 6.4: 40-25)
+        public int ClosingCounterDays = 32; // ROBOCZE: prototyp ma jeden etap (GDD 6.4)
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

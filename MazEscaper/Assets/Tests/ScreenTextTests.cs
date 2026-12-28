@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Tests
 {
     // Teksty nowego ekranu: karta wyprawy (ile zdarzeń za ekipą, czeka, przed nią; czas misji),
-    // pasek zasobów i prognoza w stopce. Labirynt otwarty 5x5, cel C2 na północ od bazy.
+    // pasek zasobów z prognozą na jutro. Labirynt otwarty 5x5, cel C2 na północ od bazy.
     public class ScreenTextTests
     {
         private static readonly GridPosition North = new GridPosition(2, 1);
@@ -79,14 +79,12 @@ namespace Tests
         }
 
         [Test]
-        public void TomorrowForecast_ShowsTomorrowAmounts()
+        public void ResourceStrip_ShowsTomorrowAmounts()
         {
             GameState state = TestHelpers.MakeState();
             ResourceForecast food = ResourceForecastSystem.ForecastFood(state);
 
-            string text = UiTooltips.TomorrowForecast(state);
-            StringAssert.Contains("Jutro rano", text);
-            StringAssert.Contains($" {food.TomorrowAmount} (", text);
+            StringAssert.Contains($"jutro {food.TomorrowAmount}", UiTooltips.ResourceStrip(state));
         }
 
         [Test]

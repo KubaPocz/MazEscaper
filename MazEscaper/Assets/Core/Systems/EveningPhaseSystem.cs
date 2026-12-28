@@ -5,7 +5,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: rozliczenie wieczoru: produkcja z planu dnia, zużycie, psucie, wpisy do logu.
-    /// Kolejność (GDD 2.1, 4.7): produkcja, potem zużycie, potem psucie pozostałej żywności,
+    /// Kolejność (GDD 2.1, 4.7): produkcja (i materiał stanowisk), zużycie, strata z wydarzenia, psucie pozostałej żywności,
     /// potem statusy (GDD 5.6): losowanie ryzyka z dzisiejszej pracy, upływ dnia, Głód/Pragnienie wg racji,
     /// statusy z czynności; na końcu zapamiętanie planu dnia (Wprawa porównuje dwa kolejne dni).
     /// Wejście: GameState. Zmienia: Storehouse, EveningReport, EventLog, statusy mieszkańców (tylko ApplyPhase).
@@ -36,20 +36,36 @@ namespace Core
             int usedFood = Math.Min(neededFood, foodAfterProduction);
             int usedWater = Math.Min(neededWater, waterAfterProduction);
 
-            int spoiledFood = ConsumptionRules.SpoiledFood(foodAfterProduction - usedFood, config);
+            int foodLeft = foodAfterProduction - usedFood;
+            int eventLostFood = foodLeft * SettlementEventRules.FoodLossPercent(state) / 100;
+            int spoiledFood = ConsumptionRules.SpoiledFood(foodLeft - eventLostFood, config, SettlementUpgradeRules.SpoilagePercent(state));
 
             List<int> hungry = RationRules.Unfed(state, foodAfterProduction, ResourceType.Food);
             List<int> thirsty = RationRules.Unfed(state, waterAfterProduction, ResourceType.Water);
 
             return new EveningReport(neededFood, usedFood, spoiledFood, neededWater, usedWater,
                 producedFood, producedWater, lostFood, lostWater, hungry, thirsty,
-                producedWood, producedStone, Overflow(state.Storehouse.Wood, producedWood), Overflow(state.Storehouse.Stone, producedStone));
+                producedWood, producedStone, Overflow(state, ResourceType.Wood, producedWood), Overflow(state, ResourceType.Stone, producedStone),
+                eventLostFood, ActionRules.CostToday(state, ResourceType.Wood), ActionRules.CostToday(state, ResourceType.Stone),
+                PortionRules.On(state), UnsuppliedPositions(state));
         }
 
-        // Ile z produkcji nie zmieści się w magazynie.
-        private static int Overflow(ResourceStore store, int produced)
+        private static List<string> UnsuppliedPositions(GameState state)
         {
-            return Math.Max(0, store.CurrentAmount + produced - store.Capacity);
+            var ids = new List<string>();
+            foreach (PositionDefinition position in state.Content.Positions)
+            {
+                if (state.Assignments.DiceOn(position.Id) > 0 && !UpkeepRules.IsAffordable(state, position))
+                    ids.Add(position.Id);
+            }
+            return ids;
+        }
+
+        // Ile z produkcji nie zmieści się w magazynie. Materiał stanowisk schodzi wcześniej, więc zwalnia miejsce.
+        private static int Overflow(GameState state, ResourceType resource, int produced)
+        {
+            ResourceStore store = state.Storehouse.Get(resource);
+            return Math.Max(0, store.CurrentAmount - UpkeepRules.PaidToday(state, resource) + produced - store.Capacity);
         }
 
         // Zmienia stan: dodaje produkcję, zdejmuje zużycie i psucie, zapisuje raport, dopisuje wpisy do logu.
@@ -59,19 +75,29 @@ namespace Core
             state.RecentStatusChanges.Clear();
             state.RecentStressChanges.Clear();
 
+            var ledger = new EveningLedger(state.Storehouse);
+            state.EveningLedger = ledger;
+            RecordReport(state, report, ledger);
+
+            // Przed zmianą zapasów: o tym, czy starcza materiału, decyduje stan z dnia.
+            PayUpkeep(state, ledger);
+            DepositSystem.Evening(state);
+
             state.Storehouse.Food.AddResource(report.ProducedFood);
             state.Storehouse.Water.AddResource(report.ProducedWater);
             state.Storehouse.Wood.AddResource(report.ProducedWood);
             state.Storehouse.Stone.AddResource(report.ProducedStone);
 
             state.Storehouse.Food.RemoveResource(report.UsedFood);
+            state.Storehouse.Food.RemoveResource(report.EventLostFood);
             state.Storehouse.Food.RemoveResource(report.SpoiledFood);
             state.Storehouse.Water.RemoveResource(report.UsedWater);
 
             state.EveningReport = report;
             WriteLog(state, report);
-            PayActionCosts(state);
+            PayActionCosts(state, ledger);
             WorkshopSystem.Evening(state);
+            ledger.AddDifference(state.Storehouse, LedgerKind.Workshop);
 
             // Losowanie przed upływem czasu: dzisiejszy Wypoczęty jeszcze zmniejsza ryzyko.
             List<ActivityOutcome> outcomes = ActivityStatusSystem.Roll(state, report);
@@ -86,6 +112,7 @@ namespace Core
             ActivityStatusSystem.Apply(state, outcomes);
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
             ExpeditionSystem.Evening(state);
+            ledger.AddDifference(state.Storehouse, LedgerKind.Expedition);
             SettlementEventSystem.Evening(state);
             // Po produkcji i stresie: ulepszenie skończone dziś działa od jutra.
             ConstructionSystem.Evening(state);
@@ -94,9 +121,46 @@ namespace Core
             state.PreviousAssignments.CopyFrom(state.Assignments);
         }
 
+        // Produkcja, zużycie i straty żywności do księgi; materiał stanowisk i czynności dopisuje ich zapłata.
+        private static void RecordReport(GameState state, EveningReport report, EveningLedger ledger)
+        {
+            foreach (PositionDefinition position in state.Content.Positions)
+                ledger.Add(position.Resource, LedgerKind.Production, ProductionRules.Station(state, position.Id).Total, position.Id);
+            ledger.Add(ResourceType.Food, LedgerKind.Overflow, -report.LostFood);
+            ledger.Add(ResourceType.Water, LedgerKind.Overflow, -report.LostWater);
+            ledger.Add(ResourceType.Wood, LedgerKind.Overflow, -report.LostWood);
+            ledger.Add(ResourceType.Stone, LedgerKind.Overflow, -report.LostStone);
+            ledger.Add(ResourceType.Food, LedgerKind.Consumption, -report.UsedFood);
+            ledger.Add(ResourceType.Water, LedgerKind.Consumption, -report.UsedWater);
+            foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
+            {
+                if (SettlementEventRules.FoodLossPercent(state, settlementEvent.Definition) == 0)
+                    continue;
+                ledger.Add(ResourceType.Food, LedgerKind.Event, -report.EventLostFood, settlementEvent.Definition.Id);
+                break;
+            }
+            ledger.Add(ResourceType.Food, LedgerKind.Spoilage, -report.SpoiledFood);
+        }
+
+        // Materiał stanowisk (UpkeepRules). Najpierw wszystkie kwoty, potem zapłata, żeby jedno stanowisko nie zabrało materiału drugiemu.
+        private static void PayUpkeep(GameState state, EveningLedger ledger)
+        {
+            var costs = new List<(PositionDefinition position, int amount)>();
+            foreach (PositionDefinition position in state.Content.Positions)
+                costs.Add((position, ProductionRules.Station(state, position.Id).Upkeep));
+            foreach ((PositionDefinition position, int amount) in costs)
+            {
+                if (amount == 0)
+                    continue;
+                state.Storehouse.Get(position.UpkeepResource).RemoveResource(amount);
+                ledger.Add(position.UpkeepResource, LedgerKind.Upkeep, -amount, position.Id);
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zuzyto {amount} {ResourceWords.Genitive(position.UpkeepResource)}.");
+            }
+        }
+
         // Czynności (np. Ognisko) zużywają surowiec za każdą przydzieloną kość.
         // Przydział sprawdza zapas (ActionRules.CanAffordOneMore), więc tu zawsze starcza.
-        private static void PayActionCosts(GameState state)
+        private static void PayActionCosts(GameState state, EveningLedger ledger)
         {
             foreach (ActionDefinition action in state.Content.Actions)
             {
@@ -104,6 +168,7 @@ namespace Core
                 if (cost <= 0)
                     continue;
                 int paid = state.Storehouse.Get(action.CostResource).RemoveResource(cost);
+                ledger.Add(action.CostResource, LedgerKind.Action, -paid, action.Id);
                 state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zuzyto {paid} {ResourceWords.Genitive(action.CostResource)}.");
             }
         }
@@ -155,6 +220,9 @@ namespace Core
                 log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostStone} kamienia.");
 
             log.Add(day, phase, $"Zuzyto {report.UsedFood} zywnosci i {report.UsedWater} wody.");
+
+            foreach (string id in report.UnsuppliedPositionIds)
+                log.Add(day, phase, $"{state.Content.FindPosition(id).Name}: brak materialu, plon byl mniejszy.");
 
             if (report.SpoiledFood > 0)
                 log.Add(day, phase, $"Zepsulo sie {report.SpoiledFood} zywnosci.");

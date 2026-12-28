@@ -117,14 +117,16 @@ namespace Tests
 
         // ---------- Reguły losowania ----------
 
-        // Wczoraj Szczury: dziś żadne negatywne nie może się zacząć (Zatrucie ma spełniony warunek, a i tak odpada).
+        // Wczoraj Szczury: dziś żadne natychmiastowe negatywne nie może się zacząć (Zatrucie ma spełniony warunek, a i tak odpada).
         // Pogoda wylosowana dziś zacznie się dopiero jutro, więc jest dozwolona; pozytywne też.
         [Test]
         public void Candidates_NoTwoNegativesDayAfterDay()
         {
             var state = DayState(new FakeRandom(), food: 400);
             SettlementEventSystem.Schedule(state, Event(state, "rats"));
-            NextDay(state); // wieczorem zepsuło się >= 15 żywności: warunek Zatrucia spełniony
+            state.Config.PoisoningSpoiledFoodThreshold = 5;
+            NextDay(state); // Szczury
+            NextDay(state); // wieczorem zepsuło się co najmniej 5 żywności: warunek Zatrucia spełniony
 
             var ids = SettlementEventRules.Candidates(state).Select(e => e.Id).ToList();
 
@@ -143,34 +145,86 @@ namespace Tests
             SettlementEventSystem.Schedule(state, Event(state, "rats"));
 
             CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(state).Select(e => e.Id).ToList(), "frost");
+            NextDay(state);
+            CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(state).Select(e => e.Id).ToList(), "frost", "Szczury trwaja dzisiaj");
         }
 
         [Test]
-        public void Rats_OnlyWithNearlyFullFoodStorage_AndEatTwentyPercent()
+        public void Rats_OnlyWithLargeFoodStock_AnnouncedForTomorrow()
         {
             var low = DayState(new FakeRandom(), food: 299);
             CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(low).Select(e => e.Id).ToList(), "rats");
 
-            var full = DayState(new FakeRandom(), food: 300); // 75% z 400
+            var full = DayState(new FakeRandom(), food: 300);
             CollectionAssert.Contains(SettlementEventRules.Candidates(full).Select(e => e.Id).ToList(), "rats");
             CollectionAssert.Contains(SettlementEventRules.Risks(full).Select(e => e.Id).ToList(), "rats");
 
-            SettlementEventSystem.Schedule(full, Event(full, "rats"));
+            SettlementEvent rats = SettlementEventSystem.Schedule(full, Event(full, "rats"));
 
-            Assert.AreEqual(240, full.Storehouse.Food.CurrentAmount);
+            Assert.AreEqual(full.CurrentDay + 1, rats.StartDay);
+            Assert.AreEqual(300, full.Storehouse.Food.CurrentAmount, "strata dopiero wieczorem");
+        }
+
+        // 5 osób zjada 20, z 280 przepada 20% (56) albo 10% (28), a psuje się 5% reszty.
+        [TestCase(false, 56, 213)]
+        [TestCase(true, 28, 240)]
+        public void Rats_EveningLoss_HalvedByCatching(bool catching, int lost, int left)
+        {
+            var state = DayState(new FakeRandom { ChanceResult = false }, food: 300);
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "rats"), state.CurrentDay, 1));
+            if (catching)
+                TestHelpers.Assign(state, 0, "catch_rats");
+            int forecast = ResourceForecastSystem.ForecastFood(state).TomorrowAmount;
+
+            PhaseSystem.NextPhase(state); // wieczór
+
+            Assert.AreEqual(lost, state.EveningReport.EventLostFood);
+            Assert.AreEqual(left, state.Storehouse.Food.CurrentAmount);
+            Assert.AreEqual(left, forecast, "prognoza liczy tak samo");
+        }
+
+        // Spichlerz: szczury niczego nie zabierają, nie ma na co odpowiadać, a psuje się o połowę mniej.
+        [Test]
+        public void Granary_ProtectsFromRatsAndSlowsSpoilage()
+        {
+            var state = DayState(new FakeRandom { ChanceResult = false }, food: 300);
+            state.SettlementUpgrades.Add("granary");
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "rats"), state.CurrentDay, 1));
+
+            Assert.IsFalse(ActionRules.IsAvailable(state, state.Content.FindAction("catch_rats")));
+            CollectionAssert.IsEmpty(SettlementEventRules.Risks(state));
+            PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual((0, 7), (state.EveningReport.EventLostFood, state.EveningReport.SpoiledFood));
         }
 
         [Test]
-        public void Poisoning_AfterBigSpoilage_GivesSicknessToTwo()
+        public void Poisoning_AfterBigSpoilage_GivesSicknessToTwoInTheEvening()
         {
-            var state = DayState(new FakeRandom(), food: 400);
+            var state = DayState(new FakeRandom { ChanceResult = false }, food: 400);
             Assert.IsFalse(SettlementEventRules.IsConditionMet(state, Event(state, "poisoning")));
             NextDay(state); // 400 - 20 zjedzone, 5% z 380 = 19 zepsute
 
             Assert.IsTrue(SettlementEventRules.IsConditionMet(state, Event(state, "poisoning")));
             SettlementEventSystem.Schedule(state, Event(state, "poisoning"));
+            Assert.AreEqual(0, state.Residents.Count(r => StatusRules.Has(r, "sickness")), "w dzien mozna jeszcze odpowiedziec");
+            PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(2, state.Residents.Count(r => StatusRules.Has(r, "sickness")));
+        }
+
+        [Test]
+        public void Poisoning_Boiling_OnlyOneSick_CostsWood()
+        {
+            var state = DayState(new FakeRandom { ChanceResult = false });
+            Assert.AreEqual(AssignBlockReason.ActionUnavailable, AssignmentRules.BlockReasonAny(state, 0, "boil"));
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "poisoning"), state.CurrentDay, 1));
+            TestHelpers.Assign(state, 0, "boil");
+
+            PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual(1, state.Residents.Count(r => StatusRules.Has(r, "sickness")));
+            Assert.AreEqual(37, state.Storehouse.Wood.CurrentAmount);
         }
 
         // ---------- Modyfikatory ----------
@@ -187,6 +241,31 @@ namespace Tests
             StationYield well = ProductionRules.Station(state, "well");
             Assert.AreEqual((4, -4, 4), (well.Pips, well.EventBonus, well.Total));
             Assert.AreEqual(normalNeed * 3 / 2, ConsumptionRules.NeededWater(state));
+        }
+
+        // Racjonowanie: tego dnia zużycie nie rośnie, produkcja dalej jest mniejsza; kość co najmniej 4.
+        [Test]
+        public void Drought_Rationing_KeepsNormalWaterNeed()
+        {
+            var state = DayState(new FakeRandom());
+            int normalNeed = ConsumptionRules.NeededWater(state);
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "drought"), state.CurrentDay, 2));
+            state.Dice.Set(1, new[] { 3 });
+            Assert.AreEqual(AssignBlockReason.DieTooLow, AssignmentRules.BlockReasonAny(state, 1, "ration_water"));
+            TestHelpers.Assign(state, 0, "ration_water");
+
+            Assert.AreEqual(normalNeed, ConsumptionRules.NeededWater(state));
+            Assert.AreEqual(-50, SettlementEventRules.ProductionPercent(state, ResourceType.Water));
+        }
+
+        [Test]
+        public void Drought_Cistern_HalvesProductionPenalty()
+        {
+            var state = DayState(new FakeRandom());
+            state.SettlementUpgrades.Add("cistern");
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "drought"), state.CurrentDay, 2));
+
+            Assert.AreEqual(-25, SettlementEventRules.ProductionPercent(state, ResourceType.Water));
         }
 
         [Test]
@@ -225,6 +304,36 @@ namespace Tests
             PhaseSystem.NextPhase(state); // wieczór
 
             Assert.IsTrue(state.Residents.All(r => StatusRules.Has(r, "sickness")));
+        }
+
+        [Test]
+        public void Frost_WithStove_NoSickness()
+        {
+            var state = DayState(new FakeRandom { ChanceResult = true });
+            state.SettlementUpgrades.Add("stove");
+            state.SettlementEvents.Add(new SettlementEvent(Event(state, "frost"), state.CurrentDay, 1));
+
+            PhaseSystem.NextPhase(state);
+
+            Assert.IsFalse(state.Residents.Any(r => StatusRules.Has(r, "sickness")));
+        }
+
+        // Od LateEventsFromDay Mroźna noc ma dwa razy większą wagę.
+        [Test]
+        public void Frost_TwiceAsLikelyLate()
+        {
+            var content = GameContent.CreatePrototype();
+            var candidates = new[] { content.FindEvent("frost"), content.FindEvent("harvest") };
+
+            Assert.AreEqual(4, SettlementEventRules.TotalWeight(candidates));
+            Assert.AreEqual(7, SettlementEventRules.TotalWeight(candidates, late: true));
+            Assert.AreEqual("frost", SettlementEventRules.PickWeighted(candidates, 5, late: true).Id);
+
+            var state = DayState(new FakeRandom());
+            state.CurrentDay = state.Config.LateEventsFromDay - 1;
+            Assert.IsFalse(SettlementEventRules.IsLate(state));
+            state.CurrentDay++;
+            Assert.IsTrue(SettlementEventRules.IsLate(state));
         }
 
         [Test]

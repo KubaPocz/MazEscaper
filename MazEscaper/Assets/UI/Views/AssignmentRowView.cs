@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace UI
 {
     /// <summary>
-    /// Rola: wiersz jednego mieszkańca: imię ze statusami, cecha, wolne kości (tu się je bierze i tu się odkłada),
-    /// miejsce na przerzut, przycisk racji "Je" i pola (po jednym na cel dnia).
-    /// Kości wiersza to stała pula widoków: Refresh wkłada każdą do wolnych albo do pola jej celu.
+    /// Rola: wiersz jednego mieszkańca: kafelek osoby (miejsce na zdjęcie, imię, cecha, stres, statusy), wolne kości (tu się je bierze
+    /// i tu się odkłada), miejsce na przerzut, przycisk racji "Je" przy niedoborze i pola (po jednym na kolumnę).
+    /// Kości wiersza to stała pula widoków: Refresh wkłada każdą do wolnych, do pola jej celu albo na kartę panelu "Dzis w osadzie".
     /// W czasie przeciągania kości pola pokazują podgląd (ShowDragPreview), po upuszczeniu wiersz zgłasza ruch.
     /// Wejście: mieszkaniec (Setup), lista celów (SetTargets), stan gry (Refresh).
     /// Zmienia: tylko własne UI, stanu gry nie.
@@ -21,10 +20,11 @@ namespace UI
         [SerializeField] private Transform container;
         [SerializeField] private AssignmentCellView cellPrefab;
         [SerializeField] private DieView diePrefab;
+        [SerializeField] private TMP_Text initial;
         [SerializeField] private TMP_Text residentName;
         [SerializeField] private TMP_Text residentTrait;
-        [FormerlySerializedAs("freePoints")]
-        [SerializeField] private TMP_Text dicePenalty;
+        [SerializeField] private TMP_Text condition;
+        [SerializeField] private TMP_Text noDice;
         [SerializeField] private Transform tray;
         [SerializeField] private DieDropZone trayDropZone;
         [SerializeField] private UnityEngine.UI.Image trayBackground;
@@ -33,12 +33,9 @@ namespace UI
         [SerializeField] private TMP_Text rerollLabel;
         [SerializeField] private TooltipTrigger rerollTooltip;
         [SerializeField] private TooltipTrigger nameTooltip;
-        [FormerlySerializedAs("pointsTooltip")]
         [SerializeField] private TooltipTrigger diceTooltip;
         [SerializeField] private TooltipTrigger rationTooltip;
-        [FormerlySerializedAs("eatFirstButton")]
         [SerializeField] private UnityEngine.UI.Button rationButton;
-        [FormerlySerializedAs("eatFirstImage")]
         [SerializeField] private UnityEngine.UI.Image rationImage;
         [SerializeField] private UnityEngine.UI.Image background;
 
@@ -46,19 +43,25 @@ namespace UI
         private readonly List<DieView> dice = new List<DieView>();
         private int residentId;
         private GameState lastState;
+        private Func<string, IDicePlace> findCard;
 
         public event Action<int, string> AssignRequested;
         /// <summary>Kość upuszczona na cel; cel null = odłożona do wolnych (zdjęcie z pola).</summary>
         public event Action<int, int, string> DieMoveRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
+        /// <summary>Gracz podniósł albo puścił kość tego wiersza (karty panelu pokazują podgląd).</summary>
+        public event Action<DieView> DieDragStarted;
+        public event Action DieDragEnded;
 
         // Ustawia osobę raz. Pola ustawia SetTargets (lista celów może się zmienić z dnia na dzień),
-        // odświeżenie wartości robi Refresh (woła je panel).
-        public void Setup(Resident resident)
+        // odświeżenie wartości robi Refresh (woła je panel). findCard: karta panelu dla celu, którego nie ma w tabeli.
+        public void Setup(Resident resident, Func<string, IDicePlace> findCard)
         {
+            this.findCard = findCard;
             residentId = resident.Id;
             residentName.text = resident.Name;
+            initial.text = resident.Name.Substring(0, 1);
             residentTrait.text = TraitText(resident);
             rationButton.onClick.AddListener(OnRationClicked);
             trayDropZone.Dropped += OnTrayDropped;
@@ -71,7 +74,7 @@ namespace UI
             rerollDropZone.Dropped -= OnRerollDropped;
         }
 
-        // Jedno pole na cel (AssignmentRules.TargetsToday). Kolumny dzielą wolne miejsce po równo
+        // Jedno pole na kolumnę tabeli. Kolumny dzielą wolne miejsce po równo
         // (jak nagłówki panelu), ale nie są węższe niż cellWidth.
         public void SetTargets(IReadOnlyList<string> targetIds, float cellWidth, float spacing)
         {
@@ -104,8 +107,7 @@ namespace UI
             Resident resident = AssignmentRules.FindResident(state, residentId);
             if (resident != null)
             {
-                dicePenalty.text = UiTooltips.PenaltyShort(state, resident);
-                residentName.text = NameText(state, resident);
+                condition.text = ConditionText(state, resident);
                 nameTooltip.Text = UiTooltips.Resident(state, resident);
                 diceTooltip.Text = UiTooltips.Dice(state, resident);
                 rationTooltip.Text = UiTooltips.Ration(state, resident);
@@ -137,8 +139,8 @@ namespace UI
                 if (i >= count)
                     continue;
                 string target = state.Assignments.TargetOf(residentId, i);
-                AssignmentCellView cell = target != null ? CellFor(target) : null;
-                Transform parent = cell != null ? cell.DiceContainer : tray;
+                IDicePlace place = target != null ? PlaceOf(target) : null;
+                Transform parent = place != null ? place.DiceContainer : tray;
                 if (!die.IsDragging)
                 {
                     die.transform.SetParent(parent, false);
@@ -150,6 +152,7 @@ namespace UI
                 die.Bind(residentId, i, shown, delta,
                     day && (target != null || !dayOff), dayOff && target == null);
             }
+            noDice.gameObject.SetActive(state.Phase == Phase.Day && tray.childCount == CountInactive(tray));
         }
 
         // Przerzut widać tylko u kogoś, kto go ma (np. Wypoczęty); kość przerzuca się, upuszczając ją tutaj.
@@ -172,14 +175,22 @@ namespace UI
             return die;
         }
 
-        private AssignmentCellView CellFor(string targetId)
+        private static int CountInactive(Transform parent)
+        {
+            int count = 0;
+            foreach (Transform child in parent)
+                count += child.gameObject.activeSelf ? 0 : 1;
+            return count;
+        }
+
+        private IDicePlace PlaceOf(string targetId)
         {
             foreach (AssignmentCellView cell in cells)
             {
                 if (cell.TargetId == targetId)
                     return cell;
             }
-            return null;
+            return findCard(targetId);
         }
 
         private void OnDieDragStarted(DieView die)
@@ -187,11 +198,12 @@ namespace UI
             if (lastState == null)
                 return;
             foreach (AssignmentCellView cell in cells)
-                cell.ShowDragPreview(lastState, die.DieIndex);
+                cell.ShowDragPreview(lastState, residentId, die.DieIndex);
             if (lastState.Assignments.IsAssigned(residentId, die.DieIndex))
                 UiSkin.PaintSurface(trayBackground, UiColors.DropTarget, UiSkin.RowScale);
             if (DiceRules.CanReroll(lastState, residentId, die.DieIndex))
                 UiSkin.PaintSurface(rerollBackground, UiColors.DropTarget, UiSkin.PillScale);
+            DieDragStarted?.Invoke(die);
         }
 
         // Po upuszczeniu panel zwykle odświeżył już wiersz; ponowne odświeżenie zdejmuje podgląd także po upuszczeniu obok.
@@ -199,6 +211,7 @@ namespace UI
         {
             if (lastState != null)
                 Refresh(lastState);
+            DieDragEnded?.Invoke();
         }
 
         // Kliknięcie kości na polu zdejmuje ją (jak odłożenie do wolnych).
@@ -225,38 +238,31 @@ namespace UI
             DieMoveRequested?.Invoke(residentId, die.DieIndex, targetId);
         }
 
-        // Imię, a pod nim stres i ikonki statusów z dniami (nazwy i skutki w podpowiedzi imienia) i w osobnej linii po ">" to,
-        // co pewnie dojdzie albo zniknie dziś wieczorem przy obecnym planie. Szczegóły są w podpowiedzi.
-        private static string NameText(GameState state, Resident resident)
+        // Pod imieniem: stres (od progu ze stratą oczek) i ikonki statusów z dniami; na wyprawie zamiast tego, gdzie jest.
+        // Nazwy, skutki i to, co stanie się wieczorem, są w podpowiedzi kafelka.
+        private static string ConditionText(GameState state, Resident resident)
         {
-            var parts = new List<string> { UiText.Stress(state.Config, resident.Stress) };
-            foreach (ResidentStatus status in resident.Statuses)
-            {
-                parts.Add(UiText.StatusCompact(status));
-            }
-            var lines = new List<string> { resident.Name };
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
-                lines.Add(UiStyle.Secondary(UiExpeditionText.AwayLine(away)));
-            lines.Add($"<size={UiStyle.SecondarySize}>{string.Join(" ", parts)}</size>");
-            string tonight = UiTooltips.TonightText(state, resident);
-            if (tonight.Length > 0)
-                lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Colored(UiColors.MutedHex, ">")} {tonight}</size>");
-            return string.Join("\n", lines);
+                return UiText.Colored(UiColors.MutedHex, UiExpeditionText.AwayLine(away));
+            var parts = new List<string> { UiText.StressCompact(state.Config, resident.Stress) };
+            int penalty = StressRules.PipPenalty(state.Config, resident);
+            if (penalty > 0)
+                parts.Add(UiText.Colored(UiColors.WarningHex, $"-{penalty} oczko"));
+            foreach (ResidentStatus status in resident.Statuses)
+                parts.Add(UiText.StatusCompact(status));
+            return string.Join(" ", parts);
         }
 
-        // Cecha osadowa z efektem, a pod nią wyciszona cecha labiryntowa (tu nie działa; opis w podpowiedzi imienia).
+        // Cecha osadowa; ktoś z samą labiryntową ma ją wyciszoną, bo w osadzie nie działa.
         private static string TraitText(Resident resident)
         {
-            var lines = new List<string>();
             foreach (TraitDefinition trait in resident.Traits)
             {
-                string effects = UiText.TraitEffects(trait);
-                lines.Add(trait.Kind == TraitKind.Labyrinth ? UiStyle.Secondary(trait.Name) : trait.Name);
-                if (effects.Length > 0)
-                    lines.Add($"<size={UiStyle.SecondarySize}>{UiText.Bonus(effects)}</size>");
+                if (trait.Kind != TraitKind.Labyrinth)
+                    return trait.Name;
             }
-            return lines.Count > 0 ? string.Join("\n", lines) : "-";
+            return resident.Traits.Count > 0 ? UiText.Colored(UiColors.MutedHex, resident.Traits[0].Name) : "";
         }
 
         private void AddCell(string targetId)
@@ -268,20 +274,16 @@ namespace UI
             cells.Add(cell);
         }
 
-        // Bez niedoboru jedzą wszyscy: przycisk zapalony i nieaktywny. Przy niedoborze zapalony = zaznaczony,
-        // a dodać można tylko w limicie jedzenia i wody.
+        // Racje to decyzja tylko przy niedoborze, więc przycisk pojawia się dopiero wtedy. Dodać można w limicie jedzenia i wody;
+        // ekipa na wyprawie je własne zapasy.
         private void RefreshRation(GameState state, Resident resident)
         {
-            bool shortage = RationRules.IsShortage(state);
-            // Ekipa na wyprawie je własne zapasy: z magazynu nie je (szare "Je").
-            bool away = ExpeditionRules.IsAwayToday(state, residentId);
-            bool eats = !away && (!shortage || (resident != null && resident.RationReserved));
-            // Bez niedoboru to nie decyzja (jedzą wszyscy): "Je" ledwo widoczne. Przy niedoborze wyraźne przełączniki.
-            rationImage.color = !shortage ? Color.clear : eats ? UiColors.ToggleOn : UiColors.ToggleOff;
-            rationButton.interactable = shortage && RationRules.CanToggleRation(state, residentId);
-            TMP_Text rationLabel = rationButton.GetComponentInChildren<TMP_Text>(true);
-            if (rationLabel != null)
-                rationLabel.alpha = shortage && !away ? 1f : 0.35f;
+            bool visible = resident != null && state.Phase == Phase.Day && RationRules.IsShortage(state) && !ExpeditionRules.IsAwayToday(state, residentId);
+            rationButton.gameObject.SetActive(visible);
+            if (!visible)
+                return;
+            rationImage.color = resident.RationReserved ? UiColors.ToggleOn : UiColors.ToggleOff;
+            rationButton.interactable = RationRules.CanToggleRation(state, residentId);
         }
 
         private void OnRationClicked()

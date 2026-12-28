@@ -6,7 +6,7 @@ namespace Core
     /// Rola: czyste reguły wydarzeń w osadzie (GDD 4.9):
     /// - które wydarzenia trwają w danym dniu i jakie dają modyfikatory produkcji i zużycia;
     /// - które mogą zostać wylosowane (warunek, bez dwóch negatywnych dzień po dniu, bez powtórki trwającego);
-    /// - czy wydarzenie zostało dziś zneutralizowane czynnością (np. Ognisko na Mroźną noc);
+    /// - czy ktoś dziś na nie odpowiada (np. Ognisko na Mroźną noc) albo czy chroni ulepszenie osady i ile skutku zostaje;
     /// - ryzyko wydarzeń warunkowych do pokazania graczowi.
     /// Dzień liczony jako przesunięcie od dziś (0 = dziś), żeby prognoza mogła pytać o kolejne dni.
     /// Zmienia: nic.
@@ -45,7 +45,7 @@ namespace Core
         {
             int total = 0;
             foreach (SettlementEvent settlementEvent in ActiveOn(state, state.CurrentDay + dayOffset))
-                total += settlementEvent.Definition.ProductionPercent(resource);
+                total += ProductionPercent(state, settlementEvent.Definition, resource);
             return total;
         }
 
@@ -53,8 +53,42 @@ namespace Core
         {
             int total = 0;
             foreach (SettlementEvent settlementEvent in ActiveOn(state, state.CurrentDay + dayOffset))
-                total += settlementEvent.Definition.ConsumptionPercent(resource);
+                total += IsNeutralized(state, settlementEvent.Definition) ? 0 : settlementEvent.Definition.ConsumptionPercent(resource);
             return total;
+        }
+
+        // Zmiana produkcji z jednego wydarzenia w tej osadzie: ulepszenie może osłabić karę (Cysterna w Suszę).
+        public static int ProductionPercent(GameState state, SettlementEventDefinition definition, ResourceType resource)
+        {
+            int percent = definition.ProductionPercent(resource);
+            if (percent >= 0)
+                return percent;
+            return SettlementUpgradeRules.IsImmune(state, definition.Id) ? 0
+                : percent * (100 - SettlementUpgradeRules.SoftenPercent(state, definition.Id)) / 100;
+        }
+
+        // Jaka część zapasu żywności przepadnie wieczorem tego dnia (Szczury; mniej, gdy ktoś je łapie).
+        public static int FoodLossPercent(GameState state, int dayOffset = 0)
+        {
+            int total = 0;
+            foreach (SettlementEvent settlementEvent in ActiveOn(state, state.CurrentDay + dayOffset))
+                total += FoodLossPercent(state, settlementEvent.Definition);
+            return System.Math.Min(100, total);
+        }
+
+        public static int FoodLossPercent(GameState state, SettlementEventDefinition definition)
+        {
+            if (SettlementUpgradeRules.IsImmune(state, definition.Id))
+                return 0;
+            return IsCountered(state, definition) ? definition.CounteredFoodLossPercent : definition.FoodLossPercent;
+        }
+
+        // Ile osób dostanie wieczorem status z tego wydarzenia (Zatrucie).
+        public static int StatusCount(GameState state, SettlementEventDefinition definition)
+        {
+            if (definition.EveningStatusId == null || SettlementUpgradeRules.IsImmune(state, definition.Id))
+                return 0;
+            return IsCountered(state, definition) ? definition.CounteredStatusCount : definition.EveningStatusCount;
         }
 
         public static bool IsConditionMet(GameState state, SettlementEventDefinition definition)
@@ -96,30 +130,48 @@ namespace Core
             return result;
         }
 
+        // W drugiej części gry niektóre wydarzenia są częstsze (Mroźna noc, GDD 4.9).
+        public static bool IsLate(GameState state)
+        {
+            return state.CurrentDay >= state.Config.LateEventsFromDay;
+        }
+
+        private static int Weight(SettlementEventDefinition definition, bool late)
+        {
+            return late ? definition.LateWeight : definition.Weight;
+        }
+
         // Losowanie z wagami (GDD 4.9). roll: liczba z [0, suma wag). Brak kandydatów: null.
-        public static SettlementEventDefinition PickWeighted(IReadOnlyList<SettlementEventDefinition> candidates, int roll)
+        public static SettlementEventDefinition PickWeighted(IReadOnlyList<SettlementEventDefinition> candidates, int roll, bool late = false)
         {
             foreach (SettlementEventDefinition candidate in candidates)
             {
-                if (roll < candidate.Weight)
+                int weight = Weight(candidate, late);
+                if (roll < weight)
                     return candidate;
-                roll -= candidate.Weight;
+                roll -= weight;
             }
             return null;
         }
 
-        public static int TotalWeight(IReadOnlyList<SettlementEventDefinition> candidates)
+        public static int TotalWeight(IReadOnlyList<SettlementEventDefinition> candidates, bool late = false)
         {
             int total = 0;
             foreach (SettlementEventDefinition candidate in candidates)
-                total += candidate.Weight;
+                total += Weight(candidate, late);
             return total;
         }
 
-        // Czy dziś wykonano czynność, która neutralizuje nocne skutki wydarzenia.
+        // Czy dziś ktoś odpowiada na wydarzenie (leży kość na czynności, która je łagodzi). Prognoza zakłada, że plan się powtarza.
         public static bool IsCountered(GameState state, SettlementEventDefinition definition)
         {
             return definition.CounterActionId != null && state.Assignments.DiceOn(definition.CounterActionId) > 0;
+        }
+
+        // Odpowiedź albo ulepszenie osady znosi skutek nocny i większe zużycie wody.
+        public static bool IsNeutralized(GameState state, SettlementEventDefinition definition)
+        {
+            return IsCountered(state, definition) || SettlementUpgradeRules.IsImmune(state, definition.Id);
         }
 
         // Wydarzenia warunkowe, których warunek jest teraz spełniony (wskaźnik ryzyka na pasku, GDD 4.9).
@@ -128,7 +180,8 @@ namespace Core
             var result = new List<SettlementEventDefinition>();
             foreach (SettlementEventDefinition definition in state.Content.Events)
             {
-                if (definition.Condition != EventCondition.None && IsConditionMet(state, definition))
+                if (definition.Condition != EventCondition.None && IsConditionMet(state, definition)
+                    && !SettlementUpgradeRules.IsImmune(state, definition.Id))
                     result.Add(definition);
             }
             return result;

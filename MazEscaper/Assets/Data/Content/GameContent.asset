@@ -41,6 +41,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 240da4679b6521b4f87e725ea1087e1c, type: 2}
   actions:
   - {fileID: 11400000, guid: 879ee5f08388a3147a055e17b6b38484, type: 2}
+  - {fileID: 11400000, guid: 24fad1a9cbc2b18489d7695f672f7c3e, type: 2}
+  - {fileID: 11400000, guid: 1c2e607181eaff34b84a5a221d3487c3, type: 2}
+  - {fileID: 11400000, guid: 007b804046eec4d42bfecbdb9e626b27, type: 2}
   - {fileID: 11400000, guid: 7664dbe57649f1342aef2cc6fe35c9a3, type: 2}
   - {fileID: 11400000, guid: 2a8ba45b089f934498155ee14ab0a367, type: 2}
   - {fileID: 11400000, guid: 6da510acb409766468ada10ad259fa36, type: 2}
@@ -102,6 +105,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d503725914b0ba44988f2d30fa322df, type: 2}
   - {fileID: 11400000, guid: e5809ec4359aaae4fb5d973de4622f96, type: 2}
   - {fileID: 11400000, guid: b1617eaf5a010f140bd349d864e0bea6, type: 2}
+  - {fileID: 11400000, guid: d02a0d8d29d17714bb3db3139d0671bf, type: 2}
+  - {fileID: 11400000, guid: 88ace9d9726d1264188aeb9e101635c6, type: 2}
+  - {fileID: 11400000, guid: 0befa728607af3d44830503adc822702, type: 2}
   residentNames:
   - Anna
   - Marek

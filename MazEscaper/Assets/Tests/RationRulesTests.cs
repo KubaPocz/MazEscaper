@@ -9,7 +9,7 @@ namespace Tests
     public class RationRulesTests
     {
         private static readonly TraitDefinition Frugal =
-            new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionPercent: -25);
+            new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionReduction: 1);
 
         private static void ToEvening(GameState state)
         {

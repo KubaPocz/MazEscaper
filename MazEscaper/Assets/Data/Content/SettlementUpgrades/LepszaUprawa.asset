@@ -21,3 +21,12 @@ MonoBehaviour:
   position: {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}
   thresholdBonus: 6
   restStressRelief: 0
+  restedExtraDays: 0
+  storageResource: 0
+  storageBonus: 0
+  spoilagePercent: 100
+  immuneEvents: []
+  softenedEvent: {fileID: 0}
+  softenPercent: 0
+  upkeepPosition: {fileID: 0}
+  upkeepReduction: 0

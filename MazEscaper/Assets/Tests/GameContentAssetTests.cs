@@ -40,7 +40,7 @@ namespace Tests
                 Assert.AreEqual(expected.CarePipBonus, actual.CarePipBonus, expected.Id);
                 Assert.AreEqual(expected.FoodPipBonus, actual.FoodPipBonus, expected.Id);
                 Assert.AreEqual(expected.WaterPipBonus, actual.WaterPipBonus, expected.Id);
-                Assert.AreEqual(expected.ConsumptionPercent, actual.ConsumptionPercent, expected.Id);
+                Assert.AreEqual(expected.ConsumptionReduction, actual.ConsumptionReduction, expected.Id);
                 Assert.AreEqual(expected.WorkshopUpgradeSlots, actual.WorkshopUpgradeSlots, expected.Id);
             }
         }
@@ -62,6 +62,13 @@ namespace Tests
                 Assert.AreEqual(expected.Resource, actual.Resource, expected.Id);
                 Assert.AreEqual(expected.DiceLimitPerDay, actual.DiceLimitPerDay, expected.Id);
                 Assert.AreEqual(expected.UnitsPerPip, actual.UnitsPerPip, expected.Id);
+                Assert.AreEqual(expected.UpkeepResource, actual.UpkeepResource, expected.Id);
+                Assert.AreEqual(expected.UpkeepAmount, actual.UpkeepAmount, expected.Id);
+                Assert.AreEqual(expected.UnitsWithoutUpkeep, actual.UnitsWithoutUpkeep, expected.Id);
+                Assert.AreEqual(expected.PairBonus, actual.PairBonus, expected.Id);
+                Assert.AreEqual(expected.HighDieMin, actual.HighDieMin, expected.Id);
+                Assert.AreEqual(expected.HighDieBonus, actual.HighDieBonus, expected.Id);
+                Assert.AreEqual(expected.HasDeposit, actual.HasDeposit, expected.Id);
                 Assert.AreEqual(expected.RiskStatusId, actual.RiskStatusId, expected.Id);
             }
         }
@@ -273,14 +280,17 @@ namespace Tests
                 Assert.AreEqual(expected.Timing, actual.Timing, expected.Id);
                 Assert.AreEqual(expected.Condition, actual.Condition, expected.Id);
                 Assert.AreEqual(expected.Weight, actual.Weight, expected.Id);
+                Assert.AreEqual(expected.LateWeight, actual.LateWeight, expected.Id);
                 Assert.AreEqual(expected.DurationDays, actual.DurationDays, expected.Id);
                 Assert.AreEqual(expected.DurationMaxDays, actual.DurationMaxDays, expected.Id);
                 Assert.AreEqual(expected.FoodProductionPercent, actual.FoodProductionPercent, expected.Id);
                 Assert.AreEqual(expected.WaterProductionPercent, actual.WaterProductionPercent, expected.Id);
                 Assert.AreEqual(expected.WaterConsumptionPercent, actual.WaterConsumptionPercent, expected.Id);
                 Assert.AreEqual(expected.FoodLossPercent, actual.FoodLossPercent, expected.Id);
-                Assert.AreEqual(expected.StartStatusId, actual.StartStatusId, expected.Id);
-                Assert.AreEqual(expected.StartStatusCount, actual.StartStatusCount, expected.Id);
+                Assert.AreEqual(expected.CounteredFoodLossPercent, actual.CounteredFoodLossPercent, expected.Id);
+                Assert.AreEqual(expected.EveningStatusId, actual.EveningStatusId, expected.Id);
+                Assert.AreEqual(expected.EveningStatusCount, actual.EveningStatusCount, expected.Id);
+                Assert.AreEqual(expected.CounteredStatusCount, actual.CounteredStatusCount, expected.Id);
                 Assert.AreEqual(expected.NightStatusId, actual.NightStatusId, expected.Id);
                 Assert.AreEqual(expected.NightStatusChancePercent, actual.NightStatusChancePercent, expected.Id);
                 Assert.AreEqual(expected.CounterActionId, actual.CounterActionId, expected.Id);

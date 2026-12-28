@@ -16,7 +16,8 @@ namespace Simulation
     ///   crewSize narzuca wielkość każdej ekipy (pomiar).
     /// - Decyzje w labiryncie: opcja o najlepszej wartości (OptionValue) po odjęciu czasu, stresu i zużytego przedmiotu.
     /// - Warsztat i wyposażenie wyprawy: WorkshopPlanner. Ulepszenia osady (tylko styl budowniczy): ConstructionPlanner, na budowę idą kości 1-3.
-    /// Racji nie wybiera (domyślna kolejność jedzenia z RationRules).
+    /// - Porcja: obfita przy nadwyżce żywności i stresie, skromna, gdy zapas się kończy. Racji nie wybiera (domyślna kolejność z RationRules).
+    /// - Na wydarzenie odpowiada zawsze, gdy ma kość i materiał, chyba że osada jest zabezpieczona ulepszeniem.
     /// Wybór sektora do zmapowania daje strategia eksploracji (domyślnie BlindExploration, czyli wiedza gracza).
     /// </summary>
     public class SimpleBot : IBot
@@ -29,6 +30,11 @@ namespace Simulation
         private const int CampfireStress = 25;
         private const int TalkStress = 35;
         private const int LowDie = 3;
+        // Porcje: obfita, gdy zostaje zapas na tyle dni i osada ma stres; skromna, gdy zostaje mniej niż ModestDays.
+        private const double LavishDays = 3;
+        private const int LavishStress = 15;
+        private const double ModestDays = 1;
+        private const int ModestMaxStress = 40;
         // Drewno i kamień: przy mniejszym zapasie warte tyle, co żywność na MaterialDays dni; powyżej tylko wolne kości.
         private const int MaterialWanted = 20;
         private const double MaterialDays = 4;
@@ -129,23 +135,42 @@ namespace Simulation
                     yield return Suggested(state, resident, target);
                 }
             }
+
+            FoodPortion portion = WantedPortion(state);
+            if (PortionRules.CanChoose(state, portion))
+                yield return new SetPortionCommand(portion);
         }
 
-        // Ognisko: zawsze jako obrona przed Mroźną nocą, poza tym dopiero przy wyraźnym stresie całej osady.
+        private static FoodPortion WantedPortion(GameState state)
+        {
+            double days = StockDays(state, ResourceType.Food);
+            int stress = AverageStress(state);
+            if (days >= LavishDays && stress >= LavishStress)
+                return FoodPortion.Lavish;
+            return days < ModestDays && stress <= ModestMaxStress ? FoodPortion.Modest : FoodPortion.Normal;
+        }
+
+        private static int AverageStress(GameState state)
+        {
+            List<Resident> home = ExpeditionRules.AtHome(state);
+            int stress = 0;
+            foreach (Resident resident in home)
+                stress += resident.Stress;
+            return home.Count == 0 ? 0 : stress / home.Count;
+        }
+
+        // Odpowiedź na dzisiejsze wydarzenie zawsze, chyba że chroni już ulepszenie. Ognisko poza tym dopiero przy wyraźnym stresie całej osady.
         private static bool IsWorthIt(GameState state, ActionDefinition action)
         {
             if (action.Kind != ActionKind.EventResponse)
                 return true;
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
             {
-                if (settlementEvent.Definition.CounterActionId == action.Id)
+                if (settlementEvent.Definition.CounterActionId == action.Id
+                    && !SettlementUpgradeRules.IsImmune(state, settlementEvent.Definition.Id))
                     return true;
             }
-            List<Resident> home = ExpeditionRules.AtHome(state);
-            int stress = 0;
-            foreach (Resident resident in home)
-                stress += resident.Stress;
-            return home.Count > 0 && stress >= CampfireStress * home.Count;
+            return AverageStress(state) >= CampfireStress;
         }
 
         private static AssignDieCommand Suggested(GameState state, Resident resident, string targetId)
@@ -395,8 +420,8 @@ namespace Simulation
         {
             int food = state.Storehouse.Food.CurrentAmount - estimate.Food;
             int water = state.Storehouse.Water.CurrentAmount - estimate.Water;
-            return food >= ConsumptionRules.NeededFood(state) * days
-                && water >= ConsumptionRules.NeededWater(state) * days;
+            return food >= ConsumptionRules.NeededFood(state, 1) * days
+                && water >= ConsumptionRules.NeededWater(state, 1) * days;
         }
 
         // ---------- decyzje w labiryncie ----------

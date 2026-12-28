@@ -16,6 +16,8 @@ namespace Data
         [SerializeField] private EventTiming timing = EventTiming.Immediate;
         [SerializeField] private EventCondition condition = EventCondition.None;
         [SerializeField] private int weight = 1;
+        [Tooltip("Waga w drugiej czesci gry (GameConfig.LateEventsFromDay).")]
+        [SerializeField] private int lateWeight = 1;
         [SerializeField] private int durationDays = 1;
         [SerializeField] private int durationMaxDays = 1;
 
@@ -24,15 +26,17 @@ namespace Data
         [SerializeField] private int waterProductionPercent;
         [SerializeField] private int waterConsumptionPercent;
 
-        [Header("Skutki na start")]
+        [Header("Skutki wieczorem (drugie liczby: gdy ktos odpowiedzial)")]
         [SerializeField] private int foodLossPercent;
-        [SerializeField] private StatusAsset startStatus;
-        [SerializeField] private int startStatusCount;
+        [SerializeField] private int counteredFoodLossPercent;
+        [SerializeField] private StatusAsset eveningStatus;
+        [SerializeField] private int eveningStatusCount;
+        [SerializeField] private int counteredStatusCount;
 
         [Header("Skutki nocne (wieczorem kazdego dnia trwania)")]
         [SerializeField] private StatusAsset nightStatus;
         [SerializeField] private int nightStatusChancePercent;
-        [Tooltip("Czynnosc, ktora wykonana tego dnia chroni przed skutkami nocnymi.")]
+        [Tooltip("Odpowiedz: czynnosc, ktora wykonana tego dnia lagodzi skutki.")]
         [SerializeField] private ActionAsset counterAction;
 
         public string Id => id;
@@ -41,9 +45,9 @@ namespace Data
         {
             return new SettlementEventDefinition(id, displayName, isNegative, timing, weight, condition,
                 durationDays, durationMaxDays, foodProductionPercent, waterProductionPercent, waterConsumptionPercent,
-                foodLossPercent, startStatus != null ? startStatus.Id : null, startStatusCount,
+                foodLossPercent, eveningStatus != null ? eveningStatus.Id : null, eveningStatusCount,
                 nightStatus != null ? nightStatus.Id : null, nightStatusChancePercent,
-                counterAction != null ? counterAction.Id : null);
+                counterAction != null ? counterAction.Id : null, counteredFoodLossPercent, counteredStatusCount, lateWeight);
         }
     }
 }

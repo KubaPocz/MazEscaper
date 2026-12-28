@@ -52,8 +52,12 @@ namespace Core
             // Głód i pragnienie tego samego wieczoru to jeden brak, nie dwa.
             if (Contains(report.HungryResidentIds, resident.Id) || Contains(report.ThirstyResidentIds, resident.Id))
                 factors.Add(new StressFactor(StressReason.Shortage, config.StressFromShortage));
+            else if (report.Portion == FoodPortion.Modest)
+                factors.Add(new StressFactor(StressReason.ModestPortion, PortionRules.StressDelta(config, report.Portion)));
             else
                 factors.Add(new StressFactor(StressReason.QuietNight, -config.StressReliefQuietNight));
+            if (report.Portion == FoodPortion.Lavish && !Contains(report.HungryResidentIds, resident.Id))
+                factors.Add(new StressFactor(StressReason.LavishPortion, PortionRules.StressDelta(config, report.Portion)));
             if (ActivityRules.IsDayOff(state, resident.Id))
                 factors.Add(new StressFactor(StressReason.DayOff, -SettlementUpgradeRules.DayOffRelief(state)));
             int campfire = ActionRelief(state);

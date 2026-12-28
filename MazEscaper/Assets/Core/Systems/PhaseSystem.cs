@@ -19,6 +19,7 @@ namespace Core
                 case Phase.Morning:
                     state.Assignments.Clear();
                     RationRules.ClearReservations(state);
+                    state.Portion = FoodPortion.Normal;
                     SettlementEventSystem.Morning(state);
                     ExpeditionSystem.Morning(state);
                     ConflictSystem.Morning(state);

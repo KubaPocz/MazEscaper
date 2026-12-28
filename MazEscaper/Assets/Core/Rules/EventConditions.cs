@@ -18,7 +18,7 @@ namespace Core
     public static class EventConditions
     {
         private static readonly IEventCondition Always = new AlwaysCondition();
-        private static readonly IEventCondition FoodNearlyFull = new FoodStorageNearlyFullCondition();
+        private static readonly IEventCondition LargeFoodStock = new LargeFoodStockCondition();
         private static readonly IEventCondition SpoiledOrThirsty = new FoodSpoiledOrWaterMissingCondition();
 
         public static IEventCondition For(EventCondition condition)
@@ -26,7 +26,7 @@ namespace Core
             switch (condition)
             {
                 case EventCondition.None: return Always;
-                case EventCondition.FoodStorageNearlyFull: return FoodNearlyFull;
+                case EventCondition.LargeFoodStock: return LargeFoodStock;
                 case EventCondition.FoodSpoiledOrWaterMissing: return SpoiledOrThirsty;
                 default: throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
             }
@@ -37,13 +37,12 @@ namespace Core
             public bool IsMet(GameState state) => true;
         }
 
-        // Szczury: magazyn żywności zapełniony co najmniej w RatsFoodFillPercent.
-        private sealed class FoodStorageNearlyFullCondition : IEventCondition
+        // Szczury: w magazynie leży co najmniej RatsMinFood żywności.
+        private sealed class LargeFoodStockCondition : IEventCondition
         {
             public bool IsMet(GameState state)
             {
-                ResourceStore food = state.Storehouse.Food;
-                return food.Capacity > 0 && food.CurrentAmount * 100 >= food.Capacity * state.Config.RatsFoodFillPercent;
+                return state.Storehouse.Food.CurrentAmount >= state.Config.RatsMinFood;
             }
         }
 

@@ -6,7 +6,7 @@ namespace UI
 {
     /// <summary>
     /// Rola: postęp budowy jako rząd kresek, po jednej na kość: niebieskie są położone. Kreski ustawia layout rodzica.
-    /// Zmienia: tylko własne UI. Używane przez: SettlementUpgradeRowView, SettlementUpgradesView, SettlementCardView.
+    /// Zmienia: tylko własne UI. Używane przez: SettlementUpgradesView.
     /// </summary>
     public class ProgressPipsView : MonoBehaviour
     {

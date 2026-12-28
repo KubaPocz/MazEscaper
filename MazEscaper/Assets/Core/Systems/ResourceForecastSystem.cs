@@ -14,7 +14,8 @@ namespace Core
             int capacity = state.Storehouse.Food.Capacity;
             return Forecast(state, state.Storehouse.Food.CurrentAmount,
                 (amount, day) => ConsumptionRules.FoodAfterDay(amount, ProductionRules.Produced(state, ResourceType.Food, day),
-                    ConsumptionRules.NeededFood(state, day), capacity, state.Config));
+                    ConsumptionRules.NeededFood(state, day), capacity, state.Config,
+                    SettlementEventRules.FoodLossPercent(state, day), SettlementUpgradeRules.SpoilagePercent(state)));
         }
 
         public static ResourceForecast ForecastWater(GameState state)
@@ -25,7 +26,7 @@ namespace Core
                     ConsumptionRules.NeededWater(state, day), capacity));
         }
 
-        // Drewno i kamień: o ile zmieni się zapas dziś wieczorem (produkcja bez nadwyżki minus koszt czynności).
+        // Drewno i kamień: o ile zmieni się zapas dziś wieczorem (produkcja bez nadwyżki minus czynności, Warsztat i materiał stanowisk).
         // Nie mają stałego zużycia, więc nie ma dla nich prognozy na dni. Wieczorem dzień jest już rozliczony.
         public static int MaterialBalance(GameState state, ResourceType resource)
         {

@@ -100,6 +100,7 @@ namespace Core
                 RequireUniqueId(settlementUpgradeIds, upgrade.Id, "ulepszenia osady");
                 RequireName(upgrade.Id, upgrade.Name);
                 RequireReference(positionIds, upgrade.PositionId, upgrade.Id, "stanowisko");
+                RequireReference(positionIds, upgrade.UpkeepPositionId, upgrade.Id, "stanowisko");
             }
 
             // Cele przydziału (stanowiska, czynności, odpoczynek) dzielą jedną przestrzeń id.
@@ -121,12 +122,18 @@ namespace Core
                     throw new ArgumentException("Puste wydarzenie w tresci gry.", nameof(events));
                 RequireUniqueId(eventIds, settlementEvent.Id, "wydarzenia");
                 RequireName(settlementEvent.Id, settlementEvent.Name);
-                RequireReference(statusIds, settlementEvent.StartStatusId, settlementEvent.Id, "status startowy");
+                RequireReference(statusIds, settlementEvent.EveningStatusId, settlementEvent.Id, "status wieczorny");
                 RequireReference(statusIds, settlementEvent.NightStatusId, settlementEvent.Id, "status nocny");
                 RequireReference(actionIds, settlementEvent.CounterActionId, settlementEvent.Id, "czynnosc przeciwdzialajaca");
             }
             foreach (ActionDefinition action in Actions)
                 RequireReference(eventIds, action.AvailableDuringEventId, action.Id, "wydarzenie");
+            foreach (SettlementUpgradeDefinition upgrade in SettlementUpgrades)
+            {
+                RequireReference(eventIds, upgrade.SoftenedEventId, upgrade.Id, "wydarzenie");
+                foreach (string eventId in upgrade.ImmuneEventIds)
+                    RequireReference(eventIds, eventId, upgrade.Id, "wydarzenie");
+            }
 
             var traitIdsForEvents = traitIds;
             var expeditionEventIds = new HashSet<string>();
@@ -316,7 +323,7 @@ namespace Core
                 new TraitDefinition("waterbearer", "Wodonosz", TraitKind.Settlement, waterPipBonus: 1),
                 new TraitDefinition("handyman", "Majsterkowicz", TraitKind.Settlement, workshopUpgradeSlots: 1),
                 new TraitDefinition("caretaker", "Opiekun", TraitKind.Settlement, carePipBonus: 1),
-                new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionPercent: -20),
+                new TraitDefinition("frugal", "Skromny", TraitKind.Settlement, consumptionReduction: 1),
                 // Labiryntowe: z którymi zdarzeniami poradzi sobie bez stresu (opcje zdarzeń).
                 new TraitDefinition("tracker", "Tropiciel", TraitKind.Labyrinth),
                 new TraitDefinition("tough", "Twardziel", TraitKind.Labyrinth),
@@ -326,10 +333,12 @@ namespace Core
             
             var positions = new PositionDefinition[]
             {
-                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, riskStatusId: "burn", unitsPerPip: 2),
-                new PositionDefinition("well", "Studnia", ResourceType.Water, 6, unitsPerPip: 2),
-                new PositionDefinition("lumber", "Wyrab", ResourceType.Wood, 6),
-                new PositionDefinition("quarry", "Kamieniolom", ResourceType.Stone, 6)
+                new PositionDefinition("farm", "Uprawa", ResourceType.Food, 6, riskStatusId: "burn", unitsPerPip: 2,
+                    upkeepResource: ResourceType.Wood, upkeepAmount: 2, unitsWithoutUpkeep: 1),
+                new PositionDefinition("well", "Studnia", ResourceType.Water, 6, unitsPerPip: 2,
+                    upkeepResource: ResourceType.Stone, upkeepAmount: 2, unitsWithoutUpkeep: 1),
+                new PositionDefinition("lumber", "Wyrab", ResourceType.Wood, 6, pairBonus: 4, hasDeposit: true),
+                new PositionDefinition("quarry", "Kamieniolom", ResourceType.Stone, 6, highDieMin: 5, highDieBonus: 2, hasDeposit: true)
             };
             
             var names = new string[]
@@ -358,8 +367,8 @@ namespace Core
                 new StatusDefinition(StatusIds.Exhaustion, "Silne zmeczenie", true, restDaysToRemove: 2, blocksAllWork: true,
                     familyId: StatusIds.Fatigue, level: 2,
                     description: "Zmeczenie bez odpoczynku przeszlo w wyczerpanie. Osoba nie da rady pracowac."),
-                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 2, negativeChancePercent: -50, rerolls: 1,
-                    description: "Dzien odpoczynku i pelny posilek. Przez dwa dni mniej wypadkow przy pracy."),
+                new StatusDefinition(StatusIds.Rested, "Wypoczety", false, durationDays: 1, negativeChancePercent: -50, rerolls: 1,
+                    description: "Dzien odpoczynku i pelny posilek. Nazajutrz mniej wypadkow przy pracy."),
                 new StatusDefinition(StatusIds.Skill, "Wprawa", false, durationDays: 1, pipBonus: 1,
                     description: "Dwa dni z rzedu przy tej samej pracy. Rece wiedza, co robic."),
                 // Choroba (GDD 5.8; po Mroźnej nocy, Zatruciu, z Pragnienia): 3 dni, odpoczynek i opieka skracają o dzień.
@@ -386,6 +395,10 @@ namespace Core
             var actions = new ActionDefinition[]
             {
                 new ActionDefinition("campfire", "Ognisko", 1, ResourceType.Wood, 4, stressRelief: 15),
+                // GDD 4.9: odpowiedzi na wydarzenia, dostępne tylko w ich dniu.
+                new ActionDefinition("ration_water", "Racjonowanie", 1, availableDuringEventId: "drought", minDieValue: 4),
+                new ActionDefinition("catch_rats", "Lapanie", 1, availableDuringEventId: "rats"),
+                new ActionDefinition("boil", "Przegotowanie", 1, ResourceType.Wood, 3, "poisoning"),
                 // Rozmowa: kość 4+ innej osoby uspokaja najbardziej zestresowanego. Liczby ROBOCZE.
                 new ActionDefinition("talk", "Rozmowa", 1, kind: ActionKind.Talk, minDieValue: 4, stressRelief: 20),
                 // GDD 4.6: 1 kość opieki (4+) na rannego dziennie; dostępna, gdy ktoś w osadzie jest ranny.
@@ -401,13 +414,14 @@ namespace Core
             var events = new SettlementEventDefinition[]
             {
                 new SettlementEventDefinition("frost", "Mrozna noc", true, EventTiming.Announced, 3,
-                    nightStatusId: "sickness", nightStatusChancePercent: 50, counterActionId: "campfire"),
+                    nightStatusId: "sickness", nightStatusChancePercent: 50, counterActionId: "campfire", lateWeight: 6),
                 new SettlementEventDefinition("drought", "Susza", true, EventTiming.Announced, 2,
-                    durationDays: 2, durationMaxDays: 3, waterProductionPercent: -50, waterConsumptionPercent: 50),
-                new SettlementEventDefinition("rats", "Szczury", true, EventTiming.Immediate, 3,
-                    EventCondition.FoodStorageNearlyFull, foodLossPercent: 20),
+                    durationDays: 2, durationMaxDays: 3, waterProductionPercent: -50, waterConsumptionPercent: 50, counterActionId: "ration_water"),
+                new SettlementEventDefinition("rats", "Szczury", true, EventTiming.Announced, 3,
+                    EventCondition.LargeFoodStock, foodLossPercent: 20, counterActionId: "catch_rats", counteredFoodLossPercent: 10),
                 new SettlementEventDefinition("poisoning", "Zatrucie", true, EventTiming.Immediate, 3,
-                    EventCondition.FoodSpoiledOrWaterMissing, startStatusId: "sickness", startStatusCount: 2),
+                    EventCondition.FoodSpoiledOrWaterMissing, eveningStatusId: "sickness", eveningStatusCount: 2,
+                    counterActionId: "boil", counteredStatusCount: 1),
                 new SettlementEventDefinition("harvest", "Dobre zbiory", false, EventTiming.Immediate, 1,
                     foodProductionPercent: 25)
             };
@@ -426,7 +440,16 @@ namespace Core
                 new SettlementUpgradeDefinition("deeper_well", "Glebsza Studnia",
                     "Studnia siega nizej, wiec woda szybciej naplywa. Oplaca sie, gdy czesto dobijasz do progow.", 10, 20, "well", 6),
                 new SettlementUpgradeDefinition("rest_corner", "Kat do odpoczynku",
-                    "Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.", 10, 10, restStressRelief: 30)
+                    "Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.", 10, 10, restStressRelief: 30, restedExtraDays: 1),
+                new SettlementUpgradeDefinition("granary", "Spichlerz",
+                    "Suche, szczelne miejsce na zapasy. Oplaca sie, gdy trzymasz duzo jedzenia.", 20, 10,
+                    storageResource: ResourceType.Food, storageBonus: 50, spoilagePercent: 50, immuneEventIds: new[] { "rats", "poisoning" }),
+                new SettlementUpgradeDefinition("cistern", "Cysterna",
+                    "Kamienny zbiornik na deszczowke. Oplaca sie, gdy grozi susza.", 10, 20,
+                    storageResource: ResourceType.Water, storageBonus: 50, softenedEventId: "drought", softenPercent: 50),
+                new SettlementUpgradeDefinition("stove", "Piec",
+                    "Trzyma cieplo cala noc, a popiol uzyznia ziemie na uprawie. Oplaca sie w dlugiej grze, gdy noce sa coraz zimniejsze.", 10, 20,
+                    immuneEventIds: new[] { "frost" }, upkeepPositionId: "farm", upkeepReduction: 1)
             };
         }
 

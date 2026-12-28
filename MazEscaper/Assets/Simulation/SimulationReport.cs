@@ -39,6 +39,10 @@ namespace Simulation
             Line(b, "Konflikty na gre", Number(summary.AverageConflicts));
             Line(b, "Ulepszenia osady na gre", Number(summary.AverageUpgrades));
             b.AppendLine();
+            b.AppendLine("Wydarzenia na gre");
+            foreach (KeyValuePair<string, double> pair in summary.AverageEvents)
+                Line(b, pair.Key, pair.Value.ToString("0.00", Invariant));
+            b.AppendLine();
             b.AppendLine("Labirynt");
             Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
             Line(b, "Dzien zdobycia (srednio)", Number(summary.AverageElementDay));

@@ -14,6 +14,8 @@ namespace Core
         QuietNight,
         DayOff,
         Campfire,
-        Talk
+        Talk,
+        ModestPortion,
+        LavishPortion
     }
 }

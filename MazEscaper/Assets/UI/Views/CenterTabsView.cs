@@ -6,6 +6,7 @@ namespace UI
 {
     /// <summary>
     /// Rola: zakładki środkowego panelu: Przydział (dzień) i Labirynt (planowanie wypraw wieczorem).
+    /// Prawa kolumna idzie za zakładką: przy przydziale panel "Dzis w osadzie", przy labiryncie wskazówki.
     /// Przy zmianie fazy pokazuje zakładkę, której ta faza potrzebuje; gracz może przełączyć ręcznie.
     /// Zmienia: tylko widoczność paneli i kolor zakładek.
     /// </summary>
@@ -15,6 +16,8 @@ namespace UI
         [SerializeField] private Button labyrinthTab;
         [SerializeField] private GameObject assignmentPanel;
         [SerializeField] private GameObject labyrinthPanel;
+        [SerializeField] private GameObject assignmentAside;
+        [SerializeField] private GameObject labyrinthAside;
 
         private Phase? lastPhase;
 
@@ -44,6 +47,8 @@ namespace UI
         {
             assignmentPanel.SetActive(!labyrinth);
             labyrinthPanel.SetActive(labyrinth);
+            assignmentAside.SetActive(!labyrinth);
+            labyrinthAside.SetActive(labyrinth);
             assignmentTab.targetGraphic.color = labyrinth ? UiColors.ToggleOff : UiColors.ToggleOn;
             labyrinthTab.targetGraphic.color = labyrinth ? UiColors.ToggleOn : UiColors.ToggleOff;
         }

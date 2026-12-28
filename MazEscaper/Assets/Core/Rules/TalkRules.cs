@@ -7,6 +7,8 @@ namespace Core
     /// </summary>
     public static class TalkRules
     {
+        private const int NoTalker = -1;
+
         // Z kim porozmawia ta osoba albo null, gdy nikt inny w osadzie nie ma stresu.
         public static Resident Partner(GameState state, int talkerId)
         {
@@ -17,6 +19,12 @@ namespace Core
                     best = resident;
             }
             return best;
+        }
+
+        // Osoba w osadzie z najwyższym stresem albo null, gdy nikt go nie ma.
+        public static Resident MostStressed(GameState state)
+        {
+            return Partner(state, NoTalker);
         }
 
         public static bool IsAvailable(GameState state)

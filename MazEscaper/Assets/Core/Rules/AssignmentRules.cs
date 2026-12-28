@@ -111,6 +111,14 @@ namespace Core
             }
         }
 
+        // Upuszczenie kości na cel: wolna jest kładziona, położona przenoszona.
+        public static AssignBlockReason DropBlockReason(GameState state, int residentId, int dieIndex, string targetId)
+        {
+            return state.Assignments.IsAssigned(residentId, dieIndex)
+                ? MoveBlockReason(state, residentId, dieIndex, targetId)
+                : BlockReason(state, residentId, dieIndex, targetId);
+        }
+
         public static bool CanMove(GameState state, int residentId, int dieIndex, string targetId)
         {
             return MoveBlockReason(state, residentId, dieIndex, targetId) == AssignBlockReason.None;

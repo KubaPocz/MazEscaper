@@ -38,6 +38,8 @@ namespace Simulation
         public int FearEvenings { get; set; }
         public int Conflicts { get; set; }
         public int Upgrades { get; set; }
+        // Ile razy zaczęło się każde wydarzenie w osadzie (id wydarzenia -> liczba).
+        public System.Collections.Generic.Dictionary<string, int> Events { get; } = new System.Collections.Generic.Dictionary<string, int>();
         public int Commands { get; set; }
     }
 }

@@ -39,8 +39,8 @@ namespace UI
                 parts.Add($"+{trait.WorkshopUpgradeSlots} ulepszenie");
             if (trait.CarePipBonus != 0)
                 parts.Add($"+{trait.CarePipBonus} opieka");
-            if (trait.ConsumptionPercent != 0)
-                parts.Add($"{Percent(trait.ConsumptionPercent)} zuzycia");
+            if (trait.ConsumptionReduction != 0)
+                parts.Add($"-{trait.ConsumptionReduction} zuzycia");
             return string.Join(", ", parts);
         }
 
@@ -120,6 +120,8 @@ namespace UI
                 case StressReason.Talk: return "Rozmowa";
                 case StressReason.DayOff: return "dzien wolny";
                 case StressReason.Campfire: return "Ognisko";
+                case StressReason.ModestPortion: return "skromna porcja";
+                case StressReason.LavishPortion: return "obfita porcja";
                 default: return "";
             }
         }

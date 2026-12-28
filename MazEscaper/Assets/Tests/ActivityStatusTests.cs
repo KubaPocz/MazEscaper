@@ -202,7 +202,7 @@ namespace Tests
         // ---------- Wypoczęty ----------
 
         [Test]
-        public void Rested_DayOffAndFullRations_ActiveForTwoDays()
+        public void Rested_DayOffAndFullRations_ActiveNextDay()
         {
             var state = DayState();
             Assign(state, 0, AssignmentPlan.RestId, 1);
@@ -212,6 +212,18 @@ namespace Tests
             Assert.IsFalse(Has(state, 1, StatusIds.Rested));
             Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft);
 
+            NextDay(state);
+            Assert.IsFalse(Has(state, 0, StatusIds.Rested));
+        }
+
+        [Test]
+        public void Rested_WithRestCorner_ActiveForTwoDays()
+        {
+            var state = DayState();
+            state.SettlementUpgrades.Add("rest_corner");
+            Assign(state, 0, AssignmentPlan.RestId, 1);
+
+            NextDay(state);
             NextDay(state);
             Assert.IsTrue(Has(state, 0, StatusIds.Rested), "drugi dzien");
             Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft, "nowy przerzut kazdego dnia");

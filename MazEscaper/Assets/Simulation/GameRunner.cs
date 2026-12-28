@@ -69,6 +69,13 @@ namespace Simulation
                 record.ThirstDays++;
             if ((hungry || thirsty) && record.FirstShortageDay == 0)
                 record.FirstShortageDay = state.CurrentDay;
+            foreach (SettlementEvent settlementEvent in state.SettlementEvents)
+            {
+                if (settlementEvent.StartDay != state.CurrentDay)
+                    continue;
+                record.Events.TryGetValue(settlementEvent.Definition.Id, out int count);
+                record.Events[settlementEvent.Definition.Id] = count + 1;
+            }
             if (state.EscapeElementsFound > 0 && record.ElementDay == 0)
                 record.ElementDay = state.CurrentDay;
             foreach (Resident resident in state.Residents)

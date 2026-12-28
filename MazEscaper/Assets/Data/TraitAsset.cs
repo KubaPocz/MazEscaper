@@ -5,7 +5,6 @@ namespace Data
 {
     /// <summary>
     /// Rola: cecha pasywna jako asset (edycja w Inspectorze). Grze daje czystą TraitDefinition.
-    /// Procenty: 25 = +25%, -25 = -25%. Efekty, których jeszcze nie ma w grze, zostają zerem.
     /// Używane przez: GameContentAsset.
     /// </summary>
     [CreateAssetMenu(fileName = "Trait", menuName = "MazEscaper/Trait")]
@@ -19,7 +18,8 @@ namespace Data
         [SerializeField] private int foodPipBonus;
         [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku wody (Wodonosz: 1).")]
         [SerializeField] private int waterPipBonus;
-        [SerializeField] private int consumptionPercent;
+        [Tooltip("O tyle jednostek mniej zjada i wypija dziennie (Skromny: 1).")]
+        [SerializeField] private int consumptionReduction;
         [Tooltip("Dodatkowe miejsca na ulepszenia w przedmiocie z Warsztatu (Majsterkowicz: 1).")]
         [SerializeField] private int workshopUpgradeSlots;
         [Tooltip("Dodatkowe oczka na kosci w Opiece i Rozmowie (Opiekun: 1).")]
@@ -29,7 +29,7 @@ namespace Data
 
         public TraitDefinition ToDefinition()
         {
-            return new TraitDefinition(id, displayName, kind, foodPipBonus, waterPipBonus, consumptionPercent,
+            return new TraitDefinition(id, displayName, kind, foodPipBonus, waterPipBonus, consumptionReduction,
                 workshopUpgradeSlots, carePipBonus);
         }
     }

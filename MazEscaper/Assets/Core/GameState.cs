@@ -10,12 +10,18 @@ namespace Core
         public int CurrentDay { get; set; }
         public Storehouse Storehouse { get;}
         public EveningReport EveningReport { get; set; }
+        // Ruchy w magazynie z ostatniego wieczoru, do raportu; null przed pierwszym wieczorem.
+        public EveningLedger EveningLedger { get; set; }
         public EventLog EventLog { get; }
         public GameContent Content { get; }
         public List<Resident> Residents { get; }
         // Kości wyrzucone dziś rano (prototyp 2.0, Etap 2) i plan dnia: która kość idzie do którego celu.
         public SettlementDice Dice { get; } = new SettlementDice();
         public AssignmentPlan Assignments { get; } = new AssignmentPlan();
+        // Porcja żywności wybrana na dziś (GDD 4.5); Poranek wraca do zwykłej.
+        public FoodPortion Portion { get; set; }
+        // Ile surowca zostało w złożach przy osadzie, wg id stanowiska (GDD 4.6). Zmienia DepositSystem.
+        public DepositStore Deposits { get; }
         // Plan poprzedniego dnia (zapisywany na koniec wieczoru), potrzebny do Wprawy (GDD 5.8).
         public AssignmentPlan PreviousAssignments { get; } = new AssignmentPlan();
         // Zmiany statusów od początku ostatniego wieczoru (raport). Dopisuje StatusSystem, czyści wieczór.
@@ -71,9 +77,11 @@ namespace Core
             CurrentDay = 1;
             Storehouse = new Storehouse(config);
             EveningReport = null;
+            EveningLedger = null;
             EventLog = new EventLog();
             ClosingDaysLeft = config.ClosingCounterDays;
             Content = content ?? GameContent.CreatePrototype();
+            Deposits = new DepositStore(config, Content);
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, config.MaxResidentsPerTrait, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
             // Gotowy labirynt (testy) ma tylko te zagrożenia, które mu nadano.
@@ -91,6 +99,7 @@ namespace Core
             Storehouse = new Storehouse(config);
             EventLog = new EventLog();
             Content = content;
+            Deposits = new DepositStore(config, content);
             Residents = residents;
             Labyrinth = labyrinth;
         }

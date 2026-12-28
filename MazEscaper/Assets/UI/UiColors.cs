@@ -36,12 +36,12 @@ namespace UI
         public static readonly Color StepAhead = Track;
         public static readonly Color Danger = new Color32(0xE5, 0x73, 0x73, 0xFF);
 
-        // Kość: jasna ścianka z ciemną liczbą; kreski progu plonu (zapalone ciemne). Premia oczek pomarańczowa
-        // (jak premia do produkcji), kara oczek szara (zły status nie ma własnego koloru).
+        // Kość: jasna ścianka z ciemną liczbą; premia oczek to pomarańczowa ramka (jak premia do produkcji).
         public static readonly Color DieFace = Text;
         public static readonly Color DieValue = Background;
         public static readonly Color Bonus = new Color32(0xFF, 0xB7, 0x4D, 0xFF);
-        public static readonly Color PipPenalty = ControlBorder;
+        public static readonly Color Warning = new Color32(0xFF, 0xD5, 0x4F, 0xFF);
+        public static readonly Color Good = new Color32(0x81, 0xC7, 0x84, 0xFF);
         // Miejsce, na które można upuścić przeciąganą kość: niebieska obwódka na półprzezroczystym tle.
         public static readonly Color DropTarget = new Color(Primary.r, Primary.g, Primary.b, 0.55f);
 
@@ -58,6 +58,7 @@ namespace UI
         public const string MutedHex = "#9AA4AE";
         public const string PrimaryHex = "#4C8DD6";
         public const string TextHex = "#E6EAEE";
+        public const string SoftHex = "#C9D1D8";
         public const string WarningHex = "#FFD54F";
     }
 }

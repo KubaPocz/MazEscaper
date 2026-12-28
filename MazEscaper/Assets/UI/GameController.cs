@@ -15,6 +15,7 @@ namespace UI
         [SerializeField] private int fixedSeed = 0;
         [SerializeField] private List<GameView> views = new List<GameView>();
         [SerializeField] private AssignmentPanelView assignmentPanelView;
+        [SerializeField] private SettlementDayView settlementDayView;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
@@ -42,7 +43,7 @@ namespace UI
             assignmentPanelView.RationToggled += OnRationToggled;
             assignmentPanelView.WorkshopRequested += workshopView.Open;
             workshopView.OrderRequested += OnWorkshopOrderRequested;
-            assignmentPanelView.UpgradesRequested += settlementUpgradesView.Open;
+            settlementDayView.PortionChosen += OnPortionChosen;
             settlementUpgradesView.BuildRequested += OnBuildRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
@@ -102,7 +103,7 @@ namespace UI
             assignmentPanelView.RationToggled -= OnRationToggled;
             assignmentPanelView.WorkshopRequested -= workshopView.Open;
             workshopView.OrderRequested -= OnWorkshopOrderRequested;
-            assignmentPanelView.UpgradesRequested -= settlementUpgradesView.Open;
+            settlementDayView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
@@ -207,6 +208,12 @@ namespace UI
         {
             if (SettlementUpgradeRules.BlockReason(state, upgradeId) == ConstructionBlockReason.None)
                 Execute(new StartConstructionCommand(upgradeId));
+        }
+
+        private void OnPortionChosen(FoodPortion portion)
+        {
+            if (PortionRules.CanChoose(state, portion))
+                Execute(new SetPortionCommand(portion));
         }
 
         private void OnRationToggled(int residentId)

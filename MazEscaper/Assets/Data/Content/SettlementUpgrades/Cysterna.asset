@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c522ba78ec0a004e9b71da10d3c28a7, type: 3}
+  m_Name: Cysterna
+  m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
+  id: cistern
+  displayName: Cysterna
+  description: Kamienny zbiornik na deszczowke. Oplaca sie, gdy grozi susza.
+  woodCost: 10
+  stoneCost: 20
+  position: {fileID: 0}
+  thresholdBonus: 0
+  restStressRelief: 0
+  restedExtraDays: 0
+  storageResource: 1
+  storageBonus: 50
+  spoilagePercent: 100
+  immuneEvents: []
+  softenedEvent: {fileID: 11400000, guid: bb1a6a4c17be42d40b9beec36ded2a19, type: 2}
+  softenPercent: 50
+  upkeepPosition: {fileID: 0}
+  upkeepReduction: 0

@@ -141,7 +141,10 @@ namespace Core
             else if (expedition.Mission == MissionType.Mapping)
             {
                 if (target.State == SectorState.Unknown)
+                {
                     target.State = SectorState.Mapped;
+                    DepositSystem.SectorMapped(state, target);
+                }
                 mapped = true;
                 // Kto zmapował sektor z częściami, zabiera od razu jedną.
                 parts.AddRange(target.TakeParts(1));

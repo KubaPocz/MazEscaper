@@ -23,9 +23,16 @@ namespace Core
                 return;
             }
             state.Construction = null;
-            state.SettlementUpgrades.Add(upgrade.Id);
+            Install(state, upgrade);
             state.BuiltUpgradeId = upgrade.Id;
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: gotowe {upgrade.Name}, dziala od jutra.");
+        }
+
+        // Dopisuje gotowe ulepszenie i powiększa magazyn. Jedyna droga dodania ulepszenia (budowa, wczytanie gry, sytuacja startowa).
+        public static void Install(GameState state, SettlementUpgradeDefinition upgrade)
+        {
+            state.SettlementUpgrades.Add(upgrade.Id);
+            state.Storehouse.Get(upgrade.StorageResource).Expand(upgrade.StorageBonus);
         }
     }
 }

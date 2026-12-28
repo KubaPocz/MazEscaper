@@ -18,14 +18,17 @@ MonoBehaviour:
   timing: 0
   condition: 0
   weight: 2
+  lateWeight: 2
   durationDays: 2
   durationMaxDays: 3
   foodProductionPercent: 0
   waterProductionPercent: -50
   waterConsumptionPercent: 50
   foodLossPercent: 0
-  startStatus: {fileID: 0}
-  startStatusCount: 0
+  counteredFoodLossPercent: 0
+  eveningStatus: {fileID: 0}
+  eveningStatusCount: 0
+  counteredStatusCount: 0
   nightStatus: {fileID: 0}
   nightStatusChancePercent: 0
-  counterAction: {fileID: 0}
+  counterAction: {fileID: 11400000, guid: 24fad1a9cbc2b18489d7695f672f7c3e, type: 2}

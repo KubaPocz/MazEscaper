@@ -45,6 +45,20 @@ namespace Tests
             Assert.Greater(summary.Escaped, 0, "bot czasem ucieka: petla gry jest do przejscia");
         }
 
+        // Etap 8.4: każde wydarzenie z treści gry faktycznie trafia się w rozgrywce, a nie tylko w definicjach.
+        [Test]
+        public void EveryEvent_HappensInSimulatedGames()
+        {
+            var records = new List<GameRecord>();
+            GameRunner runner = Runner();
+            for (int seed = 1; seed <= Seeds; seed++)
+                records.Add(runner.Run(seed));
+            var summary = new SimulationSummary(records);
+
+            foreach (SettlementEventDefinition definition in GameContent.CreatePrototype().Events)
+                Assert.IsTrue(summary.AverageEvents.ContainsKey(definition.Id), definition.Name);
+        }
+
         [Test]
         public void OracleExploration_PrefersFrontierCloserToChamber()
         {

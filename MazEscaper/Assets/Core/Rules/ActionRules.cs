@@ -21,8 +21,9 @@ namespace Core
                 return true;
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
             {
+                // Osada z trwałym zabezpieczeniem (np. Spichlerz) nie ma na co odpowiadać.
                 if (settlementEvent.Definition.Id == action.AvailableDuringEventId)
-                    return true;
+                    return !SettlementUpgradeRules.IsImmune(state, action.AvailableDuringEventId);
             }
             return false;
         }
@@ -37,8 +38,14 @@ namespace Core
             return action.DiceLimitPerDay;
         }
 
-        // Ile surowca pochłoną dziś wieczorem wszystkie przydzielone czynności (withWorkshop: razem z przepisem w Warsztacie).
+        // Ile surowca pochłonie dzisiejszy wieczór: czynności, przepis w Warsztacie i materiał stanowisk (UpkeepRules).
         public static int CostToday(GameState state, ResourceType resource, bool withWorkshop = true)
+        {
+            return ActionCosts(state, resource, withWorkshop) + UpkeepRules.PaidToday(state, resource);
+        }
+
+        // Same czynności (withWorkshop: razem z przepisem w Warsztacie), bez materiału stanowisk.
+        public static int ActionCosts(GameState state, ResourceType resource, bool withWorkshop = true)
         {
             int total = 0;
             foreach (ActionDefinition action in state.Content.Actions)

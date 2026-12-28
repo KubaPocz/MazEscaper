@@ -12,14 +12,14 @@ namespace Core
     public static class StatusSystem
     {
         // Zmienia stan: nadaje status, jeśli reguły pozwalają. Zwraca, czy nadano (albo odświeżono pozytywny).
-        // targetId: stanowisko, którego status dotyczy (Wprawa). Czas z zakresem losuje state.Random.
+        // targetId: stanowisko, którego status dotyczy (Wprawa). Czas z zakresem losuje state.Random; extraDays wydłuża go (Kąt do odpoczynku).
         public static bool Grant(GameState state, Resident resident, StatusDefinition definition, bool fromActivity,
-            string targetId = null)
+            string targetId = null, int extraDays = 0)
         {
             if (!StatusRules.CanReceive(state, resident, definition, fromActivity))
                 return false;
 
-            int? duration = RollDuration(state, definition);
+            int? duration = RollDuration(state, definition) + extraDays;
             ResidentStatus existing = StatusRules.Find(resident, definition.Id);
             if (existing != null)
             {

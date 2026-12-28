@@ -1,8 +1,12 @@
+using System;
+using System.Collections.Generic;
+
 namespace Core
 {
     /// <summary>
     /// Rola: produkcja z planu dnia. Stanowisko sumuje oczka wszystkich leżących na nim kości; oczko daje PositionDefinition.UnitsPerPip surowca,
     /// a suma od progów YieldThresholds daje premię (tylko najwyższy osiągnięty próg), większą po ulepszeniu stanowiska.
+    /// Do tego premia stanowiska za wyrzucone kości (pary, mocne kości), materiał (bez niego oczko daje mniej, UpkeepRules) i złoże (wyczerpane daje mniej).
     /// Oczka kości: wyrzucone minus kary (Choroba, stres), plus cecha (Rolnik, Wodonosz), plus status stanowiska (Wprawa).
     /// Wydarzenia w osadzie (Susza) zmieniają procentowo plon całego stanowiska.
     /// Station to jedno źródło liczb dla wieczoru, prognozy i ekranu; Breakdown mówi, ile dokłada jedna osoba.
@@ -74,7 +78,8 @@ namespace Core
         // (0 = dziś; prognoza powtarza dzisiejszy plan, ale kto będzie wtedy na wyprawie, nie pracuje).
         public static StationYield Station(GameState state, string positionId, int dayOffset = 0)
         {
-            return YieldOf(state, positionId, PipsOn(state, positionId, dayOffset), dayOffset);
+            PipsAndRolls(state, positionId, dayOffset, out int pips, out List<int> rolls);
+            return YieldOf(state, positionId, pips, rolls, dayOffset);
         }
 
         public static int Produced(GameState state, ResourceType resource, int dayOffset = 0)
@@ -93,33 +98,63 @@ namespace Core
         {
             if (state.Content.FindPosition(positionId) == null)
                 return 0;
-            int pips = PipsOn(state, positionId, 0);
-            int added = DiceRules.EffectiveValue(state, resident, dieIndex, positionId);
-            return YieldOf(state, positionId, pips + added, 0).Total - YieldOf(state, positionId, pips, 0).Total;
+            PipsAndRolls(state, positionId, 0, out int pips, out List<int> rolls);
+            int before = YieldOf(state, positionId, pips, rolls, 0).Total;
+            rolls.Add(DiceRules.RawValue(state, resident.Id, dieIndex));
+            return YieldOf(state, positionId, pips + DiceRules.EffectiveValue(state, resident, dieIndex, positionId), rolls, 0).Total - before;
         }
 
-        private static int PipsOn(GameState state, string positionId, int dayOffset)
+        // Premia stanowiska za same wyrzucone wyniki: kary i premie oczek jej nie zmieniają.
+        public static int SpecialBonus(PositionDefinition position, IReadOnlyList<int> rolls)
         {
-            int pips = 0;
+            int bonus = 0;
+            var counts = new Dictionary<int, int>();
+            foreach (int roll in rolls)
+            {
+                if (position.HighDieBonus > 0 && roll >= position.HighDieMin)
+                    bonus += position.HighDieBonus;
+                counts.TryGetValue(roll, out int count);
+                counts[roll] = count + 1;
+                if (counts[roll] % 2 == 0)
+                    bonus += position.PairBonus;
+            }
+            return bonus;
+        }
+
+        // Suma oczek i wyrzucone wyniki kości na stanowisku (bez osób, które tego dnia są w labiryncie).
+        private static void PipsAndRolls(GameState state, string positionId, int dayOffset, out int pips, out List<int> rolls)
+        {
+            pips = 0;
+            rolls = new List<int>();
             foreach (Resident resident in state.Residents)
             {
-                if (!ExpeditionRules.IsAway(state, resident.Id, state.CurrentDay + dayOffset))
-                    pips += Breakdown(state, resident.Id, positionId).Total;
+                if (ExpeditionRules.IsAway(state, resident.Id, state.CurrentDay + dayOffset))
+                    continue;
+                pips += Breakdown(state, resident.Id, positionId).Total;
+                foreach (int index in state.Assignments.DiceIndexes(resident.Id, positionId))
+                    rolls.Add(state.Dice.Value(resident.Id, index));
             }
-            return pips;
         }
 
-        private static StationYield YieldOf(GameState state, string positionId, int pips, int dayOffset)
+        private static StationYield YieldOf(GameState state, string positionId, int pips, IReadOnlyList<int> rolls, int dayOffset)
         {
             PositionDefinition position = state.Content.FindPosition(positionId);
             if (position == null)
                 return default;
             int bonus = BonusFor(state, positionId, pips);
-            int baseAmount = pips * position.UnitsPerPip;
-            int eventBonus = (baseAmount + bonus) * SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset) / 100;
+            int special = SpecialBonus(position, rolls);
+            bool working = rolls.Count > 0;
+            bool supplied = UpkeepRules.IsAffordable(state, position);
+            int baseAmount = pips * (supplied ? position.UnitsPerPip : position.UnitsWithoutUpkeep);
+            int eventBonus = (baseAmount + bonus + special) * SettlementEventRules.ProductionPercent(state, position.Resource, dayOffset) / 100;
             YieldThreshold? next = NextThreshold(state.Config, pips);
             int nextBonus = next.HasValue ? BonusFor(state, positionId, next.Value.Pips) : 0;
-            return new StationYield(position.Resource, pips, baseAmount, bonus, eventBonus, next?.Pips ?? 0, nextBonus);
+            int full = baseAmount + bonus + special + eventBonus;
+            int fromDeposit = Math.Min(full, state.Deposits.Left(positionId) ?? 0);
+            int depletedLoss = position.HasDeposit
+                ? full - fromDeposit - (full - fromDeposit) * state.Config.DepletedYieldPercent / 100 : 0;
+            return new StationYield(position.Resource, pips, baseAmount, bonus, special, eventBonus, depletedLoss, fromDeposit,
+                next?.Pips ?? 0, nextBonus, working && supplied ? UpkeepRules.Amount(state, position) : 0, !supplied);
         }
     }
 }

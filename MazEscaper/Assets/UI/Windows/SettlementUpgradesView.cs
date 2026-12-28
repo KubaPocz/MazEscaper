@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno Ulepszenia osady (GDD 4.2): z lewej lista ulepszeń, z prawej opis wybranego i przycisk budowy.
-    /// Otwiera je w każdej fazie przycisk na karcie Osada, a w dzień także nagłówek kolumny Budowa. Zacząć budowę można tylko w dzień.
+    /// Rola: okno Ulepszenia osady (GDD 4.2): z lewej lista ulepszeń w grupach, z prawej opis wybranego i przycisk budowy.
+    /// Otwiera je w każdej fazie przycisk w panelu "Dzis w osadzie". Zacząć budowę można tylko w dzień.
     /// Zmienia: tylko własne UI; decyzję wysyła zdarzeniem BuildRequested do GameController.
     /// Co wolno, mówi SettlementUpgradeRules, a co napisać, UiSettlementUpgradeText.
     /// </summary>
@@ -19,6 +19,8 @@ namespace UI
         [SerializeField] private TMP_Text materialsText;
         [SerializeField] private RectTransform rowsContainer;
         [SerializeField] private SettlementUpgradeRowView rowPrefab;
+        [Tooltip("Naglowek grupy: pierwszy z listy, kolejne powstaja z niego.")]
+        [SerializeField] private TMP_Text groupLabel;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
@@ -30,6 +32,7 @@ namespace UI
         public event Action<string> BuildRequested;
 
         private readonly List<SettlementUpgradeRowView> rows = new List<SettlementUpgradeRowView>();
+        private readonly List<SettlementUpgradeDefinition> listed = new List<SettlementUpgradeDefinition>();
         private SettlementUpgradeDefinition selected;
         private GameState state;
 
@@ -72,15 +75,29 @@ namespace UI
 
         private void ShowRows()
         {
-            IReadOnlyList<SettlementUpgradeDefinition> upgrades = state.Content.SettlementUpgrades;
-            while (rows.Count < upgrades.Count)
+            if (rows.Count == 0)
+                BuildList();
+            for (int i = 0; i < rows.Count; i++)
+                rows[i].Bind(state, listed[i], listed[i].Id == selected.Id);
+        }
+
+        // Lista powstaje raz: nagłówek grupy, a pod nim jej ulepszenia w kolejności z treści gry.
+        private void BuildList()
+        {
+            foreach (UpgradeGroup group in (UpgradeGroup[])Enum.GetValues(typeof(UpgradeGroup)))
             {
-                SettlementUpgradeRowView row = Instantiate(rowPrefab, rowsContainer);
-                row.Clicked += OnRowClicked;
-                rows.Add(row);
+                TMP_Text label = listed.Count == 0 ? groupLabel : Instantiate(groupLabel, rowsContainer);
+                label.text = UiSettlementUpgradeText.GroupName(group);
+                foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
+                {
+                    if (UiSettlementUpgradeText.Group(upgrade) != group)
+                        continue;
+                    SettlementUpgradeRowView row = Instantiate(rowPrefab, rowsContainer);
+                    row.Clicked += OnRowClicked;
+                    rows.Add(row);
+                    listed.Add(upgrade);
+                }
             }
-            for (int i = 0; i < upgrades.Count; i++)
-                rows[i].Bind(state, upgrades[i], upgrades[i].Id == selected.Id);
         }
 
         private void ShowDetails()
@@ -94,7 +111,9 @@ namespace UI
                 pips.Hide();
 
             ConstructionBlockReason reason = SettlementUpgradeRules.BlockReason(state, selected.Id);
-            messageText.text = UiSettlementUpgradeText.BlockReasonText(state, selected, reason);
+            messageText.text = reason == ConstructionBlockReason.None
+                ? UiSettlementUpgradeText.LeftoverWarning(state, selected)
+                : UiSettlementUpgradeText.BlockReasonText(state, selected, reason);
             buildButton.gameObject.SetActive(reason != ConstructionBlockReason.AlreadyBuilt);
             buildButton.interactable = reason == ConstructionBlockReason.None;
             buildLabel.text = UiSettlementUpgradeText.BuildButton(state, selected);

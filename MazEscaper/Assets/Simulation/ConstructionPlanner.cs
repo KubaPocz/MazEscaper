@@ -4,7 +4,8 @@ namespace Simulation
 {
     /// <summary>
     /// Rola: ulepszenia osady w grze bota (GDD 4.2): co zbudować i kiedy. Buduje, gdy zostaje dość dni, żeby budowa się zwróciła:
-    /// najpierw stanowisko surowca, którego jest mniej, potem kąt do odpoczynku, jeśli stres psuje komuś kości. Progi jawne, ROBOCZE.
+    /// zabezpieczenie przed tym, co teraz grozi (Szczury, Zatrucie, Susza, późne mrozy), potem stanowisko surowca, którego jest mniej,
+    /// a kąt do odpoczynku tylko, jeśli stres psuje komuś kości. Progi jawne, ROBOCZE.
     /// Zmienia: nic (daje decyzje). Używane przez: SimpleBot.
     /// </summary>
     public static class ConstructionPlanner
@@ -24,9 +25,10 @@ namespace Simulation
                 if (SettlementUpgradeRules.IsBuilt(state, upgrade.Id))
                     continue;
                 PositionDefinition position = state.Content.FindPosition(upgrade.PositionId);
-                if (position == null && !StressHurts(state))
+                if (position == null && !(upgrade.RestStressRelief > 0 && StressHurts(state)) && !Threatened(state, upgrade))
                     continue;
-                int stock = position != null ? state.Storehouse.Get(position.Resource).CurrentAmount : int.MaxValue;
+                int stock = position != null ? state.Storehouse.Get(position.Resource).CurrentAmount
+                    : upgrade.RestStressRelief > 0 ? int.MaxValue : -1;
                 if (best == null || stock < bestStock)
                 {
                     best = upgrade;
@@ -34,6 +36,26 @@ namespace Simulation
                 }
             }
             return best;
+        }
+
+        // Czy ulepszenie chroni przed czymś, co osadzie teraz grozi: zapowiedzianym, trwającym albo z widocznym ryzykiem;
+        // przed wydarzeniem częstszym w drugiej części gry także od tego dnia.
+        private static bool Threatened(GameState state, SettlementUpgradeDefinition upgrade)
+        {
+            foreach (SettlementEventDefinition definition in state.Content.Events)
+            {
+                bool covers = upgrade.SoftenedEventId == definition.Id;
+                foreach (string id in upgrade.ImmuneEventIds)
+                    covers |= id == definition.Id;
+                if (!covers)
+                    continue;
+                if (definition.LateWeight > definition.Weight && SettlementEventRules.IsLate(state))
+                    return true;
+                if (SettlementEventRules.Risks(state).Contains(definition)
+                    || state.SettlementEvents.Exists(e => e.Definition == definition && e.LastDay >= state.CurrentDay))
+                    return true;
+            }
+            return false;
         }
 
         // Kąt do odpoczynku ma sens dopiero, gdy stres komuś psuje kości; bez tego dni wolnych jest za mało, żeby się zwrócił.

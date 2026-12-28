@@ -91,11 +91,11 @@ namespace Tests
             Assert.AreEqual(0, ProductionRules.Produced(state, ResourceType.Water));
         }
 
-        // Przykład z GDD: 9 oczek na Uprawie = 20 żywności.
+        // Przykład z GDD: 9 oczek na Uprawie = 20 żywności. Kamieniołom: wyrzucona 5 dokłada 2.
         [TestCase("farm", 20)]
         [TestCase("well", 20)]
         [TestCase("lumber", 11)]
-        [TestCase("quarry", 11)]
+        [TestCase("quarry", 13)]
         public void Station_NinePips_DependsOnUnitsPerPip(string positionId, int expected)
         {
             var state = TestHelpers.MakeState();

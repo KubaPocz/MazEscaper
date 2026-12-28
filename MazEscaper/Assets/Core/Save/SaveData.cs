@@ -19,8 +19,9 @@ namespace Core
         // 7: rodzaje części, przedmioty jako osobne sztuki z ulepszeniami, zlecenie Warsztatu (Etap 7).
         // 8: schematy i części robione w Warsztacie.
         // 9: ulepszenia osady i budowa.
+        // 10: porcja żywności, złoża, raport z materiałem i stratą z wydarzeń (Etap 8).
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -43,6 +44,8 @@ namespace Core
         public string CraftedPartId = "";
         public bool HasCraftedItem;
         public EquipmentItemData CraftedItem = new EquipmentItemData();
+        public FoodPortion Portion;
+        public List<DepositData> Deposits = new List<DepositData>();
         public List<string> SettlementUpgrades = new List<string>();
         // Pusty tekst: nic się nie buduje (w ConstructionUpgradeId) albo nic nie skończono (w BuiltUpgradeId).
         public string ConstructionUpgradeId = "";
@@ -59,9 +62,17 @@ namespace Core
         public List<LogEntryData> Log = new List<LogEntryData>();
         public bool HasReport;
         public ReportData Report = new ReportData();
+        public LedgerData Ledger = new LedgerData();
         public LabyrinthData Labyrinth = new LabyrinthData();
         public List<ExpeditionData> Expeditions = new List<ExpeditionData>();
         public List<FallenData> Fallen = new List<FallenData>();
+    }
+
+    [Serializable]
+    public class DepositData
+    {
+        public string PositionId = "";
+        public int Left;
     }
 
     [Serializable]
@@ -169,8 +180,30 @@ namespace Core
         public int ProducedStone;
         public int LostWood;
         public int LostStone;
+        public int EventLostFood;
+        public int UsedWood;
+        public int UsedStone;
+        public FoodPortion Portion;
+        public List<string> UnsuppliedPositionIds = new List<string>();
         public List<int> HungryResidentIds = new List<int>();
         public List<int> ThirstyResidentIds = new List<int>();
+    }
+
+    [Serializable]
+    public class LedgerData
+    {
+        // Zapasy przed wieczorem w kolejności EveningLedger.Resources; puste, gdy wieczoru jeszcze nie było.
+        public List<int> Before = new List<int>();
+        public List<LedgerEntryData> Entries = new List<LedgerEntryData>();
+    }
+
+    [Serializable]
+    public class LedgerEntryData
+    {
+        public ResourceType Resource;
+        public LedgerKind Kind;
+        public string SourceId = "";
+        public int Amount;
     }
 
     [Serializable]

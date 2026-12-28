@@ -7,15 +7,14 @@ namespace UI
 {
     /// <summary>
     /// Rola: karta wyprawy obok przydziału (układ z planszy): tytuł i misja, paski zdarzeń (za nami / czeka /
-    /// przed ekipą), czas misji do zmroku, ekipa i dzień powrotu, przycisk decyzji i mapy. Pod kartą notka
-    /// "Mapa schowana", gdy ekipa jest w drodze. Bez wyprawy: podpowiedź, że wieczorem planuje się na mapie.
+    /// przed ekipą), czas misji do zmroku, ekipa i dzień powrotu, przycisk decyzji i mapy. Bez wyprawy karty nie ma.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class ExpeditionCardView : GameView
     {
+        [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text missionText;
-        [SerializeField] private TMP_Text hintText;
         [SerializeField] private GameObject progress;
         [SerializeField] private ExpeditionStepsView steps;
         [SerializeField] private TMP_Text eventsText;
@@ -25,7 +24,6 @@ namespace UI
         [SerializeField] private TMP_Text crewText;
         [SerializeField] private Button decisionButton;
         [SerializeField] private Button mapButton;
-        [SerializeField] private GameObject mapHiddenNote;
         [SerializeField] private ExpeditionDecisionView decisionView;
         [SerializeField] private CenterTabsView tabs;
 
@@ -38,27 +36,22 @@ namespace UI
         public override void Render(GameState state)
         {
             Expedition active = ExpeditionRules.FindActive(state);
+            card.SetActive(active != null);
+            if (active == null)
+                return;
             Expedition waiting = ExpeditionEventRules.PendingDecision(state);
             bool pending = waiting != null && waiting == active && state.Phase != Phase.Evening;
-            bool away = active != null && active.DepartureDay <= state.CurrentDay;
+            bool away = active.DepartureDay <= state.CurrentDay;
 
-            titleText.text = active == null ? "Nikt nie jest w labiryncie" : away
+            titleText.text = away
                 ? (active.Mission == MissionType.Escape ? "Osada w labiryncie" : "Ekipa w labiryncie")
                 : (active.Mission == MissionType.Escape ? "Ucieczka zaplanowana" : "Wyprawa zaplanowana");
-            missionText.text = active != null
-                ? $"{UiExpeditionText.MissionName(active.Mission).ToLowerInvariant()} {active.Target.Label}"
-                : "";
-            hintText.gameObject.SetActive(active == null);
-            hintText.text = "Wieczorem wybierz cel na mapie i wyslij ekipe.";
-            crewText.gameObject.SetActive(active != null);
-            if (active != null)
-                crewText.text = UiExpeditionText.CrewLine(state, active);
+            missionText.text = $"{UiExpeditionText.MissionName(active.Mission).ToLowerInvariant()} {active.Target.Label}";
+            crewText.text = UiExpeditionText.CrewLine(state, active);
             progress.SetActive(away);
-            mapHiddenNote.SetActive(away);
             decisionButton.gameObject.SetActive(pending);
             if (pending)
                 SetLabel(decisionButton, $"Otworz decyzje: {waiting.PendingEvent.Definition.Name}");
-            SetLabel(mapButton, active != null ? "Pokaz mape labiryntu" : "Mapa labiryntu");
             if (away)
                 ShowProgress(state, active);
         }

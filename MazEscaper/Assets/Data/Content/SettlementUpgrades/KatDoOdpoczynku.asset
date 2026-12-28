@@ -21,3 +21,12 @@ MonoBehaviour:
   position: {fileID: 0}
   thresholdBonus: 0
   restStressRelief: 30
+  restedExtraDays: 1
+  storageResource: 0
+  storageBonus: 0
+  spoilagePercent: 100
+  immuneEvents: []
+  softenedEvent: {fileID: 0}
+  softenPercent: 0
+  upkeepPosition: {fileID: 0}
+  upkeepReduction: 0

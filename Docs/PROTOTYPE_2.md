@@ -196,7 +196,7 @@ Wynik balansu (3000 gier na seedach, których nie użyto do strojenia): rozsądn
 
 Nadal ROBOCZE, do sprawdzenia w partiach z ludźmi: koszty przepisów i schematów, liczba części w sektorze, częstość Skrytki rzemieślnika.
 
-### Etapy 8-12: dopracowanie prototypu (projekt zaakceptowany 2026-12-28, do zrobienia)
+### Etapy 8-12: dopracowanie prototypu (projekt i makiety zaakceptowane 2026-12-28)
 
 Notatki z partii: ucieczka w 21. dniu. Drewno i kamień były prawie niepotrzebne, o jedzenie nie trzeba było się martwić, części i przedmiotów było mało, a Szczury nie miały szans wystąpić. Latarka była jednorazowa, a Kusza z Hakiem działała bez końca. Pomiar przed zmianami (1000 gier rozsądnego bota): Szczury i Zatrucie 0 razy, 6,3 części i 1,3 przedmiotu na grę, 0,7 wyprawy po surowce na grę.
 
@@ -212,7 +212,9 @@ Zasady projektu:
 - Każdy nowy ekran najpierw jako makieta w designerze, do akceptacji.
 - Każdy etap to grywalna wersja z testami, zaktualizowanymi botami i jednym commitem.
 
-### Etap 8: gospodarka i osada
+### Etap 8: gospodarka i osada (gotowy 2026-12-28)
+
+Wynik (1000 gier): rozsądny bot 40,3% wygranych, ryzykant 35,1%, przy liczniku 32 dni zamiast 26. Każde wydarzenie występuje. Liczby i powody są w PROJECT_STATE, Etap 8.
 
 | Krok | Zakres (GDD) | Gotowe, gdy |
 |---|---|---|

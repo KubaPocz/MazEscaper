@@ -21,14 +21,21 @@ MonoBehaviour:
     WaterPerResidentPerDay: 5
     FoodSpoilageRate: 0.05
     FoodSpoilageMinStock: 20
-    FoodWaterStorageCapacity: 400
+    FoodWaterStorageCapacity: 150
     WoodStoneStorageCapacity: 100
     MedicineStorageCapacity: 100
-    StartingFood: 80
-    StartingWater: 80
-    StartingWood: 40
+    StartingFood: 60
+    StartingWater: 60
+    StartingWood: 20
     StartingStone: 20
     StartingMedicine: 0
+    DepositStart: 60
+    DepositPerSector: 40
+    DepletedYieldPercent: 50
+    ModestPortionFood: 3
+    LavishPortionFood: 8
+    StressFromModestPortion: 10
+    StressReliefLavishPortion: 15
     ForecastHorizonDays: 10
     ForecastRedDays: 1
     ForecastYellowDays: 3
@@ -51,11 +58,11 @@ MonoBehaviour:
     FatigueWorkDaysThreshold: 4
     ExhaustionDaysThreshold: 2
     SkillMinDice: 3
-    RatsFoodFillPercent: 75
-    PoisoningSpoiledFoodThreshold: 15
+    RatsMinFood: 90
+    PoisoningSpoiledFoodThreshold: 5
     DailyEventChance: 0.3
     MaxSettlementEventsPerDay: 1
-    FoodPoisoningSpoiledThreshold: 15
+    LateEventsFromDay: 14
     MinCrewSize: 2
     MaxCrewSize: 4
     ExpeditionFoodPerPersonPerDay: 5
@@ -117,5 +124,5 @@ MonoBehaviour:
     StressFromCompanionDeath: 40
     StressReliefQuietNight: 5
     StressReliefDayOff: 30
-    ClosingCounterDays: 26
+    ClosingCounterDays: 32
     EscapeElementsRequired: 1

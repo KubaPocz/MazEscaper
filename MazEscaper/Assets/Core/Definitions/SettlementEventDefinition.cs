@@ -6,8 +6,11 @@ namespace Core
     /// Rola: opis wydarzenia w osadzie z katalogu GDD 4.9 (czas, warunek, waga w losowaniu i skutki).
     /// Skutki to dane, które czytają reguły i systemy:
     /// - modyfikatory na każdy dzień trwania: produkcja żywności/wody %, zużycie wody %;
-    /// - na start: utrata części żywności %, status dla kilku losowych mieszkańców
-    /// - nocą (wieczorem każdego dnia trwania): status z szansą dla każdego, chyba że wykonano czynność przeciwdziałającą.
+    /// - wieczorem każdego dnia trwania: utrata części żywności %, status dla kilku losowych mieszkańców;
+    /// - nocą: status z szansą dla każdego w osadzie.
+    /// CounterActionId: odpowiedź za kość. Położona tego dnia: znosi skutek nocny i większe zużycie wody, stratę żywności zmniejsza
+    /// do CounteredFoodLossPercent, a liczbę osób ze statusem do CounteredStatusCount. Trwale chronią ulepszenia osady (SettlementUpgradeRules).
+    /// LateWeight: waga od dnia GameConfig.LateEventsFromDay (domyślnie taka sama).
     /// Tylko dane. Tworzy: GameContent. Używają: SettlementEventRules, SettlementEventSystem.
     /// </summary>
     public class SettlementEventDefinition
@@ -18,6 +21,7 @@ namespace Core
         public EventTiming Timing { get; }
         public EventCondition Condition { get; }
         public int Weight { get; }
+        public int LateWeight { get; }
         public int DurationDays { get; }
         public int DurationMaxDays { get; }
 
@@ -25,8 +29,10 @@ namespace Core
         public int WaterProductionPercent { get; }
         public int WaterConsumptionPercent { get; }
         public int FoodLossPercent { get; }
-        public string StartStatusId { get; }
-        public int StartStatusCount { get; }
+        public int CounteredFoodLossPercent { get; }
+        public string EveningStatusId { get; }
+        public int EveningStatusCount { get; }
+        public int CounteredStatusCount { get; }
         public string NightStatusId { get; }
         public int NightStatusChancePercent { get; }
         public string CounterActionId { get; }
@@ -34,17 +40,20 @@ namespace Core
         public SettlementEventDefinition(string id, string name, bool isNegative, EventTiming timing, int weight,
             EventCondition condition = EventCondition.None, int durationDays = 1, int? durationMaxDays = null,
             int foodProductionPercent = 0, int waterProductionPercent = 0, int waterConsumptionPercent = 0,
-            int foodLossPercent = 0, string startStatusId = null, int startStatusCount = 0,
-            string nightStatusId = null, int nightStatusChancePercent = 0, string counterActionId = null)
+            int foodLossPercent = 0, string eveningStatusId = null, int eveningStatusCount = 0,
+            string nightStatusId = null, int nightStatusChancePercent = 0, string counterActionId = null,
+            int counteredFoodLossPercent = 0, int counteredStatusCount = 0, int? lateWeight = null)
         {
-            if (weight < 1)
+            if (weight < 1 || (lateWeight.HasValue && lateWeight.Value < 1))
                 throw new ArgumentException($"Wydarzenie '{id}': waga musi wynosic co najmniej 1.");
             if (durationDays < 1 || (durationMaxDays.HasValue && durationMaxDays.Value < durationDays))
                 throw new ArgumentException($"Wydarzenie '{id}': zly czas trwania.");
             if (foodLossPercent < 0 || foodLossPercent > 100)
                 throw new ArgumentException($"Wydarzenie '{id}': utrata zywnosci musi byc w zakresie 0-100%.");
-            if (startStatusId != null && startStatusCount < 1)
-                throw new ArgumentException($"Wydarzenie '{id}': status na start wymaga liczby osob >= 1.");
+            if (counteredFoodLossPercent < 0 || counteredFoodLossPercent > foodLossPercent || counteredStatusCount < 0 || counteredStatusCount > eveningStatusCount)
+                throw new ArgumentException($"Wydarzenie '{id}': odpowiedz musi zmniejszac skutek.");
+            if (eveningStatusId != null && eveningStatusCount < 1)
+                throw new ArgumentException($"Wydarzenie '{id}': status wieczorem wymaga liczby osob >= 1.");
             if (nightStatusId != null && (nightStatusChancePercent < 1 || nightStatusChancePercent > 100))
                 throw new ArgumentException($"Wydarzenie '{id}': szansa statusu nocnego musi byc w zakresie 1-100%.");
 
@@ -54,14 +63,17 @@ namespace Core
             Timing = timing;
             Condition = condition;
             Weight = weight;
+            LateWeight = lateWeight ?? weight;
             DurationDays = durationDays;
             DurationMaxDays = durationMaxDays ?? durationDays;
             FoodProductionPercent = foodProductionPercent;
             WaterProductionPercent = waterProductionPercent;
             WaterConsumptionPercent = waterConsumptionPercent;
             FoodLossPercent = foodLossPercent;
-            StartStatusId = startStatusId;
-            StartStatusCount = startStatusCount;
+            CounteredFoodLossPercent = counteredFoodLossPercent;
+            EveningStatusId = eveningStatusId;
+            EveningStatusCount = eveningStatusCount;
+            CounteredStatusCount = counteredStatusCount;
             NightStatusId = nightStatusId;
             NightStatusChancePercent = nightStatusChancePercent;
             CounterActionId = counterActionId;

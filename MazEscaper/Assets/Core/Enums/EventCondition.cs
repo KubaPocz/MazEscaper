@@ -7,7 +7,7 @@ namespace Core
     public enum EventCondition
     {
         None,
-        FoodStorageNearlyFull,
+        LargeFoodStock,
         FoodSpoiledOrWaterMissing
     }
 }

@@ -59,6 +59,9 @@ namespace Core
             data.HasCraftedItem = state.CraftedItem != null;
             if (data.HasCraftedItem)
                 data.CraftedItem = ToData(state.CraftedItem);
+            data.Portion = state.Portion;
+            foreach (KeyValuePair<string, int> deposit in state.Deposits.All)
+                data.Deposits.Add(new DepositData { PositionId = deposit.Key, Left = deposit.Value });
             data.SettlementUpgrades.AddRange(state.SettlementUpgrades);
             data.ConstructionUpgradeId = state.Construction?.UpgradeId ?? "";
             data.ConstructionDiceDone = state.Construction?.DiceDone ?? 0;
@@ -107,6 +110,8 @@ namespace Core
             data.HasReport = state.EveningReport != null;
             if (data.HasReport)
                 data.Report = ToData(state.EveningReport);
+            if (state.EveningLedger != null)
+                data.Ledger = ToData(state.EveningLedger);
 
             data.Labyrinth.Size = state.Labyrinth.Size;
             foreach (Sector sector in state.Labyrinth.All)
@@ -169,6 +174,16 @@ namespace Core
                 target.Add(new AssignmentData { ResidentId = entry.ResidentId, TargetId = entry.TargetId, DieIndex = entry.DieIndex });
         }
 
+        private static LedgerData ToData(EveningLedger ledger)
+        {
+            var data = new LedgerData();
+            foreach (ResourceType resource in EveningLedger.Resources)
+                data.Before.Add(ledger.Before(resource));
+            foreach (LedgerEntry entry in ledger.Entries)
+                data.Entries.Add(new LedgerEntryData { Resource = entry.Resource, Kind = entry.Kind, SourceId = entry.SourceId ?? "", Amount = entry.Amount });
+            return data;
+        }
+
         private static ReportData ToData(EveningReport report)
         {
             return new ReportData
@@ -177,7 +192,9 @@ namespace Core
                 NeededWater = report.NeededWater, UsedWater = report.UsedWater, ProducedFood = report.ProducedFood,
                 ProducedWater = report.ProducedWater, LostFood = report.LostFood, LostWater = report.LostWater,
                 ProducedWood = report.ProducedWood, ProducedStone = report.ProducedStone, LostWood = report.LostWood,
-                LostStone = report.LostStone,
+                LostStone = report.LostStone, EventLostFood = report.EventLostFood, UsedWood = report.UsedWood,
+                UsedStone = report.UsedStone, Portion = report.Portion,
+                UnsuppliedPositionIds = new List<string>(report.UnsuppliedPositionIds),
                 HungryResidentIds = new List<int>(report.HungryResidentIds),
                 ThirstyResidentIds = new List<int>(report.ThirstyResidentIds)
             };
@@ -271,6 +288,17 @@ namespace Core
                 Outcome = data.Outcome
             };
 
+            // Ulepszenia przed zapasami: powiększają magazyn, więc bez nich nadwyżka by przepadła.
+            foreach (string id in data.SettlementUpgrades)
+                ConstructionSystem.Install(state, SettlementUpgrade(content, id));
+            state.Portion = data.Portion;
+            foreach (DepositData deposit in data.Deposits)
+            {
+                if (!state.Deposits.Left(deposit.PositionId).HasValue)
+                    throw new SaveFormatException($"Nieznane zloze '{deposit.PositionId}'.");
+                state.Deposits.Set(deposit.PositionId, deposit.Left);
+            }
+
             if (data.Storehouse.Count != StoreOrder.Length)
                 throw new SaveFormatException("Zla liczba zasobow w zapisie.");
             for (int i = 0; i < StoreOrder.Length; i++)
@@ -287,7 +315,6 @@ namespace Core
             state.Schematics.AddRange(ToSchematics(data.Schematics, content));
             state.CraftedPartId = OptionalPart(content, data.CraftedPartId)?.Id;
             state.CraftedItem = data.HasCraftedItem ? ToItem(data.CraftedItem, content) : null;
-            state.SettlementUpgrades.AddRange(data.SettlementUpgrades.ConvertAll(id => SettlementUpgrade(content, id).Id));
             if (!string.IsNullOrEmpty(data.ConstructionUpgradeId))
                 state.Construction = new Construction(SettlementUpgrade(content, data.ConstructionUpgradeId).Id, data.ConstructionDiceDone);
             if (!string.IsNullOrEmpty(data.BuiltUpgradeId))
@@ -318,6 +345,9 @@ namespace Core
                 state.EventLog.Add(entry.Day, entry.Phase, entry.Text);
             if (data.HasReport)
                 state.EveningReport = ToReport(data.Report);
+            if (data.Ledger.Before.Count > 0)
+                state.EveningLedger = new EveningLedger(data.Ledger.Before, data.Ledger.Entries.ConvertAll(entry =>
+                    new LedgerEntry(entry.Resource, entry.Kind, entry.SourceId.Length > 0 ? entry.SourceId : null, entry.Amount)));
             foreach (ExpeditionData expedition in data.Expeditions)
                 state.Expeditions.Add(ToExpedition(expedition, content));
             foreach (FallenData fallen in data.Fallen)
@@ -385,7 +415,8 @@ namespace Core
             return new EveningReport(data.NeededFood, data.UsedFood, data.SpoiledFood, data.NeededWater, data.UsedWater,
                 data.ProducedFood, data.ProducedWater, data.LostFood, data.LostWater,
                 new List<int>(data.HungryResidentIds), new List<int>(data.ThirstyResidentIds),
-                data.ProducedWood, data.ProducedStone, data.LostWood, data.LostStone);
+                data.ProducedWood, data.ProducedStone, data.LostWood, data.LostStone,
+                data.EventLostFood, data.UsedWood, data.UsedStone, data.Portion, new List<string>(data.UnsuppliedPositionIds));
         }
 
         private static Expedition ToExpedition(ExpeditionData data, GameContent content)

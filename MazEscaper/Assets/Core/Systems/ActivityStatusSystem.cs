@@ -59,7 +59,7 @@ namespace Core
                 ApplyFatigue(state, resident, outcome);
 
                 if (outcome.Rested)
-                    GrantIfDefined(state, resident, content.FindStatus(StatusIds.Rested), false);
+                    GrantIfDefined(state, resident, content.FindStatus(StatusIds.Rested), false, extraDays: SettlementUpgradeRules.RestedExtraDays(state));
                 if (outcome.SkillPositionId != null)
                     GrantIfDefined(state, resident, content.FindStatus(StatusIds.Skill), false, outcome.SkillPositionId);
             }
@@ -85,9 +85,9 @@ namespace Core
         }
 
         private static bool GrantIfDefined(GameState state, Resident resident, StatusDefinition definition,
-            bool fromActivity, string targetId = null)
+            bool fromActivity, string targetId = null, int extraDays = 0)
         {
-            return definition != null && StatusSystem.Grant(state, resident, definition, fromActivity, targetId);
+            return definition != null && StatusSystem.Grant(state, resident, definition, fromActivity, targetId, extraDays);
         }
     }
 }
