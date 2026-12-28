@@ -10,7 +10,7 @@ namespace World
     /// Rola: miejsce w osadzie 3D, które łapie mysz: można na nie upuścić kość, najechać i kliknąć.
     /// Obszar wyznacza BoxCollider na osobnej warstwie, więc drzewa i dachy nie zasłaniają budynku przed kursorem.
     /// Co miejsce znaczy (stanowisko, czynność), mówią Ids; treść tabliczki daje UI.PlaceBadges.
-    /// Zmienia: nic. Używane przez: SettlementPlacesView.
+    /// Zmienia: tylko własny obszar. Używane przez: SettlementPlacesView.
     /// </summary>
     [RequireComponent(typeof(BoxCollider), typeof(DieDropZone))]
     public class BuildingPlace : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
@@ -38,6 +38,12 @@ namespace World
         private void OnDestroy()
         {
             dropZone.Dropped -= OnDropped;
+        }
+
+        /// <summary>Czy miejsce łapie mysz.</summary>
+        public void SetActive(bool active)
+        {
+            area.enabled = active;
         }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -54,16 +54,20 @@ namespace UI
 
         public static List<Vector2> WallPoints(RingWall wall)
         {
-            return wall.IsArc
-                ? Arc(wall.At, wall.From, wall.To)
-                : new List<Vector2> { Point(wall.From, wall.At), Point(wall.To, wall.At) };
+            if (wall.IsArc)
+                return Arc(wall.At, wall.From, wall.To);
+            // Pierwszy krąg zaczyna się na brzegu kwadratowej osady, a nie na okręgu: przy jej rogach ściana jest krótsza.
+            bool fromSettlement = wall.From <= RingGeometry.SettlementHalfSide;
+            return new List<Vector2> { fromSettlement ? OnSettlement(wall.At) : Point(wall.From, wall.At), Point(wall.To, wall.At) };
         }
 
         // Środek ściany: tu jest przejście.
         public static Vector2 WallMiddle(RingWall wall)
         {
-            double middle = (wall.From + wall.To) / 2;
-            return wall.IsArc ? Point(wall.At, middle) : Point(middle, wall.At);
+            if (wall.IsArc)
+                return Point(wall.At, (wall.From + wall.To) / 2);
+            List<Vector2> ends = WallPoints(wall);
+            return (ends[0] + ends[1]) / 2;
         }
 
         public static Vector2 LabelPoint(SectorShape shape)

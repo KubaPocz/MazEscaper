@@ -8,7 +8,7 @@ namespace UI
     /// Rola: co narysować na okrągłej mapie: ściany (gruba przy znanej strefie, z przerwą tam, gdzie jest przejście;
     /// cienka tam, gdzie nic nie wiadomo), mur osady z bramami, droga ekipy, zapowiedziane zamknięcie i obwódka wybranej strefy.
     /// Kolejność na liście to kolejność rysowania.
-    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: LabyrinthMapView.
+    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: LabyrinthMapView, World.LabyrinthModelView.
     /// </summary>
     public static class MapLines
     {
@@ -31,7 +31,7 @@ namespace UI
                 AddRoute(lines, state.Labyrinth, route);
             AddClosing(lines, state);
             if (selected.HasValue && state.Labyrinth.Get(selected.Value) is Sector sector)
-                lines.Add(new MapLine(MapGeometry.Outline(sector.Shape), WallWidth, UiColors.Primary, isClosed: true));
+                lines.Add(new MapLine(MapLineKind.Selection, MapGeometry.Outline(sector.Shape), WallWidth, UiColors.Primary, isClosed: true));
             return lines;
         }
 
@@ -47,20 +47,20 @@ namespace UI
                     if (other.Id <= sector.Id || !(RingGeometry.SharedWall(sector.Shape, other.Shape) is RingWall wall))
                         continue;
                     if (!sector.IsKnown && !other.IsKnown)
-                        lines.Add(new MapLine(MapGeometry.WallPoints(wall), FaintWidth, UiColors.MapFaintWall));
+                        lines.Add(new MapLine(MapLineKind.FaintWall, MapGeometry.WallPoints(wall), FaintWidth, UiColors.MapFaintWall));
                     else if (sector.HasPassage(other.Id))
                         AddWithGap(strong, MapGeometry.WallPoints(wall), UiColors.MapWall);
                     else
-                        strong.Add(new MapLine(MapGeometry.WallPoints(wall), WallWidth, UiColors.MapWall));
+                        strong.Add(new MapLine(MapLineKind.Wall, MapGeometry.WallPoints(wall), WallWidth, UiColors.MapWall));
                 }
                 if (sector.Shape.OuterRing == RingGeometry.RingCount)
                 {
                     List<Vector2> edge = MapGeometry.Arc(RingGeometry.OuterRadius(RingGeometry.RingCount), sector.Shape.StartAngle,
                         sector.Shape.StartAngle + sector.Shape.Sweep);
                     if (sector.IsKnown)
-                        strong.Add(new MapLine(edge, WallWidth, UiColors.MapWall));
+                        strong.Add(new MapLine(MapLineKind.Wall, edge, WallWidth, UiColors.MapWall));
                     else
-                        lines.Add(new MapLine(edge, FaintWidth, UiColors.MapFaintWall));
+                        lines.Add(new MapLine(MapLineKind.FaintWall, edge, FaintWidth, UiColors.MapFaintWall));
                 }
             }
             lines.AddRange(strong);
@@ -69,7 +69,7 @@ namespace UI
         private static void AddWithGap(List<MapLine> lines, List<Vector2> wall, Color color)
         {
             foreach (List<Vector2> part in MapGeometry.WithGap(wall, Gap(MapGeometry.Length(wall))))
-                lines.Add(new MapLine(part, WallWidth, color));
+                lines.Add(new MapLine(MapLineKind.Wall, part, WallWidth, color));
         }
 
         private static float Gap(float wallLength)
@@ -89,7 +89,7 @@ namespace UI
                 {
                     List<Vector2> half = SettlementWall(sector.Shape.StartAngle + sector.Shape.Sweep / 2.0, end);
                     float gate = labyrinth.Base.HasPassage(sector.Id) ? GapLength / 2f : 0f;
-                    lines.Add(new MapLine(MapGeometry.Part(half, gate, MapGeometry.Length(half)), WallWidth, UiColors.MapGate));
+                    lines.Add(new MapLine(MapLineKind.SettlementWall, MapGeometry.Part(half, gate, MapGeometry.Length(half)), WallWidth, UiColors.MapGate));
                 }
             }
         }
@@ -128,7 +128,7 @@ namespace UI
         {
             float length = Vector2.Distance(passage, label);
             if (length > LabelClearance)
-                lines.Add(new MapLine(new[] { passage, Vector2.Lerp(passage, label, 1f - LabelClearance / length) }, RouteWidth,
+                lines.Add(new MapLine(MapLineKind.Route, new[] { passage, Vector2.Lerp(passage, label, 1f - LabelClearance / length) }, RouteWidth,
                     UiColors.Primary, RouteDash));
         }
 
@@ -139,7 +139,7 @@ namespace UI
                 return;
             Vector2 middle = PassagePoint(state.Labyrinth, closing.Passage.First, closing.Passage.Second);
             Vector2 along = PassageDirection(state.Labyrinth, closing.Passage);
-            lines.Add(new MapLine(new[] { middle - along * GapLength / 2f, middle + along * GapLength / 2f }, WallWidth * 1.7f, UiColors.Warning));
+            lines.Add(new MapLine(MapLineKind.Closing, new[] { middle - along * GapLength / 2f, middle + along * GapLength / 2f }, WallWidth * 1.7f, UiColors.Warning));
         }
 
         public static Vector2 PassagePoint(Labyrinth labyrinth, int a, int b)

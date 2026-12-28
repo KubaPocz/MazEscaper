@@ -27,6 +27,12 @@ namespace UI
             shade.gameObject.SetActive(false);
         }
 
+        public void CloseCurrent()
+        {
+            if (current != null)
+                current.Close();
+        }
+
         private void OnOpened(WindowView opened)
         {
             WindowView previous = current;

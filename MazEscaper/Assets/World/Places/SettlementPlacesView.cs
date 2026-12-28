@@ -77,10 +77,27 @@ namespace World
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
+        // Nad labiryntem tabliczki są ukryte, a budynki nie łapią myszy.
+        private void OnEnable()
+        {
+            SetPlacesActive(true);
+        }
+
         private void OnDisable()
         {
             if (ring != null)
                 ring.Hide();
+            SetPlacesActive(false);
+        }
+
+        private void SetPlacesActive(bool active)
+        {
+            foreach (BuildingPlace place in places)
+            {
+                // Przy zamykaniu sceny budynki mogą zniknąć pierwsze.
+                if (place != null)
+                    place.SetActive(active);
+            }
         }
 
         private void CreateStacks()

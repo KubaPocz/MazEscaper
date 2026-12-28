@@ -11,15 +11,13 @@ namespace UI
     /// Rola: okno Labiryntu (GDD 3, 10.1): zakładki szukanego celu, wskazówki o nim, mapa z wyborem strefy, a obok panel tej strefy: liczby planu, ekipa, wyposażenie,
     /// zapas na dodatkowy dzień, ocena i przycisk. Misja wynika ze strefy (nieznana: mapowanie, znana: zbieranie, otwarte Wyjście: ucieczka).
     /// Gdy wyprawa już jest: jej stan i odwołanie przed wymarszem.
-    /// Szkic planu (cel, ekipa, wyposażenie) to stan tego widoku, nie gry: liczy i sprawdza go Core.
+    /// Szkic planu (ekipa, wyposażenie) to stan tego widoku, nie gry: liczy i sprawdza go Core. Cel trzyma LabyrinthSelection.
     /// Decyzje w trakcie wyprawy są w osobnym oknie (ExpeditionDecisionView), nie na mapie.
     /// Zmienia: tylko własne UI. Decyzje wysyła zdarzeniami (PlanRequested, CancelRequested) do GameController.
     /// </summary>
     public class ExpeditionPanelView : GameView
     {
-        // Kolejność zakładek.
-        private static readonly SectorLocation[] Goals = { SectorLocation.MechanismChamber, SectorLocation.Exit };
-
+        [SerializeField] private LabyrinthSelection selection;
         [SerializeField] private TabStripView goalTabs;
         [SerializeField] private HintsCardView hints;
         [SerializeField] private LabyrinthMapView map;
@@ -48,18 +46,22 @@ namespace UI
         private readonly List<(int itemId, ItemTileView tile)> equipmentTiles = new List<(int, ItemTileView)>();
 
         private GameState state;
-        private int goalTab;
-        private int? selected;
         private readonly List<int> members = new List<int>();
         private bool reserve;
         private readonly List<int> equipment = new List<int>();
 
         private void Awake()
         {
-            map.SectorClicked += OnSectorClicked;
-            goalTabs.Clicked += OnGoalClicked;
+            map.SectorClicked += selection.Toggle;
+            goalTabs.Clicked += selection.ShowGoal;
+            selection.Changed += Refresh;
             reserveButton.onClick.AddListener(() => { reserve = !reserve; Refresh(); });
             sendButton.onClick.AddListener(OnSendClicked);
+        }
+
+        private void OnDestroy()
+        {
+            selection.Changed -= Refresh;
         }
 
         public override void Render(GameState gameState)
@@ -68,10 +70,7 @@ namespace UI
             bool newGame = state != gameState;
             state = gameState;
             if (newGame)
-            {
-                ClearPlan();
-                goalTab = DefaultGoal();
-            }
+                ClearDraft();
             EnsureMembers();
             EnsureEquipment();
             Refresh();
@@ -128,9 +127,9 @@ namespace UI
         private void Refresh()
         {
             Expedition active = ExpeditionRules.FindActive(state);
-            goalTabs.Select(goalTab);
-            hints.Show(state, Goals[goalTab]);
-            map.Show(state, selected, active, Goals[goalTab]);
+            goalTabs.Select(selection.GoalTab);
+            hints.Show(state, selection.Goal);
+            map.Show(state, selection.SectorId, active, selection.Goal);
             Sector target = active != null ? state.Labyrinth.Get(active.Target) : SelectedSector;
             title.text = target != null ? UiExpeditionPlanText.Title(state, target) : "Wyprawa";
             subtitle.text = target != null ? UiExpeditionPlanText.Subtitle(state, target) : "Wybierz strefe na mapie.";
@@ -260,32 +259,6 @@ namespace UI
             sendButton.interactable = interactable;
         }
 
-        // Zaznaczenie strefy z innego okna (Warsztat: skąd wziąć część).
-        public void ShowSector(int sectorId)
-        {
-            selected = sectorId;
-            Refresh();
-        }
-
-        private void OnGoalClicked(int tab)
-        {
-            goalTab = tab;
-            Refresh();
-        }
-
-        // Po znalezieniu Komory szuka się już tylko Wyjścia.
-        private int DefaultGoal()
-        {
-            List<Sector> searched = ClueRules.SearchedGoals(state);
-            return searched.Count == 1 ? Array.IndexOf(Goals, searched[0].Location) : 0;
-        }
-
-        private void OnSectorClicked(int sectorId)
-        {
-            selected = sectorId == Sector.BaseId || sectorId == selected ? (int?)null : sectorId;
-            Refresh();
-        }
-
         private void Toggle(List<int> chosen, int id)
         {
             if (!chosen.Remove(id))
@@ -295,7 +268,7 @@ namespace UI
 
         private Sector SelectedSector
         {
-            get { return selected.HasValue ? state.Labyrinth.Get(selected.Value) : null; }
+            get { return selection.SectorId.HasValue ? state.Labyrinth.Get(selection.SectorId.Value) : null; }
         }
 
         private MissionType Mission
@@ -305,7 +278,7 @@ namespace UI
 
         private bool IsEscape
         {
-            get { return selected.HasValue && Mission == MissionType.Escape; }
+            get { return SelectedSector != null && Mission == MissionType.Escape; }
         }
 
         // Ucieka cała osada; na inne misje idą osoby wybrane na kafelkach.
@@ -314,9 +287,8 @@ namespace UI
             return IsEscape ? EscapeRules.Crew(state) : members;
         }
 
-        private void ClearPlan()
+        private void ClearDraft()
         {
-            selected = null;
             members.Clear();
             equipment.Clear();
             reserve = false;
@@ -324,13 +296,13 @@ namespace UI
 
         private void RestorePlan(ExpeditionPlan plan)
         {
-            ClearPlan();
-            selected = plan.Target;
+            ClearDraft();
             // Skład ucieczki wynika z misji, więc nie zostaje jako wybór do zwykłej wyprawy.
             if (plan.Mission != MissionType.Escape)
                 members.AddRange(plan.MemberIds);
             reserve = plan.ExtraSupplyDay;
             equipment.AddRange(plan.ItemIds);
+            selection.Select(plan.Target);
         }
 
         private void OnSendClicked()
@@ -350,12 +322,13 @@ namespace UI
                 }
                 return;
             }
-            if (!selected.HasValue)
+            if (SelectedSector == null)
                 return;
-            var plan = new ExpeditionPlan(Mission, selected.Value, Crew(), reserve, equipment);
+            var plan = new ExpeditionPlan(Mission, SelectedSector.Id, Crew(), reserve, equipment);
             if (!ExpeditionRules.Estimate(state, plan).CanSend)
                 return;
-            ClearPlan();
+            ClearDraft();
+            selection.Select(null);
             PlanRequested?.Invoke(plan);
         }
     }

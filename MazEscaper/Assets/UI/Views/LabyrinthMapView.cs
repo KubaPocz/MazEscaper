@@ -37,7 +37,7 @@ namespace UI
                 Build(state.Labyrinth);
             foreach (Sector sector in state.Labyrinth.All)
             {
-                graphics[sector.Id].color = Fill(state, sector, focus);
+                graphics[sector.Id].color = Fill(ZoneLooks.Of(state, sector, focus));
                 tooltips[sector.Id].Text = UiExpeditionText.SectorTooltip(state, sector);
                 labels[sector.Id].text = UiMapText.Label(state, sector, expedition);
             }
@@ -46,16 +46,16 @@ namespace UI
             linesGraphic.SetLines(MapLines.Build(state, target, route));
         }
 
-        private static Color Fill(GameState state, Sector sector, SectorLocation? focus)
+        private static Color Fill(ZoneLook look)
         {
-            if (sector.IsBase)
-                return UiColors.MapSettlement;
-            if (EscapeRules.IsLocationVisible(sector))
-                return UiColors.MapClue;
-            List<SectorLocation> possible = UiClueText.PossibleGoals(state, sector);
-            if (focus.HasValue ? possible.Contains(focus.Value) : possible.Count > 0)
-                return UiColors.MapClue;
-            return sector.IsKnown ? UiColors.MapKnown : UiColors.MapUnknown;
+            switch (look)
+            {
+                case ZoneLook.Settlement: return UiColors.MapSettlement;
+                case ZoneLook.Known: return UiColors.MapKnown;
+                case ZoneLook.Fitting:
+                case ZoneLook.Found: return UiColors.MapClue;
+                default: return UiColors.MapUnknown;
+            }
         }
 
         // Nowa gra albo wczytany zapis: inny labirynt, więc strefy powstają od nowa.

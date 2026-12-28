@@ -89,7 +89,7 @@ Reguła dla namespace'ów: podfolder nie zmienia namespace'a. Folder jest do por
 | `MazEscaper.Core` | nikogo (No Engine References = ON) | Unity, Data, UI |
 | `MazEscaper.Data` | Core | UI |
 | `MazEscaper.UI` | Core, Data, TextMeshPro, UnityEngine.UI, Input System | Tests |
-| `MazEscaper.World` | Core, UI, UnityEngine.UI, Input System | Data, Tests |
+| `MazEscaper.World` | Core, UI, UnityEngine.UI, Input System, URP | Data, Tests |
 | `MazEscaper.Simulation` | Core | Unity, Data, UI |
 | `MazEscaper.Tests` | Core, Data, UI, World, Simulation, TestRunner, NUnit (tylko Editor) | |
 
@@ -169,6 +169,8 @@ Zasady:
 - **Miejsca na kości mają jedną drogę.** Treść tabliczki układa `PlaceBadges` (czyste dane), pokazuje `PlaceBadgeView`, a chęci gracza zbiera baza `PlacesView`, więc `GameController` nie wie, czy kość spadła na budynek 3D (`World.BuildingPlace`), czy na wydarzenie w kolumnie. Trzymaną kość zna tylko `DieDrag`; podświetlenia słuchają jego `Changed`.
 - **Kość chowa się razem ze swoim miejscem, nigdy sama.** Wyłączony obiekt nie dostaje końca przeciągania.
 - **Na ekranie stoją ikony, a nazwy i skutki pokazuje klawisz szczegółów.** Jedno źródło: `DetailsMode`. Do samego pokazania obiektu wystarczy komponent `DetailsOnly`; żaden widok nie czyta klawiatury sam.
+- **Labirynt ma jedno źródło kształtu i wyglądu.** Mapa 2D i model 3D biorą kształty z `MapGeometry`, wygląd stref z `ZoneLooks`, a wybraną strefę z `LabyrinthSelection`.
+- **Tabliczki nad światem nie są panelem.** Ich warstwa ma komponent `WorldLabels`, więc kamera działa także pod nimi. UI steruje kamerą tylko przez bazę `WorldCamera`.
 - Osobę pokazuje `PortraitView` ze zdjęciem z `UiPortraits.Of`, tak samo w każdym miejscu.
 - Teksty z liczbami składają klasy `Ui...Text` bez stanu, żeby dało się je testować bez sceny.
 

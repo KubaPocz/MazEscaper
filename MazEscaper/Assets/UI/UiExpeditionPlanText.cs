@@ -8,12 +8,16 @@ namespace UI
     /// Rola: teksty panelu planowania wyprawy (GDD 3, 10.1): nagłówek strefy, wiersze z liczbami, ocena planu
     /// jednym, dwoma zdaniami i napis na przycisku. Kolory: czerwony tylko dla rany i noclegu bez ostrzeżenia,
     /// żółty dla tego, czego brakuje, zielony dla osoby albo przedmiotu, które mają odpowiedź.
-    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: ExpeditionPanelView.
+    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: ExpeditionPanelView, UiZoneCard.
     /// </summary>
     public static class UiExpeditionPlanText
     {
         // Mniejszy zapas czasu może zniknąć po jednym zdarzeniu (obejścia kosztują 2-4).
         private const int ThinMargin = 3;
+
+        public const string Route = "Droga";
+        public const string Time = "Czas misji";
+        public const string Supplies = "Zapasy";
 
         public static string Title(GameState state, Sector sector)
         {
@@ -45,8 +49,8 @@ namespace UI
             string night = estimate.Days > 1 ? ", z noclegiem" : "";
             var rows = new List<(string, string)>
             {
-                ("Droga", Passages(estimate.TravelTime / System.Math.Max(1, state.Config.TravelTimePerSector))),
-                ("Czas misji", $"<b>{estimate.TotalTime}</b> z {estimate.TimeLimit}{night}")
+                (Route, Passages(estimate.TravelTime / System.Math.Max(1, state.Config.TravelTimePerSector))),
+                (Time, $"<b>{estimate.TotalTime}</b> z {estimate.TimeLimit}{night}")
             };
             List<HazardAnswer> hazards = Hazards(state, plan);
             if (hazards.Count > 0)
@@ -55,7 +59,7 @@ namespace UI
                 rows.Add(("Lup", loot));
             if (HasClimax(state, plan) && estimate.CrewDice > 0)
                 rows.Add(("Kosci", $"<b>{estimate.CrewDice}</b> {(plan.Mission == MissionType.Escape ? "na brame" : "na mechanizm")}"));
-            rows.Add(("Zapasy", $"{UiText.Amount(estimate.Food, ResourceType.Food)}, {UiText.Amount(estimate.Water, ResourceType.Water)}"));
+            rows.Add((Supplies, $"{UiText.Amount(estimate.Food, ResourceType.Food)}, {UiText.Amount(estimate.Water, ResourceType.Water)}"));
             return rows;
         }
 

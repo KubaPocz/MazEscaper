@@ -108,7 +108,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** po samym widoku osady wiadomo, kto co robi.
 
-### Etap 7: labirynt 3D
+### Etap 7: labirynt 3D (gotowy 2026-12-28)
 
 - Makieta widoku labiryntu do akceptacji.
 - Płynne oddalenie kamery od osady do całego labiryntu.
@@ -176,4 +176,4 @@ Do `main` scalamy po etapie 5, po etapie 8 i na końcu.
 ## Do ustalenia po drodze
 
 - Etap 1: czy Smokehouse to Piec i kto robi Cysternę (z Patrykiem).
-- Etap 7: jak wyglądają nieznane strefy (mgła, ciemność czy płaska podstawa).
+- Etap 7: ustalone, nieznane strefy leżą pod ciemnym dachem.

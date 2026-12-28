@@ -23,6 +23,12 @@ namespace UI
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
         [SerializeField] private WindowView labyrinthWindow;
+        [SerializeField] private WindowGroup windowGroup;
+        [SerializeField] private WorldCamera worldCamera;
+        [SerializeField] private LabyrinthSelection labyrinthSelection;
+        [SerializeField] private LabyrinthSearchView labyrinthSearchView;
+        [SerializeField] private ZoneCardView zoneCardView;
+        [SerializeField] private EveningReportWindow eveningReportWindow;
         [SerializeField] private BuildingWindowView buildingWindow;
         [SerializeField] private StorageView storageView;
         [SerializeField] private SettlementUpgradesView settlementUpgradesView;
@@ -71,13 +77,16 @@ namespace UI
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
             expeditionPanelView.DecisionRequested += expeditionDecisionView.Open;
+            labyrinthSearchView.MapRequested += labyrinthWindow.Open;
+            zoneCardView.PlanRequested += labyrinthWindow.Open;
+            eveningReportWindow.PlanRequested += ShowLabyrinth;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             endingView.NewGameRequested += OnNewGameRequested;
             startScreenView.KitChosen += OnStartingKitChosen;
-            journalView.MapRequested += OnMapRequested;
+            journalView.MapRequested += ShowLabyrinth;
             journalView.PageRequested += diaryPageView.Open;
-            diaryPageView.MapRequested += OnMapRequested;
+            diaryPageView.MapRequested += ShowLabyrinth;
             diaryPageView.Read += OnPageRead;
         }
 
@@ -148,13 +157,16 @@ namespace UI
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionPanelView.DecisionRequested -= expeditionDecisionView.Open;
+            labyrinthSearchView.MapRequested -= labyrinthWindow.Open;
+            zoneCardView.PlanRequested -= labyrinthWindow.Open;
+            eveningReportWindow.PlanRequested -= ShowLabyrinth;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             endingView.NewGameRequested -= OnNewGameRequested;
             startScreenView.KitChosen -= OnStartingKitChosen;
-            journalView.MapRequested -= OnMapRequested;
+            journalView.MapRequested -= ShowLabyrinth;
             journalView.PageRequested -= diaryPageView.Open;
-            diaryPageView.MapRequested -= OnMapRequested;
+            diaryPageView.MapRequested -= ShowLabyrinth;
             diaryPageView.Read -= OnPageRead;
         }
 
@@ -210,7 +222,7 @@ namespace UI
                     settlementUpgradesView.Open();
                     break;
                 case PlaceAction.Labyrinth:
-                    labyrinthWindow.Open();
+                    ShowLabyrinth();
                     break;
                 case PlaceAction.Decision:
                     expeditionDecisionView.Open();
@@ -294,15 +306,21 @@ namespace UI
 
         private void OnSectorRequested(int sectorId)
         {
-            OnMapRequested(sectorId);
+            ShowLabyrinth(sectorId);
         }
 
-        // null: sama mapa, bez zaznaczania strefy.
-        private void OnMapRequested(int? sectorId)
+        private void ShowLabyrinth()
         {
-            labyrinthWindow.Open();
+            ShowLabyrinth(null);
+        }
+
+        // Z Dziennika i Warsztatu: przelot nad labirynt. null: bez zmiany wybranej strefy.
+        private void ShowLabyrinth(int? sectorId)
+        {
+            windowGroup.CloseCurrent();
+            worldCamera.Show(WorldPlace.Labyrinth);
             if (sectorId.HasValue)
-                expeditionPanelView.ShowSector(sectorId.Value);
+                labyrinthSelection.Select(sectorId);
         }
 
         private void OnPageRead(Landmark landmark)

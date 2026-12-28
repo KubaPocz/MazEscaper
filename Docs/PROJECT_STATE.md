@@ -759,6 +759,16 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Postacie są 1,6 raza większe od budynków (`figureScale`), żeby było je widać z domyślnego oddalenia. Ognisko i pieńki przy namiotach mają tę samą skalę, bo się na nich siedzi.
 - Motyka i młotek (`World/Prefabs/Tools`) są tymczasowe: animacje nie mają własnych narzędzi. Wyrąb i Kamieniołom używają animacji młotka, bo nie ma siekiery ani kilofa.
 
+**Etap 7: labirynt 3D (2026-12-28).** Makieta zaakceptowana. Kod w `Assets/World/Labyrinth`, `Assets/UI/Labyrinth` i `Assets/UI/Camera`.
+
+- Kółko myszy albo przełącznik Osada/Labirynt oddala kamerę z osady na cały labirynt. `CameraOverview` liczy kąt i obrót dla oddalenia, `SettlementCamera` prowadzi przelot i dopasowuje zasięg cieni.
+- `LabyrinthModelView` buduje strefy w kodzie z tych samych kształtów co mapa 2D (`MapGeometry`, `RingGeometry`). Zmapowana strefa ma korytarze i punkt orientacyjny, nieznana ciemny dach, pasująca do wskazówek dach pomarańczowy. O wyglądzie strefy na obu mapach decyduje `ZoneLooks`.
+- Wybrana strefa ma niebieski obrys i kreskowaną trasę, przejście do zamknięcia żółtą ścianę i kłódkę. Materiały trzyma `LabyrinthPalette.asset`.
+- Tabliczki (`ZonePinView`) pokazują łup, a pod Shiftem też nazwę strefy i legendę. Obok stoją wskazówki z przyciskiem „Mapa 2D” (`LabyrinthSearchView`) i karta strefy (`ZoneCardView`) z przyciskiem planowania.
+- Wybór strefy i szukanego celu trzyma `LabyrinthSelection`, wspólny dla widoku 3D i okna mapy.
+- `SettlementWallsView` stawia mury osady z bramami tam, gdzie wypadły przejścia pierwszego kręgu, i przesuwa punkt wyjścia wyprawy do bramy.
+- Dziennik, Warsztat, wieża i raport wieczorny prowadzą do widoku 3D. Skład ekipy wybiera się nadal w oknie mapy 2D (do Etapu 8).
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

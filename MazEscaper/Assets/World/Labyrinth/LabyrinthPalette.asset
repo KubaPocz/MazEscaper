@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aba432bd4846c5d4dad4fa833d244d01, type: 3}
+  m_Name: LabyrinthPalette
+  m_EditorClassIdentifier: MazEscaper.World::World.LabyrinthPalette
+  walls:
+  - {fileID: 2100000, guid: ee98c904d4298fc419294b09684b1bd3, type: 2}
+  - {fileID: 2100000, guid: 19d44de109ea7474c9e953bee7122aa9, type: 2}
+  - {fileID: 2100000, guid: 560930d0c1d639141a385e100727ecf2, type: 2}
+  - {fileID: 2100000, guid: 84ae049bf6f164a4ba28480e30241f00, type: 2}
+  - {fileID: 2100000, guid: ca51de1eafa3f37478d7d57d60920aab, type: 2}
+  corridors:
+  - {fileID: 2100000, guid: dcbc16855e50efd40a382c9891154f8d, type: 2}
+  - {fileID: 2100000, guid: 2b86a17d20fccf04d8d9651d69e770da, type: 2}
+  - {fileID: 2100000, guid: 21c4195e0e99e3d469b414739fbdf3b1, type: 2}
+  - {fileID: 2100000, guid: 270148593bd87e444a0368a2a70797f1, type: 2}
+  unknownWalls:
+  - {fileID: 2100000, guid: 65afae72425e6964fba34247fca16e0d, type: 2}
+  unknownRoofs:
+  - {fileID: 2100000, guid: 8c21cb633b2785a4baa22a2facf58c20, type: 2}
+  - {fileID: 2100000, guid: ed0e7253177177d4a82c1a11cfd9fd03, type: 2}
+  fittingRoofs:
+  - {fileID: 2100000, guid: c899d872b945c6646a5840a3b356cec9, type: 2}
+  - {fileID: 2100000, guid: 31af218eb55d6d749ab1535d2193c17b, type: 2}
+  knownFloor: {fileID: 2100000, guid: 45d45601656228b4bbbfddf1e8a6a238, type: 2}
+  foundFloor: {fileID: 2100000, guid: 7f782c932d915b449835992e3aa2fdeb, type: 2}
+  landmarkStone:
+  - {fileID: 2100000, guid: 115b3b1477350c744a94ae5e35bbd881, type: 2}
+  - {fileID: 2100000, guid: 06af43b2926acaf4d8585b2d036cb1e3, type: 2}
+  - {fileID: 2100000, guid: 8762e37c693a8664bac4007afb35cfd7, type: 2}
+  water: {fileID: 2100000, guid: 6543e80e93a2c254ab44ff5534175fec, type: 2}
+  selection: {fileID: 2100000, guid: def07b61decf28c46b3fe34dd80d28d0, type: 2}
+  hover: {fileID: 2100000, guid: 8930c2f5ec8b4c740ac412710b807238, type: 2}
+  route: {fileID: 2100000, guid: 00fd8f6761917ab4b9e963a316360f91, type: 2}
+  closing: {fileID: 2100000, guid: a6d7ad43eceddec4e930204792060027, type: 2}

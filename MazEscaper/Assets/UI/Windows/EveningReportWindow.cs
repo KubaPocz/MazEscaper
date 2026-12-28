@@ -1,3 +1,4 @@
+using System;
 using Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,19 +16,16 @@ namespace UI
         [Tooltip("Przyciski wieczoru: plan wyprawy i nowy dzien (okno zaslania zwykly przycisk).")]
         [SerializeField] private GameObject footer;
         [SerializeField] private Button planButton;
-        [SerializeField] private WindowView labyrinth;
 
         private int openedOnDay = -1;
         private Phase? lastPhase;
 
+        /// <summary>Gracz chce wybrać cel wyprawy.</summary>
+        public event Action PlanRequested;
+
         private void Awake()
         {
-            planButton.onClick.AddListener(PlanExpedition);
-        }
-
-        private void PlanExpedition()
-        {
-            labyrinth.Open();
+            planButton.onClick.AddListener(() => PlanRequested?.Invoke());
         }
 
         public override void Render(GameState state)
