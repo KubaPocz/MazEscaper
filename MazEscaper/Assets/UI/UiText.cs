@@ -7,7 +7,6 @@ namespace UI
     /// Rola: nazwy pojęć z Core do wyświetlenia graczowi (faza, zasób, efekty cechy, status).
     /// Jedno miejsce wyróżniania: status zawsze pogrubiony w kolorze (czerwony zły, zielony dobry),
     /// zasób zawsze z ikonką (sprite z TMP Sprite Asset "ResourceIcons"; na razie kwadraty-placeholdery).
-    /// Bez polskich znaków, dopóki czcionka TMP nie ma ogonków.
     /// Zmienia: nic (zamienia wartość enuma na tekst).
     /// Używane przez: widoki.
     /// </summary>
@@ -17,8 +16,8 @@ namespace UI
         {
             switch (phase)
             {
-                case Phase.Day: return "Dzien";
-                case Phase.Evening: return "Wieczor";
+                case Phase.Day: return "Dzień";
+                case Phase.Evening: return "Wieczór";
                 default: return phase.ToString();
             }
         }
@@ -31,7 +30,7 @@ namespace UI
 
             var parts = new List<string>();
             if (trait.FoodPipBonus != 0)
-                parts.Add($"+{trait.FoodPipBonus} {Resource(ResourceType.Food, "zywnosc")}");
+                parts.Add($"+{trait.FoodPipBonus} {Resource(ResourceType.Food, "żywność")}");
             if (trait.WaterPipBonus != 0)
                 parts.Add($"+{trait.WaterPipBonus} {Resource(ResourceType.Water, "woda")}");
             if (trait.WorkshopUpgradeSlots != 0)
@@ -39,7 +38,7 @@ namespace UI
             if (trait.CarePipBonus != 0)
                 parts.Add($"+{trait.CarePipBonus} opieka");
             if (trait.ConsumptionReduction != 0)
-                parts.Add($"-{trait.ConsumptionReduction} zuzycia");
+                parts.Add($"-{trait.ConsumptionReduction} zużycia");
             return string.Join(", ", parts);
         }
 
@@ -82,7 +81,7 @@ namespace UI
         // "1 dzien", "3 dni": ile coś trwa.
         public static string Days(int count)
         {
-            return count == 1 ? "1 dzien" : $"{count} dni";
+            return count == 1 ? "1 dzień" : $"{count} dni";
         }
 
         // "1 dniu", "3 dniach": po ilu dniach coś mija.
@@ -122,18 +121,18 @@ namespace UI
             switch (reason)
             {
                 case StressReason.Shortage: return "brak jedzenia lub wody";
-                case StressReason.DangerousNight: return "noc w groznej strefie";
-                case StressReason.CompanionDeath: return "smierc towarzysza";
-                case StressReason.LabyrinthDay: return "dzien w labiryncie";
+                case StressReason.DangerousNight: return "noc w groźnej strefie";
+                case StressReason.CompanionDeath: return "śmierć towarzysza";
+                case StressReason.LabyrinthDay: return "dzień w labiryncie";
                 case StressReason.LabyrinthNight: return "noc w labiryncie";
                 case StressReason.LabyrinthEvent: return "zdarzenie w labiryncie";
                 case StressReason.QuietNight: return "spokojna noc w osadzie";
                 case StressReason.Talk: return "Rozmowa";
-                case StressReason.DayOff: return "dzien wolny";
+                case StressReason.DayOff: return "dzień wolny";
                 case StressReason.Campfire: return "Ognisko";
                 case StressReason.ModestPortion: return "skromna porcja";
                 case StressReason.LavishPortion: return "obfita porcja";
-                case StressReason.WishFulfilled: return "spelnione pragnienie";
+                case StressReason.WishFulfilled: return "spełnione pragnienie";
                 default: return "";
             }
         }
@@ -182,7 +181,7 @@ namespace UI
             return name != null ? $"<sprite=\"{IconSpriteAsset}\" name=\"{name}\">" : "";
         }
 
-        // Słowo o zasobie (w dowolnej odmianie) z ikonką przed nim, np. ikonka + "zywnosci".
+        // Słowo o zasobie (w dowolnej odmianie) z ikonką przed nim, np. ikonka + "żywności".
         public static string Resource(ResourceType type, string word)
         {
             string icon = ResourceIcon(type);
@@ -254,7 +253,7 @@ namespace UI
         // Ile oczek brakuje do następnego progu, np. "jeszcze 4 do +15".
         public static string NextThresholdText(StationYield station)
         {
-            return station.HasNext ? $"jeszcze {station.PipsToNext} do +{station.NextBonus}" : "najwyzszy prog";
+            return station.HasNext ? $"jeszcze {station.PipsToNext} do +{station.NextBonus}" : "najwyższy próg";
         }
 
         // Oczka osoby na stanowisku: "9" bez premii, "9 +2" z premią cechy albo statusu. Zero kości: pusty tekst.
@@ -287,12 +286,12 @@ namespace UI
         {
             switch (type)
             {
-                case ResourceType.Food: return "zyw";
+                case ResourceType.Food: return "żyw";
                 case ResourceType.Water: return "wody";
                 case ResourceType.Wood: return "drewna";
                 case ResourceType.Stone: return "kamienia";
-                case ResourceType.Parts: return "czesci";
-                case ResourceType.Medicine: return "lekow";
+                case ResourceType.Parts: return "części";
+                case ResourceType.Medicine: return "leków";
                 default: return type.ToString();
             }
         }
@@ -307,8 +306,8 @@ namespace UI
         {
             switch (phase)
             {
-                case Phase.Day: return "Zakoncz dzien";
-                case Phase.Evening: return "Nowy dzien";
+                case Phase.Day: return "Zakończ dzień";
+                case Phase.Evening: return "Nowy dzień";
                 default: return "Dalej";
             }
         }
@@ -322,9 +321,9 @@ namespace UI
                     var names = new System.Collections.Generic.List<string>();
                     foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentDice(state))
                         names.Add($"{resident.Name} {AssignmentRules.FreeDiceCount(state, resident.Id)}");
-                    return "Niepolozone kosci: " + string.Join(", ", names) + ".";
+                    return "Niepołożone kości: " + string.Join(", ", names) + ".";
                 case PhaseTodo.ExpeditionNotPlanned:
-                    return "Mozna wyslac wyprawe, a zadna nie jest zaplanowana.";
+                    return "Można wysłać wyprawę, a żadna nie jest zaplanowana.";
                 default:
                     return "";
             }
@@ -339,7 +338,7 @@ namespace UI
                     int count = 0;
                     foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentDice(state))
                         count += AssignmentRules.FreeDiceCount(state, resident.Id);
-                    return $"Wolne kosci: {count}";
+                    return $"Wolne kości: {count}";
                 case PhaseTodo.ExpeditionNotPlanned:
                     return "Wyprawa niezaplanowana";
                 default:
@@ -366,11 +365,11 @@ namespace UI
         {
             switch (type)
             {
-                case ResourceType.Food: return "Zywnosc";
+                case ResourceType.Food: return "Żywność";
                 case ResourceType.Water: return "Woda";
                 case ResourceType.Wood: return "Drewno";
-                case ResourceType.Stone: return "Kamien";
-                case ResourceType.Parts: return "Czesci";
+                case ResourceType.Stone: return "Kamień";
+                case ResourceType.Parts: return "Części";
                 case ResourceType.Medicine: return "Leki";
                 default: return type.ToString();
             }

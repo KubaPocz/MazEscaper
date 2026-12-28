@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Zarowka
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: bulb
-  displayName: Zarowka
-  description: Mala, ale swieci mocno. Dolozona do przedmiotu oswietla droge.
+  displayName: "\u017Bar\xF3wka"
+  description: "Ma\u0142a, ale \u015Bwieci mocno. Do\u0142o\u017Cona do przedmiotu
+    o\u015Bwietla drog\u0119."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 0

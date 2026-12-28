@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: plate
   displayName: Blacha
-  description: Wzmacnia to, co sie zuzywa.
+  description: "Wzmacnia to, co si\u0119 zu\u017Cywa."
   extraUses: 1
   returnsRecipePart: 0
   freesCrewSlot: 0

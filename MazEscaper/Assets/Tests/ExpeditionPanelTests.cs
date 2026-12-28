@@ -99,9 +99,9 @@ namespace Tests
             draft.Give(rope, 0);
             draft.Give(strapped, 0);
             Assert.AreEqual(2, draft.ItemsOf(0).Count);
-            Assert.IsNull(draft.FreeCarrier(crowbar, draft.Members), "rece zajete");
+            Assert.IsNull(draft.FreeCarrier(crowbar, draft.Members), "ręce zajęte");
             draft.Give(crowbar, 0);
-            CollectionAssert.AreEquivalent(new[] { strapped, crowbar }, draft.ItemsOf(0), "nowy przedmiot zastepuje stary");
+            CollectionAssert.AreEquivalent(new[] { strapped, crowbar }, draft.ItemsOf(0), "nowy przedmiot zastępuje stary");
             Assert.IsFalse(draft.IsPacked(rope.Id));
         }
 
@@ -206,7 +206,7 @@ namespace Tests
             Assert.IsTrue(rows[1].CanJoinCrew);
             Assert.IsFalse(rows[2].CanJoinCrew);
             Assert.IsNotEmpty(rows[2].BlockedReason);
-            Assert.IsFalse(SettlerRowBuilder.Build(state)[1].CanJoinCrew, "bez planu nie ma dokad przeciagac");
+            Assert.IsFalse(SettlerRowBuilder.Build(state)[1].CanJoinCrew, "bez planu nie ma dokąd przeciągać");
         }
 
         [Test]
@@ -314,14 +314,14 @@ namespace Tests
             expedition.AddFind(ResourceType.Water, 10);
             StringAssert.Contains("+10", UiExpeditionRoad.Finds(expedition));
             expedition.AddFind(ResourceType.Wood, 8);
-            StringAssert.Contains("+8 drewna", UiExpeditionRoad.Finds(expedition), "zasob bez ikonki ma nazwe");
+            StringAssert.Contains("+8 drewna", UiExpeditionRoad.Finds(expedition), "zasób bez ikonki ma nazwę");
             expedition.Result = new ExpeditionResult(true, ResourceType.Wood, 0, 0, 0, 0, 0);
             string loot = UiExpeditionRoad.Loot(state, expedition);
             StringAssert.Contains("+10", loot);
             StringAssert.Contains($"{state.Labyrinth.LabelOf(Near)} na mapie", loot);
             expedition.Finds.Clear();
             expedition.Result = new ExpeditionResult(false, ResourceType.Wood, 0, 0, 0, 0, 0, turnedBack: true);
-            Assert.AreEqual("Zawrocili z drogi", UiExpeditionRoad.Loot(state, expedition));
+            Assert.AreEqual("Zawrócili z drogi", UiExpeditionRoad.Loot(state, expedition));
         }
 
         // ---------- tabliczki nad postaciami ----------
@@ -357,7 +357,7 @@ namespace Tests
                 for (int j = 0; j < i; j++)
                     Assert.IsTrue(Mathf.Abs(places[i].x - places[j].x) >= size.x || Mathf.Abs(places[i].y - places[j].y) >= size.y, $"{i} i {j}");
             }
-            Assert.AreEqual(anchors[3], places[3], "wolna tabliczka nie rusza sie z miejsca");
+            Assert.AreEqual(anchors[3], places[3], "wolna tabliczka nie rusza się z miejsca");
         }
     }
 }

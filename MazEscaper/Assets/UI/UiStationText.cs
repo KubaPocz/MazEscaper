@@ -44,7 +44,7 @@ namespace UI
         {
             string pips = UiText.Pips(station.Pips);
             if (station.SpecialBonus > 0)
-                return $"{pips}, {(position.PairBonus > 0 ? "para" : "mocna kosc")} {UiText.Bonus("+" + station.SpecialBonus)}";
+                return $"{pips}, {(position.PairBonus > 0 ? "para" : "mocna kość")} {UiText.Bonus("+" + station.SpecialBonus)}";
             return station.HasNext ? $"{pips}, {station.PipsToNext} do +{station.NextBonus}" : $"{pips}, premia +{station.Bonus}";
         }
 
@@ -53,19 +53,19 @@ namespace UI
             int amount = UpkeepRules.Amount(state, position);
             string material = $"{amount} {ResourceWords.Genitive(position.UpkeepResource)}";
             if (amount == 0)
-                return UiText.Colored(UiColors.PositiveStatusHex, "bez zuzycia materialu");
+                return UiText.Colored(UiColors.PositiveStatusHex, "bez zużycia materiału");
             return UpkeepRules.IsAffordable(state, position)
-                ? $"zuzyje {material}"
+                ? $"zużyje {material}"
                 : UiText.Colored(UiColors.WarningHex, $"brak {material}");
         }
 
         public static string DepositLine(GameState state, StationYield station, int left)
         {
             if (left == 0)
-                return UiText.Colored(UiColors.WarningHex, $"zloze puste: {state.Config.DepletedYieldPercent}% plonu");
+                return UiText.Colored(UiColors.WarningHex, $"złoże puste: {state.Config.DepletedYieldPercent}% plonu");
             if (state.Phase == Phase.Day && station.FromDeposit == left)
-                return UiText.Colored(UiColors.WarningHex, $"zloze: {left}, dzis sie skonczy");
-            string text = $"zloze: {left}";
+                return UiText.Colored(UiColors.WarningHex, $"złoże: {left}, dziś się skończy");
+            string text = $"złoże: {left}";
             return left * 100 <= state.Config.DepositStart * LowDepositPercent ? UiText.Colored(UiColors.WarningHex, text) : UiText.Colored(UiColors.SoftHex, text);
         }
     }

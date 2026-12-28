@@ -63,8 +63,8 @@ namespace UI
                 IconId = definition.Id,
                 IsEvent = true,
                 Short = UiText.Colored(UiColors.MutedHex, "?"),
-                Title = $"Moze przyjsc: {definition.Name}",
-                Detail = $"powod: {UiTooltips.RiskReason(definition)}",
+                Title = $"Może przyjść: {definition.Name}",
+                Detail = $"powód: {UiTooltips.RiskReason(definition)}",
                 Tooltip = $"{UiTooltips.EventName(definition)}: {UiTooltips.EventEffects(state, definition)}."
             };
         }
@@ -122,7 +122,7 @@ namespace UI
             if (SettlementUpgradeRules.IsImmune(state, definition.Id))
             {
                 card.Tone = CardTone.Good;
-                card.Detail = $"{SettlementUpgradeRules.ProtectionFrom(state, definition.Id)?.Name}: bez szkod";
+                card.Detail = $"{SettlementUpgradeRules.ProtectionFrom(state, definition.Id)?.Name}: bez szkód";
                 return card;
             }
             ActionDefinition response = state.Content.FindAction(definition.CounterActionId);
@@ -150,8 +150,8 @@ namespace UI
         {
             int days = settlementEvent.DaysLeftOn(state.CurrentDay);
             if (days > 1)
-                return $", {(days < 5 ? "zostaly" : "zostalo")} {days} dni";
-            return settlementEvent.Definition.IsNegative ? " dzis" : "";
+                return $", {(days < 5 ? "zostały" : "zostało")} {days} dni";
+            return settlementEvent.Definition.IsNegative ? " dziś" : "";
         }
 
         // Szczury: ile jedzenia zabiorą przy dzisiejszym planie. Reszta: ile jeszcze potrwa.
@@ -159,15 +159,15 @@ namespace UI
         {
             SettlementEventDefinition definition = settlementEvent.Definition;
             if (SettlementUpgradeRules.IsImmune(state, definition.Id))
-                return "bez szkod";
+                return "bez szkód";
             if (definition.FoodLossPercent != 0)
             {
                 bool countered = SettlementEventRules.IsCountered(state, definition);
                 int percent = countered ? definition.CounteredFoodLossPercent : definition.FoodLossPercent;
-                return $"-{FoodBeforeLoss(state) * percent / 100} zywnosci";
+                return $"-{FoodBeforeLoss(state) * percent / 100} żywności";
             }
             int days = settlementEvent.DaysLeftOn(state.CurrentDay);
-            return days > 1 ? $"{days} dni" : "dzis";
+            return days > 1 ? $"{days} dni" : "dziś";
         }
 
         // Zapas jedzenia na wieczór przed stratą z wydarzenia.
@@ -183,7 +183,7 @@ namespace UI
             if (definition.FoodLossPercent == 0)
                 return UiTooltips.ResponseEffect(state, definition);
             int stock = FoodBeforeLoss(state);
-            return $"strata {stock * definition.CounteredFoodLossPercent / 100} zamiast {stock * definition.FoodLossPercent / 100} zywnosci";
+            return $"strata {stock * definition.CounteredFoodLossPercent / 100} zamiast {stock * definition.FoodLossPercent / 100} żywności";
         }
 
         private static DayCard AnnouncedCard(GameState state, SettlementEventDefinition definition)
@@ -196,7 +196,7 @@ namespace UI
                 Short = "jutro",
                 Title = $"Jutro: {definition.Name}",
                 Tone = !definition.IsNegative || immune ? CardTone.Good : CardTone.Warning,
-                Detail = immune ? $"{SettlementUpgradeRules.ProtectionFrom(state, definition.Id)?.Name}: bez szkod" : UiTooltips.EventHarm(state, definition),
+                Detail = immune ? $"{SettlementUpgradeRules.ProtectionFrom(state, definition.Id)?.Name}: bez szkód" : UiTooltips.EventHarm(state, definition),
                 Effect = immune ? "" : UiTooltips.Preparation(state, definition),
                 Tooltip = $"{UiTooltips.EventName(definition)}: {UiTooltips.EventEffects(state, definition)}."
             };
@@ -226,7 +226,7 @@ namespace UI
                     DescribeBuild(state, card);
                     break;
                 default:
-                    card.Effect = UiText.Bonus($"<b>-{action.StressRelief}% stresu kazdemu</b>");
+                    card.Effect = UiText.Bonus($"<b>-{action.StressRelief}% stresu każdemu</b>");
                     break;
             }
             FillSlot(state, action, card);
@@ -253,7 +253,7 @@ namespace UI
             ResidentStatus worst = CareRules.CareableStatus(patients[0]);
             card.Effect = worst.Definition.RequiresCare
                 ? UiText.Colored(UiColors.WarningHex, $"<b>{patients[0].Name}: {worst.Definition.Name}, bez opieki umrze</b>")
-                : UiText.Bonus("<b>rana: -1 dzien</b>");
+                : UiText.Bonus("<b>rana: -1 dzień</b>");
         }
 
         private static void DescribeBuild(GameState state, DayCard card)
@@ -265,14 +265,14 @@ namespace UI
             int left = state.Config.ConstructionDice - done;
             card.Short = $"<b>{done}/{state.Config.ConstructionDice}</b>";
             card.Title = $"Budowa: {upgrade.Name}";
-            card.Detail = $"Dowolne kosci, {done} z {state.Config.ConstructionDice} gotowe";
+            card.Detail = $"Dowolne kości, {done} z {state.Config.ConstructionDice} gotowe";
             card.Effect = left > 0 ? UiText.Bonus($"<b>jeszcze {left} {UiTooltips.DiceWord(left)}</b>")
-                : UiText.Colored(UiColors.PositiveStatusHex, "<b>gotowe dzis wieczorem</b>");
+                : UiText.Colored(UiColors.PositiveStatusHex, "<b>gotowe dziś wieczorem</b>");
         }
 
         private static string Requirement(ActionDefinition action)
         {
-            string die = action.MinDieValue > 1 ? $"kosc {action.MinDieValue} lub wiecej" : "dowolna kosc";
+            string die = action.MinDieValue > 1 ? $"kość {action.MinDieValue} lub więcej" : "dowolna kość";
             return action.CostPerDie > 0 ? $"{die} i {action.CostPerDie} {ResourceWords.Genitive(action.CostResource)}" : die;
         }
 

@@ -63,7 +63,7 @@ namespace Tests
             {
                 Labyrinth labyrinth = LabyrinthGenerator.Generate(config, new SeededRandom(seed));
                 Assert.IsTrue(ClueRules.IsComplete(labyrinth, EscapeRules.Find(labyrinth, SectorLocation.MechanismChamber)), $"seed {seed}: Komora");
-                Assert.IsTrue(ClueRules.IsComplete(labyrinth, EscapeRules.Find(labyrinth, SectorLocation.Exit)), $"seed {seed}: Wyjscie");
+                Assert.IsTrue(ClueRules.IsComplete(labyrinth, EscapeRules.Find(labyrinth, SectorLocation.Exit)), $"seed {seed}: Wyjście");
             }
         }
 
@@ -89,8 +89,8 @@ namespace Tests
                     if (clue == null)
                         break;
                     Sector goal = EscapeRules.Find(state.Labyrinth, clue.Goal);
-                    Assert.IsTrue(ClueRules.Fits(state.Labyrinth, clue, goal), $"seed {seed}: falszywa wskazowka");
-                    Assert.Less(CandidateSum(state), before, $"seed {seed}: wskazowka nic nie dala");
+                    Assert.IsTrue(ClueRules.Fits(state.Labyrinth, clue, goal), $"seed {seed}: fałszywa wskazówka");
+                    Assert.Less(CandidateSum(state), before, $"seed {seed}: wskazówka nic nie dala");
                 }
 
                 foreach (SectorLocation location in new[] { SectorLocation.MechanismChamber, SectorLocation.Exit })
@@ -107,11 +107,11 @@ namespace Tests
             return ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count + ClueRules.Candidates(state, SectorLocation.Exit).Count;
         }
 
-        [TestCase(ClueKind.Ring, Sector.BaseId, 3, "w trzecim kregu")]
+        [TestCase(ClueKind.Ring, Sector.BaseId, 3, "w trzecim kręgu")]
         [TestCase(ClueKind.Distance, Sector.BaseId, 3, "3 strefy od osady")]
-        [TestCase(ClueKind.Distance, TestHelpers.Near, 2, "2 strefy od Posagu (1A)")]
-        [TestCase(ClueKind.Side, TestHelpers.Near, -1, "przeciwnie do ruchu zegara od Posagu (1A)")]
-        [TestCase(ClueKind.Side, 4, 1, "zgodnie z ruchem zegara od Posagu (1D)")]
+        [TestCase(ClueKind.Distance, TestHelpers.Near, 2, "2 strefy od Posągu (1A)")]
+        [TestCase(ClueKind.Side, TestHelpers.Near, -1, "przeciwnie do ruchu zegara od Posągu (1A)")]
+        [TestCase(ClueKind.Side, 4, 1, "zgodnie z ruchem zegara od Posągu (1D)")]
         public void Measure_AndText_ToChamber(ClueKind kind, int reference, int value, string text)
         {
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
@@ -143,8 +143,8 @@ namespace Tests
         public void Candidates_FitAllClues_WithoutKnownSectors()
         {
             GameState state = SearchState();
-            Assert.AreEqual(24, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "bez wskazowek kazda strefa");
-            Assert.AreEqual(12, ClueRules.Candidates(state, SectorLocation.Exit).Count, "Wyjscie zawsze w ostatnim kregu");
+            Assert.AreEqual(24, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "bez wskazówek każda strefa");
+            Assert.AreEqual(12, ClueRules.Candidates(state, SectorLocation.Exit).Count, "Wyjście zawsze w ostatnim kręgu");
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Ring, Sector.BaseId, 3, false));
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, TestHelpers.Beyond, 1, false));
             Assert.AreEqual(2, ClueRules.Candidates(state, SectorLocation.MechanismChamber).Count, "3A i 3B");
@@ -152,7 +152,7 @@ namespace Tests
             List<Sector> left = ClueRules.Candidates(state, SectorLocation.MechanismChamber);
             Assert.AreEqual(1, left.Count, "zmapowana odpada");
             Assert.AreEqual(ChamberAt, left[0].Id);
-            Assert.AreEqual(11, ClueRules.Candidates(state, SectorLocation.Exit).Count, "wskazowki o Komorze nie mowia o Wyjsciu");
+            Assert.AreEqual(11, ClueRules.Candidates(state, SectorLocation.Exit).Count, "wskazówki o Komorze nie mówią o Wyjściu");
         }
 
         [Test]
@@ -204,9 +204,9 @@ namespace Tests
             Assert.AreEqual(ChamberAt, ClueRules.SearchedGoals(state)[0].Id);
             state.Labyrinth.Get(ChamberAt).State = SectorState.Mapped;
             Assert.AreEqual(ExitAt, ClueRules.SearchedGoals(state)[0].Id);
-            Assert.IsNull(ClueSystem.FromTrail(state), "z osady kazda strefa ostatniego kregu jest tak samo daleko");
+            Assert.IsNull(ClueSystem.FromTrail(state), "z osady każda strefa ostatniego kręgu jest tak samo daleko");
             state.Labyrinth.Get(ChamberAt).Landmark = Landmark.Statue;
-            Assert.AreEqual(SectorLocation.Exit, ClueSystem.FromTrail(state).Goal, "Komora znana: wskazowki o Wyjsciu");
+            Assert.AreEqual(SectorLocation.Exit, ClueSystem.FromTrail(state).Goal, "Komora znana: wskazówki o Wyjściu");
             state.Labyrinth.Get(ExitAt).State = SectorState.Mapped;
             Assert.AreEqual(0, ClueRules.SearchedGoals(state).Count);
             Assert.IsNull(ClueSystem.FromTrail(state));

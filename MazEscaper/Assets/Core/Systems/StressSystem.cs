@@ -37,7 +37,7 @@ namespace Core
                 reasons.Add(factor.Reason);
             state.RecentStressChanges.Add(new StressChange(resident.Id, before, after, reasons));
 
-            string fear = !wasAfraid && StressRules.IsAfraid(config, resident) ? " Strach: nie pojdzie na wyprawe." : "";
+            string fear = !wasAfraid && StressRules.IsAfraid(config, resident) ? " Strach: nie pójdzie na wyprawę." : "";
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: stres {before}% -> {after}%.{fear}");
         }
     }

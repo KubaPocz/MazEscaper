@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: fieldkit
   displayName: Apteczka polowa
-  description: Pozwala opatrzyc rannego na miejscu.
+  description: "Pozwala opatrzy\u0107 rannego na miejscu."
   recipe:
   - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
   - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
@@ -26,7 +26,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
   upgradeNotes:
   - torba przy pasie
-  - pudelko
+  - "pude\u0142ko"
   - szyny do odzyskania
   extraTime: 0
   lootPercent: 0

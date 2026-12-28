@@ -89,7 +89,7 @@ namespace Core
             if (!resident.Wish.IsFulfilled)
                 return;
             ChronicleSystem.Add(state, ChronicleKind.WishFulfilled, resident, resident.Wish.Definition.Id);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: spelnione pragnienie ({WishWords.Name(resident.Wish)}).");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: spełnione pragnienie ({WishWords.Name(resident.Wish)}).");
             StressSystem.Apply(state, resident, StressReason.WishFulfilled, -state.Config.StressReliefWish);
         }
     }

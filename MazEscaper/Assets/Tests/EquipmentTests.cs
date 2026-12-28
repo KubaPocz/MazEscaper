@@ -146,7 +146,7 @@ namespace Tests
             EquipmentItem brace = TestHelpers.AddItem(state, "brace");
             Expedition expedition = Depart(state, Plan(brace));
             Choose(state, expedition, "lever");
-            StringAssert.StartsWith("Rozporka", expedition.Events[0].Outcome);
+            StringAssert.StartsWith("Rozpórka", expedition.Events[0].Outcome);
             Return(state, expedition);
 
             Assert.AreEqual(1, state.Equipment.Find(brace.Id).UsesLeft);
@@ -159,7 +159,7 @@ namespace Tests
             EquipmentItem lantern = TestHelpers.AddItem(state, "lantern", "plate");
             Expedition expedition = Depart(state, Plan(lantern));
             Choose(state, expedition, "lantern");
-            Assert.AreEqual(3, lantern.UsesLeft, "uzycie schodzi dopiero po powrocie");
+            Assert.AreEqual(3, lantern.UsesLeft, "użycie schodzi dopiero po powrocie");
             Return(state, expedition);
             Assert.AreEqual(2, lantern.UsesLeft);
         }
@@ -209,9 +209,9 @@ namespace Tests
             Choose(state, expedition, option.Id);
 
             Assert.AreEqual(1, pads.UsesLeft);
-            Assert.AreSame(pads, EquipmentRules.Solver(expedition, option).Item, "zostalo jeszcze jedno uzycie");
+            Assert.AreSame(pads, EquipmentRules.Solver(expedition, option).Item, "zostało jeszcze jedno użycie");
             pads.Use();
-            Assert.IsNull(EquipmentRules.Solver(expedition, option), "zuzyty");
+            Assert.IsNull(EquipmentRules.Solver(expedition, option), "zużyty");
         }
 
         // Latarka i tak zużywa się w drodze, więc jej ulepszenie działa raz bez dodatkowego użycia.
@@ -224,7 +224,7 @@ namespace Tests
             ExpeditionOptionDefinition option = expedition.PendingEvent.Definition.Options.First(o => o.UpgradePartId == "hook");
             Choose(state, expedition, option.Id);
 
-            Assert.IsNull(EquipmentRules.Solver(expedition, option), "raz na wyprawe");
+            Assert.IsNull(EquipmentRules.Solver(expedition, option), "raz na wyprawę");
             Assert.AreEqual(2, lantern.UsesLeft);
             Return(state, expedition);
             Assert.AreEqual(1, lantern.UsesLeft);
@@ -367,7 +367,7 @@ namespace Tests
             foreach (EquipmentDefinition item in content.Equipment)
                 Assert.IsNotEmpty(UiWorkshopText.ItemEffect(content, item), item.Id);
             foreach (PartDefinition part in content.Parts)
-                Assert.AreNotEqual("bez dzialania", UiWorkshopText.UpgradeEffect(content, part), part.Id);
+                Assert.AreNotEqual("bez działania", UiWorkshopText.UpgradeEffect(content, part), part.Id);
         }
 
         [Test]

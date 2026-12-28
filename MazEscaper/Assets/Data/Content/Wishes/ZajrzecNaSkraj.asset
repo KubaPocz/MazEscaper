@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ZajrzecNaSkraj
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: reach_edge
-  displayName: Zajrzec na skraj
-  description: Dojsc z ekipa do trzeciego kregu.
+  displayName: "Zajrze\u0107 na skraj"
+  description: "Doj\u015B\u0107 z ekip\u0105 do trzeciego kr\u0119gu."
   kind: 1
   count: 1

@@ -27,15 +27,15 @@ namespace Core
             int stressRelief = 0)
         {
             if (kind == ActionKind.Care && availableDuringEventId != null)
-                throw new ArgumentException($"Czynnosc '{id}': opieka jest dostepna wtedy, gdy sa ranni, nie w dniu wydarzenia.");
+                throw new ArgumentException($"Czynność '{id}': opieka jest dostępna wtedy, gdy są ranni, nie w dniu wydarzenia.");
             if (diceLimitPerDay < 1)
-                throw new ArgumentException($"Czynnosc '{id}': limit punktow musi wynosic co najmniej 1.");
+                throw new ArgumentException($"Czynność '{id}': limit punktów musi wynosić co najmniej 1.");
             if (minDieValue < 1)
-                throw new ArgumentException($"Czynnosc '{id}': wymagana wartosc kosci musi wynosic co najmniej 1.");
+                throw new ArgumentException($"Czynność '{id}': wymagana wartość kości musi wynosić co najmniej 1.");
             if (stressRelief < 0)
-                throw new ArgumentException($"Czynnosc '{id}': ulga w stresie nie moze byc ujemna.");
+                throw new ArgumentException($"Czynność '{id}': ulga w stresie nie może być ujemna.");
             if (costPerDie < 0)
-                throw new ArgumentException($"Czynnosc '{id}': koszt nie moze byc ujemny.");
+                throw new ArgumentException($"Czynność '{id}': koszt nie może być ujemny.");
 
             Id = id;
             Name = name;

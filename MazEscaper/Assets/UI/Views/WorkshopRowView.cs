@@ -18,7 +18,7 @@ namespace UI
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text noteText;
         [SerializeField] private TMP_Text statusText;
-        [Tooltip("Male ikony czesci z przepisu, po kolei.")]
+        [Tooltip("Małe ikony części z przepisu, po kolei.")]
         [SerializeField] private Image[] partIcons;
         [SerializeField] private ProgressPipsView uses;
 

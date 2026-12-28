@@ -29,8 +29,8 @@ namespace Tests
             Assert.AreEqual(2, goals.Count);
             Assert.AreEqual("Komora", goals[0].Title);
             Assert.IsEmpty(goals[0].Lines);
-            StringAssert.Contains("Potrzeba wskazowek", goals[0].Summary);
-            Assert.AreEqual("Lezy w trzecim kregu.", goals[1].Lines.Single().Text);
+            StringAssert.Contains("Potrzeba wskazówek", goals[0].Summary);
+            Assert.AreEqual("Leży w trzecim kręgu.", goals[1].Lines.Single().Text);
         }
 
         [Test]
@@ -40,7 +40,7 @@ namespace Tests
             FindPage(state);
             Clue clue = state.Pages[0].Clue;
             GoalCard card = JournalBuilder.Goals(state)[clue.Goal == SectorLocation.MechanismChamber ? 0 : 1];
-            Assert.AreEqual("kartka, dzien 1", card.Lines.Last().Source);
+            Assert.AreEqual("kartka, dzień 1", card.Lines.Last().Source);
             StringAssert.Contains("Pasuj", card.Summary);
             Assert.IsNull(card.SectorId);
 

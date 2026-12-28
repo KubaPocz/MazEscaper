@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: cistern
   displayName: Cysterna
-  description: Kamienny zbiornik na deszczowke. Oplaca sie, gdy grozi susza.
+  description: "Kamienny zbiornik na deszcz\xF3wk\u0119. Op\u0142aca si\u0119, gdy
+    grozi susza."
   woodCost: 10
   stoneCost: 20
   position: {fileID: 0}

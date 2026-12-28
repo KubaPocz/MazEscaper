@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Szklo
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: glass
-  displayName: Szklo
-  description: Czysta soczewka. Widac przez nia, co jest dalej.
+  displayName: "Szk\u0142o"
+  description: "Czysta soczewka. Wida\u0107 przez ni\u0105, co jest dalej."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 0

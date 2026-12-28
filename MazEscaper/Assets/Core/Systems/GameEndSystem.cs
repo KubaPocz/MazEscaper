@@ -15,7 +15,7 @@ namespace Core
             if (state.Residents.Count == 0)
             {
                 state.Outcome = GameOutcome.AllDead;
-                state.EventLog.Add(state.CurrentDay, state.Phase, "Nikt nie przezyl. Osada przestala istniec.");
+                state.EventLog.Add(state.CurrentDay, state.Phase, "Nikt nie przeżył. Osada przestała istnieć.");
                 return;
             }
 
@@ -23,7 +23,7 @@ namespace Core
             if (state.ClosingDaysLeft > 0)
                 return;
             state.Outcome = GameOutcome.LabyrinthClosed;
-            state.EventLog.Add(state.CurrentDay, state.Phase, "Labirynt sie zamknal. Nie ma juz drogi wyjscia.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, "Labirynt się zamknął. Nie ma już drogi wyjścia.");
         }
     }
 }

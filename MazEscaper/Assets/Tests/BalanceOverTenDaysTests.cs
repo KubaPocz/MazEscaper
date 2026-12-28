@@ -54,9 +54,9 @@ namespace Tests
             {
                 EveningReport report = RunDay(state, GoodPlan(state));
 
-                Assert.AreEqual(0, report.MissingFood, "zywnosc, dzien " + day);
-                Assert.AreEqual(0, report.MissingWater, "woda, dzien " + day);
-                Assert.AreEqual(80 + 9 * day, Stock(state, ResourceType.Water), "zapas wody, dzien " + day);
+                Assert.AreEqual(0, report.MissingFood, "żywność, dzień " + day);
+                Assert.AreEqual(0, report.MissingWater, "woda, dzień " + day);
+                Assert.AreEqual(80 + 9 * day, Stock(state, ResourceType.Water), "zapas wody, dzień " + day);
             }
         }
 
@@ -87,7 +87,7 @@ namespace Tests
 
             for (int day = 1; day <= 4; day++)
             {
-                Assert.AreEqual(0, RunDay(state).MissingWater, "dzien " + day);
+                Assert.AreEqual(0, RunDay(state).MissingWater, "dzień " + day);
             }
 
             Assert.AreEqual(0, Stock(state, ResourceType.Water));

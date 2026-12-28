@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: SilneZmeczenie
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
   id: exhaustion
-  displayName: Silne zmeczenie
+  displayName: "Silne zm\u0119czenie"
   isNegative: 1
-  description: Zmeczenie bez odpoczynku przeszlo w wyczerpanie. Osoba nie da rady
-    pracowac.
+  description: "Zm\u0119czenie bez odpoczynku przesz\u0142o w wyczerpanie. Osoba
+    nie da rady pracowa\u0107."
   family: {fileID: 11400000, guid: e66dddfc535edc348ab4758d06f172d3, type: 2}
   level: 2
   dicePenalty: 0

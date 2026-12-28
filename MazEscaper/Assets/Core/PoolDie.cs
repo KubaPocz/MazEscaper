@@ -16,7 +16,7 @@ namespace Core
         public PoolDie(int? ownerId, int value, bool spent = false)
         {
             if (value < 1)
-                throw new ArgumentException("Kosc ma co najmniej 1 oczko.");
+                throw new ArgumentException("Kość ma co najmniej 1 oczko.");
             OwnerId = ownerId;
             Value = value;
             Spent = spent;

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ZobaczycPamiatke
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: see_landmark
-  displayName: Zobaczyc {landmark}
-  description: Dojsc z ekipa do {landmark}.
+  displayName: "Zobaczy\u0107 {landmark}"
+  description: "Doj\u015B\u0107 z ekip\u0105 do {landmark}."
   kind: 0
   count: 1

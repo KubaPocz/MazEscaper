@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: woodpile
   displayName: Sterta drewna
-  description: Pod sciana lezy sterta suchych desek i patykow.
+  description: "Pod \u015Bcian\u0105 le\u017Cy sterta suchych desek i patyk\xF3w."
   kind: 0
   condition: 3
   weight: 1
   weightPerThreat: 0
   options:
   - id: quick
-    label: Zabrac po drodze
+    label: "Zabra\u0107 po drodze"
     hint: Znalezisko trafi do magazynu po powrocie.
     effect:
       text: '{name} zabiera znalezisko (+8 drewna).'
@@ -49,10 +49,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: take
-    label: Zabrac bez pospiechu
+    label: "Zabra\u0107 bez po\u015Bpiechu"
     hint: Znalezisko trafi do magazynu po powrocie. Kosztuje czas.
     effect:
-      text: Ekipa zabrala znalezisko (+8 drewna, +1 czasu).
+      text: "Ekipa zabra\u0142a znalezisko (+8 drewna, +1 czasu)."
       timeCost: 1
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +77,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: leave
-    label: Zostawic
+    label: "Zostawi\u0107"
     hint: Bez straty czasu.
     effect:
-      text: Ekipa zostawila znalezisko.
+      text: "Ekipa zostawi\u0142a znalezisko."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

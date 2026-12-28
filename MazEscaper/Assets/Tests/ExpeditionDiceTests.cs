@@ -72,7 +72,7 @@ namespace Tests
             CollectionAssert.AreEqual(new[] { 2 }, ExpeditionDiceRules.Suggest(Pool(6, 2, 5), DiceRequirement.Single(4)));
             CollectionAssert.AreEquivalent(new[] { 1, 3 }, ExpeditionDiceRules.Suggest(Pool(5, 2, 5, 2), DiceRequirement.Pair()));
             CollectionAssert.AreEquivalent(new[] { 0, 2 }, ExpeditionDiceRules.Suggest(Pool(5, 2, 5, 2), DiceRequirement.Pair(3)));
-            CollectionAssert.AreEquivalent(new[] { 0, 2 }, ExpeditionDiceRules.Suggest(Pool(6, 5, 3), DiceRequirement.Sum(9)), "dokladnie 9");
+            CollectionAssert.AreEquivalent(new[] { 0, 2 }, ExpeditionDiceRules.Suggest(Pool(6, 5, 3), DiceRequirement.Sum(9)), "dokładnie 9");
             CollectionAssert.IsEmpty(ExpeditionDiceRules.Suggest(Pool(6), DiceRequirement.None));
         }
 
@@ -109,7 +109,7 @@ namespace Tests
 
             Expedition expedition = Depart(state);
 
-            Assert.AreEqual(5, expedition.Dice.Dice.Count, "Zmeczenie: kosc mniej");
+            Assert.AreEqual(5, expedition.Dice.Dice.Count, "Zmęczenie: kość mniej");
             Assert.AreEqual(6, expedition.Dice.Dice[0].Value);
             Assert.AreEqual(5, expedition.Dice.Dice[4].Value, "stres 50%: oczko mniej");
         }
@@ -133,7 +133,7 @@ namespace Tests
             var random = new FakeRandom();
             GameState state = EveningState(random);
             Expedition expedition = Depart(state);
-            Assert.IsFalse(ExpeditionDiceRules.CanReroll(state, expedition, 0), "bez przerzutow");
+            Assert.IsFalse(ExpeditionDiceRules.CanReroll(state, expedition, 0), "bez przerzutów");
 
             TestHelpers.SetPool(expedition, 1, 2);
             expedition.Dice.Set(new List<PoolDie>(expedition.Dice.Dice), 1);
@@ -197,7 +197,7 @@ namespace Tests
 
             Assert.AreEqual("brakuje 4", Status(new[] { 5, 2 }, ExpeditionChoiceBlockReason.None));
             Assert.AreEqual("wystarczy", Status(new[] { 5, 6 }, ExpeditionChoiceBlockReason.None));
-            Assert.AreEqual("za slabe kosci w puli", Status(new int[0], ExpeditionChoiceBlockReason.DiceNotEnough));
+            Assert.AreEqual("za słabe kości w puli", Status(new int[0], ExpeditionChoiceBlockReason.DiceNotEnough));
         }
     }
 }

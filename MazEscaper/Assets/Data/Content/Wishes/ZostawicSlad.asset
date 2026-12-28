@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: ZostawicSlad
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: finish_building
-  displayName: Zostawic slad
-  description: Polozyc kosc na Budowie w dniu, w ktorym ulepszenie bedzie gotowe.
+  displayName: "Zostawi\u0107 \u015Blad"
+  description: "Po\u0142o\u017Cy\u0107 ko\u015B\u0107 na Budowie w dniu, w kt\xF3rym
+    ulepszenie b\u0119dzie gotowe."
   kind: 5
   count: 1

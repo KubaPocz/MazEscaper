@@ -17,20 +17,20 @@ namespace Data
         [SerializeField] private int diceLimitPerDay = 6;
         [Tooltip("Tyle surowca daje jedno oczko.")]
         [SerializeField] private int unitsPerPip = 1;
-        [Header("Material zuzywany w kazdym dniu pracy (0 = nic)")]
+        [Header("Materiał zużywany w każdym dniu pracy (0 = nic)")]
         [SerializeField] private ResourceType upkeepResource = ResourceType.Wood;
         [SerializeField] private int upkeepAmount;
-        [Tooltip("Tyle surowca daje oczko, gdy brakuje materialu.")]
+        [Tooltip("Tyle surowca daje oczko, gdy brakuje materiału.")]
         [SerializeField] private int unitsWithoutUpkeep;
-        [Header("Premie za wyrzucone kosci")]
-        [Tooltip("Za kazda pare kosci z tym samym wynikiem (Wyrab).")]
+        [Header("Premie za wyrzucone kości")]
+        [Tooltip("Za każdą parę kości z tym samym wynikiem (Wyrąb).")]
         [SerializeField] private int pairBonus;
-        [Tooltip("Za kazda kosc z co najmniej takim wynikiem (Kamieniolom).")]
+        [Tooltip("Za każdą kość z co najmniej takim wynikiem (Kamieniołom).")]
         [SerializeField] private int highDieMin;
         [SerializeField] private int highDieBonus;
-        [Tooltip("Stanowisko wydobywa ze zloza, ktore sie konczy.")]
+        [Tooltip("Stanowisko wydobywa ze złoża, które się kończy.")]
         [SerializeField] private bool hasDeposit;
-        [Tooltip("Status, ktory moze dostac pracujacy tu mieszkaniec (GDD 5.6). Puste = bez ryzyka.")]
+        [Tooltip("Status, który może dostać pracujący tu mieszkaniec (GDD 5.6). Puste = bez ryzyka.")]
         [SerializeField] private StatusAsset riskStatus;
 
         public string Id => id;

@@ -29,7 +29,7 @@ namespace World
         [SerializeField] private float yaw = 135;
         [SerializeField] private float startSize = 24;
         [SerializeField] private Vector2 startFocus;
-        [Tooltip("O ile czesci ekranu w lewo od srodka stoi brama, gdy wraca nia ekipa: z prawej otwiera sie raport.")]
+        [Tooltip("O ile części ekranu w lewo od środka stoi brama, gdy wraca nią ekipa: z prawej otwiera się raport.")]
         [SerializeField] private float gateShift = 0.12f;
         [SerializeField] private float minDistance = 100;
         // Od jakiej części oddalania ekran pokazuje labirynt (tabliczki stref zamiast tabliczek budynków).

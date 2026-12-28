@@ -39,7 +39,7 @@ namespace Tests
             var config = new GameConfig();
             List<List<string>> sets = PartKindRules.GoodSets(content, config);
 
-            Assert.AreEqual(24, sets.Count, "z 28 szostek");
+            Assert.AreEqual(24, sets.Count, "z 28 szóstek");
             Assert.IsTrue(sets.TrueForAll(set => set.Count == config.PartKindsPerGame
                 && PartKindRules.HazardsAnswered(content, set) >= config.MinHazardsAnswered));
         }

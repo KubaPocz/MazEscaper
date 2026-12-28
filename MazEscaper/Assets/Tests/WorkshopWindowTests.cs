@@ -51,7 +51,7 @@ namespace Tests
             int shown = sections.Sum(section => section.Rows.Count);
             Assert.AreEqual(state.Content.Equipment.Count, shown + WorkshopRows.HiddenCount(state));
             Assert.AreEqual(state.Content.Equipment.Count,
-                WorkshopRows.Sections(state, WorkshopTab.Make, Item("rope"), true).Sum(section => section.Rows.Count), "po rozwinieciu widac wszystko");
+                WorkshopRows.Sections(state, WorkshopTab.Make, Item("rope"), true).Sum(section => section.Rows.Count), "po rozwinięciu widać wszystko");
         }
 
         [Test]
@@ -62,7 +62,7 @@ namespace Tests
             TestHelpers.AddUsedItem(state, 1, "decoy", "strap");
             WorkshopRow row = WorkshopRows.Sections(state, WorkshopTab.Repair, default, false).Single().Rows[0];
             Assert.AreEqual(("Wabik + Pasek", 1, 2), (row.Name, row.Uses, row.MaxUses));
-            StringAssert.Contains("zuzyty raz", row.Note);
+            StringAssert.Contains("zużyty raz", row.Note);
         }
 
         [Test]
@@ -99,7 +99,7 @@ namespace Tests
             state.WorkshopOrder = WorkshopOrder.ForRepair(used.Id, "wire");
             Assert.AreEqual(used.Id, WorkshopCatalog.Default(state).ItemId);
             state.Equipment.Remove(used.Id);
-            Assert.AreEqual("lantern", WorkshopCatalog.Default(state).Id, "naprawianej sztuki juz nie ma");
+            Assert.AreEqual("lantern", WorkshopCatalog.Default(state).Id, "naprawianej sztuki już nie ma");
         }
 
         // ---------- szkic ----------
@@ -112,7 +112,7 @@ namespace Tests
             Assert.AreEqual(WorkshopBlockReason.UpgradeDoesNotFit, draft.ToggleUpgrade(state, "plate"));
             Assert.AreEqual(WorkshopBlockReason.None, draft.ToggleUpgrade(state, "cloth"));
             Assert.AreEqual(WorkshopBlockReason.NoFreeSlot, draft.ToggleUpgrade(state, "strap"));
-            Assert.AreEqual(WorkshopBlockReason.None, draft.ToggleUpgrade(state, "cloth"), "drugie klikniecie zdejmuje");
+            Assert.AreEqual(WorkshopBlockReason.None, draft.ToggleUpgrade(state, "cloth"), "drugie kliknięcie zdejmuje");
             Assert.AreEqual(0, draft.Upgrades.Count);
         }
 
@@ -139,7 +139,7 @@ namespace Tests
             Assert.AreEqual(2, draft.Crafter(state));
             WorkshopDetails details = WorkshopDetailsBuilder.Build(state, draft);
             Assert.IsFalse(details.CanClick);
-            StringAssert.Contains("Wybrane na dzis", details.Button);
+            StringAssert.Contains("Wybrane na dziś", details.Button);
         }
 
         [Test]
@@ -198,9 +198,9 @@ namespace Tests
         {
             GameState state = DayState("bulb", "wire", "plate");
             WorkshopDraft draft = Draft(state, Item("lantern"));
-            StringAssert.Contains("2 uzycia", WorkshopDetailsBuilder.Build(state, draft).Badge);
+            StringAssert.Contains("2 użycia", WorkshopDetailsBuilder.Build(state, draft).Badge);
             draft.ToggleUpgrade(state, "plate");
-            StringAssert.Contains("3 uzycia", WorkshopDetailsBuilder.Build(state, draft).Badge);
+            StringAssert.Contains("3 użycia", WorkshopDetailsBuilder.Build(state, draft).Badge);
         }
 
         [Test]
@@ -210,7 +210,7 @@ namespace Tests
             TestHelpers.Assign(state, 0, "farm");
             TileContent busy = Details(state, Item("rope")).Crafters[0];
             Assert.IsFalse(busy.Enabled);
-            StringAssert.Contains("prace", busy.Note);
+            StringAssert.Contains("pracę", busy.Note);
         }
 
         // Skąd wziąć część: tylko z tego, co gracz wie.
@@ -221,7 +221,7 @@ namespace Tests
             state.Phase = Phase.Day;
             state.Parts.Add("wire");
             state.PartKinds.Clear();
-            StringAssert.Contains("nie lezy nigdzie", Details(state, Item("rope")).SourceText);
+            StringAssert.Contains("nie leży nigdzie", Details(state, Item("rope")).SourceText);
             state.PartKinds.Add("hook");
             WorkshopDetails unknown = Details(state, Item("rope"));
             StringAssert.Contains("nie znasz", unknown.SourceText);
@@ -293,8 +293,8 @@ namespace Tests
             GameState state = DayState("strap", "cloth");
             PartPage page = WorkshopRows.Part(state, "strap");
             CollectionAssert.AreEquivalent(new[] { "crossbow", "pads", "backpack" }, page.MakesTiles.Select(line => line.Key));
-            StringAssert.Contains("mozesz zrobic", page.MakesTiles.First(line => line.Key == "backpack").Note);
-            Assert.AreEqual("czolowka", page.UpgradesTiles.First(line => line.Key == "lantern").Note);
+            StringAssert.Contains("możesz zrobić", page.MakesTiles.First(line => line.Key == "backpack").Note);
+            Assert.AreEqual("czołówka", page.UpgradesTiles.First(line => line.Key == "lantern").Note);
         }
 
         [Test]
@@ -315,7 +315,7 @@ namespace Tests
         {
             GameState state = DayState();
             state.WorkshopOrder = WorkshopOrder.ForPart("spring");
-            StringAssert.Contains("Sprezyna", UiWorkshopText.OrderLine(state));
+            StringAssert.Contains("Sprężyna", UiWorkshopText.OrderLine(state));
             state.WorkshopOrder = WorkshopOrder.ForRepair(TestHelpers.AddUsedItem(state, 1, "rope").Id, "wire");
             StringAssert.Contains("naprawa", UiWorkshopText.OrderLine(state));
         }

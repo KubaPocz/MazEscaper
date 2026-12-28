@@ -27,7 +27,7 @@ namespace Core
                 if (gain == 0)
                     continue;
                 state.Deposits.Set(position.Id, (state.Deposits.Left(position.Id) ?? 0) + gain);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zloze wieksze o {gain} (zmapowana strefa {sector.Label}).");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: złoże większe o {gain} (zmapowana strefa {sector.Label}).");
                 total += gain;
             }
             return total;

@@ -15,12 +15,9 @@ MonoBehaviour:
   id: page_Statue
   landmark: 3
   writtenDay: 12
-  text: 'Marta twierdzi, ze posag patrzy na nas inaczej niz wczoraj. Zmierzylismy:
-    caly krag przesunal sie o dwa kroki. To nie sa sciany. To sa kola.
-
-    {clue}
-
-    Darek
-    chce wyjac czesc z mechanizmu od razu. Prosilam, zeby poczekal, az znajdziemy
-    droge na zewnatrz.'
+  text: "Marta twierdzi, \u017Ce pos\u0105g patrzy na nas inaczej ni\u017C wczoraj.
+    Zmierzyli\u015Bmy: ca\u0142y kr\u0105g przesun\u0105\u0142 si\u0119 o dwa kroki.
+    To nie s\u0105 \u015Bciany. To s\u0105 ko\u0142a.\n{clue}\nDarek chce wyj\u0105\u0107
+    cz\u0119\u015B\u0107 z mechanizmu od razu. Prosi\u0142am, \u017Ceby poczeka\u0142,
+    a\u017C znajdziemy drog\u0119 na zewn\u0105trz."
   author: Ola

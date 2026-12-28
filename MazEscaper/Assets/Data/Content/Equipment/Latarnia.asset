@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: lamp
   displayName: Latarnia
-  description: Swieci cala noc.
+  description: "\u015Awieci ca\u0142a noc."
   recipe:
   - {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
   - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
@@ -27,7 +27,7 @@ MonoBehaviour:
   upgradeNotes:
   - obudowa
   - uchwyt
-  - spokojne swiatlo
+  - "spokojne \u015Bwiat\u0142o"
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

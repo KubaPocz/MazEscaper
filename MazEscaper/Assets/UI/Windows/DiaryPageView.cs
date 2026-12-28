@@ -65,7 +65,7 @@ namespace UI
             slots.Show(details.Collection, (view, found) => view.Show(found));
             countText.text = details.CountText;
             footNote.gameObject.SetActive(details.IsNew);
-            takeLabel.text = details.IsNew ? "Zabierz kartke" : "Zamknij";
+            takeLabel.text = details.IsNew ? "Zabierz kartkę" : "Zamknij";
             window.Open();
         }
 

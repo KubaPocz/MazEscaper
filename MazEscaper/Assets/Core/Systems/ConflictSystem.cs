@@ -15,7 +15,7 @@ namespace Core
             if (pair == null)
                 return;
             StatusDefinition conflict = state.Content.FindStatus(StatusIds.Conflict);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"{pair[0].Name} i {pair[1].Name} kloca sie z napiecia.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"{pair[0].Name} i {pair[1].Name} kłócą się z napięcia.");
             StatusSystem.Grant(state, pair[0], conflict, false, pair[1].Id.ToString());
             StatusSystem.Grant(state, pair[1], conflict, false, pair[0].Id.ToString());
         }

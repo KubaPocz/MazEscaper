@@ -72,7 +72,7 @@ namespace Tests
                     for (int j = 0; j < i; j++)
                     {
                         Assert.That(Vector3.Distance(CrewFormation.InMarch(i, count), CrewFormation.InMarch(j, count)), Is.GreaterThan(0.9f), $"marsz {count}");
-                        Assert.That(Vector3.Distance(CrewFormation.AtCamp(i, count), CrewFormation.AtCamp(j, count)), Is.GreaterThan(0.9f), $"oboz {count}");
+                        Assert.That(Vector3.Distance(CrewFormation.AtCamp(i, count), CrewFormation.AtCamp(j, count)), Is.GreaterThan(0.9f), $"obóz {count}");
                     }
                 }
             }

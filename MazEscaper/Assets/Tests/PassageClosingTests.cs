@@ -32,7 +32,7 @@ namespace Tests
         {
             GameState state = EveningState(9);
             NextEvening(state);
-            Assert.IsNull(state.NextClosing, "bez elementu przed 18. dniem spokoj");
+            Assert.IsNull(state.NextClosing, "bez elementu przed 18. dniem spokój");
 
             state.EscapeElementsFound = 1;
             NextEvening(state);
@@ -48,7 +48,7 @@ namespace Tests
             NextEvening(state);
             Assert.IsNull(state.NextClosing);
             NextEvening(state);
-            Assert.AreEqual(15, state.NextClosing.Day, "co 3 dni, zapowiedz dzien wczesniej");
+            Assert.AreEqual(15, state.NextClosing.Day, "co 3 dni, zapowiedź dzień wcześniej");
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Tests
         {
             GameState state = EveningState(5);
             foreach (SectorPair passage in PassageClosingRules.Candidates(state))
-                Assert.AreEqual(Sector.BaseId, passage.First, "gracz widzi tylko wyjscia z osady");
+                Assert.AreEqual(Sector.BaseId, passage.First, "gracz widzi tylko wyjścia z osady");
         }
 
         // Nic nie zostaje odcięte, a Komora z elementem i Wyjście zostają w zasięgu, nawet gdyby zamykać do skutku.
@@ -91,7 +91,7 @@ namespace Tests
                 }
                 Dictionary<int, int> distances = LabyrinthRules.Distances(state.Labyrinth);
                 Assert.Greater(closed, 0, $"seed {seed}");
-                Assert.AreEqual(state.Labyrinth.All.Count, distances.Count, $"seed {seed}: cos odciete");
+                Assert.AreEqual(state.Labyrinth.All.Count, distances.Count, $"seed {seed}: coś odcięte");
                 int reach = ExpeditionRules.MaxReachDistance(state.Config, MissionType.Mapping);
                 Assert.LessOrEqual(distances[EscapeRules.Find(state.Labyrinth, SectorLocation.Exit).Id], reach, $"seed {seed}");
                 Assert.LessOrEqual(distances[EscapeRules.Find(state.Labyrinth, SectorLocation.MechanismChamber).Id], reach, $"seed {seed}");

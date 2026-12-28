@@ -59,11 +59,11 @@ namespace Tests
             Resident resident = state.Residents[0];
             StatusDefinition hunger = state.Content.FindStatus(StatusIds.Hunger);
             state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, hunger));
-            Assert.IsEmpty(DayNews.Build(state), "statusu juz nie ma");
+            Assert.IsEmpty(DayNews.Build(state), "statusu już nie ma");
             resident.Statuses.Add(new ResidentStatus(hunger, null));
             DetailRow row = DayNews.Build(state).Single();
             Assert.IsTrue(row.Portrait.HasValue);
-            StringAssert.Contains($"{resident.Name}: Glod", row.Title);
+            StringAssert.Contains($"{resident.Name}: Głód", row.Title);
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace Tests
             StringAssert.Contains($"+{station.Total}", farm.Value);
             StringAssert.Contains("12 oczek × 2", farm.ValueNote);
             Assert.AreEqual(state.Config.YieldThresholds.Length, farm.Thresholds.Count);
-            Assert.AreEqual("12+", farm.Thresholds.Single(row => row.Current).Pips, "liczy sie tylko najwyzszy prog");
+            Assert.AreEqual("12+", farm.Thresholds.Single(row => row.Current).Pips, "liczy się tylko najwyższy próg");
             StringAssert.Contains("brakuje 6 oczek", farm.Thresholds[2].State);
             Assert.AreEqual(2, farm.Workers.Single().Crew.Dice.Count);
             Assert.IsTrue(farm.Notes.Exists(note => note.Text.Contains("2 drewna")));
@@ -102,7 +102,7 @@ namespace Tests
             BuildingDetails farm = BuildingDetailsBuilder.Build(DayState(), "farm");
             Assert.IsEmpty(farm.Workers);
             Assert.IsFalse(farm.Thresholds.Exists(row => row.Current));
-            Assert.IsTrue(farm.Notes.Exists(note => note.Text.Contains("Przeciagnij")));
+            Assert.IsTrue(farm.Notes.Exists(note => note.Text.Contains("Przeciągnij")));
         }
 
         // Każda tabliczka, która otwiera okienko, ma w nim treść i ikony.
@@ -142,7 +142,7 @@ namespace Tests
             TestHelpers.AddUsedItem(state, 1, "rope");
             DetailRow rope = StorageBuilder.Items(state).Single();
             Assert.AreEqual("rope", rope.IconId);
-            StringAssert.Contains("uzycie", rope.Side);
+            StringAssert.Contains("użycie", rope.Side);
             GiveRecipe(state, "crowbar");
             StringAssert.Contains(state.Content.FindEquipment("crowbar").Name, StorageBuilder.WorkshopNote(state));
         }
@@ -152,7 +152,7 @@ namespace Tests
         {
             GameState state = DayState();
             state.Storehouse.Food.RemoveResource(state.Storehouse.Food.CurrentAmount - ConsumptionRules.NeededFood(state));
-            StringAssert.Contains("Starczy na 1 dzien", StorageBuilder.Stocks(state)[0].Note);
+            StringAssert.Contains("Starczy na 1 dzień", StorageBuilder.Stocks(state)[0].Note);
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace Tests
             List<DetailRow> rules = HelpBuilder.Rules(state);
             foreach (DetailRow rule in rules)
                 Assert.IsNotNull(UiItemIcons.Get(rule.IconId), rule.IconId);
-            Assert.IsTrue(rules.Exists(rule => rule.Text.Contains($"{state.Config.ConstructionDice} kosci")));
+            Assert.IsTrue(rules.Exists(rule => rule.Text.Contains($"{state.Config.ConstructionDice} kości")));
         }
 
         [Test]

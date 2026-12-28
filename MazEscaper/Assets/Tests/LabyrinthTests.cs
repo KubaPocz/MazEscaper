@@ -82,8 +82,8 @@ namespace Tests
                     int distance = distances[sector.Id];
                     if (sector.Location == SectorLocation.MechanismChamber)
                     {
-                        Assert.GreaterOrEqual(distance, minDistance, $"seed {seed}: Komora nie blizej niz zakres");
-                        Assert.LessOrEqual(distance, maxDistance, $"seed {seed}: Komora nie dalej niz zakres i zasieg wyprawy");
+                        Assert.GreaterOrEqual(distance, minDistance, $"seed {seed}: Komora nie bliżej niż zakres");
+                        Assert.LessOrEqual(distance, maxDistance, $"seed {seed}: Komora nie dalej niż zakres i zasięg wyprawy");
                     }
                     // Wyjście nie ma łupu (cel podróży, nie miejsce zbierania).
                     if (sector.Location == SectorLocation.Exit)
@@ -94,6 +94,13 @@ namespace Tests
                     {
                         Assert.That(sector.LootRemaining, Is.InRange(config.PartsPerSectorMin, config.PartsPerSectorMax + (sector.IsLarge ? config.LargeSectorExtraParts : 0)));
                         Assert.GreaterOrEqual((int)sector.Threat, (int)LabyrinthGenerator.ThreatForDistance(config, distance));
+                        continue;
+                    }
+                    // Leków jest kilka, nie dziesiątki jak surowca: inaczej jedna wyprawa wystarcza na całą grę.
+                    if (sector.LootResource == ResourceType.Medicine)
+                    {
+                        Assert.That(sector.LootRemaining, Is.InRange(config.MedicinePerSectorMin,
+                            config.MedicinePerSectorMax + (sector.IsLarge ? config.LargeSectorExtraMedicine : 0)));
                         continue;
                     }
                     int percent = sector.IsLarge ? config.LargeSectorLootPercent : 100;
@@ -171,7 +178,7 @@ namespace Tests
             Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(TestHelpers.Near, TestHelpers.Beyond)));
 
             labyrinth.Disconnect(TestHelpers.Near, Sector.BaseId);
-            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(Sector.BaseId, TestHelpers.Near)), "zamkniete");
+            Assert.IsFalse(LabyrinthRules.IsPassageVisible(labyrinth, new SectorPair(Sector.BaseId, TestHelpers.Near)), "zamknięte");
         }
 
         [Test]
@@ -181,7 +188,7 @@ namespace Tests
             Assert.Throws<ArgumentException>(() => new Labyrinth(new[] { Sector.Settlement(), near }));
 
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
-            Assert.Throws<ArgumentException>(() => labyrinth.Connect(Sector.BaseId, TestHelpers.Beyond), "osada nie styka sie z drugim kregiem");
+            Assert.Throws<ArgumentException>(() => labyrinth.Connect(Sector.BaseId, TestHelpers.Beyond), "osada nie styka się z drugim kręgiem");
             labyrinth.Disconnect(Sector.BaseId, TestHelpers.Near);
             Assert.Throws<ArgumentException>(() => labyrinth.Disconnect(Sector.BaseId, TestHelpers.Near));
         }
@@ -214,7 +221,7 @@ namespace Tests
                 Assert.That(counts[2], Is.InRange(config.SecondRingMin, config.SecondRingMax), $"seed {seed}");
                 Assert.AreEqual(1, spanning, $"seed {seed}");
                 for (int ring = 1; ring <= RingGeometry.RingCount; ring++)
-                    Assert.AreEqual(SectorShape.FullCircle, sweeps[ring], $"seed {seed}: krag {ring}");
+                    Assert.AreEqual(SectorShape.FullCircle, sweeps[ring], $"seed {seed}: krąg {ring}");
             }
         }
 
@@ -238,7 +245,7 @@ namespace Tests
                     large += sector.IsLarge ? 1 : 0;
                 }
             }
-            Assert.Greater(large, 100, "przynajmniej jeden na gre");
+            Assert.Greater(large, 100, "przynajmniej jeden na grę");
         }
 
         [Test]
@@ -247,7 +254,7 @@ namespace Tests
             Labyrinth labyrinth = TestHelpers.OpenLabyrinth();
             CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, labyrinth.WallsOf(Sector.BaseId));
             CollectionAssert.AreEqual(new[] { 0, 2, 4, 5, 6 }, labyrinth.WallsOf(TestHelpers.Near));
-            Assert.AreEqual(2, labyrinth.WallDistance(TestHelpers.Near, TestHelpers.Opposite), "przez osade");
+            Assert.AreEqual(2, labyrinth.WallDistance(TestHelpers.Near, TestHelpers.Opposite), "przez osadę");
             Assert.AreEqual(3, labyrinth.WallDistance(Sector.BaseId, TestHelpers.Outer));
         }
 
@@ -259,10 +266,10 @@ namespace Tests
             Assert.AreEqual(30, wide.EndAngle);
             Assert.Greater(RingGeometry.WallLength(wide, new SectorShape(2, 2, 30, 45)), 0);
             Assert.Greater(RingGeometry.WallLength(new SectorShape(3, 3, 320, 30), wide), 0);
-            Assert.AreEqual(0, RingGeometry.WallLength(wide, new SectorShape(3, 3, 40, 30)), "brak wspolnego kata");
+            Assert.AreEqual(0, RingGeometry.WallLength(wide, new SectorShape(3, 3, 40, 30)), "brak wspólnego kata");
             RingWall arc = RingGeometry.SharedWall(new SectorShape(1, 1, 300, 90), wide).Value;
             Assert.IsTrue(arc.IsArc);
-            Assert.AreEqual(40, arc.To - arc.From, "przez polnoc");
+            Assert.AreEqual(40, arc.To - arc.From, "przez północ");
         }
 
         [TestCase(10, 350, -20)]

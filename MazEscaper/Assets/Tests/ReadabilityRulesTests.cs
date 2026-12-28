@@ -165,7 +165,7 @@ namespace Tests
                 {
                     foreach (StatusForecast forecast in expected[resident.Id])
                     {
-                        string where = $"dzien {day + 1}, {resident.Name}, {forecast.Status.Id}";
+                        string where = $"dzień {day + 1}, {resident.Name}, {forecast.Status.Id}";
                         if (forecast.Removes)
                             Assert.IsFalse(StatusRules.Has(resident, forecast.Status.Id), where);
                         else
@@ -178,7 +178,7 @@ namespace Tests
                         .Where(id => id != StatusIds.Hunger && id != StatusIds.Thirst);
                     foreach (string id in granted)
                         Assert.IsTrue(expected[resident.Id].Any(f => f.Status.Id == id && !f.Removes),
-                            $"dzien {day + 1}, {resident.Name}: {id} nieprzewidziany");
+                            $"dzień {day + 1}, {resident.Name}: {id} nieprzewidziany");
                 }
 
                 PhaseSystem.NextPhase(state); // nowy dzień

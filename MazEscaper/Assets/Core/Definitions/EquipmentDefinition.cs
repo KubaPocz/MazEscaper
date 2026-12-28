@@ -42,9 +42,9 @@ namespace Core
             bool stopsWound = false, bool nightRest = false, IReadOnlyList<string> upgradeNotes = null)
         {
             if (extraTime < 0 || lootPercent < 0 || costAmount < 0)
-                throw new ArgumentException($"Wyposazenie '{id}': premia i koszt nie moga byc ujemne.");
+                throw new ArgumentException($"Wyposażenie '{id}': premia i koszt nie mogą być ujemne.");
             if (recipePartIds == null || recipePartIds.Count != RecipeParts || recipePartIds[0] == recipePartIds[1])
-                throw new ArgumentException($"Wyposazenie '{id}': przepis to dwie rozne czesci.");
+                throw new ArgumentException($"Wyposażenie '{id}': przepis to dwie różne części.");
             UpgradeNotes = new List<string>(upgradeNotes ?? new string[0]);
             Id = id;
             Name = name;

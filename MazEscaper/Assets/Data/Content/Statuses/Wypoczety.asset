@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Wypoczety
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
   id: rested
-  displayName: Wypoczety
+  displayName: "Wypocz\u0119ty"
   isNegative: 0
-  description: Dzien odpoczynku i pelny posilek. Nazajutrz mniej wypadkow przy pracy.
+  description: "Dzie\u0144 odpoczynku i pe\u0142ny posi\u0142ek. Nazajutrz mniej
+    wypadk\xF3w przy pracy."
   family: {fileID: 0}
   level: 2
   dicePenalty: 0

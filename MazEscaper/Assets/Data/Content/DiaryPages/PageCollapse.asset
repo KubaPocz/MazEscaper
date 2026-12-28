@@ -15,14 +15,10 @@ MonoBehaviour:
   id: page_Collapse
   landmark: 2
   writtenDay: 27
-  text: 'Zostalo nas czworo. Znalezlismy brame, ale kola zamknely korytarz, a strop
-    runal, zanim zdazylismy przejsc.
-
-    Kto to czyta, niech zrobi odwrotnie niz
-    my: najpierw droga na zewnatrz, dopiero potem mechanizm.
-
-    {clue}
-
-    Probujemy
-    jeszcze raz, druga strona. Zeszyt zostawiam po kartce, zeby ktos go znalazl.'
+  text: "Zosta\u0142o nas czworo. Znale\u017Ali\u015Bmy bram\u0119, ale ko\u0142a
+    zamkn\u0119\u0142y korytarz, a strop run\u0105\u0142, zanim zd\u0105\u017Cyli\u015Bmy
+    przej\u015B\u0107.\nKto to czyta, niech zrobi odwrotnie ni\u017C my: najpierw
+    droga na zewn\u0105trz, dopiero potem mechanizm.\n{clue}\nPr\xF3bujemy jeszcze
+    raz, drug\u0105 stron\u0105. Zeszyt zostawiam po kartce, \u017Ceby kto\u015B
+    go znalaz\u0142."
   author: Ola

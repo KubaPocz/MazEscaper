@@ -15,14 +15,9 @@ MonoBehaviour:
   id: page_Obelisk
   landmark: 4
   writtenDay: 19
-  text: 'Darek nie poczekal. Wyjal czesc w nocy i przyniosl ja do osady jak trofeum.
-    Rano droga do Zrodla byla zamknieta.
-
-    Na obelisku sa naciecia, jedno na kazdy
-    dzien. Naliczylam ich ponad trzydziesci, potem kamien jest gladki.
-
-    {clue}
-
-    Od
-    dzis tez odliczamy.'
+  text: "Darek nie poczeka\u0142. Wyj\u0105\u0142 cz\u0119\u015B\u0107 w nocy i przyni\xF3s\u0142
+    j\u0105 do osady jak trofeum. Rano droga do \u0179r\xF3d\u0142a by\u0142a zamkni\u0119ta.\nNa
+    obelisku s\u0105 naci\u0119cia, jedno na ka\u017Cdy dzie\u0144. Naliczy\u0142am
+    ich ponad trzydzie\u015Bci, potem kamie\u0144 jest g\u0142adki.\n{clue}\nOd dzi\u015B
+    te\u017C odliczamy."
   author: Ola

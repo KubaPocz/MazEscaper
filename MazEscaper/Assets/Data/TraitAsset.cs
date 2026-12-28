@@ -12,17 +12,17 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("Settlement: dziala w osadzie. Labyrinth: w zdarzeniach wyprawy. Osadnik ma po jednej z kazdego rodzaju.")]
+        [Tooltip("Settlement: działa w osadzie. Labyrinth: w zdarzeniach wyprawy. Osadnik ma po jednej z każdego rodzaju.")]
         [SerializeField] private TraitKind kind;
-        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku zywnosci (Rolnik: 1).")]
+        [Tooltip("Dodatkowe oczka na każdej kości na stanowisku żywności (Rolnik: 1).")]
         [SerializeField] private int foodPipBonus;
-        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku wody (Wodonosz: 1).")]
+        [Tooltip("Dodatkowe oczka na każdej kości na stanowisku wody (Wodonosz: 1).")]
         [SerializeField] private int waterPipBonus;
         [Tooltip("O tyle jednostek mniej zjada i wypija dziennie (Skromny: 1).")]
         [SerializeField] private int consumptionReduction;
         [Tooltip("Dodatkowe miejsca na ulepszenia w przedmiocie z Warsztatu (Majsterkowicz: 1).")]
         [SerializeField] private int workshopUpgradeSlots;
-        [Tooltip("Dodatkowe oczka na kosci w Opiece i Rozmowie (Opiekun: 1).")]
+        [Tooltip("Dodatkowe oczka na kości w Opiece i Rozmowie (Opiekun: 1).")]
         [SerializeField] private int carePipBonus;
 
         public string Id => id;

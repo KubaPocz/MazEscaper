@@ -5,10 +5,10 @@ namespace Tests
 {
     public class StatusSystemTests
     {
-        private static readonly StatusDefinition Cold = new StatusDefinition("cold", "Przeziebienie", true, 1, 2);
+        private static readonly StatusDefinition Cold = new StatusDefinition("cold", "Przeziębienie", true, 1, 2);
         private static readonly StatusDefinition Burn = new StatusDefinition("burn", "Oparzenie", true, 0, 1, true, new[] { "farm" });
-        private static readonly StatusDefinition Hunger = new StatusDefinition("hunger", "Glod", true, 1, null, false);
-        private static readonly StatusDefinition Rested = new StatusDefinition("rested", "Wypoczety", false, 0, 1);
+        private static readonly StatusDefinition Hunger = new StatusDefinition("hunger", "Głód", true, 1, null, false);
+        private static readonly StatusDefinition Rested = new StatusDefinition("rested", "Wypoczęty", false, 0, 1);
         private static readonly StatusDefinition Skilled = new StatusDefinition("skilled", "Wprawa", false, 0, 3);
 
         private static void Advance(GameState state, int phases)

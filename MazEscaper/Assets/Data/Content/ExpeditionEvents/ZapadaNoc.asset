@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: nightfall
   displayName: Zapada noc
-  description: Czas misji sie skonczyl, a ekipa jest jeszcze w labiryncie.
+  description: "Czas misji si\u0119 sko\u0144czy\u0142, a ekipa jest jeszcze w labiryncie."
   kind: 1
   condition: 0
   weight: 1
   weightPerThreat: 0
   options:
   - id: dark
-    label: Poprowadzic po ciemku
-    hint: Ekipa dojdzie jeszcze dzis.
+    label: "Poprowadzi\u0107 po ciemku"
+    hint: "Ekipa dojdzie jeszcze dzi\u015B."
     effect:
-      text: '{name} prowadzi ekipe po ciemku.'
+      text: "{name} prowadzi ekip\u0119 po ciemku."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +49,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: lamp
-    label: Zapalic Latarnie
-    hint: Ekipa dojdzie jeszcze dzis, bez stresu i ran.
+    label: "Zapali\u0107 Latarni\u0119"
+    hint: "Ekipa dojdzie jeszcze dzi\u015B, bez stresu i ran."
     effect:
-      text: '{item} oswietla droge. Ekipa idzie dalej.'
+      text: "{item} o\u015Bwietla drog\u0119. Ekipa idzie dalej."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -78,10 +78,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c8462a00ff57e8847bc4c872f2a6d371, type: 2}
     upgradePart: {fileID: 0}
   - id: camp
-    label: Nocowac
-    hint: Ekipa dojdzie jutro wieczorem. Noc daje Zmeczenie i stres, zjada zapasy.
+    label: "Nocowa\u0107"
+    hint: "Ekipa dojdzie jutro wieczorem. Noc daje Zm\u0119czenie i stres, zjada
+      zapasy."
     effect:
-      text: Ekipa rozbila oboz, ruszy dalej jutro.
+      text: "Ekipa rozbi\u0142a ob\xF3z, ruszy dalej jutro."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: blind
-    label: Isc na oslep
-    hint: Ekipa dojdzie dzis, ale ktos zostanie ranny.
+    label: "I\u015B\u0107 na o\u015Blep"
+    hint: "Ekipa dojdzie dzi\u015B, ale kto\u015B zostanie ranny."
     effect:
-      text: 'Potkniecie w ciemnosci: {name} z rana.'
+      text: "Potkni\u0119cie w ciemno\u015Bci: {name} z ran\u0105."
       timeCost: 0
       woundsMember: 1
       worsensWound: 0

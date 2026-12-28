@@ -27,12 +27,12 @@ namespace UI
             switch (entry.Kind)
             {
                 case ChronicleKind.Mapped: return $"zmapowana strefa {state.Labyrinth.Get(int.Parse(entry.Detail)).Label}";
-                case ChronicleKind.SafeNight: return "nocleg w labiryncie, powrot bez rany";
-                case ChronicleKind.HardNight: return "nocleg w labiryncie, powrot z rana";
-                case ChronicleKind.DayOff: return "dzien wolny";
+                case ChronicleKind.SafeNight: return "nocleg w labiryncie, powrót bez rany";
+                case ChronicleKind.HardNight: return "nocleg w labiryncie, powrót z raną";
+                case ChronicleKind.DayOff: return "dzień wolny";
                 case ChronicleKind.Wounded: return UiText.Status(state.Content, entry.Detail);
                 case ChronicleKind.ItemMade: return $"gotowy przedmiot: {state.Content.FindEquipment(entry.Detail).Name}";
-                case ChronicleKind.WishFulfilled: return UiText.Colored(UiColors.PositiveStatusHex, "spelnione pragnienie");
+                case ChronicleKind.WishFulfilled: return UiText.Colored(UiColors.PositiveStatusHex, "spełnione pragnienie");
                 default: return null;
             }
         }

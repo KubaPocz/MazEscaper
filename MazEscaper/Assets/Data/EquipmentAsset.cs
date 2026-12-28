@@ -14,26 +14,26 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("Krotki opis w oknie Warsztatu.")]
+        [Tooltip("Krótki opis w oknie Warsztatu.")]
         [SerializeField] private string description = "";
-        [Tooltip("Przepis: dwie rozne czesci.")]
+        [Tooltip("Przepis: dwie różne części.")]
         [SerializeField] private List<PartAsset> recipe = new List<PartAsset>();
-        [Tooltip("Przepis: surowiec i jego ilosc.")]
+        [Tooltip("Przepis: surowiec i jego ilość.")]
         [SerializeField] private ResourceType costResource = ResourceType.Wood;
         [SerializeField] private int costAmount;
-        [Tooltip("Czesci, ktore mozna dolozyc jako ulepszenie.")]
+        [Tooltip("Części, które można dołożyć jako ulepszenie.")]
         [SerializeField] private List<PartAsset> upgrades = new List<PartAsset>();
-        [Tooltip("Czym staje sie ta czesc w przedmiocie (Pasek w Latarce to czolowka), w kolejnosci listy wyzej.")]
+        [Tooltip("Czym staje się ta część w przedmiocie (Pasek w Latarce to czołówka), w kolejności listy wyżej.")]
         [SerializeField] private List<string> upgradeNotes = new List<string>();
         [Tooltip("Dodatkowy czas misji (Latarka).")]
         [SerializeField] private int extraTime;
-        [Tooltip("Wiecej zebranych surowcow: 50 = +50% (Plecak).")]
+        [Tooltip("Więcej zebranych surowców: 50 = +50% (Plecak).")]
         [SerializeField] private int lootPercent;
-        [Tooltip("Po mapowaniu widac lup w sasiednich sektorach (Luneta).")]
+        [Tooltip("Po mapowaniu widać łup w sąsiednich sektorach (Luneta).")]
         [SerializeField] private bool scoutsNeighbours;
-        [Tooltip("Zatrzymuje rane (Ochraniacze).")]
+        [Tooltip("Zatrzymuje ranę (Ochraniacze).")]
         [SerializeField] private bool stopsWound;
-        [Tooltip("Nocleg bez Zmeczenia i dodatkowego stresu (Hamak).")]
+        [Tooltip("Nocleg bez Zmęczenia i dodatkowego stresu (Hamak).")]
         [SerializeField] private bool nightRest;
 
         public string Id => id;

@@ -12,7 +12,7 @@ namespace Simulation
     {
         public string Name
         {
-            get { return "stala para"; }
+            get { return "stała para"; }
         }
 
         public List<int> Choose(GameState state, MissionType mission, Sector target, int size)

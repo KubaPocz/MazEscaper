@@ -45,17 +45,17 @@ namespace Core
             int counteredFoodLossPercent = 0, int counteredStatusCount = 0, int? lateWeight = null)
         {
             if (weight < 1 || (lateWeight.HasValue && lateWeight.Value < 1))
-                throw new ArgumentException($"Wydarzenie '{id}': waga musi wynosic co najmniej 1.");
+                throw new ArgumentException($"Wydarzenie '{id}': waga musi wynosić co najmniej 1.");
             if (durationDays < 1 || (durationMaxDays.HasValue && durationMaxDays.Value < durationDays))
-                throw new ArgumentException($"Wydarzenie '{id}': zly czas trwania.");
+                throw new ArgumentException($"Wydarzenie '{id}': zły czas trwania.");
             if (foodLossPercent < 0 || foodLossPercent > 100)
-                throw new ArgumentException($"Wydarzenie '{id}': utrata zywnosci musi byc w zakresie 0-100%.");
+                throw new ArgumentException($"Wydarzenie '{id}': utrata żywności musi być w zakresie 0-100%.");
             if (counteredFoodLossPercent < 0 || counteredFoodLossPercent > foodLossPercent || counteredStatusCount < 0 || counteredStatusCount > eveningStatusCount)
-                throw new ArgumentException($"Wydarzenie '{id}': odpowiedz musi zmniejszac skutek.");
+                throw new ArgumentException($"Wydarzenie '{id}': odpowiedź musi zmniejszać skutek.");
             if (eveningStatusId != null && eveningStatusCount < 1)
-                throw new ArgumentException($"Wydarzenie '{id}': status wieczorem wymaga liczby osob >= 1.");
+                throw new ArgumentException($"Wydarzenie '{id}': status wieczorem wymaga liczby osób >= 1.");
             if (nightStatusId != null && (nightStatusChancePercent < 1 || nightStatusChancePercent > 100))
-                throw new ArgumentException($"Wydarzenie '{id}': szansa statusu nocnego musi byc w zakresie 1-100%.");
+                throw new ArgumentException($"Wydarzenie '{id}': szansa statusu nocnego musi być w zakresie 1-100%.");
 
             Id = id;
             Name = name;

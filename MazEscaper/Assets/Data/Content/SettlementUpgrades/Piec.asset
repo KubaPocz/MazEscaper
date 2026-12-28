@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: stove
   displayName: Piec
-  description: Trzyma cieplo cala noc, a popiol uzyznia ziemie na uprawie. Oplaca
-    sie w dlugiej grze, gdy noce sa coraz zimniejsze.
+  description: "Trzyma ciep\u0142o ca\u0142\u0105 noc, a popi\xF3\u0142 u\u017Cy\u017Ania
+    ziemi\u0119 na uprawie. Op\u0142aca si\u0119 w d\u0142ugiej grze, gdy noce s\u0105
+    coraz zimniejsze."
   woodCost: 10
   stoneCost: 20
   position: {fileID: 0}

@@ -19,7 +19,7 @@ namespace Core
             int needed = state.Config.ConstructionDice;
             if (state.Construction.DiceDone < needed)
             {
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: {upgrade.Name} {state.Construction.DiceDone}/{needed} kosci.");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: {upgrade.Name} {state.Construction.DiceDone}/{needed} kości.");
                 return;
             }
             state.Construction = null;
@@ -27,7 +27,7 @@ namespace Core
             state.BuiltUpgradeId = upgrade.Id;
             ChronicleSystem.Add(state, ChronicleKind.UpgradeBuilt, null, upgrade.Id);
             WishSystem.UpgradeBuilt(state);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: gotowe {upgrade.Name}, dziala od jutra.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: gotowe {upgrade.Name}, działa od jutra.");
         }
 
         // Dopisuje gotowe ulepszenie i powiększa magazyn. Jedyna droga dodania ulepszenia (budowa, wczytanie gry, sytuacja startowa).

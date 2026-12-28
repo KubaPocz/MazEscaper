@@ -44,7 +44,7 @@ namespace Tests
 
             Assert.IsTrue(ActionRules.IsAvailable(state, care));
             Assert.AreEqual(2, ActionRules.DiceLimit(state, care));
-            Assert.AreEqual(state.Residents[1], CareRules.Patients(state)[0], "najpierw ciezko ranny");
+            Assert.AreEqual(state.Residents[1], CareRules.Patients(state)[0], "najpierw ciężko ranny");
         }
 
         [Test]
@@ -118,7 +118,7 @@ namespace Tests
             LiveDay(state);
             LiveDay(state);
             Assert.AreEqual(2, wound.UntreatedDays);
-            Assert.AreEqual(3, wound.DaysLeft, "bez opieki rana sie nie goi");
+            Assert.AreEqual(3, wound.DaysLeft, "bez opieki rana się nie goi");
             Assert.AreEqual(5, state.Residents.Count);
 
             LiveDay(state);
@@ -140,7 +140,7 @@ namespace Tests
             LiveDay(state);
             LiveDay(state);
             LiveDay(state, 1);
-            Assert.AreEqual(0, wound.UntreatedDays, "dzien z opieka zeruje licznik");
+            Assert.AreEqual(0, wound.UntreatedDays, "dzień z opieką zeruje licznik");
             Assert.AreEqual(5, state.Residents.Count);
 
             LiveDay(state, 1);
@@ -173,7 +173,7 @@ namespace Tests
 
             Assert.AreEqual(0, severe.UntreatedDays);
             Assert.AreEqual(2, severe.DaysLeft);
-            Assert.AreEqual(lightDays - 1, light.DaysLeft, "bez opieki tylko zwykly uplyw");
+            Assert.AreEqual(lightDays - 1, light.DaysLeft, "bez opieki tylko zwykły upływ");
         }
 
         [Test]

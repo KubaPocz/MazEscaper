@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: SkrytkaRzemieslnika
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: stash_schematic
-  displayName: Skrytka rzemieslnika
-  description: 'W scianie jest skrytka, a w niej dwa rysunki. Kruchy papier: ekipa
-    zabierze jeden.'
+  displayName: "Skrytka rzemie\u015Blnika"
+  description: "W \u015Bcianie jest skrytka, a w niej dwa rysunki. Kruchy papier:
+    ekipa zabierze jeden."
   kind: 0
   condition: 3
   weight: 1
@@ -23,9 +23,9 @@ MonoBehaviour:
   options:
   - id: quick1
     label: 'Szybko: {schematic}'
-    hint: Ktos siega do srodka, nie sprawdzajac zabezpieczen.
+    hint: "Kto\u015B si\u0119ga do \u015Brodka, nie sprawdzaj\u0105c zabezpiecze\u0144."
     effect:
-      text: '{name} wyciaga schemat: {schematic}.'
+      text: "{name} wyci\u0105ga schemat: {schematic}."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -51,9 +51,9 @@ MonoBehaviour:
     upgradePart: {fileID: 0}
   - id: quick2
     label: 'Szybko: {schematic}'
-    hint: Ktos siega do srodka, nie sprawdzajac zabezpieczen.
+    hint: "Kto\u015B si\u0119ga do \u015Brodka, nie sprawdzaj\u0105c zabezpiecze\u0144."
     effect:
-      text: '{name} wyciaga schemat: {schematic}.'
+      text: "{name} wyci\u0105ga schemat: {schematic}."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -78,7 +78,7 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: calm1
-    label: 'Bez pospiechu: {schematic}'
+    label: "Bez po\u015Bpiechu: {schematic}"
     hint: Kosztuje czas.
     effect:
       text: 'Ekipa wyjmuje schemat: {schematic} (+1 czasu).'
@@ -106,7 +106,7 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: calm2
-    label: 'Bez pospiechu: {schematic}'
+    label: "Bez po\u015Bpiechu: {schematic}"
     hint: Kosztuje czas.
     effect:
       text: 'Ekipa wyjmuje schemat: {schematic} (+1 czasu).'
@@ -134,10 +134,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: skip
-    label: Zostawic
+    label: "Zostawi\u0107"
     hint: Bez straty czasu.
     effect:
-      text: Ekipa zostawila skrytke.
+      text: "Ekipa zostawi\u0142a skrytk\u0119."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

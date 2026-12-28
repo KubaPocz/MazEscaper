@@ -27,17 +27,17 @@ namespace Core
             if (options == null || options.Count == 0)
                 throw new ArgumentException($"Zdarzenie '{id}': brak opcji.");
             if (weight < 0 || weightPerThreat < 0)
-                throw new ArgumentException($"Zdarzenie '{id}': waga nie moze byc ujemna.");
+                throw new ArgumentException($"Zdarzenie '{id}': waga nie może być ujemna.");
             var ids = new HashSet<string>();
             bool anyFree = false;
             foreach (ExpeditionOptionDefinition option in options)
             {
                 if (!ids.Add(option.Id))
-                    throw new ArgumentException($"Zdarzenie '{id}': powtorzona opcja '{option.Id}'.");
+                    throw new ArgumentException($"Zdarzenie '{id}': powtórzona opcja '{option.Id}'.");
                 anyFree |= option.IsFree;
             }
             if (!anyFree)
-                throw new ArgumentException($"Zdarzenie '{id}': potrzebna opcja zawsze dostepna (bez kosci, osoby i przedmiotu).");
+                throw new ArgumentException($"Zdarzenie '{id}': potrzebna opcja zawsze dostępna (bez kości, osoby i przedmiotu).");
 
             Id = id;
             Name = name;

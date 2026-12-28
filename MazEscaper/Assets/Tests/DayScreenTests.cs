@@ -107,9 +107,9 @@ namespace Tests
         {
             GameState state = DayState();
             state.Construction = new Construction("granary", 2);
-            StringAssert.Contains("jeszcze 1 kosc", Card(state, "build").Effect);
+            StringAssert.Contains("jeszcze 1 kość", Card(state, "build").Effect);
             TestHelpers.Assign(state, 0, "build");
-            StringAssert.Contains("gotowe dzis wieczorem", Card(state, "build").Effect);
+            StringAssert.Contains("gotowe dziś wieczorem", Card(state, "build").Effect);
         }
 
         // Każda kość położona na czynności musi mieć kartę, inaczej zniknęłaby z ekranu.
@@ -148,14 +148,14 @@ namespace Tests
             GameState state = DayState();
             string farm = UiStationText.Details(state, state.Content.FindPosition("farm"));
             StringAssert.Contains("0 oczek, 6 do +2", farm);
-            StringAssert.Contains("zuzyje 2 drewna", farm);
+            StringAssert.Contains("zużyje 2 drewna", farm);
             string quarry = UiStationText.Details(state, state.Content.FindPosition("quarry"));
-            StringAssert.Contains($"zloze: {state.Config.DepositStart}", quarry);
+            StringAssert.Contains($"złoże: {state.Config.DepositStart}", quarry);
             state.Deposits.Set("quarry", 1);
             TestHelpers.Assign(state, 0, "quarry");
-            StringAssert.Contains("zloze: 1, dzis sie skonczy", UiStationText.Details(state, state.Content.FindPosition("quarry")));
+            StringAssert.Contains("złoże: 1, dziś się skończy", UiStationText.Details(state, state.Content.FindPosition("quarry")));
             state.Deposits.Set("quarry", 0);
-            StringAssert.Contains("zloze puste: 50% plonu", UiStationText.Details(state, state.Content.FindPosition("quarry")));
+            StringAssert.Contains("złoże puste: 50% plonu", UiStationText.Details(state, state.Content.FindPosition("quarry")));
         }
 
         // ---------- księga i raport ----------
@@ -235,7 +235,7 @@ namespace Tests
         {
             GameState state = DayState();
             StartEvent(state, "frost", state.CurrentDay + 1);
-            StringAssert.Contains("Ognisko (dowolna kosc i 4 drewna)", UiEveningReportText.Tomorrow(state)[0].Text);
+            StringAssert.Contains("Ognisko (dowolna kość i 4 drewna)", UiEveningReportText.Tomorrow(state)[0].Text);
         }
     }
 }

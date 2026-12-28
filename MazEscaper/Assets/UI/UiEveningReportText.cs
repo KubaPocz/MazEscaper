@@ -30,8 +30,8 @@ namespace UI
                     return state.Content.FindEvent(entry.SourceId)?.Name ?? "";
                 case LedgerKind.Consumption:
                     return entry.Resource == ResourceType.Water ? "Wypito" : PortionName(state.EveningReport.Portion) + " porcja";
-                case LedgerKind.Spoilage: return "Zepsulo sie";
-                case LedgerKind.Overflow: return "Nie zmiescilo sie";
+                case LedgerKind.Spoilage: return "Zepsuło się";
+                case LedgerKind.Overflow: return "Nie zmieściło się";
                 case LedgerKind.Workshop: return "Warsztat";
                 default: return "Wyprawa";
             }
@@ -52,7 +52,7 @@ namespace UI
             var notes = new List<string>();
             int missing = resource == ResourceType.Food ? report.MissingFood : resource == ResourceType.Water ? report.MissingWater : 0;
             if (missing > 0)
-                notes.Add(UiText.Colored(UiColors.DangerHex, $"Zabraklo {missing}: {Names(state, resource == ResourceType.Food ? report.HungryResidentIds : report.ThirstyResidentIds)}"));
+                notes.Add(UiText.Colored(UiColors.DangerHex, $"Zabrakło {missing}: {Names(state, resource == ResourceType.Food ? report.HungryResidentIds : report.ThirstyResidentIds)}"));
             foreach (PositionDefinition position in state.Content.Positions)
             {
                 if (position.Resource != resource)
@@ -63,8 +63,8 @@ namespace UI
                         notes.Add(UiText.Colored(UiColors.WarningHex, $"{position.Name} bez {ResourceWords.Genitive(position.UpkeepResource)}: mniejszy plon"));
                 }
                 if (state.Deposits.Left(position.Id) is int left && left < state.Config.DepositStart / 4)
-                    notes.Add(UiText.Colored(UiColors.WarningHex, (left > 0 ? $"Zloze: zostalo {left}." : $"Zloze puste: {state.Config.DepletedYieldPercent}% plonu.")
-                        + $" Powiekszy je zmapowanie strefy z {ResourceWords.Instrumental(resource)}"));
+                    notes.Add(UiText.Colored(UiColors.WarningHex, (left > 0 ? $"Złoże: zostało {left}." : $"Złoże puste: {state.Config.DepletedYieldPercent}% plonu.")
+                        + $" Powiększy je zmapowanie strefy z {ResourceWords.Instrumental(resource)}"));
             }
             return string.Join("\n", notes);
         }
@@ -75,7 +75,7 @@ namespace UI
             {
                 case FoodPortion.Modest: return "Skromna";
                 case FoodPortion.Lavish: return "Obfita";
-                default: return "Zwykla";
+                default: return "Zwykła";
             }
         }
 
@@ -97,7 +97,7 @@ namespace UI
             foreach (FallenResident fallen in state.Fallen)
             {
                 if (fallen.Day == state.CurrentDay)
-                    rows.Add(new DetailRow { IconId = "fallen", Title = UiText.Colored(UiColors.DangerHex, $"Nie zyje {fallen.Name}"), Text = UiText.Capitalized(fallen.Cause) });
+                    rows.Add(new DetailRow { IconId = "fallen", Title = UiText.Colored(UiColors.DangerHex, $"Nie żyje {fallen.Name}"), Text = UiText.Capitalized(fallen.Cause) });
             }
             // Komu zmienił się tylko stres, i to tak samo: jeden wiersz dla wszystkich.
             var alike = new List<(StressChange change, string text, List<string> names)>();
@@ -135,7 +135,7 @@ namespace UI
             AddWishes(state, rows);
             AddWork(state, rows);
             if (rows.Count == 0)
-                rows.Add(new DetailRow { Text = UiText.Colored(UiColors.MutedHex, "Nic sie nie zmienilo.") });
+                rows.Add(new DetailRow { Text = UiText.Colored(UiColors.MutedHex, "Nic się nie zmieniło.") });
             return rows;
         }
 
@@ -147,7 +147,7 @@ namespace UI
                     continue;
                 rows.Add(new DetailRow
                 {
-                    Portrait = UiPortraits.Of(state, happy.Id), Title = UiText.Colored(UiColors.PositiveStatusHex, $"{happy.Name}: spelnione pragnienie"),
+                    Portrait = UiPortraits.Of(state, happy.Id), Title = UiText.Colored(UiColors.PositiveStatusHex, $"{happy.Name}: spełnione pragnienie"),
                     Text = $"{WishWords.Name(happy.Wish)}. Codziennie {UiWishText.RerollsText(state.Config)}."
                 });
             }
@@ -161,7 +161,7 @@ namespace UI
             if (state.RepairedItemId != null && state.Equipment.Find(state.RepairedItemId.Value) is EquipmentItem repaired)
                 rows.Add(new DetailRow { IconId = repaired.Definition.Id, Title = $"Naprawione: {UiWorkshopText.ItemName(repaired)}", Side = UiWorkshopText.UseCount(repaired.UsesLeft) });
             if (state.CraftedPartId != null)
-                rows.Add(new DetailRow { IconId = state.CraftedPartId, Title = $"Gotowa czesc: {UiWorkshopText.PartName(state.Content, state.CraftedPartId)}" });
+                rows.Add(new DetailRow { IconId = state.CraftedPartId, Title = $"Gotowa część: {UiWorkshopText.PartName(state.Content, state.CraftedPartId)}" });
             string built = UiSettlementUpgradeText.ReportLine(state);
             if (built.Length > 0)
                 rows.Add(new DetailRow { IconId = PlaceBadges.BuildId, Text = built });
@@ -215,10 +215,10 @@ namespace UI
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveOn(state, state.CurrentDay + 1))
                 rows.Add(TomorrowEvent(state, settlementEvent.Definition));
             if (state.NextClosing != null)
-                rows.Add(new DetailRow { IconId = "closed", Tone = CardTone.Warning, Text = $"{UiText.Colored(UiColors.WarningHex, "<b>Zamknie sie przejscie</b>")} {PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)}." });
+                rows.Add(new DetailRow { IconId = "closed", Tone = CardTone.Warning, Text = $"{UiText.Colored(UiColors.WarningHex, "<b>Zamknie się przejście</b>")} {PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)}." });
             IReadOnlyList<Resident> quarrel = state.Phase == Phase.Evening ? ConflictRules.PairOn(state, state.CurrentDay + 1) : null;
             if (quarrel != null)
-                rows.Add(new DetailRow { IconText = UiText.StatusIconOnly(state.Content.FindStatus(StatusIds.Conflict)), Text = $"Rano klotnia: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie)." });
+                rows.Add(new DetailRow { IconText = UiText.StatusIconOnly(state.Content.FindStatus(StatusIds.Conflict)), Text = $"Rano kłótnia: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie)." });
             if (rows.Count == 0)
                 rows.Add(new DetailRow { Text = UiText.Colored(UiColors.MutedHex, "Nic nie zapowiedziano.") });
             return rows;
@@ -227,7 +227,7 @@ namespace UI
         private static DetailRow TomorrowEvent(GameState state, SettlementEventDefinition definition)
         {
             if (SettlementUpgradeRules.ProtectionFrom(state, definition.Id) is SettlementUpgradeDefinition protection)
-                return new DetailRow { IconId = definition.Id, Tone = CardTone.Good, Text = $"{definition.Name}: {protection.Name} chroni osade." };
+                return new DetailRow { IconId = definition.Id, Tone = CardTone.Good, Text = $"{definition.Name}: {protection.Name} chroni osadę." };
             string preparation = UiTooltips.Preparation(state, definition);
             CardTone tone = definition.IsNegative ? CardTone.Warning : CardTone.Good;
             return new DetailRow

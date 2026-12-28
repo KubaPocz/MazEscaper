@@ -20,7 +20,7 @@ namespace Core
         public void Execute(GameState state)
         {
             if (!AssignmentRules.CanRemove(state, residentId, dieIndex))
-                throw new InvalidOperationException("Tej kosci nie mozna zdjac.");
+                throw new InvalidOperationException("Tej kości nie można zdjąć.");
             targetId = state.Assignments.TargetOf(residentId, dieIndex);
             state.Assignments.Remove(residentId, dieIndex);
         }

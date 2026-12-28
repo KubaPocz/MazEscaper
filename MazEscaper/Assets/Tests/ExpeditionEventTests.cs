@@ -72,7 +72,7 @@ namespace Tests
             Expedition gathering = SendAndDepart(state, MissionType.Gathering, 0, 1);
 
             CollectionAssert.AreEqual(new[] { "spring", "chest", "trap" }, gathering.Events.ConvertAll(e => e.Definition.Id),
-                "3 niespodzianki, ale przy zbieraniu pasuja tylko dwie; na koncu zapowiedziana pulapka");
+                "3 niespodzianki, ale przy zbieraniu pasują tylko dwie; na końcu zapowiedziana pułapka");
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace Tests
             PhaseSystem.NextPhase(state); // rano dnia 3
 
             Assert.AreEqual(2, expedition.Events.Count);
-            Assert.AreEqual("spring", expedition.PendingEvent.Definition.Id, "bez powtorki rozwidlenia");
+            Assert.AreEqual("spring", expedition.PendingEvent.Definition.Id, "bez powtórki rozwidlenia");
         }
 
         [Test]
@@ -183,7 +183,7 @@ namespace Tests
             Choose(state, expedition, "skill", 0, 1, 2, 3);
 
             Assert.IsTrue(expedition.CarriesElement);
-            Assert.AreEqual(chances, random.ChanceRequests.Count, "zadnego rzutu na powodzenie");
+            Assert.AreEqual(chances, random.ChanceRequests.Count, "żadnego rzutu na powodzenie");
             Assert.IsTrue(expedition.Dice.Dice[1].Spent);
             Assert.AreEqual(1, expedition.Dice.FreeCount);
         }
@@ -202,7 +202,7 @@ namespace Tests
             Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough, Reason("skill"));
             Assert.AreEqual(ExpeditionChoiceBlockReason.InvalidDice, Reason("skill", 0, 1, 2, 4), "wydana");
             Assert.AreEqual(ExpeditionChoiceBlockReason.InvalidDice, Reason("skill", 0, 1, 1, 2));
-            Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough, Reason("take", 0), "opcja bez kosci nie bierze kosci");
+            Assert.AreEqual(ExpeditionChoiceBlockReason.DiceNotEnough, Reason("take", 0), "opcja bez kości nie bierze kości");
             Assert.AreEqual(ExpeditionChoiceBlockReason.None, Reason("skill", 0, 1, 2, 3));
         }
 
@@ -253,7 +253,7 @@ namespace Tests
                 ExpeditionEventRules.BlockReason(state, expedition.Id, option, null, member);
 
             Assert.AreEqual(ExpeditionChoiceBlockReason.MemberNotChosen, Reason("run", null));
-            Assert.AreEqual(ExpeditionChoiceBlockReason.MemberCannotDoIt, Reason("run", 4), "zostal w osadzie");
+            Assert.AreEqual(ExpeditionChoiceBlockReason.MemberCannotDoIt, Reason("run", 4), "został w osadzie");
             Assert.AreEqual(ExpeditionChoiceBlockReason.NobodyCanDoIt, Reason("disarm", 0), "nie ma Sapera");
             Assert.AreEqual(ExpeditionChoiceBlockReason.MemberCannotDoIt, Reason("around", 0), "opcja za czas nie bierze osoby");
             Assert.AreEqual(ExpeditionChoiceBlockReason.None, Reason("run", 0));
@@ -390,7 +390,7 @@ namespace Tests
 
             Assert.AreEqual(25, expedition.Result.LootFound, "2 x 10 + 25%");
             Assert.AreEqual(5, expedition.Result.LootBonus);
-            Assert.AreEqual(20, state.Labyrinth.Get(Near).LootRemaining, "dodatek nie zuzywa sektora");
+            Assert.AreEqual(20, state.Labyrinth.Get(Near).LootRemaining, "dodatek nie zużywa sektora");
             Assert.AreEqual(9, expedition.TimeSpent, "4 + 2 + 3");
         }
 
@@ -432,7 +432,7 @@ namespace Tests
             Assert.IsTrue(expedition.IsFinished);
             Assert.AreEqual(0, expedition.Result.Nights);
             Assert.IsTrue(expedition.Result.Mapped);
-            Assert.AreEqual(30 + 15, state.Residents[0].Stress, "prowadzenie i dzien w labiryncie");
+            Assert.AreEqual(30 + 15, state.Residents[0].Stress, "prowadzenie i dzień w labiryncie");
         }
 
         [Test]
@@ -444,7 +444,7 @@ namespace Tests
             Choose(state, expedition, "blind");
 
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Wounded));
-            Assert.IsNull(expedition.PendingEvent, "rana w drodze powrotnej: misja i tak skonczona");
+            Assert.IsNull(expedition.PendingEvent, "rana w drodze powrotnej: misja i tak skończona");
             Assert.AreEqual(2, expedition.ReturnDay);
         }
 
@@ -470,7 +470,7 @@ namespace Tests
             GameContent prototype = GameContent.CreatePrototype();
             var events = new List<ExpeditionEventDefinition>(prototype.ExpeditionEvents);
             events.Add(new ExpeditionEventDefinition("night2", "Noc", "", ExpeditionEventKind.Nightfall,
-                new[] { new ExpeditionOptionDefinition("camp", "Nocowac", "", new ExpeditionEffect("")) }));
+                new[] { new ExpeditionOptionDefinition("camp", "Nocować", "", new ExpeditionEffect("")) }));
 
             Assert.Throws<System.ArgumentException>(() => new GameContent(prototype.Traits, prototype.Positions,
                 prototype.ResidentNames, prototype.Statuses, prototype.Actions, prototype.Events, events));
@@ -483,7 +483,7 @@ namespace Tests
             var effect = new ExpeditionEffect("");
             Assert.Throws<System.ArgumentException>(() => new ExpeditionEventDefinition("e", "E", "", ExpeditionEventKind.Random, new[]
             {
-                new ExpeditionOptionDefinition("dice", "Kosci", "", effect, DiceRequirement.Single(4)),
+                new ExpeditionOptionDefinition("dice", "Kości", "", effect, DiceRequirement.Single(4)),
                 new ExpeditionOptionDefinition("crew", "Razem", "", effect, minCrew: 3),
                 new ExpeditionOptionDefinition("member", "Osoba", "", effect, needsMember: true),
                 new ExpeditionOptionDefinition("item", "Lina", "", effect, equipmentIds: new[] { "rope" })

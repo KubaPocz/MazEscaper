@@ -13,31 +13,31 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("Krotki opis w oknie ulepszen.")]
+        [Tooltip("Krótki opis w oknie ulepszeń.")]
         [SerializeField] private string description = "";
         [SerializeField] private int woodCost;
         [SerializeField] private int stoneCost;
-        [Tooltip("Stanowisko, na ktorym kazdy prog daje wiecej. Puste = nie dotyczy stanowiska.")]
+        [Tooltip("Stanowisko, na którym każdy próg daje więcej. Puste = nie dotyczy stanowiska.")]
         [SerializeField] private PositionAsset position;
-        [Tooltip("O tyle wiecej daje kazdy prog sumy oczek na tym stanowisku.")]
+        [Tooltip("O tyle więcej daje każdy próg sumy oczek na tym stanowisku.")]
         [SerializeField] private int thresholdBonus;
-        [Tooltip("O tyle procent wiecej stresu zdejmuje dzien wolny.")]
+        [Tooltip("O tyle procent więcej stresu zdejmuje dzień wolny.")]
         [SerializeField] private int restStressRelief;
-        [Tooltip("O tyle dni dluzej trwa Wypoczety.")]
+        [Tooltip("O tyle dni dłużej trwa Wypoczęty.")]
         [SerializeField] private int restedExtraDays;
-        [Tooltip("O tyle mniej dni wolnych zdejmuje Silne zmeczenie.")]
+        [Tooltip("O tyle mniej dni wolnych zdejmuje Silne zmęczenie.")]
         [SerializeField] private int restDaysReduction;
         [Header("Magazyn")]
         [SerializeField] private ResourceType storageResource = ResourceType.Food;
         [SerializeField] private int storageBonus;
-        [Tooltip("Jaka czesc zywnosci sie psuje (100 = jak zwykle, 50 = o polowe mniej).")]
+        [Tooltip("Jaka część żywności się psuje (100 = jak zwykłe, 50 = o połowę mniej).")]
         [SerializeField] private int spoilagePercent = 100;
         [Header("Ochrona przed wydarzeniami")]
         [SerializeField] private List<SettlementEventAsset> immuneEvents = new List<SettlementEventAsset>();
-        [Tooltip("Kara do produkcji z tego wydarzenia jest slabsza o softenPercent.")]
+        [Tooltip("Kara do produkcji z tego wydarzenia jest słabsza o softenPercent.")]
         [SerializeField] private SettlementEventAsset softenedEvent;
         [SerializeField] private int softenPercent;
-        [Header("Mniejsze zuzycie materialu")]
+        [Header("Mniejsze zużycie materiału")]
         [SerializeField] private PositionAsset upkeepPosition;
         [SerializeField] private int upkeepReduction;
 

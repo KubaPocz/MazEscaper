@@ -16,9 +16,9 @@ namespace UI
         // Odmiany słów o zasobach, które pojawiają się w tekstach Core.
         private static readonly Dictionary<string, ResourceType> ResourceWords = new Dictionary<string, ResourceType>
         {
-            { "zywnosc", ResourceType.Food }, { "zywnosci", ResourceType.Food },
+            { "żywność", ResourceType.Food }, { "żywności", ResourceType.Food },
             { "jedzenia", ResourceType.Food }, { "jedzenie", ResourceType.Food },
-            { "woda", ResourceType.Water }, { "wody", ResourceType.Water }, { "wode", ResourceType.Water },
+            { "woda", ResourceType.Water }, { "wody", ResourceType.Water }, { "wodę", ResourceType.Water },
         };
 
         private readonly Dictionary<string, string> replacements = new Dictionary<string, string>();

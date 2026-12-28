@@ -26,7 +26,7 @@ namespace Tests
             GameState state = DayState();
             Assert.IsEmpty(Badge(state, "tower").ButtonLabel);
             state.Phase = Phase.Evening;
-            Assert.AreEqual("Zaplanuj wyprawe", Badge(state, "tower").ButtonLabel);
+            Assert.AreEqual("Zaplanuj wyprawę", Badge(state, "tower").ButtonLabel);
         }
 
         [Test]

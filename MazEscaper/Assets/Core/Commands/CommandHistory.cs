@@ -33,7 +33,7 @@ namespace Core
         public void Remove(GameState state)
         {
             if (!CanUndo(state))
-                throw new InvalidOperationException("Nie ma czego cofnac.");
+                throw new InvalidOperationException("Nie ma czego cofnąć.");
 
             IUndoableCommand command = commands.Pop();
             while (!command.CanUndo(state))

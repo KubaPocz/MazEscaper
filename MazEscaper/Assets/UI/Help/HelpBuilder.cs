@@ -17,7 +17,7 @@ namespace UI
                 new DetailRow
                 {
                     IconText = UiText.StressIcon, Title = Title("Stres", $"od {config.StressPipPenaltyMin}%: -{config.StressPipPenalty} oczko"),
-                    Text = $"Od {config.StressFearMin}% osoba nie idzie na wyprawe. Obniza go dzien wolny, Ognisko i Rozmowa."
+                    Text = $"Od {config.StressFearMin}% osoba nie idzie na wyprawę. Obniża go dzień wolny, Ognisko i Rozmowa."
                 }
             };
             foreach (StatusDefinition status in Known(state, codex))
@@ -26,7 +26,7 @@ namespace UI
                 rows.Add(new DetailRow
                 {
                     IconText = UiText.StatusIcon(status), Title = Title(status.Name, UiSettlerText.StatusEffect(status)),
-                    Text = remedy.Length > 0 ? $"{status.Description} Jak zdjac: {remedy.TrimEnd('.')}." : status.Description
+                    Text = remedy.Length > 0 ? $"{status.Description} Jak zdjąć: {remedy.TrimEnd('.')}." : status.Description
                 });
             }
             return rows;
@@ -38,7 +38,7 @@ namespace UI
             int count = state.Content.Statuses.Count - Known(state, codex).Count;
             if (count == 0)
                 return "";
-            return count == 1 ? "1 status jeszcze nieodkryty" : count < 5 ? $"{count} statusy jeszcze nieodkryte" : $"{count} statusow jeszcze nieodkrytych";
+            return count == 1 ? "1 status jeszcze nieodkryty" : count < 5 ? $"{count} statusy jeszcze nieodkryte" : $"{count} statusów jeszcze nieodkrytych";
         }
 
         // Stopnie jednego stanu stoją po kolei, od najlżejszego.
@@ -63,13 +63,13 @@ namespace UI
             GameConfig config = state.Config;
             return new List<DetailRow>
             {
-                Rule("reroll", "Kosci", "Rano kazda osoba rzuca swoimi koscmi. Przeciagnij je na budynki; klikniecie polozonej kosci ja zabiera."),
-                Rule("farm", "Plon", "Oczka wszystkich kosci na budynku sie sumuja. Za wysoka sume jest premia, a liczy sie tylko najwyzszy osiagniety prog."),
-                Rule("rest", "Dzien wolny", $"Jedna kosc na namiotach to caly dzien wolny: {UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu."),
-                Rule("workshop", "Warsztat", "Z czesci przyniesionych z labiryntu powstaja przedmioty. Praca zajmuje jednej osobie caly dzien."),
-                Rule("build", "Budowa", $"Wybierz ulepszenie i poloz na placu {config.ConstructionDice} kosci, takze w roznych dniach."),
-                Rule("tower", "Wyprawa", $"Planujesz ja wieczorem, ekipa rusza rano. Idzie od {config.MinCrewSize} do {config.MaxCrewSize} osob."),
-                Rule("escape", "Ucieczka", $"Znajdz Komore, zabierz z niej element i dojdz cala osada do Wyjscia, zanim minie dzien {SituationRules.ClosingDays(state)}.")
+                Rule("reroll", "Kości", "Rano każda osoba rzuca swoimi kośćmi. Przeciągnij je na budynki; kliknięcie położonej kości ją zabiera."),
+                Rule("farm", "Plon", "Oczka wszystkich kości na budynku się sumują. Za wysoką sumę jest premia, a liczy się tylko najwyższy osiągnięty próg."),
+                Rule("rest", "Dzień wolny", $"Jedna kość na namiotach to cały dzień wolny: {UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu."),
+                Rule("workshop", "Warsztat", "Z części przyniesionych z labiryntu powstają przedmioty. Praca zajmuje jednej osobie cały dzień."),
+                Rule("build", "Budowa", $"Wybierz ulepszenie i połóż na placu {config.ConstructionDice} kości, także w różnych dniach."),
+                Rule("tower", "Wyprawa", $"Planujesz ją wieczorem, ekipa rusza rano. Idzie od {config.MinCrewSize} do {config.MaxCrewSize} osób."),
+                Rule("escape", "Ucieczka", $"Znajdź Komorę, zabierz z niej element i dojdź całą osadą do Wyjścia, zanim minie dzień {SituationRules.ClosingDays(state)}.")
             };
         }
 

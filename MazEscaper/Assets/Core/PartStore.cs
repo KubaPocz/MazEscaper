@@ -35,7 +35,7 @@ namespace Core
         public void Add(string partId, int amount = 1)
         {
             if (string.IsNullOrEmpty(partId) || amount < 1)
-                throw new ArgumentException("Dodac mozna co najmniej jedna sztuke znanej czesci.");
+                throw new ArgumentException("Dodać można co najmniej jedną sztukę znanej części.");
             counts[partId] = Count(partId) + amount;
         }
 
@@ -43,7 +43,7 @@ namespace Core
         {
             int count = Count(partId);
             if (count <= 0)
-                throw new InvalidOperationException($"Brak czesci '{partId}'.");
+                throw new InvalidOperationException($"Brak części '{partId}'.");
             if (count == 1)
                 counts.Remove(partId);
             else

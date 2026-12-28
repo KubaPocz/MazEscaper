@@ -15,8 +15,8 @@ MonoBehaviour:
   id: burn
   displayName: Oparzenie
   isNegative: 1
-  description: Wypadek przy ogniu na uprawie. Poparzone dlonie musza odpoczac od
-    pola.
+  description: "Wypadek przy ogniu na uprawie. Poparzone d\u0142onie musz\u0105 odpocz\u0105\u0107
+    od pola."
   family: {fileID: 0}
   level: 2
   dicePenalty: 0

@@ -117,7 +117,7 @@ namespace UI
             sendButton.interactable = estimate.CanSend;
             UiSkin.PaintSurface(sendButton.image, estimate.CanSend ? UiColors.Primary : UiColors.ControlBorder, UiSkin.RowScale);
             sendLabel.color = estimate.CanSend ? UiColors.Text : UiColors.Muted;
-            sendLabel.text = draft.IsEscape ? "Wyrusza cala osada" : "Wyslij ekipe";
+            sendLabel.text = draft.IsEscape ? "Wyrusza cała osada" : "Wyślij ekipę";
         }
 
         // Przy trzymanej osobie liczby pokazują też, ile będzie z nią.

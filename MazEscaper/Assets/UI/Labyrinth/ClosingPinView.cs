@@ -16,7 +16,7 @@ namespace UI
         {
             gameObject.SetActive(true);
             time.text = timeText;
-            tooltip.Text = $"To przejscie zamknie sie {timeText}.";
+            tooltip.Text = $"To przejście zamknie się {timeText}.";
         }
 
         public void Hide()

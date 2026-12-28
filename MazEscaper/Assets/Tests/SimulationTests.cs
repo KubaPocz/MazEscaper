@@ -40,9 +40,9 @@ namespace Tests
                 records.Add(runner.Run(seed));
             var summary = new SimulationSummary(records);
 
-            Assert.Greater(summary.AverageExpeditions, 3, "bot wysyla wyprawy");
+            Assert.Greater(summary.AverageExpeditions, 3, "bot wysyła wyprawy");
             Assert.Greater(summary.AverageSectorsKnown, 5, "bot mapuje labirynt");
-            Assert.Greater(summary.Escaped, 0, "bot czasem ucieka: petla gry jest do przejscia");
+            Assert.Greater(summary.Escaped, 0, "bot czasem ucieka: pętla gry jest do przejścia");
         }
 
         // Etap 8.4: każde wydarzenie z treści gry faktycznie trafia się w rozgrywce, a nie tylko w definicjach.
@@ -82,7 +82,7 @@ namespace Tests
             var blind = new BlindExploration();
             Sector near = state.Labyrinth.Get(TestHelpers.Near);
             Sector opposite = state.Labyrinth.Get(TestHelpers.Opposite);
-            Assert.AreEqual(blind.Priority(state, near), blind.Priority(state, opposite), "bez wskazowek bot nie zna strony");
+            Assert.AreEqual(blind.Priority(state, near), blind.Priority(state, opposite), "bez wskazówek bot nie zna strony");
 
             state.Clues.Add(new Clue(1, SectorLocation.Exit, ClueKind.Distance, TestHelpers.Beyond, 1, false));
 

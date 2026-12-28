@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: hook
   displayName: Hak
-  description: Trzyma sie krawedzi i skal.
+  description: "Trzyma si\u0119 kraw\u0119dzi i ska\u0142."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 0

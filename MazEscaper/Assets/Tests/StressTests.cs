@@ -86,12 +86,12 @@ namespace Tests
             state.Phase = Phase.Day;
             Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "nikt nie ma stresu");
             state.Residents[0].Stress = 70;
-            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "nie ze soba");
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "nie ze sobą");
             state.Residents[2].Stress = 40;
             state.Residents[3].Stress = 60;
 
             state.Dice.Set(0, new[] { 3 });
-            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "za niska kosc");
+            Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "talk"), "za niska kość");
             TestHelpers.SetTrait(state, 0, "caretaker");
             Assert.IsTrue(AssignmentRules.CanAssignAny(state, 0, "talk"), "Opiekun: 3 + 1");
             TestHelpers.Assign(state, 0, "talk");
@@ -239,7 +239,7 @@ namespace Tests
             Assert.IsNotNull(ConflictRules.PairOn(state, state.CurrentDay));
 
             ConflictSystem.Morning(state);
-            Assert.IsNull(ConflictRules.PairOn(state, state.CurrentDay), "dwie wolne osoby czekaja, az spor minie");
+            Assert.IsNull(ConflictRules.PairOn(state, state.CurrentDay), "dwie wolne osoby czekają, aż spor minie");
         }
 
         [Test]

@@ -22,7 +22,7 @@ namespace Core
         public void Execute(GameState state)
         {
             if (!AssignmentRules.CanAssign(state, residentId, dieIndex, targetId))
-                throw new InvalidOperationException("Przydzial kosci niedozwolony: "
+                throw new InvalidOperationException("Przydział kości niedozwolony: "
                     + AssignmentRules.BlockReason(state, residentId, dieIndex, targetId));
             state.Assignments.Add(residentId, dieIndex, targetId);
         }

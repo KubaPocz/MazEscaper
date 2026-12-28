@@ -17,7 +17,7 @@ namespace UI
 
         public override void Render(GameState state)
         {
-            dayText.text = $"Dzien {state.CurrentDay}";
+            dayText.text = $"Dzień {state.CurrentDay}";
             leftText.text = UiDayText.Left(state);
             foreach (PhasePillView pill in pills)
                 pill.Render(state);

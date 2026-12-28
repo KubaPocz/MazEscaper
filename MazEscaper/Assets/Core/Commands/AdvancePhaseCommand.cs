@@ -12,7 +12,7 @@ namespace Core
         {
             PhaseBlockReason reason = PhaseRules.BlockReason(gameState);
             if (reason != PhaseBlockReason.None)
-                throw new InvalidOperationException($"Nie mozna zakonczyc fazy: {reason}.");
+                throw new InvalidOperationException($"Nie można zakończyć fazy: {reason}.");
             PhaseSystem.NextPhase(gameState);
         }
     }

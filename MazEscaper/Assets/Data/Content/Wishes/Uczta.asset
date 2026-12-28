@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: feast
   displayName: Uczta
-  description: Zjesc dwa razy obfita porcje.
+  description: "Zje\u015B\u0107 dwa razy obfit\u0105 porcj\u0119."
   kind: 3
   count: 2

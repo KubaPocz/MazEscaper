@@ -14,8 +14,8 @@ namespace Tests
             EveningPhaseSystem.ApplyPhase(state);
 
             var texts = state.EventLog.Entries.Select(e => e.Text).ToList();
-            Assert.IsTrue(texts.Any(t => t.Contains("Zuzyto 20 zywnosci i 20 wody")));
-            Assert.IsTrue(texts.Any(t => t.Contains("Zepsulo sie 3 zywnosci")));
+            Assert.IsTrue(texts.Any(t => t.Contains("Zużyto 20 żywności i 20 wody")));
+            Assert.IsTrue(texts.Any(t => t.Contains("Zepsuło się 3 żywności")));
             Assert.IsFalse(texts.Any(t => t.Contains("Brakuje")));
         }
 
@@ -26,7 +26,7 @@ namespace Tests
 
             EveningPhaseSystem.ApplyPhase(state);
 
-            Assert.IsFalse(state.EventLog.Entries.Any(e => e.Text.Contains("Zepsulo")));
+            Assert.IsFalse(state.EventLog.Entries.Any(e => e.Text.Contains("Zepsuło")));
         }
 
         [Test]
@@ -37,7 +37,7 @@ namespace Tests
             EveningPhaseSystem.ApplyPhase(state);
 
             var texts = state.EventLog.Entries.Select(e => e.Text).ToList();
-            Assert.IsTrue(texts.Any(t => t.Contains("Brakuje 4 zywnosci")));
+            Assert.IsTrue(texts.Any(t => t.Contains("Brakuje 4 żywności")));
             Assert.IsTrue(texts.Any(t => t.Contains("Brakuje 10 wody")));
         }
 

@@ -20,7 +20,7 @@ namespace UI
         [SerializeField] private WorldCamera worldCamera;
         [SerializeField] private CrewStage stage;
         [SerializeField] private RectTransform card;
-        [Tooltip("Ogonek okna: pokazuje na ekipe.")]
+        [Tooltip("Ogonek okna: pokazuje na ekipę.")]
         [SerializeField] private RectTransform tail;
         [SerializeField] private ExpeditionStepsView steps;
         [SerializeField] private TMP_Text titleText;
@@ -29,6 +29,7 @@ namespace UI
         [SerializeField] private GameObject pool;
         [SerializeField] private TMP_Text poolLabel;
         [SerializeField] private RectTransform poolContainer;
+        [Tooltip("Poza oknem, pod paskami ekranu: karty szczegółów osadników zasłaniają tabliczki, nie odwrotnie.")]
         [SerializeField] private RectTransform tagsContainer;
         [SerializeField] private DieDropZone poolDropZone;
         [SerializeField] private Image poolBackground;
@@ -134,6 +135,7 @@ namespace UI
         // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
         private void LateUpdate()
         {
+            tagsContainer.gameObject.SetActive(window.IsOpen);
             if (!window.IsOpen)
                 return;
             PlaceTags();
@@ -199,7 +201,7 @@ namespace UI
             }
 
             rerollDropZone.gameObject.SetActive(crewDice.RerollsLeft > 0);
-            rerollLabel.text = $"Przerzuc ({crewDice.RerollsLeft})";
+            rerollLabel.text = $"Przerzuć ({crewDice.RerollsLeft})";
             UiSkin.PaintSurface(rerollBackground, UiColors.ControlBorder, UiSkin.PillScale);
         }
 

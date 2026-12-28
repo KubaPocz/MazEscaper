@@ -15,7 +15,7 @@ namespace BuildTools
     {
         private const string OutputPath = "../Builds/MazEscaper/MazEscaper.exe";
 
-        [MenuItem("MazEscaper/Zbuduj wersje dla testerow")]
+        [MenuItem("MazEscaper/Zbuduj wersję dla testerów")]
         public static void Build()
         {
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", OutputPath));
@@ -27,8 +27,8 @@ namespace BuildTools
                 options = BuildOptions.CleanBuildCache
             });
             if (report.summary.result != BuildResult.Succeeded)
-                throw new InvalidOperationException($"Budowanie nie powiodlo sie: {report.summary.result}, bledy: {report.summary.totalErrors}.");
-            Debug.Log($"Wersja dla testerow: {path}");
+                throw new InvalidOperationException($"Budowanie nie powiodło się: {report.summary.result}, błędy: {report.summary.totalErrors}.");
+            Debug.Log($"Wersja dla testerów: {path}");
         }
     }
 }

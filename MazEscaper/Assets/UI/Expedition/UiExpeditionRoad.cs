@@ -26,7 +26,7 @@ namespace UI
 
         public static string Camp(GameState state, Expedition expedition)
         {
-            return "Nocuja w " + CampPlace(state, expedition);
+            return "Nocują w " + CampPlace(state, expedition);
         }
 
         // "1 z 4 zdarzen"; puste, gdy na drodze nic nie czeka albo ekipa jeszcze nie wyszła.
@@ -34,7 +34,7 @@ namespace UI
         {
             (int done, int waiting, int ahead) = UiExpeditionText.EventCounts(expedition);
             int total = done + waiting + ahead;
-            return total > 0 ? $"{done} z {total} zdarzen" : "";
+            return total > 0 ? $"{done} z {total} zdarzeń" : "";
         }
 
         // Liczby pod tytułem: przed wyjściem, w drodze albo na noclegu.
@@ -50,8 +50,8 @@ namespace UI
             }
             if (IsCamping(state, expedition))
             {
-                rows.Add(("Wroca", $"<b>{Return(state, expedition)}</b>"));
-                rows.Add(("Zostalo", supplies));
+                rows.Add(("Wrócą", $"<b>{Return(state, expedition)}</b>"));
+                rows.Add(("Zostało", supplies));
                 return rows;
             }
             (int spent, int budget) = UiExpeditionText.MissionTime(state, expedition);
@@ -59,7 +59,7 @@ namespace UI
             rows.Add(("Czas misji", spent > budget ? UiText.Colored(UiColors.DangerHex, time) : time));
             List<string> foreseen = UiExpeditionText.Foreseen(expedition);
             if (foreseen.Count > 0)
-                rows.Add(("Przed ekipa", string.Join(", ", foreseen)));
+                rows.Add(("Przed ekipą", string.Join(", ", foreseen)));
             string finds = Finds(expedition);
             if (finds.Length > 0)
                 rows.Add(("Zebrane", finds));
@@ -93,7 +93,7 @@ namespace UI
             if (expedition.SchematicFinds.Count > 0)
                 parts.Add(Good($"schemat +{expedition.SchematicFinds.Count}"));
             if (expedition.BonusLootPercent > 0)
-                parts.Add(Good($"lup +{expedition.BonusLootPercent}%"));
+                parts.Add(Good($"łup +{expedition.BonusLootPercent}%"));
             if (expedition.CarriesElement)
                 parts.Add(Good("element ucieczki"));
             return string.Join(Gap, parts);
@@ -117,7 +117,7 @@ namespace UI
             if (result.Mapped)
                 parts.Add($"{state.Labyrinth.LabelOf(expedition.Target)} na mapie");
             if (parts.Count == 0)
-                parts.Add(result.TurnedBack ? "Zawrocili z drogi" : "Wrocili z niczym");
+                parts.Add(result.TurnedBack ? "Zawrócili z drogi" : "Wrócili z niczym");
             return string.Join(Gap, parts);
         }
 

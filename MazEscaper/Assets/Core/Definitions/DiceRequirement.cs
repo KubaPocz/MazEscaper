@@ -17,7 +17,7 @@ namespace Core
         private DiceRequirement(DiceRequirementKind kind, int value)
         {
             if (kind != DiceRequirementKind.None && value < 1)
-                throw new ArgumentException("Wymaganie kosci musi wynosic co najmniej 1.");
+                throw new ArgumentException("Wymaganie kości musi wynosić co najmniej 1.");
             Kind = kind;
             Value = value;
         }

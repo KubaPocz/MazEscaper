@@ -43,7 +43,7 @@ namespace UI
         [SerializeField] private SettlerView settlerView;
         [SerializeField] private StartScreenView startScreenView;
         [SerializeField] private ConfirmDialogView confirmDialog;
-        [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
+        [Tooltip("Autozapis na początku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
         [SerializeField] private bool useSave = true;
 
         private CommandHistory commandHistory;
@@ -112,12 +112,12 @@ namespace UI
             try
             {
                 GameState loaded = SaveMapper.ToState(saveStore.Load(), content);
-                Debug.Log($"Wczytano zapis: dzien {loaded.CurrentDay}.");
+                Debug.Log($"Wczytano zapis: dzień {loaded.CurrentDay}.");
                 return loaded;
             }
             catch (Exception exception)
             {
-                Debug.LogWarning($"Nie udalo sie wczytac zapisu ({exception.Message}). Nowa gra.");
+                Debug.LogWarning($"Nie udało się wczytać zapisu ({exception.Message}). Nowa gra.");
                 return null;
             }
         }

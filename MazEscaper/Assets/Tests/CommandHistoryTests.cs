@@ -129,8 +129,8 @@ namespace Tests
             Assert.IsTrue(history.CanUndo(state));
             history.Remove(state);
 
-            Assert.AreEqual(0, state.Assignments.DiceOn(Farm), "cofa wczesniejsza kosc");
-            Assert.AreEqual(2, WorkshopRules.Crafter(state).Id, "wybor w Warsztacie zostaje");
+            Assert.AreEqual(0, state.Assignments.DiceOn(Farm), "cofa wcześniejsza kość");
+            Assert.AreEqual(2, WorkshopRules.Crafter(state).Id, "wybór w Warsztacie zostaje");
             Assert.IsFalse(history.CanUndo(state));
         }
 

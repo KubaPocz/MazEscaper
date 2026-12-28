@@ -33,12 +33,12 @@ namespace Tests
                 FoundPage page = state.Pages.Single();
                 Assert.AreSame(clue, page.Clue);
                 Assert.AreEqual(landmark.Landmark, page.Landmark);
-                Assert.IsNotNull(clue, $"seed {seed}: pierwszy punkt zawsze cos mowi");
+                Assert.IsNotNull(clue, $"seed {seed}: pierwszy punkt zawsze coś mówi");
                 Assert.Less(page.CandidatesAfter, page.CandidatesBefore, $"seed {seed}");
                 Assert.AreEqual(ClueRules.Candidates(state, clue.Goal).Count, page.CandidatesAfter);
 
                 DiarySystem.Find(state, landmark);
-                Assert.AreEqual(1, state.Pages.Count, "kartka lezy tam raz");
+                Assert.AreEqual(1, state.Pages.Count, "kartka leży tam raz");
             }
         }
 

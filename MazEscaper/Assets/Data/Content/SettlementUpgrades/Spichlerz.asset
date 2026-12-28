@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: granary
   displayName: Spichlerz
-  description: Suche, szczelne miejsce na zapasy. Oplaca sie, gdy trzymasz duzo jedzenia.
+  description: "Suche, szczelne miejsce na zapasy. Op\u0142aca si\u0119, gdy trzymasz
+    du\u017Co jedzenia."
   woodCost: 20
   stoneCost: 10
   position: {fileID: 0}

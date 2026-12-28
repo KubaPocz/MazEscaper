@@ -13,11 +13,11 @@ namespace UI
         // Po przegranej, dla osób bez własnej historii; kolejne osoby dostają kolejne zdania.
         private static readonly string[] Closed =
         {
-            "Liczy dni na scianie. Nastepnej kreski nie ma juz po co stawiac.",
-            "Zostawia zeszyt przy studni. Moze ktos go kiedys znajdzie.",
-            "Co rano sprawdza, czy przejscia nie ruszyly. Nie ruszaja.",
-            "Rozkazuje wszystkim oszczedzac wode. Tak na wszelki wypadek.",
-            "Mowi, ze to tylko kolejna zima. Nikt nie poprawia."
+            "Liczy dni na ścianie. Następnej kreski nie ma już po co stawiać.",
+            "Zostawia zeszyt przy studni. Może ktoś go kiedyś znajdzie.",
+            "Co rano sprawdza, czy przejścia nie ruszyły. Nie ruszają.",
+            "Rozkazuje wszystkim oszczędzać wodę. Tak na wszelki wypadek.",
+            "Mówi, że to tylko kolejna zima. Nikt nie poprawia."
         };
 
         public static string Escaped(GameState state, Resident resident, bool isGrieving, bool isTraveller)
@@ -26,26 +26,26 @@ namespace UI
             if (wish != null && wish.IsFulfilled)
                 return Fulfilled(state, resident, wish);
             if (StatusRules.IsWounded(resident))
-                return "Idzie na koncu i kuleje, ale idzie.";
+                return "Idzie na końcu i kuleje, ale idzie.";
             if (isGrieving)
-                return "Niesie dwa plecaki. O tym drugim nie chce rozmawiac.";
+                return "Niesie dwa plecaki. O tym drugim nie chce rozmawiać.";
             if (isTraveller)
-                return "Zna labirynt lepiej niz ktokolwiek. Ani razu nie oglada sie za siebie.";
-            return wish != null ? Unfulfilled(wish) : "Dlugo patrzy w niebo. Nikt nie pogania.";
+                return "Zna labirynt lepiej niż ktokolwiek. Ani razu nie ogląda się za siebie.";
+            return wish != null ? Unfulfilled(wish) : "Długo patrzy w niebo. Nikt nie pogania.";
         }
 
         private static string Fulfilled(GameState state, Resident resident, ResidentWish wish)
         {
             switch (wish.Definition.Kind)
             {
-                case WishKind.SeeLandmark: return $"{ClueWords.Name(wish.Landmark)} zostaje w pamieci na zawsze. O reszcie labiryntu woli zapomniec.";
-                case WishKind.ReachEdge: return "Zna juz skraj labiryntu. Niebo bez scian i tak robi wieksze wrazenie.";
-                case WishKind.SafeNight: return "Umie zasnac wszedzie. Dzis pierwsza noc pod prawdziwym niebem.";
-                case WishKind.Feast: return "Pyta, co na kolacje, zanim wszyscy przejda przez brame.";
-                case WishKind.MakeItem: return $"Wynosi przedmiot wlasnej roboty ({ItemOf(state, resident)}). Nie ma mowy, zeby go zostawic.";
-                case WishKind.FinishBuilding: return "Zostawia w osadzie cos, co postoi dluzej niz niejeden mur.";
-                case WishKind.DayOff: return "Siada na trawie zaraz za brama. Potrafi odpoczywac jak nikt inny.";
-                default: return "Przez cala droge rozmawia z kazdym po kolei. Nikt nie panikuje.";
+                case WishKind.SeeLandmark: return $"{ClueWords.Name(wish.Landmark)} zostaje w pamięci na zawsze. O reszcie labiryntu woli zapomnieć.";
+                case WishKind.ReachEdge: return "Zna już skraj labiryntu. Niebo bez ścian i tak robi większe wrażenie.";
+                case WishKind.SafeNight: return "Umie zasnąć wszędzie. Dziś pierwsza noc pod prawdziwym niebem.";
+                case WishKind.Feast: return "Pyta, co na kolację, zanim wszyscy przejdą przez bramę.";
+                case WishKind.MakeItem: return $"Wynosi przedmiot własnej roboty ({ItemOf(state, resident)}). Nie ma mowy, żeby go zostawić.";
+                case WishKind.FinishBuilding: return "Zostawia w osadzie coś, co postoi dłużej niż niejeden mur.";
+                case WishKind.DayOff: return "Siada na trawie zaraz za bramą. Potrafi odpoczywać jak nikt inny.";
+                default: return "Przez całą drogę rozmawia z każdym po kolei. Nikt nie panikuje.";
             }
         }
 
@@ -54,13 +54,13 @@ namespace UI
             switch (wish.Definition.Kind)
             {
                 case WishKind.SeeLandmark: return $"{ClueWords.Name(wish.Landmark)} zostaje za plecami, tylko na mapie.";
-                case WishKind.ReachEdge: return "Idzie z przodu. Dalej niz skraj labiryntu nikt z nich jeszcze nie byl.";
-                case WishKind.SafeNight: return "Nastepna noc bedzie juz pod golym niebem.";
-                case WishKind.Feast: return "Uczty nie bylo. Obiecuje ugotowac ja, kiedy dojda do drogi.";
-                case WishKind.MakeItem: return "Zbiera po drodze drut i sruby. Cos z tego jeszcze bedzie.";
-                case WishKind.FinishBuilding: return "Zabiera plan budowy. Teraz przynajmniej jest gdzie budowac.";
-                case WishKind.DayOff: return "Marzy o jednym dniu bez planu. Jutro moze byc wlasnie taki.";
-                default: return "Milczy az do bramy. Potem nie da sie przerwac.";
+                case WishKind.ReachEdge: return "Idzie z przodu. Dalej niż skraj labiryntu nikt z nich jeszcze nie był.";
+                case WishKind.SafeNight: return "Następna noc będzie już pod gołym niebem.";
+                case WishKind.Feast: return "Uczty nie było. Obiecuje ugotować ją, kiedy dojdą do drogi.";
+                case WishKind.MakeItem: return "Zbiera po drodze drut i śruby. Coś z tego jeszcze będzie.";
+                case WishKind.FinishBuilding: return "Zabiera plan budowy. Teraz przynajmniej jest gdzie budować.";
+                case WishKind.DayOff: return "Marzy o jednym dniu bez planu. Jutro może być właśnie taki.";
+                default: return "Milczy aż do bramy. Potem nie da się przerwać.";
             }
         }
 
@@ -70,21 +70,21 @@ namespace UI
             ResidentWish wish = resident.Wish;
             if (wish != null && wish.IsFulfilled)
                 return TrappedFulfilled(state, resident, wish);
-            return isTraveller ? "Zna droge na pamiec. Teraz konczy sie sciana po trzech krokach." : Closed[index++ % Closed.Length];
+            return isTraveller ? "Zna drogę na pamięć. Teraz kończy się ściana po trzech krokach." : Closed[index++ % Closed.Length];
         }
 
         private static string TrappedFulfilled(GameState state, Resident resident, ResidentWish wish)
         {
             switch (wish.Definition.Kind)
             {
-                case WishKind.SeeLandmark: return $"Opowiada reszcie, jak wyglada {ClueWords.Name(wish.Landmark)}. Nikt juz tego nie sprawdzi.";
-                case WishKind.ReachEdge: return "Na wlasne oczy widzi skraj labiryntu. Po drugiej stronie muru jest niebo.";
-                case WishKind.SafeNight: return "Spi spokojnie. Labirynt noca przestaje byc straszny, kiedy juz sie go zna.";
-                case WishKind.Feast: return "Wspomina uczte. Teraz kazda kromke dzieli na rowne czesci.";
-                case WishKind.MakeItem: return $"Przedmiot wlasnej roboty ({ItemOf(state, resident)}) lezy w Warsztacie. Dalej dziala.";
-                case WishKind.FinishBuilding: return "Poprawia to, co stoi w osadzie. Skoro maja tu zostac, niech stoi prosto.";
-                case WishKind.DayOff: return "Wolnych dni jest teraz az za duzo.";
-                default: return "Siada wieczorem z kazdym po kolei. Bez tego byloby gorzej.";
+                case WishKind.SeeLandmark: return $"Opowiada reszcie, jak wygląda {ClueWords.Name(wish.Landmark)}. Nikt już tego nie sprawdzi.";
+                case WishKind.ReachEdge: return "Na własne oczy widzi skraj labiryntu. Po drugiej stronie muru jest niebo.";
+                case WishKind.SafeNight: return "Śpi spokojnie. Labirynt nocą przestaje być straszny, kiedy już się go zna.";
+                case WishKind.Feast: return "Wspomina ucztę. Teraz każdą kromkę dzieli na równe części.";
+                case WishKind.MakeItem: return $"Przedmiot własnej roboty ({ItemOf(state, resident)}) leży w Warsztacie. Dalej działa.";
+                case WishKind.FinishBuilding: return "Poprawia to, co stoi w osadzie. Skoro mają tu zostać, niech stoi prosto.";
+                case WishKind.DayOff: return "Wolnych dni jest teraz aż za dużo.";
+                default: return "Siada wieczorem z każdym po kolei. Bez tego byłoby gorzej.";
             }
         }
 

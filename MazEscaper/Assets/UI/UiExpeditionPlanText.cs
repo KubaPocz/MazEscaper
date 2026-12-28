@@ -31,14 +31,14 @@ namespace UI
             string text = UiExpeditionText.StateName(sector.State);
             text = UiText.Capitalized(text);
             if (sector.IsLarge)
-                text += ", duza";
+                text += ", duża";
             if (sector.IsKnown && sector.Landmark != Landmark.None)
                 text += $", {ClueWords.Name(sector.Landmark)}";
             List<SectorLocation> possible = UiClueText.PossibleGoals(state, sector);
             if (possible.Count == 1 && ClueRules.Candidates(state, possible[0]).Count == 1)
                 return UiText.Colored(UiColors.ClueHex, $"{text}, na pewno jest tu {ClueWords.Goal(possible[0])}");
             return possible.Count > 0
-                ? UiText.Colored(UiColors.ClueHex, $"{text}, moze byc tu {string.Join(" albo ", possible.ConvertAll(ClueWords.Goal))}")
+                ? UiText.Colored(UiColors.ClueHex, $"{text}, może być tu {string.Join(" albo ", possible.ConvertAll(ClueWords.Goal))}")
                 : text;
         }
 
@@ -62,9 +62,9 @@ namespace UI
             Sector target = state.Labyrinth.Get(plan.Target);
             var rows = new List<(string, string)>();
             if (Loot(state, plan, estimate, target) is string loot)
-                rows.Add(("Lup", loot));
+                rows.Add(("Łup", loot));
             if (HasClimax(state, plan) && estimate.CrewDice > 0)
-                rows.Add(("Kosci", $"<b>{estimate.CrewDice}</b> {(plan.Mission == MissionType.Escape ? "na brame" : "na mechanizm")}"));
+                rows.Add(("Kości", $"<b>{estimate.CrewDice}</b> {(plan.Mission == MissionType.Escape ? "na bramę" : "na mechanizm")}"));
             return rows;
         }
 
@@ -84,7 +84,7 @@ namespace UI
         public static string ReserveCost(GameConfig config)
         {
             return $"+{config.ExpeditionFoodPerPersonPerDay} {UiText.ResourceIcon(ResourceType.Food)} "
-                + $"+{config.ExpeditionWaterPerPersonPerDay} {UiText.ResourceIcon(ResourceType.Water)} na osobe";
+                + $"+{config.ExpeditionWaterPerPersonPerDay} {UiText.ResourceIcon(ResourceType.Water)} na osobę";
         }
 
         private static string Change(int now, int? next)
@@ -99,23 +99,23 @@ namespace UI
             bool threatened = Hazards(state, plan).Count > 0;
             string strained = threatened ? StrainedMembers(state, plan) : "";
             if (strained.Length > 0)
-                sentences.Add($"{UiText.Colored(UiColors.DangerHex, $"Ryzyko rany: {strained}")} (zagrozenie bez swojej cechy"
+                sentences.Add($"{UiText.Colored(UiColors.DangerHex, $"Ryzyko rany: {strained}")} (zagrożenie bez swojej cechy"
                     + $"{UiExpeditionText.ShieldNote(EquipmentRules.Items(state, plan.ItemIds))}).");
             if (estimate.TimeLimit - estimate.TotalTime < ThinMargin)
                 sentences.Add(UiText.Colored(UiColors.WarningHex, estimate.Days > 1
-                    ? "Malo czasu w zapasie: obejscia moga przerwac misje." : "Malo czasu w zapasie: zdarzenie grozi noclegiem."));
+                    ? "Mało czasu w zapasie: obejścia mogą przerwać misję." : "Mało czasu w zapasie: zdarzenie grozi noclegiem."));
             // Zwykły powrót tego samego dnia nie wymaga słów.
             if (estimate.Days > 1)
                 sentences.Add($"{UiExpeditionText.ArrivalName(plan.Mission)} dnia {estimate.ReturnDay} wieczorem, nocleg: {NightCost(state, plan)}.");
             if (plan.Mission == MissionType.Escape)
-                sentences.Add("Dotarcie do Wyjscia konczy gre wygrana.");
+                sentences.Add("Dotarcie do Wyjścia kończy grę wygraną.");
             return string.Join(" ", sentences);
         }
 
         // Pod nazwą przedmiotu: co załatwi w tej strefie (albo krótko: ile użyć zostało).
         public static string ItemDetail(GameState state, EquipmentItem item, Sector target)
         {
-            string uses = item.UsesLeft == 1 ? "1 uzycie" : $"{item.UsesLeft} uzycia";
+            string uses = item.UsesLeft == 1 ? "1 użycie" : $"{item.UsesLeft} użycia";
             ExpeditionEventDefinition hazard = target == null ? null
                 : HazardRules.Of(state.Content, target).Find(definition => Answers(item, definition));
             return hazard != null ? $"{UiText.Colored(UiColors.PositiveStatusHex, hazard.Name)} · {uses}" : uses;
@@ -123,7 +123,7 @@ namespace UI
 
         private static string Passages(int count)
         {
-            return count == 1 ? "1 przejscie" : count <= 4 ? $"{count} przejscia" : $"{count} przejsc";
+            return count == 1 ? "1 przejście" : count <= 4 ? $"{count} przejścia" : $"{count} przejść";
         }
 
         private static string Loot(GameState state, ExpeditionPlan plan, ExpeditionEstimate estimate, Sector target)
@@ -192,7 +192,7 @@ namespace UI
         {
             EquipmentItem hammock = EquipmentRules.NightRest(EquipmentRules.Items(state, plan.ItemIds));
             if (hammock != null)
-                return $"{hammock.Name}, bez Zmeczenia i dodatkowego stresu";
+                return $"{hammock.Name}, bez Zmęczenia i dodatkowego stresu";
             bool dangerous = state.Labyrinth.Get(plan.Target).IsKnown && StressRules.IsDangerousNight(state, plan.Target);
             return $"{UiText.Status(state.Content, StatusIds.Fatigue)}, "
                 + UiText.StressDelta(dangerous ? state.Config.StressFromDangerousNight : state.Config.StressFromLabyrinthNight);

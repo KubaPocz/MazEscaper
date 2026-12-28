@@ -40,7 +40,7 @@ namespace UI
                 return;
             shown = true;
             int day = state.Phase == Phase.Evening ? state.CurrentDay : state.CurrentDay - 1;
-            title.text = $"Wieczor, dzien {day}";
+            title.text = $"Wieczór, dzień {day}";
             foreach (LedgerBoxView ledger in ledgers)
                 ledger.Render(state);
             string expeditions = UiEveningReportText.Expeditions(state);

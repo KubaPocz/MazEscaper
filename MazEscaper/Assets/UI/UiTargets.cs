@@ -12,7 +12,7 @@ namespace UI
         public static string Name(GameContent content, string targetId)
         {
             if (targetId == AssignmentPlan.RestId)
-                return "Dzien wolny";
+                return "Dzień wolny";
             PositionDefinition position = content.FindPosition(targetId);
             return position != null ? position.Name : content.FindAction(targetId)?.Name ?? targetId;
         }

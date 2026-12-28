@@ -26,8 +26,8 @@ namespace Tests
         public void Title_DependsOnOutcome()
         {
             Assert.AreEqual("Ucieczka w 20. dniu", Build(Ended(GameOutcome.Escaped)).Title);
-            Assert.AreEqual("Labirynt sie zamknal", Build(Ended(GameOutcome.LabyrinthClosed)).Title);
-            Assert.AreEqual("Osada opustoszala", Build(Ended(GameOutcome.AllDead)).Title);
+            Assert.AreEqual("Labirynt się zamknął", Build(Ended(GameOutcome.LabyrinthClosed)).Title);
+            Assert.AreEqual("Osada opustoszała", Build(Ended(GameOutcome.AllDead)).Title);
         }
 
         [Test]
@@ -46,7 +46,7 @@ namespace Tests
             for (int day = 1; day <= 12; day++)
             {
                 state.Chronicle.Add(new ChronicleEntry(day, day % 2 == 0 ? ChronicleKind.FoodShortage : ChronicleKind.WaterShortage));
-                state.Fallen.Add(new FallenResident(100 + day, "Ktos", day, "Rana"));
+                state.Fallen.Add(new FallenResident(100 + day, "Ktoś", day, "Rana"));
             }
             List<TimelineMark> marks = TimelineBuilder.Build(state);
             Assert.IsTrue(marks.Any(mark => mark.Text == "Koniec"));
@@ -67,12 +67,12 @@ namespace Tests
                 GameState state = Ended(outcome);
                 Resident dead = state.Residents[1];
                 state.Residents.Remove(dead);
-                state.Fallen.Add(new FallenResident(dead.Id, dead.Name, 9, "Glod"));
+                state.Fallen.Add(new FallenResident(dead.Id, dead.Name, 9, "Głód"));
                 List<EpilogueCard> people = Build(state).People;
                 Assert.AreEqual(5, people.Count);
                 Assert.IsTrue(people.All(card => card.Text.Length > 0 && !card.Text.Contains("{")));
                 EpilogueCard fallen = people.Single(card => card.Name == dead.Name);
-                Assert.AreEqual("nie zyje, dzien 9", fallen.Badge);
+                Assert.AreEqual("nie żyje, dzień 9", fallen.Badge);
                 Assert.AreEqual(EndingTone.Danger, fallen.Tone);
             }
         }
@@ -104,7 +104,7 @@ namespace Tests
             EndingDetails details = Build(state);
             Assert.AreEqual("0 z 24", details.Numbers[0].Value);
             Assert.AreEqual("1", details.Numbers.Last().Value);
-            StringAssert.Contains("dzien 5", details.Lessons);
+            StringAssert.Contains("dzień 5", details.Lessons);
         }
 
         [Test]

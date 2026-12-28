@@ -24,7 +24,7 @@ namespace Tests
             Assert.AreEqual(config.StartingFood, gameState.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(config.StartingWood, gameState.Storehouse.Wood.CurrentAmount);
             Assert.AreEqual(config.StartingStone, gameState.Storehouse.Stone.CurrentAmount);
-            Assert.AreEqual(0, gameState.Parts.Total, "czesci tylko z labiryntu");
+            Assert.AreEqual(0, gameState.Parts.Total, "części tylko z labiryntu");
             Assert.AreEqual(config.StartingMedicine, gameState.Storehouse.Medicine.CurrentAmount);
         }
 

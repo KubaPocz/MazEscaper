@@ -78,14 +78,14 @@ namespace Core
         public void Use()
         {
             if (IsWornOut)
-                throw new InvalidOperationException($"{Name}: brak uzyc.");
+                throw new InvalidOperationException($"{Name}: brak użyć.");
             UsesLeft--;
         }
 
         public void Repair()
         {
             if (IsWornOut)
-                throw new InvalidOperationException($"{Name}: zuzytego przedmiotu nie da sie naprawic.");
+                throw new InvalidOperationException($"{Name}: zużytego przedmiotu nie da się naprawić.");
             UsesLeft = MaxUses;
         }
 

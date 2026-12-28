@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BycPotrzebnym
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: lead_talk
-  displayName: Byc potrzebnym
-  description: Dwa razy poprowadzic Rozmowe.
+  displayName: "By\u0107 potrzebnym"
+  description: "Dwa razy poprowadzi\u0107 Rozmow\u0119."
   kind: 7
   count: 2

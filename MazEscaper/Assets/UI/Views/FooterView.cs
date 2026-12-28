@@ -39,7 +39,7 @@ namespace UI
                 return;
             var parts = new List<string>();
             if (PhaseRules.BlockReason(state) == PhaseBlockReason.ExpeditionDecisionPending)
-                parts.Add("Ekipa czeka na decyzje");
+                parts.Add("Ekipa czeka na decyzję");
             foreach (PhaseTodo item in PhaseReadiness.Pending(state))
             {
                 // Gracz właśnie układa tę wyprawę: przypomnienie tylko zasłaniałoby panel planu.

@@ -44,7 +44,7 @@ namespace Tests
             StatusSystem.Grant(state, state.Residents[0], state.Content.FindStatus(StatusIds.Exhaustion), false);
             SpendAllPoints(state);
 
-            Assert.Greater(AssignmentRules.FreeDiceCount(state, state.Residents[0].Id), 0, "Silne zmeczenie: odpoczynek 1, reszta zostaje");
+            Assert.Greater(AssignmentRules.FreeDiceCount(state, state.Residents[0].Id), 0, "Silne zmęczenie: odpoczynek 1, reszta zostaje");
             Assert.IsTrue(PhaseReadiness.IsReady(state));
         }
 
@@ -66,7 +66,7 @@ namespace Tests
             for (int i = 1; i < state.Residents.Count; i++)
                 StatusSystem.Grant(state, state.Residents[i], state.Content.FindStatus(StatusIds.Wounded), false);
 
-            Assert.IsFalse(PhaseReadiness.CanPlanAnyExpedition(state), "zostala jedna zdrowa osoba");
+            Assert.IsFalse(PhaseReadiness.CanPlanAnyExpedition(state), "została jedna zdrowa osoba");
             Assert.IsTrue(PhaseReadiness.IsReady(state));
         }
     }

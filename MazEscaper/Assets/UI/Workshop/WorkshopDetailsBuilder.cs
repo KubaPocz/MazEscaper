@@ -29,8 +29,8 @@ namespace UI
         public static WorkshopDetails Empty(WorkshopTab tab)
         {
             return tab == WorkshopTab.Repair
-                ? new WorkshopDetails { IconId = MaterialIcon, Title = "Nie ma czego naprawiac", Description = "W osadzie nie lezy zaden gotowy przedmiot." }
-                : new WorkshopDetails { IconId = UiItemIcons.Schematic, Title = "Nie znasz jeszcze schematow", Description = "Ekipa znajdzie je w Skrytce rzemieslnika." };
+                ? new WorkshopDetails { IconId = MaterialIcon, Title = "Nie ma czego naprawiać", Description = "W osadzie nie leży żaden gotowy przedmiot." }
+                : new WorkshopDetails { IconId = UiItemIcons.Schematic, Title = "Nie znasz jeszcze schematów", Description = "Ekipa znajdzie je w Skrytce rzemieślnika." };
         }
 
         // ---------- przedmiot ----------
@@ -50,22 +50,22 @@ namespace UI
             if (missing.Count > 0)
             {
                 PartSource source = PartSource.Find(state, missing[0]);
-                details.SourceTitle = $"Skad wziac: {UiWorkshopText.PartName(state.Content, missing[0])}?";
+                details.SourceTitle = $"Skąd wziąć: {UiWorkshopText.PartName(state.Content, missing[0])}?";
                 details.SourceText = source.Text;
                 details.SourceSectorId = source.SectorId;
-                details.UpgradesTitle = $"Ulepszenia, gdy bedziesz robic: {UiWorkshopText.PartNames(state.Content, item.UpgradePartIds)}";
+                details.UpgradesTitle = $"Ulepszenia, gdy będziesz robić: {UiWorkshopText.PartNames(state.Content, item.UpgradePartIds)}";
                 details.Button = $"Brakuje: {UiWorkshopText.PartNames(state.Content, missing)}";
                 return details;
             }
             int slots = System.Math.Max(WorkshopRules.UpgradeSlots(state, item), draft.Upgrades.Count);
-            details.UpgradesTitle = $"Ulepszenie (mozesz pominac): {draft.Upgrades.Count} z {slots}{ExtraSlots(state, item)}";
+            details.UpgradesTitle = $"Ulepszenie (możesz pominąć): {draft.Upgrades.Count} z {slots}{ExtraSlots(state, item)}";
             foreach (string id in item.UpgradePartIds)
                 details.Upgrades.Add(Upgrade(state, draft, item, id));
             string returned = draft.ToOrder(state).ReturnPartId;
             if (returned != null)
-                details.ReturnPart = $"Po ostatnim uzyciu wroci: {UiText.Bonus(UiWorkshopText.PartName(state.Content, returned))} (kliknij, zeby zmienic)";
+                details.ReturnPart = $"Po ostatnim użyciu wróci: {UiText.Bonus(UiWorkshopText.PartName(state.Content, returned))} (kliknij, żeby zmienić)";
             AddCrafters(state, draft, details);
-            AddButton(state, draft, details, "Zrob: " + UiWorkshopText.WithUpgrades(state.Content, item, draft.Upgrades));
+            AddButton(state, draft, details, "Zrób: " + UiWorkshopText.WithUpgrades(state.Content, item, draft.Upgrades));
             return details;
         }
 
@@ -136,10 +136,10 @@ namespace UI
             if (!item.IsUsed)
             {
                 details.Badge = UiText.Bonus(UiWorkshopText.UseCount(item.UsesLeft));
-                details.Button = "Nie trzeba naprawiac";
+                details.Button = "Nie trzeba naprawiać";
                 return details;
             }
-            details.Uses = $"Teraz {UiText.Colored(UiColors.WarningHex, UiWorkshopText.UseCount(item.UsesLeft))}, po naprawie {UiText.Bonus(UiWorkshopText.UseCount(item.MaxUses))}. Kosztuje jedna czesc z przepisu:";
+            details.Uses = $"Teraz {UiText.Colored(UiColors.WarningHex, UiWorkshopText.UseCount(item.UsesLeft))}, po naprawie {UiText.Bonus(UiWorkshopText.UseCount(item.MaxUses))}. Kosztuje jedną część z przepisu:";
             string chosen = draft.ToOrder(state).RepairPartId;
             foreach (string id in item.Definition.RecipePartIds)
             {
@@ -157,9 +157,9 @@ namespace UI
                     sources.Add($"{UiWorkshopText.PartName(state.Content, id)}: {source.Text}");
                     details.SourceSectorId = details.SourceSectorId ?? source.SectorId;
                 }
-                details.SourceTitle = "Skad wziac czesc?";
+                details.SourceTitle = "Skąd wziąć część?";
                 details.SourceText = string.Join("\n", sources);
-                details.Button = "Brakuje czesci do naprawy";
+                details.Button = "Brakuje części do naprawy";
                 return details;
             }
             AddCrafters(state, draft, details);
@@ -174,20 +174,20 @@ namespace UI
             PartDefinition part = state.Content.FindPart(draft.Entry.Id);
             var details = new WorkshopDetails
             {
-                IconId = part.Id, Title = $"Schemat: {part.Name}", Description = "Dzieki niemu mozna wykonac te czesc na miejscu.", Badge = UiText.Bonus("1 sztuka"),
+                IconId = part.Id, Title = $"Schemat: {part.Name}", Description = "Dzięki niemu można wykonać tę część na miejscu.", Badge = UiText.Bonus("1 sztuka"),
                 Recipe = new List<RecipeBox>
                 {
                     MaterialBox(state, state.Config.SchematicPartWood, ResourceType.Wood, ""),
                     MaterialBox(state, state.Config.SchematicPartStone, ResourceType.Stone, "+")
                 },
-                UsefulTitle = "Do czego sie przyda",
-                Warning = state.PartKinds.Contains(part.Id) ? "" : $"W tej grze {part.Name} nie lezy nigdzie w labiryncie. To jedyny sposob, zeby ja miec."
+                UsefulTitle = "Do czego się przyda",
+                Warning = state.PartKinds.Contains(part.Id) ? "" : $"W tej grze {part.Name} nie leży nigdzie w labiryncie. To jedyny sposób, żeby ją mieć."
             };
             foreach (EquipmentDefinition item in state.Content.Equipment)
             {
                 List<string> missing = WorkshopRules.MissingParts(state, item);
                 if (missing.Count == 1 && missing[0] == part.Id)
-                    details.Useful.Add(WorkshopRows.Line(item, UiText.Colored(UiColors.PositiveStatusHex, "bedzie komplet czesci")));
+                    details.Useful.Add(WorkshopRows.Line(item, UiText.Colored(UiColors.PositiveStatusHex, "będzie komplet części")));
             }
             foreach (EquipmentItem item in state.Equipment.All)
             {
@@ -203,7 +203,7 @@ namespace UI
                 }
             }
             AddCrafters(state, draft, details);
-            AddButton(state, draft, details, $"Zrob: {part.Name}");
+            AddButton(state, draft, details, $"Zrób: {part.Name}");
             return details;
         }
 
@@ -212,9 +212,9 @@ namespace UI
             EquipmentDefinition item = state.Content.FindEquipment(draft.Entry.Id);
             return new WorkshopDetails
             {
-                IconId = item.Id, Title = $"Schemat: {item.Name}", Description = $"Robiac ten przedmiot, dolozysz o {state.Config.SchematicUpgradeSlots} ulepszenie wiecej.",
+                IconId = item.Id, Title = $"Schemat: {item.Name}", Description = $"Robiąc ten przedmiot, dołożysz o {state.Config.SchematicUpgradeSlots} ulepszenie więcej.",
                 Badge = UiText.Bonus($"+{state.Config.SchematicUpgradeSlots} ulepszenie"), Recipe = Recipe(state, item),
-                Effect = UiWorkshopText.ItemEffect(state.Content, item), Button = $"Przejdz do: {item.Name}", CanClick = true
+                Effect = UiWorkshopText.ItemEffect(state.Content, item), Button = $"Przejdź do: {item.Name}", CanClick = true
             };
         }
 
@@ -224,7 +224,7 @@ namespace UI
         {
             if (state.Phase != Phase.Day)
                 return;
-            details.CraftersTitle = "Kto to zrobi? Zajmie mu to caly dzien";
+            details.CraftersTitle = "Kto to zrobi? Zajmie mu to cały dzień";
             WorkshopOrder order = draft.ToOrder(state);
             int? crafter = draft.Crafter(state);
             foreach (Resident resident in ExpeditionRules.AtHome(state))
@@ -247,12 +247,12 @@ namespace UI
                     if (HasExtraSlot(resident))
                         return UiText.Bonus("+1 ulepszenie");
                     int dice = DiceRules.Count(state, resident.Id);
-                    return dice == 1 ? "1 kosc" : $"{dice} kosci";
-                case AssignBlockReason.HasWork: return "ma juz prace";
-                case AssignBlockReason.DayOff: return "ma dzien wolny";
-                case AssignBlockReason.NeedsCraftsman: return "za duzo ulepszen";
-                case AssignBlockReason.NoFreeDice: return "brak kosci";
-                default: return "nie moze";
+                    return dice == 1 ? "1 kość" : $"{dice} kości";
+                case AssignBlockReason.HasWork: return "ma już pracę";
+                case AssignBlockReason.DayOff: return "ma dzień wolny";
+                case AssignBlockReason.NeedsCraftsman: return "za dużo ulepszeń";
+                case AssignBlockReason.NoFreeDice: return "brak kości";
+                default: return "nie może";
             }
         }
 
@@ -268,12 +268,12 @@ namespace UI
             }
             if (crafter == null)
             {
-                details.Button = "Nikt nie ma dzis wolnego dnia";
+                details.Button = "Nikt nie ma dziś wolnego dnia";
                 return;
             }
             string who = AssignmentRules.FindResident(state, crafter.Value).Name;
             bool chosen = order.SameAs(state.WorkshopOrder) && WorkshopRules.Crafter(state)?.Id == crafter;
-            details.Button = chosen ? $"Wybrane na dzis, robi {who}" : $"{action}, robi {who}";
+            details.Button = chosen ? $"Wybrane na dziś, robi {who}" : $"{action}, robi {who}";
             details.CanClick = !chosen;
         }
 

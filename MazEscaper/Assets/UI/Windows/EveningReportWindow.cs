@@ -13,7 +13,7 @@ namespace UI
     public class EveningReportWindow : GameView
     {
         [SerializeField] private WindowView window;
-        [Tooltip("Przyciski wieczoru: plan wyprawy i nowy dzien (okno zaslania zwykly przycisk).")]
+        [Tooltip("Przyciski wieczoru: plan wyprawy i nowy dzień (okno zasłania zwykły przycisk).")]
         [SerializeField] private GameObject footer;
         [SerializeField] private Button planButton;
 

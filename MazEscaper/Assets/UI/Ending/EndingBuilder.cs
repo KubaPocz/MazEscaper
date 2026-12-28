@@ -19,13 +19,13 @@ namespace UI
             {
                 IconId = escaped ? "escape" : state.Outcome == GameOutcome.AllDead ? "fallen" : "closed",
                 Tone = escaped ? EndingTone.Good : EndingTone.Danger,
-                Title = escaped ? $"Ucieczka w {state.CurrentDay}. dniu" : state.Outcome == GameOutcome.AllDead ? "Osada opustoszala" : "Labirynt sie zamknal",
+                Title = escaped ? $"Ucieczka w {state.CurrentDay}. dniu" : state.Outcome == GameOutcome.AllDead ? "Osada opustoszała" : "Labirynt się zamknął",
                 Subtitle = Subtitle(state),
                 Timeline = TimelineBuilder.Build(state),
                 People = People(state),
-                LessonsTitle = escaped ? "Czego jeszcze nie odkryliscie" : "Co przesadzilo",
+                LessonsTitle = escaped ? "Czego jeszcze nie odkryliście" : "Co przesadziło",
                 Lessons = string.Join("\n", escaped ? Undiscovered(state, codex) : Causes(state)),
-                AgainLabel = escaped ? "Nowa gra" : "Sprobuj jeszcze raz"
+                AgainLabel = escaped ? "Nowa gra" : "Spróbuj jeszcze raz"
             };
             AddNumbers(state, details);
             return details;
@@ -48,11 +48,11 @@ namespace UI
             if (state.Outcome == GameOutcome.Escaped)
             {
                 int left = state.ClosingDaysLeft;
-                string time = left <= 0 ? "To byl ostatni dzien przed zamknieciem labiryntu."
-                    : $"Do zamkniecia labiryntu {(left == 1 ? "zostal 1 dzien" : $"zostalo {left} dni")}.";
-                return $"{PeopleCount(state.Residents.Count)} za brama. {time}";
+                string time = left <= 0 ? "To był ostatni dzień przed zamknięciem labiryntu."
+                    : $"Do zamknięcia labiryntu {(left == 1 ? "został 1 dzień" : $"zostało {left} dni")}.";
+                return $"{PeopleCount(state.Residents.Count)} za bramą. {time}";
             }
-            return state.Outcome == GameOutcome.AllDead ? $"Dzien {state.CurrentDay}. Nikt nie przezyl. {WhatWasMissing(state)}" : WhatWasMissing(state);
+            return state.Outcome == GameOutcome.AllDead ? $"Dzień {state.CurrentDay}. Nikt nie przeżył. {WhatWasMissing(state)}" : WhatWasMissing(state);
         }
 
         // Czego zabrakło do ucieczki i gdzie to leżało (po końcu gry mapa nie jest już tajemnicą).
@@ -61,10 +61,10 @@ namespace UI
             string chamber = Place(state, SectorLocation.MechanismChamber);
             string exit = Place(state, SectorLocation.Exit);
             if (!EscapeRules.IsExitOpen(state))
-                return $"Element ucieczki czekal w Komorze{chamber}, a Wyjscie bylo{exit}.";
+                return $"Element ucieczki czekał w Komorze{chamber}, a Wyjście było{exit}.";
             return EscapeRules.CanPlanEscape(state)
-                ? $"Element byl w osadzie, a Wyjscie{exit} bylo otwarte i znane. Zabraklo czasu na droge."
-                : $"Element byl juz w osadzie. Wyjscie czekalo{exit}, ale nikt go nie znalazl.";
+                ? $"Element był w osadzie, a Wyjście{exit} było otwarte i znane. Zabrakło czasu na drogę."
+                : $"Element był już w osadzie. Wyjście czekało{exit}, ale nikt go nie znalazł.";
         }
 
         private static string Place(GameState state, SectorLocation location)
@@ -75,7 +75,7 @@ namespace UI
 
         private static string PeopleCount(int count)
         {
-            return count == 1 ? "1 osoba" : count <= 4 ? $"{count} osoby" : $"{count} osob";
+            return count == 1 ? "1 osoba" : count <= 4 ? $"{count} osoby" : $"{count} osób";
         }
 
         // ---------- ludzie ----------
@@ -106,7 +106,7 @@ namespace UI
                 }));
             }
             foreach (FallenResident fallen in state.Fallen)
-                cards.Add((fallen.Id, new EpilogueCard { Portrait = UiPortraits.Of(state, fallen.Id), Name = fallen.Name, Badge = $"nie zyje, dzien {fallen.Day}", Tone = EndingTone.Danger, Text = EpilogueText.Fallen(fallen) }));
+                cards.Add((fallen.Id, new EpilogueCard { Portrait = UiPortraits.Of(state, fallen.Id), Name = fallen.Name, Badge = $"nie żyje, dzień {fallen.Day}", Tone = EndingTone.Danger, Text = EpilogueText.Fallen(fallen) }));
             cards.Sort((a, b) => a.Id.CompareTo(b.Id));
             return cards.ConvertAll(card => card.Card);
         }
@@ -119,7 +119,7 @@ namespace UI
             details.Numbers.Add(($"{mapped} z {state.Labyrinth.All.Count - 1}", "zmapowanych stref"));
             details.Numbers.Add((state.Expeditions.FindAll(expedition => expedition.IsFinished).Count.ToString(), "wypraw"));
             if (state.Config.HasWishes)
-                details.Numbers.Add(($"{state.Chronicle.FindAll(entry => entry.Kind == ChronicleKind.WishFulfilled).Count} z {state.Residents.Count + state.Fallen.Count}", "spelnionych pragnien"));
+                details.Numbers.Add(($"{state.Chronicle.FindAll(entry => entry.Kind == ChronicleKind.WishFulfilled).Count} z {state.Residents.Count + state.Fallen.Count}", "spełnionych pragnień"));
             details.Numbers.Add((ShortageDays(state).Count.ToString(), "dni z brakami"));
         }
 
@@ -155,7 +155,7 @@ namespace UI
                 hazards = hazards.GetRange(0, MaxNamedHazards);
                 hazards.Add($"i jeszcze {more}");
             }
-            lines.Add(hazards.Count > 0 ? $"Zagrozenia: {string.Join(", ", hazards)}" : "Zagrozenia: znacie juz wszystkie");
+            lines.Add(hazards.Count > 0 ? $"Zagrożenia: {string.Join(", ", hazards)}" : "Zagrożenia: znacie już wszystkie");
             lines.Add($"Sytuacje startowe: {Count(content.Situations, situation => codex.IsKnown(DiscoveryKind.Situation, situation.Id))} z {content.Situations.Count}"
                 + $" · Dziennik: {Count(content.Pages, page => codex.IsKnown(DiscoveryKind.Page, page.Landmark.ToString()))} z {content.Pages.Count} kartek");
             return lines;
@@ -174,7 +174,7 @@ namespace UI
             var lines = new List<string>();
             List<int> shortages = ShortageDays(state);
             if (shortages.Count > 0)
-                lines.Add(UiText.Colored(UiColors.WarningHex, $"Dni z brakiem zywnosci lub wody: {shortages.Count}, pierwszy byl dzien {shortages[0]}."));
+                lines.Add(UiText.Colored(UiColors.WarningHex, $"Dni z brakiem żywności lub wody: {shortages.Count}, pierwszy był dzień {shortages[0]}."));
             if (ClueRules.SearchedGoals(state).Count > 0)
             {
                 var unread = new List<string>();
@@ -184,7 +184,7 @@ namespace UI
                         unread.Add($"{ClueWords.Name(sector.Landmark)} ({sector.Label})");
                 }
                 if (unread.Count > 0)
-                    lines.Add($"Wskazowki o drodze czekaly tu: {string.Join(", ", unread)}.");
+                    lines.Add($"Wskazówki o drodze czekały tu: {string.Join(", ", unread)}.");
             }
             var items = new HashSet<string>();
             foreach (ChronicleEntry entry in state.Chronicle)

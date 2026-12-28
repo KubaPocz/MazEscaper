@@ -10,7 +10,7 @@ namespace UI
     /// </summary>
     public class ProgressPipsView : MonoBehaviour
     {
-        [Tooltip("Wzor kreski: pierwsza z rzedu, kolejne powstaja z niej.")]
+        [Tooltip("Wzór kreski: pierwsza z rzędu, kolejne powstają z niej.")]
         [SerializeField] private Image pip;
 
         private readonly List<Image> pips = new List<Image>();

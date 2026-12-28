@@ -14,7 +14,7 @@ namespace UI
     {
         [SerializeField] private GameObject overlay;
         [SerializeField] private Button closeButton;
-        [Tooltip("Czy pod oknem przyciemnic osade (WindowGroup).")]
+        [Tooltip("Czy pod oknem przyciemnić osadę (WindowGroup).")]
         [SerializeField] private bool dimsWorld;
 
         public event Action Opened;

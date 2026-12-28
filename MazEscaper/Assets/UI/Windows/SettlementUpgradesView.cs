@@ -18,7 +18,7 @@ namespace UI
         [SerializeField] private WindowView window;
         [SerializeField] private RectTransform rowsContainer;
         [SerializeField] private SettlementUpgradeRowView rowPrefab;
-        [Tooltip("Naglowek grupy: pierwszy z listy, kolejne powstaja z niego.")]
+        [Tooltip("Nagłówek grupy: pierwszy z listy, kolejne powstają z niego.")]
         [SerializeField] private TMP_Text groupLabel;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text titleText;
@@ -117,7 +117,7 @@ namespace UI
             workBlock.SetActive(inProgress);
             if (inProgress)
             {
-                workText.text = $"{UiSettlementUpgradeText.Progress(state)} kosci";
+                workText.text = $"{UiSettlementUpgradeText.Progress(state)} kości";
                 pips.Show(SettlementUpgradeRules.DiceWithToday(state), state.Config.ConstructionDice);
             }
 

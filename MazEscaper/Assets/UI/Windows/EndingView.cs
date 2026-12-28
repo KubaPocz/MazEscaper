@@ -29,7 +29,7 @@ namespace UI
         [SerializeField] private Button mapButton;
         [SerializeField] private Button againButton;
         [SerializeField] private TMP_Text againLabel;
-        [Header("Caly labirynt")]
+        [Header("Cały labirynt")]
         [SerializeField] private GameObject mapPage;
         [SerializeField] private LabyrinthMapView map;
         [SerializeField] private Button backButton;

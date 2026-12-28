@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: strap
   displayName: Pasek
-  description: Przypina przedmiot do ubrania, wiec nikt nie musi go niesc.
+  description: "Przypina przedmiot do ubrania, wi\u0119c nikt nie musi go nie\u015B\u0107."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 1

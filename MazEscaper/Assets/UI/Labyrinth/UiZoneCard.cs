@@ -20,7 +20,7 @@ namespace UI
             rows.RemoveAll(row => row.caption != UiExpeditionPlanText.Route && row.caption != UiExpeditionPlanText.Time
                 && row.caption != UiExpeditionPlanText.Supplies);
             int last = rows.Count - 1;
-            rows[last] = ("Na osobe", rows[last].value);
+            rows[last] = ("Na osobę", rows[last].value);
             return rows;
         }
 
@@ -35,7 +35,7 @@ namespace UI
         {
             if (ExpeditionRules.FindActive(state) != null || !IsReachable(state, sector))
                 return "";
-            return state.Phase == Phase.Evening ? "Zaplanuj wyprawe" : "Zobacz plan";
+            return state.Phase == Phase.Evening ? "Zaplanuj wyprawę" : "Zobacz plan";
         }
 
         private static bool IsReachable(GameState state, Sector sector)

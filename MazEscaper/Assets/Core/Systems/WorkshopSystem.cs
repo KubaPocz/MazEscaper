@@ -35,7 +35,7 @@ namespace Core
                 repaired.Repair();
                 state.RepairedItemId = repaired.Id;
                 state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Warsztat: {crafter.Name} naprawia przedmiot {repaired.Name} (zuzyto czesc: {state.Content.FindPart(order.RepairPartId).Name}).");
+                    $"Warsztat: {crafter.Name} naprawia przedmiot {repaired.Name} (zużyto część: {state.Content.FindPart(order.RepairPartId).Name}).");
                 return;
             }
             if (part != null)
@@ -43,7 +43,7 @@ namespace Core
                 state.Parts.Add(part.Id);
                 state.CraftedPartId = part.Id;
                 state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Warsztat: {crafter.Name} wykonuje czesc {part.Name} wedlug schematu (zuzyto {wood} drewna i {stone} kamienia).");
+                    $"Warsztat: {crafter.Name} wykonuje część {part.Name} według schematu (zużyto {wood} drewna i {stone} kamienia).");
                 return;
             }
 
@@ -57,7 +57,7 @@ namespace Core
             }
             state.CraftedItem = state.Equipment.Create(definition, upgrades, state.Content.FindPart(order.ReturnPartId));
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Warsztat: {crafter.Name} konczy przedmiot {definition.Name} (zuzyto {definition.CostAmount} {ResourceWords.Genitive(definition.CostResource)}).");
+                $"Warsztat: {crafter.Name} kończy przedmiot {definition.Name} (zużyto {definition.CostAmount} {ResourceWords.Genitive(definition.CostResource)}).");
             ChronicleSystem.Add(state, ChronicleKind.ItemMade, crafter, definition.Id);
             WishSystem.ItemMade(state, crafter);
         }

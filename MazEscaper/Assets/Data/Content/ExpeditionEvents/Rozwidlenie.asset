@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: fork
   displayName: Rozwidlenie korytarza
-  description: Korytarz sie rozgalezia. Znane przejscie jest dluzsze, nieznane moze
-    byc skrotem.
+  description: "Korytarz si\u0119 rozga\u0142\u0119zia. Znane przej\u015Bcie jest
+    d\u0142u\u017Csze, nieznane mo\u017Ce by\u0107 skr\xF3tem."
   kind: 0
   condition: 1
   weight: 3
   weightPerThreat: 0
   options:
   - id: shortcut
-    label: Zbadac skrot
-    hint: Ktos idzie przodem w nieznane.
+    label: "Zbada\u0107 skr\xF3t"
+    hint: "Kto\u015B idzie przodem w nieznane."
     effect:
-      text: '{name} znajduje skrot (-1 czasu).'
+      text: "{name} znajduje skr\xF3t (-1 czasu)."
       timeCost: -1
       woundsMember: 0
       worsensWound: 0
@@ -50,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: compass
-    label: Sprawdzic Kompas
-    hint: Kompas pokaze, ktory korytarz prowadzi do celu.
+    label: "Sprawdzi\u0107 Kompas"
+    hint: "Kompas poka\u017Ce, kt\xF3ry korytarz prowadzi do celu."
     effect:
-      text: '{item} wskazuje skrot (-1 czasu).'
+      text: "{item} wskazuje skr\xF3t (-1 czasu)."
       timeCost: -1
       woundsMember: 0
       worsensWound: 0
@@ -79,10 +79,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6c10bf366049d39438e6f7c144fe6317, type: 2}
     upgradePart: {fileID: 0}
   - id: long
-    label: Dluzsza droga
+    label: "D\u0142u\u017Csza droga"
     hint: Kosztuje czas.
     effect:
-      text: Ekipa poszla dluzsza droga (+2 czasu).
+      text: "Ekipa posz\u0142a d\u0142u\u017Csz\u0105 drog\u0105 (+2 czasu)."
       timeCost: 2
       woundsMember: 0
       worsensWound: 0
@@ -107,10 +107,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: back
-    label: Zawrocic
+    label: "Zawr\xF3ci\u0107"
     hint: 'Misja przerwana: strefa zostanie niezmapowana.'
     effect:
-      text: Ekipa zawrocila.
+      text: "Ekipa zawr\xF3ci\u0142a."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

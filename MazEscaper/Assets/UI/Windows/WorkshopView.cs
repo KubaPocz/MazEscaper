@@ -16,7 +16,7 @@ namespace UI
     public class WorkshopView : GameView
     {
         [SerializeField] private WindowView window;
-        [Tooltip("Zakladki w kolejnosci WorkshopTab.")]
+        [Tooltip("Zakładki w kolejności WorkshopTab.")]
         [SerializeField] private TabStripView tabs;
         [SerializeField] private GameObject listPage;
         [SerializeField] private RectTransform sectionsContainer;
@@ -147,7 +147,7 @@ namespace UI
             sections.Show(list, (view, section) => view.Show(section));
             int hidden = WorkshopRows.HiddenCount(state);
             moreButton.gameObject.SetActive(tab == WorkshopTab.Make && hidden > 0);
-            moreLabel.text = showAll ? "Pokaz mniej" : $"Pozostale: {hidden}";
+            moreLabel.text = showAll ? "Pokaż mniej" : $"Pozostałe: {hidden}";
             string note = UiWorkshopText.TabNote(tab);
             noteText.gameObject.SetActive(note.Length > 0);
             noteText.text = note;

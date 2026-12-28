@@ -33,13 +33,13 @@ namespace Core
             int pairBonus = 0, int highDieMin = 0, int highDieBonus = 0, bool hasDeposit = false)
         {
             if (upkeepAmount < 0 || pairBonus < 0 || highDieBonus < 0)
-                throw new ArgumentException($"Stanowisko '{id}': oplata i premie nie moga byc ujemne.");
+                throw new ArgumentException($"Stanowisko '{id}': opłata i premie nie mogą być ujemne.");
             if (upkeepAmount > 0 && (unitsWithoutUpkeep < 0 || unitsWithoutUpkeep >= unitsPerPip))
-                throw new ArgumentException($"Stanowisko '{id}': bez materialu oczko musi dawac mniej niz z nim.");
+                throw new ArgumentException($"Stanowisko '{id}': bez materiału oczko musi dawać mniej niż z nim.");
             if (highDieBonus > 0 && highDieMin < 1)
-                throw new ArgumentException($"Stanowisko '{id}': premia za mocna kosc wymaga jej wartosci.");
+                throw new ArgumentException($"Stanowisko '{id}': premia za mocną kość wymaga jej wartości.");
             if (unitsPerPip < 1)
-                throw new ArgumentException($"Stanowisko '{id}': oczko musi dawac co najmniej 1 surowca.");
+                throw new ArgumentException($"Stanowisko '{id}': oczko musi dawać co najmniej 1 surowca.");
             Id = id;
             Name = name;
             Resource = resource;

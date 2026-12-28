@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: better_farm
   displayName: Lepsza Uprawa
-  description: Nawozona ziemia i rowne grzadki. Oplaca sie, gdy czesto dobijasz do
-    progow.
+  description: "Nawo\u017Cona ziemia i r\xF3wne grz\u0105dki. Op\u0142aca si\u0119,
+    gdy cz\u0119sto dobijasz do prog\xF3w."
   woodCost: 20
   stoneCost: 10
   position: {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}

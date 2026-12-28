@@ -25,15 +25,15 @@ namespace World
         private const float ExitLine = 61;
 
         [SerializeField] private SettlementCamera worldCamera;
-        [Tooltip("Mur widoczny tylko w edytorze; w grze zastepuje go ten widok.")]
+        [Tooltip("Mur widoczny tylko w edytorze; w grze zastępuje go ten widok.")]
         [SerializeField] private GameObject editorPreview;
         [SerializeField] private GameObject[] wallPrefabs;
         [SerializeField] private GameObject gatePrefab;
         [SerializeField] private GameObject cornerPrefab;
         [SerializeField] private GameObject drainPrefab;
-        [Tooltip("Boki za osada, patrzac z kamery.")]
+        [Tooltip("Boki za osadą, patrząc z kamery.")]
         [SerializeField] private Transform farSides;
-        [Tooltip("Boki miedzy kamera a osada.")]
+        [Tooltip("Boki między kamerą a osadą.")]
         [SerializeField] private Transform nearSides;
         [SerializeField] private Transform exitSpot;
 

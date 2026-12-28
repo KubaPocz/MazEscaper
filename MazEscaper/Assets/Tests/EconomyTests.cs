@@ -144,7 +144,7 @@ namespace Tests
             Put(state, 0, "lumber", 3);
             state.Dice.Set(1, new[] { 3 });
 
-            Assert.AreEqual(3 + 4 + 2, ProductionRules.DieGain(state, state.Residents[1], 0, "lumber"), "oczka, para i prog 6");
+            Assert.AreEqual(3 + 4 + 2, ProductionRules.DieGain(state, state.Residents[1], 0, "lumber"), "oczka, para i próg 6");
         }
 
         [Test]
@@ -160,7 +160,7 @@ namespace Tests
 
             Assert.AreEqual(0, state.Deposits.Left("lumber"));
             Assert.AreEqual(35, state.Storehouse.Wood.CurrentAmount);
-            Assert.AreEqual(10, ProductionRules.Station(state, "lumber").Total, "jutro z pustego zloza polowa");
+            Assert.AreEqual(10, ProductionRules.Station(state, "lumber").Total, "jutro z pustego złoża polowa");
         }
 
         [Test]
@@ -254,7 +254,7 @@ namespace Tests
 
             command.Execute(state);
             PhaseSystem.NextPhase(state);
-            Assert.IsFalse(PortionRules.CanChoose(state, FoodPortion.Lavish), "wieczorem za pozno");
+            Assert.IsFalse(PortionRules.CanChoose(state, FoodPortion.Lavish), "wieczorem za późno");
             PhaseSystem.NextPhase(state);
             Assert.AreEqual(FoodPortion.Normal, state.Portion);
         }

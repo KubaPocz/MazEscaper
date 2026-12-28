@@ -27,7 +27,7 @@ namespace Core
         {
             ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, plan);
             if (!estimate.CanSend)
-                throw new InvalidOperationException($"Wyprawy nie da sie wyslac: {estimate.BlockReason}.");
+                throw new InvalidOperationException($"Wyprawy nie da się wysłać: {estimate.BlockReason}.");
 
             state.Storehouse.Food.RemoveResource(estimate.Food);
             state.Storehouse.Water.RemoveResource(estimate.Water);
@@ -46,7 +46,7 @@ namespace Core
         public void Undo(GameState state)
         {
             if (expedition == null || !state.Expeditions.Remove(expedition))
-                throw new InvalidOperationException("Nie ma czego cofnac.");
+                throw new InvalidOperationException("Nie ma czego cofnąć.");
             state.Storehouse.Food.AddResource(expedition.FoodPacked);
             state.Storehouse.Water.AddResource(expedition.WaterPacked);
             foreach (EquipmentItem item in expedition.Items)

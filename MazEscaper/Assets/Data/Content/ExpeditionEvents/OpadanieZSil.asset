@@ -13,18 +13,19 @@ MonoBehaviour:
   m_Name: OpadanieZSil
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: weary
-  displayName: Osada opada z sil
-  description: Bagaze ciaza, a kolumna sie rozciaga. Ktos zostaje z tylu.
+  displayName: "Osada opada z si\u0142"
+  description: "Baga\u017Ce ci\u0105\u017C\u0105, a kolumna si\u0119 rozci\u0105ga.
+    Kto\u015B zostaje z ty\u0142u."
   kind: 0
   condition: 4
   weight: 4
   weightPerThreat: 0
   options:
   - id: cheer
-    label: Dodac otuchy
-    hint: Ktos idzie na koncu i pilnuje, zeby nikt nie zostal.
+    label: "Doda\u0107 otuchy"
+    hint: "Kto\u015B idzie na ko\u0144cu i pilnuje, \u017Ceby nikt nie zosta\u0142."
     effect:
-      text: '{name} prowadzi maruderow. Kolumna idzie rowno.'
+      text: "{name} prowadzi maruder\xF3w. Kolumna idzie r\xF3wno."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: rest
-    label: Odpoczac
+    label: "Odpocz\u0105\u0107"
     hint: Kosztuje czas.
     effect:
-      text: Osada zlapala oddech (+2 czasu).
+      text: "Osada z\u0142apa\u0142a oddech (+2 czasu)."
       timeCost: 2
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +78,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: hurry
-    label: Popedzac
-    hint: Bez straty czasu, ale ktos zostanie ranny.
+    label: "Pop\u0119dza\u0107"
+    hint: "Bez straty czasu, ale kto\u015B zostanie ranny."
     effect:
-      text: 'Zmeczona osoba upadla: {name} z rana.'
+      text: "Zm\u0119czona osoba upad\u0142a: {name} z ran\u0105."
       timeCost: 0
       woundsMember: 1
       worsensWound: 0

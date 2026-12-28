@@ -49,11 +49,11 @@ namespace UI
             if (state.Situation != null)
                 moments.Add(new Moment { Day = 1, Text = state.Situation.Name });
             AddFirst(state, moments, ChronicleKind.ElementFound, EndingTone.Goal, _ => "Element w osadzie");
-            AddFirst(state, moments, ChronicleKind.ExitFound, EndingTone.Goal, _ => "Znalezione Wyjscie");
+            AddFirst(state, moments, ChronicleKind.ExitFound, EndingTone.Goal, _ => "Znalezione Wyjście");
             foreach (FallenResident fallen in state.Fallen)
-                moments.Add(new Moment { Day = fallen.Day, Text = $"Nie zyje {fallen.Name}", Tone = EndingTone.Danger });
-            AddFirst(state, moments, ChronicleKind.PassageClosed, EndingTone.Warning, _ => "Kola ruszaja");
-            AddFirst(state, moments, ChronicleKind.FoodShortage, EndingTone.Warning, _ => "Brak zywnosci");
+                moments.Add(new Moment { Day = fallen.Day, Text = $"Nie żyje {fallen.Name}", Tone = EndingTone.Danger });
+            AddFirst(state, moments, ChronicleKind.PassageClosed, EndingTone.Warning, _ => "Koła ruszają");
+            AddFirst(state, moments, ChronicleKind.FoodShortage, EndingTone.Warning, _ => "Brak żywności");
             AddFirst(state, moments, ChronicleKind.WaterShortage, EndingTone.Warning, _ => "Brak wody");
             AddFirst(state, moments, ChronicleKind.Wounded, EndingTone.Warning, entry => $"Rana: {EndingBuilder.NameOf(state, entry.ResidentId)}");
             AddFirst(state, moments, ChronicleKind.ItemMade, EndingTone.Neutral, entry => $"Gotowe: {state.Content.FindEquipment(entry.Detail).Name}");

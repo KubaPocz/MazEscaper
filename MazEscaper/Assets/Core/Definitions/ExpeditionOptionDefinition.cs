@@ -49,18 +49,18 @@ namespace Core
             if (effect == null)
                 throw new ArgumentException($"Opcja '{id}': brak skutku.");
             if (traitPips < 0 || minCrew < 0)
-                throw new ArgumentException($"Opcja '{id}': ulga za ceche i wielkosc ekipy nie moga byc ujemne.");
+                throw new ArgumentException($"Opcja '{id}': ulga za cechę i wielkość ekipy nie mogą być ujemne.");
 
             if (stress < 0 || (!needsMember && (stress > 0 || expertOnly)))
-                throw new ArgumentException($"Opcja '{id}': stres i wymaganie specjalisty dotycza tylko opcji, ktora robi osoba.");
+                throw new ArgumentException($"Opcja '{id}': stres i wymaganie specjalisty dotyczą tylko opcji, która robi osoba.");
             if (expertOnly && traitId == null)
-                throw new ArgumentException($"Opcja '{id}': opcja specjalisty musi wskazywac ceche.");
+                throw new ArgumentException($"Opcja '{id}': opcja specjalisty musi wskazywać cechę.");
             bool needsDice = requirement != null && requirement.Kind != DiceRequirementKind.None;
             bool needsItem = equipmentIds != null && equipmentIds.Count > 0;
             if (!needsItem && !string.IsNullOrEmpty(upgradePartId))
-                throw new ArgumentException($"Opcja '{id}': ulepszenie zastepuje przedmiot, wiec opcja musi go wymagac.");
+                throw new ArgumentException($"Opcja '{id}': ulepszenie zastępuje przedmiot, więc opcja musi go wymagać.");
             if ((needsMember ? 1 : 0) + (needsDice ? 1 : 0) + (needsItem ? 1 : 0) > 1)
-                throw new ArgumentException($"Opcja '{id}': placi sie osoba, przedmiotem albo koscmi, nie kilkoma naraz.");
+                throw new ArgumentException($"Opcja '{id}': płaci się osobą, przedmiotem albo kośćmi, nie kilkoma naraz.");
 
             Id = id;
             Label = label;

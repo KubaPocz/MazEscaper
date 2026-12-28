@@ -40,7 +40,7 @@ namespace UI
             placedIcon.sprite = UiItemIcons.Get(content.PlaceIconId);
             placedButton.interactable = content.CanTakeBack;
             placedTooltip.Text = content.CanTakeBack
-                ? $"<b>{content.PlaceName}</b>: {content.Value}\n{UiText.Colored(UiColors.MutedHex, "Kliknij, zeby zabrac kosc.")}"
+                ? $"<b>{content.PlaceName}</b>: {content.Value}\n{UiText.Colored(UiColors.MutedHex, "Kliknij, żeby zabrać kość.")}"
                 : $"<b>{content.PlaceName}</b>: {content.Value}";
         }
     }

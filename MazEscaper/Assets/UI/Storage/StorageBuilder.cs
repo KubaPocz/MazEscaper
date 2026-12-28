@@ -36,7 +36,7 @@ namespace UI
                 return "";
             if (forecast.Level != ForecastLevel.Green && forecast.DaysToEmpty.HasValue)
                 return UiText.Colored(forecast.Level == ForecastLevel.Red ? UiColors.DangerHex : UiColors.WarningHex,
-                    forecast.DaysToEmpty == 1 ? "Starczy na 1 dzien" : $"Starczy na {forecast.DaysToEmpty} dni");
+                    forecast.DaysToEmpty == 1 ? "Starczy na 1 dzień" : $"Starczy na {forecast.DaysToEmpty} dni");
             return resource == ResourceType.Food ? $"Osada je {ConsumptionRules.NeededFood(state)} dziennie" : $"Osada pije {ConsumptionRules.NeededWater(state)} dziennie";
         }
 
@@ -48,7 +48,7 @@ namespace UI
                 rows.Add(new DetailRow
                 {
                     IconId = item.Definition.Id, Title = UiWorkshopText.ItemName(item), Text = UiWorkshopText.Purpose(state.Content, item.Definition),
-                    Side = $"<b>{item.UsesLeft}</b>\n<size={UiStyle.SecondarySize}>{(item.UsesLeft == 1 ? "uzycie" : item.UsesLeft < 5 ? "uzycia" : "uzyc")}</size>"
+                    Side = $"<b>{item.UsesLeft}</b>\n<size={UiStyle.SecondarySize}>{(item.UsesLeft == 1 ? "użycie" : item.UsesLeft < 5 ? "użycia" : "użyć")}</size>"
                 });
             }
             return rows;
@@ -59,7 +59,7 @@ namespace UI
         {
             List<string> names = WorkshopCatalog.Ready(state).ConvertAll(entry => state.Content.FindEquipment(entry.Id).Name);
             return names.Count > 0 ? UiText.Colored(UiColors.PositiveStatusHex, $"{UiText.Listed(names)} do zrobienia")
-                : UiText.Colored(UiColors.MutedHex, "Czesci przynosza wyprawy");
+                : UiText.Colored(UiColors.MutedHex, "Części przynoszą wyprawy");
         }
 
         public static DetailRow Medicine(GameState state)
@@ -67,7 +67,7 @@ namespace UI
             return new DetailRow
             {
                 IconId = ResourceEntry.Icon(ResourceType.Medicine), Title = $"Leki: {state.Storehouse.Get(ResourceType.Medicine).CurrentAmount}",
-                Text = "Z opieka ciezka rana goi sie dzien szybciej."
+                Text = "Z opieką ciężka rana goi się dzień szybciej."
             };
         }
     }

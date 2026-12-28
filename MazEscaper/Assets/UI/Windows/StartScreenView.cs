@@ -56,10 +56,10 @@ namespace UI
         {
             if (!state.StartingKits.Contains(selectedId))
                 selectedId = state.StartingKits[0];
-            introText.text = $"{SituationRules.ClosingDays(state)} dni do zamkniecia labiryntu. Znajdz element w Komorze mechanizmu i wyprowadz wszystkich.";
+            introText.text = $"{SituationRules.ClosingDays(state)} dni do zamknięcia labiryntu. Znajdź element w Komorze mechanizmu i wyprowadź wszystkich.";
             ShowSituation(state.Situation);
             wishesNote.gameObject.SetActive(state.Config.HasWishes);
-            wishesNote.text = $"Spelnione pragnienie: {UiWishText.Reward(state.Config)}. Niespelnione nic nie kosztuje.";
+            wishesNote.text = $"Spełnione pragnienie: {UiWishText.Reward(state.Config)}. Niespełnione nic nie kosztuje.";
             settlers.Show(state.Residents, (view, resident) => view.Show(state, resident));
             kits.Show(state.StartingKits, (view, id) => view.Show(state.Content, state.Content.FindEquipment(id), id == selectedId));
             startLabel.text = $"Zaczynamy z: {state.Content.FindEquipment(selectedId).Name}";

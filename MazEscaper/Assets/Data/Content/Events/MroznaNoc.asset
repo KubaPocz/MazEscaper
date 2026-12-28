@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MroznaNoc
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementEventAsset
   id: frost
-  displayName: Mrozna noc
+  displayName: "Mro\u017Ana noc"
   isNegative: 1
   timing: 0
   condition: 0

@@ -16,7 +16,7 @@ namespace UI
     {
         [SerializeField] private WindowView window;
         [SerializeField] private RectTransform card;
-        [Tooltip("Pole, w ktorym okienko ma sie zmiescic.")]
+        [Tooltip("Pole, w którym okienko ma się zmieścić.")]
         [SerializeField] private RectTransform area;
         [SerializeField] private float gap = 16f;
         [SerializeField] private DieDropZone dropZone;

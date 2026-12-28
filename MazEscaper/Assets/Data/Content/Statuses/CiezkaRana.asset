@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: CiezkaRana
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
   id: severe_wound
-  displayName: Ciezka rana
+  displayName: "Ci\u0119\u017Cka rana"
   isNegative: 1
-  description: 'Zaniedbana rana. Zagraza zyciu: bez codziennej opieki osoba umrze.'
+  description: "Zaniedbana rana. Zagra\u017Ca \u017Cyciu: bez codziennej opieki osoba
+    umrze."
   family: {fileID: 11400000, guid: 22031cc675ed4744d9473ab36d7eea81, type: 2}
   level: 2
   dicePenalty: 2

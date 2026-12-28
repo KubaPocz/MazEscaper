@@ -35,7 +35,7 @@ namespace Core
             state.Labyrinth.Disconnect(closing.Passage.First, closing.Passage.Second);
             state.ClosedPassages.Add(new PassageClosing(closing.Passage, state.CurrentDay));
             ChronicleSystem.Add(state, ChronicleKind.PassageClosed);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"Zamknelo sie przejscie {PassageWords.Name(state.Labyrinth, closing.Passage)}.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Zamknęło się przejście {PassageWords.Name(state.Labyrinth, closing.Passage)}.");
         }
 
         private static void Announce(GameState state)
@@ -45,7 +45,7 @@ namespace Core
                 return;
             SectorPair picked = candidates[state.Random.NextInt(0, candidates.Count)];
             state.NextClosing = new PassageClosing(picked, state.CurrentDay + 1);
-            state.EventLog.Add(state.CurrentDay, state.Phase, $"Jutro wieczorem zamknie sie przejscie {PassageWords.Name(state.Labyrinth, picked)}.");
+            state.EventLog.Add(state.CurrentDay, state.Phase, $"Jutro wieczorem zamknie się przejście {PassageWords.Name(state.Labyrinth, picked)}.");
         }
     }
 }

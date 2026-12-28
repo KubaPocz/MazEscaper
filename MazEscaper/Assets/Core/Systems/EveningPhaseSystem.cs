@@ -158,7 +158,7 @@ namespace Core
                     continue;
                 state.Storehouse.Get(position.UpkeepResource).RemoveResource(amount);
                 ledger.Add(position.UpkeepResource, LedgerKind.Upkeep, -amount, position.Id);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zuzyto {amount} {ResourceWords.Genitive(position.UpkeepResource)}.");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{position.Name}: zużyto {amount} {ResourceWords.Genitive(position.UpkeepResource)}.");
             }
         }
 
@@ -173,7 +173,7 @@ namespace Core
                     continue;
                 int paid = state.Storehouse.Get(action.CostResource).RemoveResource(cost);
                 ledger.Add(action.CostResource, LedgerKind.Action, -paid, action.Id);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zuzyto {paid} {ResourceWords.Genitive(action.CostResource)}.");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"{action.Name}: zużyto {paid} {ResourceWords.Genitive(action.CostResource)}.");
             }
         }
 
@@ -209,30 +209,30 @@ namespace Core
             Phase phase = state.Phase;
 
             if (report.ProducedFood > 0 || report.ProducedWater > 0)
-                log.Add(day, phase, $"Wyprodukowano {report.ProducedFood} zywnosci i {report.ProducedWater} wody.");
+                log.Add(day, phase, $"Wyprodukowano {report.ProducedFood} żywności i {report.ProducedWater} wody.");
 
             if (report.ProducedWood > 0 || report.ProducedStone > 0)
                 log.Add(day, phase, $"Wyprodukowano {report.ProducedWood} drewna i {report.ProducedStone} kamienia.");
 
             if (report.LostFood > 0)
-                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostFood} zywnosci.");
+                log.Add(day, phase, $"Magazyn pełny: przepadło {report.LostFood} żywności.");
             if (report.LostWater > 0)
-                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostWater} wody.");
+                log.Add(day, phase, $"Magazyn pełny: przepadło {report.LostWater} wody.");
             if (report.LostWood > 0)
-                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostWood} drewna.");
+                log.Add(day, phase, $"Magazyn pełny: przepadło {report.LostWood} drewna.");
             if (report.LostStone > 0)
-                log.Add(day, phase, $"Magazyn pelny: przepadlo {report.LostStone} kamienia.");
+                log.Add(day, phase, $"Magazyn pełny: przepadło {report.LostStone} kamienia.");
 
-            log.Add(day, phase, $"Zuzyto {report.UsedFood} zywnosci i {report.UsedWater} wody.");
+            log.Add(day, phase, $"Zużyto {report.UsedFood} żywności i {report.UsedWater} wody.");
 
             foreach (string id in report.UnsuppliedPositionIds)
-                log.Add(day, phase, $"{state.Content.FindPosition(id).Name}: brak materialu, plon byl mniejszy.");
+                log.Add(day, phase, $"{state.Content.FindPosition(id).Name}: brak materiału, plon był mniejszy.");
 
             if (report.SpoiledFood > 0)
-                log.Add(day, phase, $"Zepsulo sie {report.SpoiledFood} zywnosci.");
+                log.Add(day, phase, $"Zepsuło się {report.SpoiledFood} żywności.");
 
             if (report.MissingFood > 0)
-                log.Add(day, phase, $"Brakuje {report.MissingFood} zywnosci.");
+                log.Add(day, phase, $"Brakuje {report.MissingFood} żywności.");
             if (report.MissingWater > 0)
                 log.Add(day, phase, $"Brakuje {report.MissingWater} wody.");
         }

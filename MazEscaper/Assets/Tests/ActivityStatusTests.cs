@@ -117,7 +117,7 @@ namespace Tests
             for (int day = 0; day < 3; day++)
             {
                 Assign(state, 0, "well", 1);
-                Assert.IsFalse(Has(state, 0, StatusIds.Fatigue), "dzien " + (day + 1));
+                Assert.IsFalse(Has(state, 0, StatusIds.Fatigue), "dzień " + (day + 1));
                 NextDay(state);
             }
 
@@ -224,8 +224,8 @@ namespace Tests
 
             NextDay(state);
             NextDay(state);
-            Assert.IsTrue(Has(state, 0, StatusIds.Rested), "drugi dzien");
-            Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft, "nowy przerzut kazdego dnia");
+            Assert.IsTrue(Has(state, 0, StatusIds.Rested), "drugi dzień");
+            Assert.AreEqual(1, state.Dice.Of(0).RerollsLeft, "nowy przerzut każdego dnia");
 
             NextDay(state);
             Assert.IsFalse(Has(state, 0, StatusIds.Rested));

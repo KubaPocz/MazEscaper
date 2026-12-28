@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: KatDoOdpoczynku
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: rest_corner
-  displayName: Kat do odpoczynku
-  description: Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi
-    do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.
+  displayName: "K\u0105t do odpoczynku"
+  description: "Zaciszne miejsce z daleka od pracy. Kto ma dzie\u0144 wolny, szybciej
+    dochodzi do siebie. Op\u0142aca si\u0119, gdy na wyprawy chodz\u0105 wci\u0105\u017C
+    te same osoby."
   woodCost: 10
   stoneCost: 10
   position: {fileID: 0}

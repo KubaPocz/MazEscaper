@@ -36,9 +36,9 @@ namespace Core
             if (schematicOffer < 0 || schematicOffer > SchematicRules.OffersPerStash)
                 throw new System.ArgumentException("Skutek: nie ma takiego schematu w skrytce.");
             if (findParts < 0)
-                throw new System.ArgumentException("Skutek: liczba czesci nie moze byc ujemna.");
+                throw new System.ArgumentException("Skutek: liczba części nie może być ujemna.");
             if (findResource.HasValue != (findAmount > 0) || findAmount < 0)
-                throw new System.ArgumentException("Skutek: znalezisko wymaga surowca i ilosci wiekszej od zera.");
+                throw new System.ArgumentException("Skutek: znalezisko wymaga surowca i ilości większej od zera.");
             Text = text ?? "";
             TimeCost = timeCost;
             WoundsMember = woundsMember;

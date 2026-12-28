@@ -26,7 +26,7 @@ namespace Tests
         [Test]
         public void Days_AreFullWords()
         {
-            Assert.AreEqual("1 dzien", UiText.Days(1));
+            Assert.AreEqual("1 dzień", UiText.Days(1));
             Assert.AreEqual("3 dni", UiText.Days(3));
             Assert.AreEqual("1 dniu", UiText.AfterDays(1));
             Assert.AreEqual("2 dniach", UiText.AfterDays(2));
@@ -41,7 +41,7 @@ namespace Tests
             (int done, int waiting, int _) = UiExpeditionText.EventCounts(expedition);
             Assert.AreEqual(0, done);
             Assert.AreEqual(1, waiting);
-            StringAssert.Contains("czeka na decyzje", UiExpeditionText.EventCountsText(expedition));
+            StringAssert.Contains("czeka na decyzję", UiExpeditionText.EventCountsText(expedition));
         }
 
         [Test]
@@ -95,9 +95,9 @@ namespace Tests
         public void DaysLeft_RedAtTheEnd()
         {
             GameState state = TestHelpers.MakeState();
-            Assert.AreEqual($"zostalo {state.ClosingDaysLeft} dni", UiDayText.Left(state));
+            Assert.AreEqual($"zostało {state.ClosingDaysLeft} dni", UiDayText.Left(state));
             state.ClosingDaysLeft = 1;
-            Assert.AreEqual(UiText.Colored(UiColors.DangerHex, "zostal 1 dzien"), UiDayText.Left(state));
+            Assert.AreEqual(UiText.Colored(UiColors.DangerHex, "został 1 dzień"), UiDayText.Left(state));
         }
 
         [Test]
@@ -124,7 +124,7 @@ namespace Tests
             StringAssert.Contains("Zwinny bez stresu", lines[1]);
             string chosen = UiExpeditionText.OptionLabel(state, expedition, option, "bez stresu");
             StringAssert.Contains("bez stresu", chosen);
-            StringAssert.DoesNotContain("osoba", chosen, "po wyborze osoby widac jej cene, a nie ogolna");
+            StringAssert.DoesNotContain("osoba", chosen, "po wyborze osoby widać jej cene, a nie ogólna");
         }
 
         // Gracz widzi przy wyborze ekipy, w których zdarzeniach pomaga cecha.

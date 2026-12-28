@@ -13,18 +13,19 @@ MonoBehaviour:
   m_Name: Pulapka
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: trap
-  displayName: Pulapka
-  description: Na drodze naciagnieta linka i luzne kamienie nad glowa.
+  displayName: "Pu\u0142apka"
+  description: "Na drodze naci\u0105gni\u0119ta linka i lu\u017Ane kamienie nad g\u0142ow\u0105."
   kind: 0
   condition: 0
   weight: 2
   weightPerThreat: 1
   options:
   - id: disarm
-    label: Rozbroic
-    hint: Mechanizm da sie rozebrac na czesci.
+    label: "Rozbroi\u0107"
+    hint: "Mechanizm da si\u0119 rozebra\u0107 na cz\u0119\u015Bci."
     effect:
-      text: '{name} rozbraja pulapke. Znaleziona czesc: {part}.'
+      text: "{name} rozbraja pu\u0142apk\u0119. Znaleziona cz\u0119\u015B\u0107:
+        {part}."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -50,7 +51,7 @@ MonoBehaviour:
     upgradePart: {fileID: 0}
   - id: run
     label: Przebiec pierwszy
-    hint: Ktos uruchamia pulapke i ucieka spod kamieni.
+    hint: "Kto\u015B uruchamia pu\u0142apk\u0119 i ucieka spod kamieni."
     effect:
       text: '{name} przebiega pod kamieniami. Droga wolna.'
       timeCost: 0
@@ -77,10 +78,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: rope
-    label: Przejsc po linie
-    hint: Lina omija pulapke gora.
+    label: "Przej\u015B\u0107 po linie"
+    hint: "Lina omija pu\u0142apk\u0119 g\xF3r\u0105."
     effect:
-      text: Ekipa przeszla nad pulapka po linie.
+      text: "Ekipa przesz\u0142a nad pu\u0142apk\u0105 po linie."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
     upgradePart: {fileID: 0}
   - id: around
-    label: Obejsc
+    label: "Obej\u015B\u0107"
     hint: Kosztuje czas.
     effect:
-      text: Obejscie zajelo czas (+3).
+      text: "Obej\u015Bcie zaj\u0119\u0142o czas (+3)."
       timeCost: 3
       woundsMember: 0
       worsensWound: 0

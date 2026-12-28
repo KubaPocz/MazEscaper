@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CosWlasnego
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: make_item
-  displayName: Cos wlasnego
-  description: Wytworzyc przedmiot w Warsztacie.
+  displayName: "Co\u015B w\u0142asnego"
+  description: "Wytworzy\u0107 przedmiot w Warsztacie."
   kind: 4
   count: 1

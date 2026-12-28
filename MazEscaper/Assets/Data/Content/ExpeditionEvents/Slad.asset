@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: Slad
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: trail
-  displayName: Slad
-  description: Na scianie ktos wyryl strzalki i znaki. Moga prowadzic do mechanizmu
-    albo do wyjscia.
+  displayName: "\u015Alad"
+  description: "Na \u015Bcianie kto\u015B wyry\u0142 strza\u0142ki i znaki. Mog\u0105
+    prowadzi\u0107 do mechanizmu albo do wyj\u015Bcia."
   kind: 0
   condition: 1
   weight: 2
   weightPerThreat: 0
   options:
   - id: read
-    label: Pojsc za znakami
-    hint: Daje wskazowke, gdzie lezy Komora albo Wyjscie.
+    label: "P\xF3j\u015B\u0107 za znakami"
+    hint: "Daje wskaz\xF3wk\u0119, gdzie le\u017Cy Komora albo Wyj\u015Bcie."
     effect:
       text: '{name} odczytuje znaki.'
       timeCost: 0
@@ -50,10 +50,11 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: follow
-    label: Zbadac slad razem
-    hint: Daje wskazowke, gdzie lezy Komora albo Wyjscie. Kosztuje czas.
+    label: "Zbada\u0107 \u015Blad razem"
+    hint: "Daje wskaz\xF3wk\u0119, gdzie le\u017Cy Komora albo Wyj\u015Bcie. Kosztuje
+      czas."
     effect:
-      text: Ekipa zbadala znaki (+1 czasu).
+      text: "Ekipa zbada\u0142a znaki (+1 czasu)."
       timeCost: 1
       woundsMember: 0
       worsensWound: 0
@@ -78,10 +79,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: ignore
-    label: Isc dalej
+    label: "I\u015B\u0107 dalej"
     hint: Bez straty czasu.
     effect:
-      text: Ekipa minela znaki.
+      text: "Ekipa min\u0119\u0142a znaki."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

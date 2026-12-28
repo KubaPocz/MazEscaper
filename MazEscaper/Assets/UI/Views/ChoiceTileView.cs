@@ -14,9 +14,9 @@ namespace UI
         [SerializeField] private Button button;
         [SerializeField] private Image border;
         [SerializeField] private Image fill;
-        [Tooltip("Niekonieczne, gdy kafelek ma zdjecie.")]
+        [Tooltip("Niekonieczne, gdy kafelek ma zdjęcie.")]
         [SerializeField] private Image icon;
-        [Tooltip("Niekonieczne: tylko w kafelkach osob.")]
+        [Tooltip("Niekonieczne: tylko w kafelkach osób.")]
         [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text noteText;

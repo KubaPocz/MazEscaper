@@ -20,27 +20,27 @@ namespace UI
             if (definition.DicePenalty > 0)
                 parts.Add($"-{definition.DicePenalty} {DiceWord(definition.DicePenalty)}");
             if (definition.PipPenalty > 0)
-                parts.Add($"-{definition.PipPenalty} oczko na kazdej kosci");
+                parts.Add($"-{definition.PipPenalty} oczko na każdej kości");
             if (definition.PipBonus > 0)
                 parts.Add($"+{definition.PipBonus} oczko na swoim stanowisku");
             if (definition.Rerolls > 0)
-                parts.Add($"{definition.Rerolls} przerzut kosci");
+                parts.Add($"{definition.Rerolls} przerzut kości");
             if (definition.BlocksAllWork)
-                parts.Add("nie moze pracowac (odpoczynek wolno)");
+                parts.Add("nie może pracować (odpoczynek wolno)");
             if (definition.BlocksExpedition && !definition.BlocksAllWork)
-                parts.Add("nie moze isc na wyprawe");
+                parts.Add("nie może iść na wyprawę");
             if (definition.RequiresCare)
-                parts.Add($"goi sie tylko pod opieka; {state.Config.UntreatedDeathDays} dni bez opieki = smierc");
+                parts.Add($"goi się tylko pod opieką; {state.Config.UntreatedDeathDays} dni bez opieki = śmierć");
             else if (definition.CareShortensDays > 0)
-                parts.Add($"opieka skraca o {definition.CareShortensDays} dzien");
+                parts.Add($"opieka skraca o {definition.CareShortensDays} dzień");
             foreach (string positionId in definition.BlockedPositionIds)
-                parts.Add("nie moze pracowac: " + PositionName(state, positionId));
+                parts.Add("nie może pracować: " + PositionName(state, positionId));
             if (definition.NegativeChancePercent != 0)
-                parts.Add($"{Signed(definition.NegativeChancePercent)}% szansy na zle statusy z pracy");
+                parts.Add($"{Signed(definition.NegativeChancePercent)}% szansy na złe statusy z pracy");
             if (definition.CausesStatusId != null)
-                parts.Add($"{definition.CausesChancePercent}% co wieczor na {UiText.Status(state.Content, definition.CausesStatusId)}");
+                parts.Add($"{definition.CausesChancePercent}% co wieczór na {UiText.Status(state.Content, definition.CausesStatusId)}");
             if (definition.BlocksWorkWithTarget)
-                parts.Add("nie pracuje na jednym stanowisku z drugim klocacym sie");
+                parts.Add("nie pracuje na jednym stanowisku z drugim kłócącym się");
             return parts.Count > 0 ? string.Join("; ", parts) : "bez efektu";
         }
 
@@ -94,7 +94,7 @@ namespace UI
                 b.AppendLine(line);
             }
             b.AppendLine($"{UiText.Resource(ResourceType.Parts, UiText.ResourceName(ResourceType.Parts))}: {UiWorkshopText.OwnedParts(state)}");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Prognoza liczy obecny przydzial, racje i zapowiedziane wydarzenia."));
+            b.Append(UiText.Colored(UiColors.MutedHex, "Prognoza liczy obecny przydział, racje i zapowiedziane wydarzenia."));
             return b.ToString();
         }
 
@@ -144,7 +144,7 @@ namespace UI
                 b.Append("\n" + UiText.Colored(UiColors.MutedHex, definition.IsNegative ? "Skutki: " : "Daje: ") + effects);
             string remedy = StatusRemedy(state, definition);
             if (remedy.Length > 0)
-                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Jak zdjac: ") + remedy);
+                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Jak zdjąć: ") + remedy);
             else if (!definition.IsNegative && definition.DurationDays.HasValue)
                 b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Trwa: ") + UiText.Days(definition.DurationDays.Value));
             return b.ToString();
@@ -157,17 +157,17 @@ namespace UI
                 return "";
             var parts = new List<string>();
             if (definition.Id == StatusIds.Hunger)
-                parts.Add($"pelna dawka {UiText.Resource(ResourceType.Food, "jedzenia")} wieczorem");
+                parts.Add($"pełna dawka {UiText.Resource(ResourceType.Food, "jedzenia")} wieczorem");
             if (definition.Id == StatusIds.Thirst)
-                parts.Add($"pelna dawka {UiText.Resource(ResourceType.Water, "wody")} wieczorem");
+                parts.Add($"pełna dawka {UiText.Resource(ResourceType.Water, "wody")} wieczorem");
             if (definition.RestDaysToRemove.HasValue)
                 parts.Add($"{UiText.Days(SettlementUpgradeRules.RestDaysNeeded(state, definition).Value)} bez pracy");
             if (definition.RequiresCare)
-                parts.Add("codziennie ktos na Opiece w osadzie, inaczej rana sie pogarsza");
+                parts.Add("codziennie ktoś na Opiece w osadzie, inaczej rana się pogarsza");
             else if (definition.CareShortensDays > 0)
                 parts.Add($"Opieka skraca o {UiText.Days(definition.CareShortensDays)}");
             if (definition.RestShortensDays > 0)
-                parts.Add($"dzien wolny skraca o {UiText.Days(definition.RestShortensDays)}");
+                parts.Add($"dzień wolny skraca o {UiText.Days(definition.RestShortensDays)}");
             if (definition.DurationDays.HasValue && !definition.RequiresCare)
                 parts.Add(definition.DurationMaxDays.HasValue && definition.DurationMaxDays != definition.DurationDays
                     ? $"mija sam po {definition.DurationDays}-{definition.DurationMaxDays} dniach"
@@ -191,14 +191,14 @@ namespace UI
             int limit = definition.LeadsAfterDays.Value;
             string text = definition.IsCareable
                 ? $"bez opieki {status.UntreatedDays}/{limit} dni, potem {next}"
-                : $"po {limit} dniach {next} (dzien {status.DaysActive}/{limit})";
+                : $"po {limit} dniach {next} (dzień {status.DaysActive}/{limit})";
             bool soon = (definition.IsCareable ? status.UntreatedDays : status.DaysActive) >= limit - 1;
             return "; " + (soon ? UiText.Colored(UiColors.DangerHex, text) : text);
         }
 
         public static string DaysLeft(int days)
         {
-            return days == 1 ? "jeszcze 1 dzien" : $"jeszcze {days} dni";
+            return days == 1 ? "jeszcze 1 dzień" : $"jeszcze {days} dni";
         }
 
         private static string Ends(GameState state, ResidentStatus status)
@@ -207,15 +207,15 @@ namespace UI
             if (definition.RequiresCare && status.DaysLeft.HasValue)
             {
                 string untreated = status.UntreatedDays > 0
-                    ? UiText.Colored(UiColors.DangerHex, $", bez opieki juz {status.UntreatedDays} dni z rzedu")
+                    ? UiText.Colored(UiColors.DangerHex, $", bez opieki już {status.UntreatedDays} dni z rzędu")
                     : "";
-                return $"jeszcze {status.DaysLeft} dni z opieka{untreated}";
+                return $"jeszcze {status.DaysLeft} dni z opieką{untreated}";
             }
             if (status.DaysLeft.HasValue)
                 return DaysLeft(status.DaysLeft.Value);
             if (definition.RestDaysToRemove.HasValue)
                 return $"znika po {UiText.AfterDays(SettlementUpgradeRules.RestDaysNeeded(state, definition).Value)} z odpoczynkiem (jest {status.RestDays}/{SettlementUpgradeRules.RestDaysNeeded(state, definition)})";
-            return "znika, gdy minie przyczyna (np. posilek)";
+            return "znika, gdy minie przyczyna (np. posiłek)";
         }
 
         // Podpowiedź przy imieniu: statusy z opisem, licznik pracy, ochrona i co stanie się wieczorem.
@@ -229,13 +229,13 @@ namespace UI
                 b.AppendLine($"<b>Pragnienie:</b> {WishWords.Name(resident.Wish)}, {UiWishText.Progress(resident.Wish)}");
             b.AppendLine($"{UiText.Stress(state.Config, resident.Stress)}{StressEffectNow(state.Config, resident)}");
             if (resident.Statuses.Count == 0)
-                b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusow."));
+                b.AppendLine(UiText.Colored(UiColors.MutedHex, "Brak statusów."));
             foreach (ResidentStatus status in resident.Statuses)
             {
                 b.AppendLine($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {StatusEffects(state, status.Definition)}; {StatusEnds(state, status)}");
                 string remedy = StatusRemedy(state, status.Definition);
                 if (remedy.Length > 0)
-                    b.AppendLine(UiText.Colored(UiColors.MutedHex, "   jak zdjac: ") + remedy);
+                    b.AppendLine(UiText.Colored(UiColors.MutedHex, "   jak zdjąć: ") + remedy);
             }
 
             b.AppendLine($"Dni pracy bez dnia wolnego: {resident.ConsecutiveWorkDays}/{state.Config.FatigueWorkDaysThreshold} (potem {UiText.Status(state.Content, StatusIds.Fatigue)})");
@@ -244,7 +244,7 @@ namespace UI
 
             string tonight = TonightText(state, resident);
             if (tonight.Length > 0)
-                b.Append("Dzis wieczorem (+ dojdzie, - zniknie): " + tonight);
+                b.Append("Dziś wieczorem (+ dojdzie, - zniknie): " + tonight);
             return b.ToString().TrimEnd();
         }
 
@@ -255,13 +255,13 @@ namespace UI
                 return "";
             var parts = new List<string>();
             if (trait.FoodPipBonus > 0)
-                parts.Add($"+{trait.FoodPipBonus} oczko na kosciach przy zywnosci");
+                parts.Add($"+{trait.FoodPipBonus} oczko na kościach przy żywności");
             if (trait.WaterPipBonus > 0)
-                parts.Add($"+{trait.WaterPipBonus} oczko na kosciach przy wodzie");
+                parts.Add($"+{trait.WaterPipBonus} oczko na kościach przy wodzie");
             if (trait.WorkshopUpgradeSlots > 0)
                 parts.Add($"+{trait.WorkshopUpgradeSlots} ulepszenie w przedmiocie z Warsztatu");
             if (trait.CarePipBonus > 0)
-                parts.Add($"+{trait.CarePipBonus} oczko na kosci w Opiece i Rozmowie");
+                parts.Add($"+{trait.CarePipBonus} oczko na kości w Opiece i Rozmowie");
             if (trait.ConsumptionReduction != 0)
                 parts.Add($"zjada i wypija dziennie o {trait.ConsumptionReduction} mniej");
             var events = new List<string>();
@@ -279,7 +279,7 @@ namespace UI
             if (events.Count > 0)
                 parts.Add("na wyprawie bez stresu: " + string.Join(", ", events));
             if (relief.Count > 0)
-                parts.Add("nizsze wymaganie kosci: " + string.Join(", ", relief));
+                parts.Add("niższe wymaganie kości: " + string.Join(", ", relief));
             return parts.Count > 0 ? $"<b>{trait.Name}</b>: {string.Join("; ", parts)}." : "";
         }
 
@@ -310,7 +310,7 @@ namespace UI
 
         public static string DiceWord(int count)
         {
-            return count == 1 ? "kosc" : "kosci";
+            return count == 1 ? "kość" : "kości";
         }
 
         // Krótko przy kościach: skąd kara, np. "-1 [ikonka]" (nazwa w okienku nad ikonką).
@@ -327,27 +327,27 @@ namespace UI
             GameConfig config = state.Config;
             int available = AssignmentRules.AvailableDice(state, resident);
             var b = new StringBuilder();
-            b.AppendLine($"Kosci na dzis: {available}");
+            b.AppendLine($"Kości na dziś: {available}");
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
             if (away != null)
-                b.AppendLine($"Caly dzien {UiExpeditionText.AwayLine(state, away)}.");
+                b.AppendLine($"Cały dzień {UiExpeditionText.AwayLine(state, away)}.");
             b.AppendLine($"Bazowo: {config.DicePerResident}");
             foreach (StatusDefinition status in StatusRules.DicePenaltySources(resident))
                 b.AppendLine($"{UiText.Status(status)}: -{status.DicePenalty}");
             if (StatusRules.DicePenaltySources(resident).Count > 0)
                 b.AppendLine(UiText.Colored(UiColors.MutedHex,
-                    $"Kara razem najwyzej -{config.MaxTotalDicePenalty}, zawsze co najmniej {config.MinDiceForAbleResident} {DiceWord(config.MinDiceForAbleResident)}."));
+                    $"Kara razem najwyżej -{config.MaxTotalDicePenalty}, zawsze co najmniej {config.MinDiceForAbleResident} {DiceWord(config.MinDiceForAbleResident)}."));
             int stressPips = StressRules.PipPenalty(config, resident);
             if (stressPips > 0)
-                b.AppendLine($"{UiText.Stress(config, resident.Stress)}: -{stressPips} oczko na kazdej kosci");
+                b.AppendLine($"{UiText.Stress(config, resident.Stress)}: -{stressPips} oczko na każdej kości");
             if (ActivityRules.IsDayOff(state, resident.Id))
-                b.AppendLine("Dzien wolny: pozostale kosci dzis przepadaja.");
+                b.AppendLine("Dzień wolny: pozostałe kości dziś przepadają.");
             else
                 b.AppendLine($"Wolne: {AssignmentRules.FreeDiceCount(state, resident.Id)}");
             ResidentDice dice = state.Dice.Of(resident.Id);
             if (dice != null && dice.RerollsLeft > 0)
-                b.AppendLine($"Przerzuty: {dice.RerollsLeft} (przeciagnij wolna kosc na znak przerzutu).");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Przeciagnij kosc myszka na budynek. Kliknij polozona kosc, zeby ja zabrac."));
+                b.AppendLine($"Przerzuty: {dice.RerollsLeft} (przeciągnij wolną kość na znak przerzutu).");
+            b.Append(UiText.Colored(UiColors.MutedHex, "Przeciągnij kość myszką na budynek. Kliknij położoną kość, żeby ją zabrać."));
             return b.ToString();
         }
 
@@ -369,7 +369,7 @@ namespace UI
             if (action != null)
                 return action.Kind == ActionKind.Talk ? $"z: {TalkRules.Partner(state, residentId).Name}"
                     : action.CostPerDie > 0 ? $"-{UiText.Amount(action.CostPerDie, action.CostResource)}" : action.Name.ToLowerInvariant();
-            return "caly dzien wolny";
+            return "cały dzień wolny";
         }
 
         private static string DropBlockedShort(GameState state, string targetId, AssignBlockReason reason)
@@ -379,17 +379,17 @@ namespace UI
                 case AssignBlockReason.DieTooLow:
                     return $"za niska: {DiceRules.MinValue(state, targetId)}+";
                 case AssignBlockReason.PositionFull:
-                    return "pelne";
+                    return "pełne";
                 case AssignBlockReason.DayOff:
                     return "ma wolne";
                 case AssignBlockReason.HasWork:
-                    return "juz pracuje";
+                    return "już pracuje";
                 case AssignBlockReason.CraftDay:
                     return "w Warsztacie";
                 case AssignBlockReason.NoWorkshopOrder:
                     return "wybierz przedmiot";
                 case AssignBlockReason.NeedsCraftsman:
-                    return "za duzo ulepszen";
+                    return "za dużo ulepszeń";
                 case AssignBlockReason.NobodyToTalkTo:
                     return "nie ma z kim";
                 case AssignBlockReason.NotEnoughResources:
@@ -399,7 +399,7 @@ namespace UI
                 case AssignBlockReason.ConflictWithPartner:
                     return "konflikt";
                 default:
-                    return "niedostepne";
+                    return "niedostępne";
             }
         }
 
@@ -416,7 +416,7 @@ namespace UI
         {
             StatusDefinition status = state.Content.FindStatus(statusId);
             int? days = status != null ? SettlementUpgradeRules.RestDaysNeeded(state, status) : null;
-            return !days.HasValue ? "" : days == 1 ? " (1 dzien)" : $" ({days} dni)";
+            return !days.HasValue ? "" : days == 1 ? " (1 dzień)" : $" ({days} dni)";
         }
 
         public static string RestHeader(GameState state)
@@ -424,9 +424,9 @@ namespace UI
             GameContent content = state.Content;
             StatusDefinition rested = content.FindStatus(StatusIds.Rested);
             string restedText = rested != null ? $" ({StatusEffects(state, rested)})" : "";
-            return $"<b>Odpoczynek</b>\nDowolna kosc = caly dzien wolny osadnika. Pozostale jego kosci przepadaja.\n"
+            return $"<b>Odpoczynek</b>\nDowolna kość = cały dzień wolny osadnika. Pozostałe jego kości przepadają.\n"
                 + $"{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu, licznik dni pracy od zera.\n"
-                + $"Dzien wolny + pelna dawka = {UiText.Status(content, StatusIds.Rested)}{RestedDays(state)}{restedText}.\n"
+                + $"Dzień wolny + pełna dawka = {UiText.Status(content, StatusIds.Rested)}{RestedDays(state)}{restedText}.\n"
                 + $"Zdejmuje {UiText.Status(content, StatusIds.Fatigue)}{RestDays(state, StatusIds.Fatigue)} i {UiText.Status(content, StatusIds.Exhaustion)}{RestDays(state, StatusIds.Exhaustion)}.";
         }
 
@@ -445,28 +445,28 @@ namespace UI
         {
             var b = new StringBuilder();
             b.AppendLine($"<b>{position.Name}</b>");
-            b.AppendLine($"1 oczko = {UiText.Amount(position.UnitsPerPip, position.Resource)}. Oczka wszystkich kosci sie sumuja.");
+            b.AppendLine($"1 oczko = {UiText.Amount(position.UnitsPerPip, position.Resource)}. Oczka wszystkich kości się sumują.");
             if (position.UpkeepAmount > 0)
-                b.AppendLine($"Zuzywa {UiText.Amount(UpkeepRules.Amount(state, position), position.UpkeepResource)} w dniu pracy. "
+                b.AppendLine($"Zużywa {UiText.Amount(UpkeepRules.Amount(state, position), position.UpkeepResource)} w dniu pracy. "
                     + $"Bez tego 1 oczko = {UiText.Amount(position.UnitsWithoutUpkeep, position.Resource)}.");
             if (position.HasDeposit)
                 b.AppendLine($"{UiText.Resource(position.Resource, UiText.ResourceName(position.Resource))} {ResourceUse(state, position.Resource)}.");
-            b.AppendLine($"Premia za sume oczek: {UiText.Thresholds(state, position.Id)}.");
+            b.AppendLine($"Premia za sumę oczek: {UiText.Thresholds(state, position.Id)}.");
             if (position.PairBonus > 0)
-                b.AppendLine($"Para kosci z tym samym wynikiem: {UiText.Bonus("+" + position.PairBonus)}.");
+                b.AppendLine($"Para kości z tym samym wynikiem: {UiText.Bonus("+" + position.PairBonus)}.");
             if (position.HighDieBonus > 0)
-                b.AppendLine($"Kazda wyrzucona {position.HighDieMin} lub wiecej: {UiText.Bonus("+" + position.HighDieBonus)}.");
+                b.AppendLine($"Każda wyrzucona {position.HighDieMin} lub więcej: {UiText.Bonus("+" + position.HighDieBonus)}.");
             int? deposit = state.Deposits.Left(position.Id);
             if (deposit.HasValue)
-                b.AppendLine($"Zloze: {deposit}. Praca zabiera z niego tyle, ile daje plonu. Puste nie zamyka stanowiska, ale daje ono {state.Config.DepletedYieldPercent}% plonu.\n"
-                    + $"Samo sie nie odnawia: +{state.Config.DepositPerSector} za kazda zmapowana strefe, w ktorej lezy {UiText.Resource(position.Resource, ResourceWords.Accusative(position.Resource))}.");
-            b.AppendLine($"Limit: {position.DiceLimitPerDay} kosci dziennie (wszyscy razem).");
+                b.AppendLine($"Złoże: {deposit}. Praca zabiera z niego tyle, ile daje plonu. Puste nie zamyka stanowiska, ale daje ono {state.Config.DepletedYieldPercent}% plonu.\n"
+                    + $"Samo się nie odnawia: +{state.Config.DepositPerSector} za każdą zmapowaną strefę, w której leży {UiText.Resource(position.Resource, ResourceWords.Accusative(position.Resource))}.");
+            b.AppendLine($"Limit: {position.DiceLimitPerDay} kości dziennie (wszyscy razem).");
             AppendStation(b, state, position);
             StatusDefinition risk = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
             if (risk != null)
             {
                 int perPoint = (int)System.Math.Round(state.Config.RiskChancePerDie * 100f);
-                b.Append($"{UiText.Colored(UiColors.DangerHex, "Ryzyko")}: {UiText.Status(risk)}, {perPoint}% za kazda kosc ({StatusEffects(state, risk)}).");
+                b.Append($"{UiText.Colored(UiColors.DangerHex, "Ryzyko")}: {UiText.Status(risk)}, {perPoint}% za każdą kość ({StatusEffects(state, risk)}).");
             }
             return b.ToString().TrimEnd();
         }
@@ -477,9 +477,9 @@ namespace UI
             StationYield station = ProductionRules.Station(state, position.Id);
             b.AppendLine($"Razem na stanowisku: {station.Pips} oczek{(station.Bonus > 0 ? $", premia {UiText.Bonus("+" + station.Bonus)}" : "")}");
             if (station.SpecialBonus > 0)
-                b.AppendLine($"Premia za wyniki kosci: {UiText.Bonus("+" + station.SpecialBonus)}");
+                b.AppendLine($"Premia za wyniki kości: {UiText.Bonus("+" + station.SpecialBonus)}");
             if (station.DepletedLoss > 0)
-                b.AppendLine($"Wyczerpane zloze: {UiText.Colored(UiColors.WarningHex, "-" + station.DepletedLoss)}");
+                b.AppendLine($"Wyczerpane złoże: {UiText.Colored(UiColors.WarningHex, "-" + station.DepletedLoss)}");
             if (station.EventBonus != 0)
                 b.AppendLine($"Wydarzenia ({EventNamesAffecting(state, position.Resource)}): {UiText.Bonus(Signed(station.EventBonus))}");
             b.AppendLine($"Plon: <b>{UiText.Amount(station.Total, position.Resource)}</b> ({UiText.NextThresholdText(station)})");
@@ -495,15 +495,15 @@ namespace UI
         // Zasady Warsztatu, co powstanie dziś i co już czeka na wyprawę.
         private static void AppendWorkshop(StringBuilder b, GameState state)
         {
-            b.AppendLine("Jedna osoba na caly dzien robi albo naprawia jeden przedmiot na wyprawe, gotowy wieczorem. Zdejmuje to z niej "
-                + $"{UiText.Status(state.Content, StatusIds.Fatigue)} i nie liczy sie jako dzien pracy.");
-            b.AppendLine("Kliknij Warsztat, zeby wybrac przedmiot i osobe.");
+            b.AppendLine("Jedna osoba na cały dzień robi albo naprawia jeden przedmiot na wyprawę, gotowy wieczorem. Zdejmuje to z niej "
+                + $"{UiText.Status(state.Content, StatusIds.Fatigue)} i nie liczy się jako dzień pracy.");
+            b.AppendLine("Kliknij Warsztat, żeby wybrać przedmiot i osobę.");
             EquipmentDefinition item = WorkshopRules.Item(state, state.WorkshopOrder);
             if (item != null)
                 b.AppendLine($"Wybrane: <b>{item.Name}</b> ({UiWorkshopText.Recipe(state.Content, item)}).");
             PartDefinition part = WorkshopRules.MadePart(state, state.WorkshopOrder);
             if (part != null)
-                b.AppendLine($"Wybrane: <b>{part.Name}</b> wedlug schematu ({UiWorkshopText.PartCost(state)}).");
+                b.AppendLine($"Wybrane: <b>{part.Name}</b> według schematu ({UiWorkshopText.PartCost(state)}).");
             EquipmentItem repaired = WorkshopRules.Repaired(state, state.WorkshopOrder);
             if (repaired != null)
                 b.AppendLine($"Wybrane: naprawa, <b>{UiWorkshopText.ItemName(repaired)}</b>.");
@@ -529,13 +529,13 @@ namespace UI
             if (action.Kind == ActionKind.Talk)
                 b.AppendLine($"{UiText.StressDelta(-action.StressRelief)} stresu najbardziej zestresowanej innej osobie w osadzie.");
             else if (action.StressRelief > 0)
-                b.AppendLine($"{UiText.StressDelta(-action.StressRelief)} stresu kazdemu w osadzie.");
+                b.AppendLine($"{UiText.StressDelta(-action.StressRelief)} stresu każdemu w osadzie.");
             int stock = state.Storehouse.Get(action.CostResource).CurrentAmount;
-            string min = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
+            string min = action.MinDieValue > 1 ? $"kość {action.MinDieValue}+" : "dowolna kość";
             b.AppendLine(action.CostPerDie > 0
                 ? $"Koszt: {min} i {UiText.Amount(action.CostPerDie, action.CostResource)} (w magazynie {stock})."
                 : $"Koszt: {min}.");
-            b.Append($"Najwyzej {action.DiceLimitPerDay} kosci dziennie na cala osade.");
+            b.Append($"Najwyżej {action.DiceLimitPerDay} kości dziennie na całą osadę.");
             return b.ToString();
         }
 
@@ -543,7 +543,7 @@ namespace UI
         private static string CareDescription(GameState state, ActionDefinition care)
         {
             var b = new StringBuilder();
-            b.AppendLine($"Kosc {care.MinDieValue}+ = opieka nad 1 rannym na dzis. Najpierw ci, ktorym grozi smierc.");
+            b.AppendLine($"Kość {care.MinDieValue}+ = opieka nad 1 rannym na dziś. Najpierw ci, którym grozi śmierć.");
             List<Resident> patients = CareRules.Patients(state);
             int cared = CareRules.CaredCount(state, care);
             for (int i = 0; i < patients.Count; i++)
@@ -554,7 +554,7 @@ namespace UI
             }
             int medicine = state.Storehouse.Get(ResourceType.Medicine).CurrentAmount;
             b.Append(UiText.Colored(UiColors.MutedHex,
-                $"Ciezko ranny pod opieka zuzywa 1 lek dziennie, jesli jest (w magazynie {medicine}), i goi sie dzien szybciej."));
+                $"Ciężko ranny pod opieką zużywa 1 lek dziennie, jeśli jest (w magazynie {medicine}), i goi się dzień szybciej."));
             return b.ToString();
         }
 
@@ -571,12 +571,12 @@ namespace UI
         public static string ResponseEffect(GameState state, SettlementEventDefinition definition)
         {
             if (definition.FoodLossPercent != 0)
-                return $"strata {definition.CounteredFoodLossPercent}% zamiast {definition.FoodLossPercent}% {UiText.Resource(ResourceType.Food, "zywnosci")}";
+                return $"strata {definition.CounteredFoodLossPercent}% zamiast {definition.FoodLossPercent}% {UiText.Resource(ResourceType.Food, "żywności")}";
             if (definition.EveningStatusId != null)
                 return $"{UiText.Status(state.Content, definition.EveningStatusId)}: {definition.CounteredStatusCount} osoba zamiast {definition.EveningStatusCount}";
             if (definition.NightStatusId != null)
                 return $"nikt nie dostanie statusu {UiText.Status(state.Content, definition.NightStatusId)}";
-            return $"dzis zuzycie {UiText.Resource(ResourceType.Water, "wody")} nie rosnie";
+            return $"dziś zużycie {UiText.Resource(ResourceType.Water, "wody")} nie rośnie";
         }
 
         // Jak przygotować się na zapowiedziane wydarzenie, np. "Ognisko: dowolna kosc i 4 drewna"; pusty, gdy nie ma odpowiedzi.
@@ -585,9 +585,9 @@ namespace UI
             ActionDefinition action = state.Content.FindAction(definition.CounterActionId);
             if (action == null)
                 return "";
-            string die = action.MinDieValue > 1 ? $"kosc {action.MinDieValue}+" : "dowolna kosc";
+            string die = action.MinDieValue > 1 ? $"kość {action.MinDieValue}+" : "dowolna kość";
             string cost = action.CostPerDie > 0 ? $" i {action.CostPerDie} {ResourceWords.Genitive(action.CostResource)}" : "";
-            return $"Odpowiedz: {action.Name} ({die}{cost})";
+            return $"Odpowiedź: {action.Name} ({die}{cost})";
         }
 
         // Skutki wydarzenia w jednej linii razem z odpowiedzią, np. "-50% produkcji wody, +50% zuzycia wody".
@@ -602,17 +602,17 @@ namespace UI
         {
             var parts = new List<string>();
             if (definition.FoodProductionPercent != 0)
-                parts.Add($"{Signed(definition.FoodProductionPercent)}% produkcji {UiText.Resource(ResourceType.Food, "zywnosci")}");
+                parts.Add($"{Signed(definition.FoodProductionPercent)}% produkcji {UiText.Resource(ResourceType.Food, "żywności")}");
             if (definition.WaterProductionPercent != 0)
                 parts.Add($"{Signed(definition.WaterProductionPercent)}% produkcji {UiText.Resource(ResourceType.Water, "wody")}");
             if (definition.WaterConsumptionPercent != 0)
-                parts.Add($"{Signed(definition.WaterConsumptionPercent)}% zuzycia {UiText.Resource(ResourceType.Water, "wody")}");
+                parts.Add($"{Signed(definition.WaterConsumptionPercent)}% zużycia {UiText.Resource(ResourceType.Water, "wody")}");
             if (definition.FoodLossPercent != 0)
-                parts.Add($"traci sie {definition.FoodLossPercent}% {UiText.Resource(ResourceType.Food, "zywnosci")} z magazynu");
+                parts.Add($"traci się {definition.FoodLossPercent}% {UiText.Resource(ResourceType.Food, "żywności")} z magazynu");
             if (definition.EveningStatusId != null)
-                parts.Add($"{UiText.Status(state.Content, definition.EveningStatusId)} u {definition.EveningStatusCount} osob");
+                parts.Add($"{UiText.Status(state.Content, definition.EveningStatusId)} u {definition.EveningStatusCount} osób");
             if (definition.NightStatusId != null)
-                parts.Add($"w nocy {definition.NightStatusChancePercent}% szansy na {UiText.Status(state.Content, definition.NightStatusId)} u kazdego");
+                parts.Add($"w nocy {definition.NightStatusChancePercent}% szansy na {UiText.Status(state.Content, definition.NightStatusId)} u każdego");
             return string.Join("; ", parts);
         }
 
@@ -624,18 +624,18 @@ namespace UI
             GameConfig config = state.Config;
             var b = new StringBuilder();
             b.AppendLine($"{UiText.StressIcon} <b>Stres 0-{config.MaxStress}%</b>");
-            b.AppendLine($"Od {config.StressPipPenaltyMin}%: -{config.StressPipPenalty} oczko na kazdej kosci.");
-            b.AppendLine($"Od {config.StressFearMin}%: <b>Strach</b>, nie pojdzie na wyprawe.");
+            b.AppendLine($"Od {config.StressPipPenaltyMin}%: -{config.StressPipPenalty} oczko na każdej kości.");
+            b.AppendLine($"Od {config.StressFearMin}%: <b>Strach</b>, nie pójdzie na wyprawę.");
             b.AppendLine($"Dwie osoby z {config.ConflictStressMin}%+ rano w osadzie: {UiText.Status(state.Content, StatusIds.Conflict)}.");
-            b.AppendLine(UiText.Colored(UiColors.MutedHex, "Rosnie: ")
-                + $"dzien w labiryncie +{config.StressFromLabyrinthDay} (o {config.StressLessPerExtraMember} mniej za kazda osobe ponad {config.MinCrewSize}), "
-                + $"noc tam +{config.StressFromLabyrinthNight} (w groznej strefie +{config.StressFromDangerousNight}), zajecie sie zdarzeniem, "
-                + $"wieczor bez jedzenia lub wody +{config.StressFromShortage}, smierc towarzysza +{config.StressFromCompanionDeath}.");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzien wolny -{SettlementUpgradeRules.DayOffRelief(state)}");
+            b.AppendLine(UiText.Colored(UiColors.MutedHex, "Rośnie: ")
+                + $"dzień w labiryncie +{config.StressFromLabyrinthDay} (o {config.StressLessPerExtraMember} mniej za każdą osobę ponad {config.MinCrewSize}), "
+                + $"noc tam +{config.StressFromLabyrinthNight} (w groźnej strefie +{config.StressFromDangerousNight}), zajęcie się zdarzeniem, "
+                + $"wieczór bez jedzenia lub wody +{config.StressFromShortage}, śmierć towarzysza +{config.StressFromCompanionDeath}.");
+            b.Append(UiText.Colored(UiColors.MutedHex, "Spada: ") + $"spokojna noc w osadzie -{config.StressReliefQuietNight}, dzień wolny -{SettlementUpgradeRules.DayOffRelief(state)}");
             foreach (ActionDefinition action in state.Content.Actions)
             {
                 if (action.StressRelief > 0)
-                    b.Append($", {action.Name} -{action.StressRelief} ({(action.Kind == ActionKind.Talk ? "jedna osoba" : "cala osada")})");
+                    b.Append($", {action.Name} -{action.StressRelief} ({(action.Kind == ActionKind.Talk ? "jedna osoba" : "cała osada")})");
             }
             return b.Append(".").ToString();
         }
@@ -646,9 +646,9 @@ namespace UI
             var parts = new List<string>();
             int pips = StressRules.PipPenalty(config, resident);
             if (pips > 0)
-                parts.Add($"-{pips} oczko na kazdej kosci");
+                parts.Add($"-{pips} oczko na każdej kości");
             if (StressRules.IsAfraid(config, resident))
-                parts.Add("Strach (nie idzie na wyprawe)");
+                parts.Add("Strach (nie idzie na wyprawę)");
             return parts.Count > 0 ? ": " + string.Join(", ", parts) : "";
         }
 
@@ -657,8 +657,8 @@ namespace UI
         {
             switch (definition.Condition)
             {
-                case EventCondition.LargeFoodStock: return "duzy zapas zywnosci";
-                case EventCondition.FoodSpoiledOrWaterMissing: return "duzo zepsutej zywnosci albo brak wody";
+                case EventCondition.LargeFoodStock: return "duży zapas żywności";
+                case EventCondition.FoodSpoiledOrWaterMissing: return "dużo zepsutej żywności albo brak wody";
                 default: return "";
             }
         }
@@ -681,12 +681,12 @@ namespace UI
             if (ExpeditionRules.IsAwayToday(state, resident.Id))
                 return $"<b>Racje</b>\n{resident.Name} jest na wyprawie: je zapasy wyprawy, nie z magazynu.";
             if (!RationRules.IsShortage(state))
-                return $"<b>Racje</b>\n{UiText.Resource(ResourceType.Food, "Jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")} starczy dla wszystkich: kazdy dostanie pelna dawke.";
-            string state0 = resident.RationReserved ? "zaznaczony: dostanie pelna dawke przed innymi" : "niezaznaczony: je, jesli zostanie po zaznaczonych";
+                return $"<b>Racje</b>\n{UiText.Resource(ResourceType.Food, "Jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")} starczy dla wszystkich: każdy dostanie pełną dawkę.";
+            string state0 = resident.RationReserved ? "zaznaczony: dostanie pełną dawkę przed innymi" : "niezaznaczony: je, jeśli zostanie po zaznaczonych";
             return "<b>Racje przy niedoborze</b>\n"
                 + $"{resident.Name}: {state0}.\n"
-                + "Zaznaczyc mozna tylko tylu, ilu da sie w pelni wyzywic i napoic.\n"
-                + $"Kto nie dostanie pelnej dawki, dostaje {UiText.Status(state.Content, StatusIds.Hunger)} lub {UiText.Status(state.Content, StatusIds.Thirst)} (-1 kosc).";
+                + "Zaznaczyć można tylko tylu, ilu da się w pełni wyżywić i napoić.\n"
+                + $"Kto nie dostanie pełnej dawki, dostaje {UiText.Status(state.Content, StatusIds.Hunger)} lub {UiText.Status(state.Content, StatusIds.Thirst)} (-1 kość).";
         }
 
         // ---------- Pomocnicze ----------

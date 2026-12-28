@@ -23,7 +23,7 @@ namespace Core
         {
             WorkshopBlockReason reason = WorkshopRules.BlockReason(state, order);
             if (reason != WorkshopBlockReason.None)
-                throw new InvalidOperationException($"Nie mozna wybrac tego do zrobienia: {reason}.");
+                throw new InvalidOperationException($"Nie można wybrać tego do zrobienia: {reason}.");
             if (crafterId.HasValue)
             {
                 AssignBlockReason crafter = WorkshopRules.CrafterBlockReason(state, order, crafterId.Value);

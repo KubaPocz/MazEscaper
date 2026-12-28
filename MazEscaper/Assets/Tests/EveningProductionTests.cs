@@ -77,8 +77,8 @@ namespace Tests
             foreach (EventLogEntry entry in state.EventLog.Entries)
                 texts.Add(entry.Text);
 
-            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 29 zywnosci")));
-            Assert.IsTrue(texts.Exists(t => t.Contains("przepadlo 24 zywnosci")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("Wyprodukowano 29 żywności")));
+            Assert.IsTrue(texts.Exists(t => t.Contains("przepadło 24 żywności")));
         }
 
         // Drewno i kamień trafiają do magazynu, a nadwyżka przepada i jest w raporcie.
@@ -96,8 +96,8 @@ namespace Tests
             stone.AddResource(stone.Capacity);
             int wood = state.Storehouse.Wood.CurrentAmount;
 
-            Assert.AreEqual(21, ResourceForecastSystem.MaterialBalance(state, ResourceType.Wood), "12 oczek + prog 5 + para 4");
-            Assert.AreEqual(0, ResourceForecastSystem.MaterialBalance(state, ResourceType.Stone), "pelny magazyn");
+            Assert.AreEqual(21, ResourceForecastSystem.MaterialBalance(state, ResourceType.Wood), "12 oczek + próg 5 + para 4");
+            Assert.AreEqual(0, ResourceForecastSystem.MaterialBalance(state, ResourceType.Stone), "pełny magazyn");
             EveningPhaseSystem.ApplyPhase(state);
 
             Assert.AreEqual(wood + 21, state.Storehouse.Wood.CurrentAmount);

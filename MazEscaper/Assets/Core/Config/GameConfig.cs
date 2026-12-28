@@ -98,6 +98,7 @@ namespace Core
         public int LargeSectorPercent = 150;
         public int LargeSectorLootPercent = 150;
         public int LargeSectorExtraParts = 1;
+        public int LargeSectorExtraMedicine = 1;
         public int LargeSectorExtraHazards = 1;
         // Zamykanie przejść (GDD 6.4): najpóźniej od tego dnia, potem co tyle dni jedno.
         public int PassageClosingLatestDay = 18;
@@ -115,6 +116,8 @@ namespace Core
         public int RareLootPercent = 60; // ROBOCZE (Etap 4): tyle % sektorów od tej odległości ma części albo leki
         public int PartsPerSectorMin = 3; // GDD 4.10, ROBOCZE: sektor z częściami ma tyle sztuk zamiast surowca
         public int PartsPerSectorMax = 4;
+        public int MedicinePerSectorMin = 3; // ROBOCZE: jeden lek to jeden dzień leczenia ciężkiej rany, więc kilka sztuk, nie dziesiątki
+        public int MedicinePerSectorMax = 5;
         public int StartingKitChoices = 2; // GDD 4.10: z tylu kompletów części wybiera się jeden na początku gry
         public int PartKindsPerGame = 6; // GDD 4.10: tyle rodzajów części trafia się w jednej grze
         public int MinHazardsAnswered = 4; // GDD 4.10: na tyle rodzajów zagrożeń musi się dać zrobić przedmiot

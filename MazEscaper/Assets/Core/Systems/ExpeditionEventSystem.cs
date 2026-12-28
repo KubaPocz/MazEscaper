@@ -111,7 +111,7 @@ namespace Core
             }
             int? namedId = woundedId ?? instance.SubjectId ?? memberId;
             string outcome = shield != null && effect.WoundsMember
-                ? $"{victim.Name}: ranie zapobiegl przedmiot {shield.Name}."
+                ? $"{victim.Name}: ranie zapobiegł przedmiot {shield.Name}."
                 : effect.Text.Replace(NamePlaceholder, MemberName(state, namedId));
             if (solution != null)
                 outcome = outcome.Replace(ItemPlaceholder, solution.Item.Name);
@@ -122,8 +122,8 @@ namespace Core
             if (effect.GivesClue)
                 outcome += " " + ClueWords.Sentence(state.Labyrinth, ClueSystem.FromTrail(state));
             if (woundsActor)
-                outcome += shield != null ? $" {actor.Name} nie ma sil, ale ranie zapobiegl przedmiot {shield.Name}."
-                    : $" {actor.Name} nie ma sil i odnosi rane.";
+                outcome += shield != null ? $" {actor.Name} nie ma sił, ale ranie zapobiegł przedmiot {shield.Name}."
+                    : $" {actor.Name} nie ma sił i odnosi ranę.";
             instance.Resolve(option, outcome, woundedId, memberId, solution?.Item.Id, solution != null && solution.ByUpgrade);
             // Ekipa, która zawróciła, nie dojdzie do zdarzeń leżących dalej na drodze.
             if (expedition.TurnedBack)
@@ -213,7 +213,7 @@ namespace Core
             }
             expedition.ReturnDay++;
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}: zabraklo czasu, ekipa nie wroci na noc.");
+                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}: zabrakło czasu, ekipa nie wróci na noc.");
         }
 
         private static void Apply(GameState state, Expedition expedition, ExpeditionEventInstance instance, ExpeditionEffect effect)
@@ -283,7 +283,7 @@ namespace Core
         private static string MemberName(GameState state, int? id)
         {
             Resident member = id.HasValue ? AssignmentRules.FindResident(state, id.Value) : null;
-            return member != null ? member.Name : "ktos z ekipy";
+            return member != null ? member.Name : "ktoś z ekipy";
         }
     }
 }

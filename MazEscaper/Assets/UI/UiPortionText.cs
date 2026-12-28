@@ -25,8 +25,8 @@ namespace UI
             int count = ExpeditionRules.AtHome(state).Count;
             int food = count - RationRules.Unfed(state, RationRules.AvailableFood(state), ResourceType.Food).Count;
             int water = count - RationRules.Unfed(state, RationRules.AvailableWater(state), ResourceType.Water).Count;
-            return $"{UiText.Colored(UiColors.DangerHex, "<b>Niedobor</b>")} jedzenie dla {food} z {count}, woda dla {water} z {count}. "
-                + "Zaznacz \"Je\" przy osobach, ktore maja dostac pelna dawke.";
+            return $"{UiText.Colored(UiColors.DangerHex, "<b>Niedobór</b>")} jedzenie dla {food} z {count}, woda dla {water} z {count}. "
+                + "Zaznacz \"Je\" przy osobach, które mają dostać pełną dawkę.";
         }
     }
 }

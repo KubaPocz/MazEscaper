@@ -79,7 +79,7 @@ namespace Tests
             Play(original, 15);
             Play(loaded, 15);
 
-            Assert.Greater(original.Expeditions.Count, 0, "scenariusz ma sprawdzac tez wyprawy");
+            Assert.Greater(original.Expeditions.Count, 0, "scenariusz ma sprawdzać też wyprawy");
             Assert.AreEqual(Json(original), Json(loaded));
         }
 

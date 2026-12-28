@@ -98,7 +98,7 @@ Namespace'y: jeden na assembly: `Core`, `Data`, `UI`, `Tests` (także GameConfig
 
 ### Wieczór (GDD 2.1, 4.7)
 
-`EveningPhaseSystem.CalculateReport(state)` (czysta) i `ApplyPhase(state)` (zmienia stan). Kolejność: **produkcja z planu → zużycie → psucie reszty żywności**. Raport `EveningReport` (tylko do odczytu): NeededFood/UsedFood/SpoiledFood/NeededWater/UsedWater, ProducedFood/Water, LostFood/Water (nadwyżka ponad pojemność), `MissingFood/Water` = Needed − Used. Zasób nie spada poniżej zera. `ApplyPhase` dopisuje wpisy do `EventLog` (produkcja, przepadło, zużyto, zepsuło się, brakuje; teksty bez polskich znaków).
+`EveningPhaseSystem.CalculateReport(state)` (czysta) i `ApplyPhase(state)` (zmienia stan). Kolejność: **produkcja z planu → zużycie → psucie reszty żywności**. Raport `EveningReport` (tylko do odczytu): NeededFood/UsedFood/SpoiledFood/NeededWater/UsedWater, ProducedFood/Water, LostFood/Water (nadwyżka ponad pojemność), `MissingFood/Water` = Needed − Used. Zasób nie spada poniżej zera. `ApplyPhase` dopisuje wpisy do `EventLog` (produkcja, przepadło, zużyto, zepsuło się, brakuje).
 
 ### Reguły
 
@@ -780,6 +780,13 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - „Co się zmieniło” czeka z otwarciem, aż gracz wróci wzrokiem do osady.
 - Zmiana w regułach: ekipa, która zawróciła, nie spotyka już zdarzeń leżących dalej na drodze.
 
+**Przegląd po Etapie 8 (2026-12-28).** Czcionka Inter i polskie znaki we wszystkich tekstach gry, danych i testach. Metryki linii czcionki są takie jak w poprzedniej (LiberationSans), żeby układ okien się nie zmienił.
+
+- Po element ucieczki odłożony na później można wrócić także do Komory bez łupu; wcześniej blokowało to wygraną.
+- Łup niosą tylko ci, którzy przeżyli wyprawę.
+- Strefa z lekami ma 3-5 sztuk (`MedicinePerSectorMin/Max`, w dużej o 1 więcej), a nie kilkadziesiąt jak surowiec.
+- `GameConsistencyTests` gra losowo całe gry i sprawdza stan, zapis i cofanie po każdej komendzie.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).
@@ -787,7 +794,6 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 ## 9. Znane odstępstwa
 
 - Teksty logu składane w Core (docelowo rodzaj zdarzenia + liczby, tekst w widoku).
-- Polskie znaki w TMP: teksty w UI bez ogonków do czasu dodania fontu z ogonkami.
 
 ---
 

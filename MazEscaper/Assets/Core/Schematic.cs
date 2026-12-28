@@ -14,7 +14,7 @@ namespace Core
         public Schematic(SchematicKind kind, string id)
         {
             if (string.IsNullOrEmpty(id))
-                throw new ArgumentException("Schemat musi wskazywac przedmiot albo czesc.");
+                throw new ArgumentException("Schemat musi wskazywać przedmiot albo część.");
             Kind = kind;
             Id = id;
         }

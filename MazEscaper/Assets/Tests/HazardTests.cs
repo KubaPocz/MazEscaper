@@ -129,8 +129,8 @@ namespace Tests
             ExpeditionEventDefinition trap = state.Content.FindExpeditionEvent("trap");
             ExpeditionEventDefinition fork = state.Content.FindExpeditionEvent("fork");
 
-            Assert.IsFalse(ExpeditionEventRules.WoundsActor(state, trap, trap.FindOption("disarm"), state.Residents[0]), "zna sie na tym");
-            Assert.IsFalse(ExpeditionEventRules.WoundsActor(state, trap, trap.FindOption("run"), state.Residents[0]), "takze w innej opcji");
+            Assert.IsFalse(ExpeditionEventRules.WoundsActor(state, trap, trap.FindOption("disarm"), state.Residents[0]), "zna się na tym");
+            Assert.IsFalse(ExpeditionEventRules.WoundsActor(state, trap, trap.FindOption("run"), state.Residents[0]), "także w innej opcji");
             Assert.IsFalse(ExpeditionEventRules.WoundsActor(state, fork, fork.FindOption("shortcut"), state.Residents[0]), "niespodzianka");
         }
 
@@ -183,7 +183,7 @@ namespace Tests
 
             ExpeditionEstimate estimate = ExpeditionRules.Estimate(state, plan);
 
-            Assert.AreEqual((3, 3), (estimate.EventsMin, estimate.EventsMax), "dwa zagrozenia i jedyna niespodzianka w tresci");
+            Assert.AreEqual((3, 3), (estimate.EventsMin, estimate.EventsMax), "dwa zagrożenia i jedyna niespodzianka w treści");
         }
 
         [Test]
@@ -199,7 +199,7 @@ namespace Tests
             PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(command.Expedition.IsFinished);
-            CollectionAssert.AreEqual(new[] { "trap" }, sector.HazardIds, "niskie zagrozenie: jedno, bez zawalonego korytarza");
+            CollectionAssert.AreEqual(new[] { "trap" }, sector.HazardIds, "niskie zagrożenie: jedno, bez zawalonego korytarza");
         }
 
         [Test]
@@ -227,7 +227,7 @@ namespace Tests
             Assert.AreEqual("Test1", answers[0].By);
             Assert.IsNull(answers[1].By);
             StringAssert.Contains("Saper", answers[1].Missing);
-            StringAssert.Contains("Pulapka", UiExpeditionText.SectorTooltip(state, state.Labyrinth.Get(Near)));
+            StringAssert.Contains("Pułapka", UiExpeditionText.SectorTooltip(state, state.Labyrinth.Get(Near)));
         }
     }
 }

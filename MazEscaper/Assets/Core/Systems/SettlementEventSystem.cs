@@ -47,7 +47,7 @@ namespace Core
             state.SettlementEvents.Add(settlementEvent);
 
             if (settlementEvent.StartDay > state.CurrentDay)
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"Zapowiedz na jutro: {definition.Name} ({DaysText(duration)}).");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"Zapowiedź na jutro: {definition.Name} ({DaysText(duration)}).");
             else
                 Begin(state, settlementEvent);
             return settlementEvent;
@@ -66,9 +66,9 @@ namespace Core
                 }
                 bool countered = SettlementEventRules.IsCountered(state, definition);
                 if (countered)
-                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: osada odpowiedziala ({CounterName(state, definition)}).");
+                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: osada odpowiedziała ({CounterName(state, definition)}).");
                 if (definition.FoodLossPercent > 0 && state.EveningReport != null)
-                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: stracono {state.EveningReport.EventLostFood} zywnosci.");
+                    state.EventLog.Add(state.CurrentDay, state.Phase, $"{definition.Name}: stracono {state.EveningReport.EventLostFood} żywności.");
                 if (definition.EveningStatusId != null)
                     GrantToRandomResidents(state, state.Content.FindStatus(definition.EveningStatusId), SettlementEventRules.StatusCount(state, definition));
                 if (definition.NightStatusId == null || countered)
@@ -123,7 +123,7 @@ namespace Core
 
         private static string DaysText(int days)
         {
-            return days == 1 ? "1 dzien" : $"{days} dni";
+            return days == 1 ? "1 dzień" : $"{days} dni";
         }
     }
 }

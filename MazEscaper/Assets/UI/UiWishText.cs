@@ -12,19 +12,19 @@ namespace UI
         public static string Progress(ResidentWish wish)
         {
             if (wish.IsFulfilled)
-                return UiText.Colored(UiColors.PositiveStatusHex, "spelnione");
+                return UiText.Colored(UiColors.PositiveStatusHex, "spełnione");
             return wish.Definition.Count > 1 && wish.Progress > 0 ? $"{wish.Progress} z {wish.Definition.Count}"
                 : UiText.Colored(UiColors.MutedHex, "jeszcze nie");
         }
 
         public static string Reward(GameConfig config)
         {
-            return $"-{config.StressReliefWish}% stresu i na stale {RerollsText(config)} dziennie";
+            return $"-{config.StressReliefWish}% stresu i na stałe {RerollsText(config)} dziennie";
         }
 
         public static string RerollsText(GameConfig config)
         {
-            return config.WishRerolls == 1 ? "1 dodatkowy przerzut kosci" : $"{config.WishRerolls} dodatkowe przerzuty kosci";
+            return config.WishRerolls == 1 ? "1 dodatkowy przerzut kości" : $"{config.WishRerolls} dodatkowe przerzuty kości";
         }
 
         // Opis z tym, co już wiadomo o miejscu.
@@ -32,7 +32,7 @@ namespace UI
         {
             Sector place = WishRules.KnownLandmark(state, wish);
             string description = WishWords.Description(wish);
-            return place != null && !wish.IsFulfilled ? $"{description} {ClueWords.Name(wish.Landmark)} jest juz na mapie, w strefie {place.Label}." : description;
+            return place != null && !wish.IsFulfilled ? $"{description} {ClueWords.Name(wish.Landmark)} jest już na mapie, w strefie {place.Label}." : description;
         }
     }
 }

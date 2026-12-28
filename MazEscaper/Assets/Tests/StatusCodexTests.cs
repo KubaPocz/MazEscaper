@@ -42,8 +42,8 @@ namespace Tests
 
             List<DetailRow> rows = HelpBuilder.Statuses(state, codex);
             Assert.AreEqual(2, rows.Count, "stres i jeden poznany status");
-            StringAssert.StartsWith("Glod", rows[1].Title);
-            StringAssert.Contains("Jak zdjac", rows[1].Text);
+            StringAssert.StartsWith("Głód", rows[1].Title);
+            StringAssert.Contains("Jak zdjąć", rows[1].Text);
             StringAssert.Contains($"{state.Content.Statuses.Count - 1}", HelpBuilder.UnknownNote(state, codex));
             foreach (StatusDefinition status in state.Content.Statuses)
                 codex.MarkKnown(status.Id);
@@ -58,10 +58,10 @@ namespace Tests
 
             string[] lines = UiTooltips.StatusCard(state, fatigue).Split('\n');
 
-            StringAssert.Contains("<b>Zmeczenie</b>", lines[0]);
+            StringAssert.Contains("<b>Zmęczenie</b>", lines[0]);
             StringAssert.Contains("name=\"fatigue\"", lines[0]);
             Assert.AreEqual(fatigue.Description, lines[1]);
-            StringAssert.Contains("Jak zdjac", lines[3]);
+            StringAssert.Contains("Jak zdjąć", lines[3]);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Core
         public WishDefinition(string id, string name, string description, WishKind kind, int count = 1)
         {
             if (count < 1)
-                throw new ArgumentException($"Pragnienie '{id}': liczba musi byc dodatnia.");
+                throw new ArgumentException($"Pragnienie '{id}': liczba musi być dodatnia.");
             Id = id;
             Name = name;
             Description = description;

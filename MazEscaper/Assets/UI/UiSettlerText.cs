@@ -15,7 +15,7 @@ namespace UI
         {
             var lines = new List<string>();
             if (away != null)
-                lines.Add(away.Mission == MissionType.Escape ? "<b>Ucieka z labiryntu</b>" : $"<b>Wraca:</b> dzien {away.ReturnDay}");
+                lines.Add(away.Mission == MissionType.Escape ? "<b>Ucieka z labiryntu</b>" : $"<b>Wraca:</b> dzień {away.ReturnDay}");
             foreach (TraitDefinition trait in resident.Traits)
                 lines.Add(WithEffect($"<b>{trait.Name}</b>", UiText.TraitEffects(trait)));
             lines.Add(WithEffect(UiText.Stress(state.Config, resident.Stress), StressEffect(state.Config, resident)));
@@ -65,10 +65,10 @@ namespace UI
         public static string StressHint(GameConfig config, Resident resident)
         {
             if (resident.Stress >= config.StressFearMin)
-                return UiText.Colored(UiColors.DangerHex, "Strach: nie idzie na wyprawe");
+                return UiText.Colored(UiColors.DangerHex, "Strach: nie idzie na wyprawę");
             if (resident.Stress >= config.StressPipPenaltyMin)
-                return UiText.Colored(UiColors.WarningHex, $"-{config.StressPipPenalty} oczko na kosci") + $", jeszcze {config.StressFearMin - resident.Stress}% i Strach";
-            return $"jeszcze {config.StressPipPenaltyMin - resident.Stress}% i kosci maja -{config.StressPipPenalty} oczko";
+                return UiText.Colored(UiColors.WarningHex, $"-{config.StressPipPenalty} oczko na kości") + $", jeszcze {config.StressFearMin - resident.Stress}% i Strach";
+            return $"jeszcze {config.StressPipPenaltyMin - resident.Stress}% i kości mają -{config.StressPipPenalty} oczko";
         }
 
         public static List<DetailRow> Statuses(GameState state, Resident resident)
@@ -85,7 +85,7 @@ namespace UI
         // Najnowsze na górze.
         public static List<DetailRow> History(GameState state, Resident resident, int max)
         {
-            List<DetailRow> rows = UiHistoryText.Entries(state, resident.Id, max).ConvertAll(entry => new DetailRow { Title = $"Dzien {entry.day}", Text = entry.text });
+            List<DetailRow> rows = UiHistoryText.Entries(state, resident.Id, max).ConvertAll(entry => new DetailRow { Title = $"Dzień {entry.day}", Text = entry.text });
             rows.Reverse();
             return rows;
         }

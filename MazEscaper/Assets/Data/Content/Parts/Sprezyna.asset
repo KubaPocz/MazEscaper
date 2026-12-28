@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Sprezyna
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: spring
-  displayName: Sprezyna
-  description: Napina sie i oddaje sile, wiec praca idzie szybciej.
+  displayName: "Spr\u0119\u017Cyna"
+  description: "Napina si\u0119 i oddaje si\u0142\u0119, wi\u0119c praca idzie szybciej."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 0

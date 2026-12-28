@@ -129,7 +129,7 @@ namespace Tests
             state.SettlementUpgrades.Add(Rest);
 
             Assert.AreEqual(1, SettlementUpgradeRules.RestDaysNeeded(state, exhaustion));
-            Assert.AreEqual(1, SettlementUpgradeRules.RestDaysNeeded(state, state.Content.FindStatus(StatusIds.Fatigue)), "nigdy mniej niz 1");
+            Assert.AreEqual(1, SettlementUpgradeRules.RestDaysNeeded(state, state.Content.FindStatus(StatusIds.Fatigue)), "nigdy mniej niż 1");
             Assert.IsNull(SettlementUpgradeRules.RestDaysNeeded(state, state.Content.FindStatus(StatusIds.Hunger)));
 
             Resident resident = state.Residents[0];
@@ -193,7 +193,7 @@ namespace Tests
             Work(state, 0, 3);
             Evening(state);
             Assert.AreEqual(3, state.Construction.DiceDone);
-            Assert.AreEqual(3, SettlementUpgradeRules.DiceWithToday(state), "wieczorem dzisiejsze kosci sa juz wliczone");
+            Assert.AreEqual(3, SettlementUpgradeRules.DiceWithToday(state), "wieczorem dzisiejsze kości są już wliczone");
             Assert.IsNull(state.BuiltUpgradeId);
 
             state.Assignments.Clear();
@@ -208,7 +208,7 @@ namespace Tests
 
             state.Assignments.Clear();
             Evening(state);
-            Assert.IsNull(state.BuiltUpgradeId, "raport mowi o tym tylko raz");
+            Assert.IsNull(state.BuiltUpgradeId, "raport mówi o tym tylko raz");
             Assert.AreEqual(1, state.SettlementUpgrades.Count);
         }
 
@@ -255,7 +255,7 @@ namespace Tests
             Work(state, 1, 1);
             TestHelpers.Assign(state, 2, AssignmentPlan.RestId);
             Evening(state);
-            Assert.AreEqual(90 - 30 - 5, state.Residents[2].Stress, "tego wieczoru jeszcze zwykly odpoczynek");
+            Assert.AreEqual(90 - 30 - 5, state.Residents[2].Stress, "tego wieczoru jeszcze zwykły odpoczynek");
 
             Assert.AreEqual(60, SettlementUpgradeRules.DayOffRelief(state));
             state.Assignments.Clear();

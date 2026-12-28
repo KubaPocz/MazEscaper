@@ -26,7 +26,7 @@ namespace UI
                 if (possible.Length > 0)
                     lines.Add(UiText.Colored(UiColors.ClueHex, possible));
                 if (EscapeRules.IsLocationVisible(sector))
-                    lines.Add($"<b>{(sector.Location == SectorLocation.Exit ? "Wyjscie" : "Komora")}</b>");
+                    lines.Add($"<b>{(sector.Location == SectorLocation.Exit ? "Wyjście" : "Komora")}</b>");
                 if (sector.IsKnown && sector.Landmark != Landmark.None)
                     lines.Add($"<b>{ClueWords.Name(sector.Landmark)}</b>");
                 if (sector.IsKnown || sector.IsScouted)
@@ -43,12 +43,12 @@ namespace UI
         {
             if (state.NextClosing == null)
                 return "";
-            return state.NextClosing.Day > state.CurrentDay ? "jutro zamknie sie jedno przejscie" : "wieczorem zamknie sie przejscie";
+            return state.NextClosing.Day > state.CurrentDay ? "jutro zamknie się jedno przejście" : "wieczorem zamknie się przejście";
         }
 
         private static string People(int count)
         {
-            return count == 1 ? "1 osoba" : count >= 2 && count <= 4 ? $"{count} osoby" : $"{count} osob";
+            return count == 1 ? "1 osoba" : count >= 2 && count <= 4 ? $"{count} osoby" : $"{count} osób";
         }
     }
 }

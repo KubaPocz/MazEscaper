@@ -23,7 +23,7 @@ namespace UI
             ZoneLook look = ZoneLooks.Of(state, sector, focus);
             pin.Clue = look == ZoneLook.Found || look == ZoneLook.Fitting;
             if (look == ZoneLook.Found)
-                pin.Mark = pin.FullMark = $"<b>{(sector.Location == SectorLocation.Exit ? "Wyjscie" : "Komora")}</b>";
+                pin.Mark = pin.FullMark = $"<b>{(sector.Location == SectorLocation.Exit ? "Wyjście" : "Komora")}</b>";
             else if (look == ZoneLook.Fitting)
                 pin.Mark = IsCertain(state, focus) ? UiClueText.PossibleMarks(state, new[] { focus }) : "<b>?</b>";
             List<SectorLocation> possible = UiClueText.PossibleGoals(state, sector);

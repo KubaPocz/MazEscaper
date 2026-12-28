@@ -11,7 +11,7 @@ namespace Core
         public void Execute(GameState state)
         {
             if (!SettlementUpgradeRules.CanCancel(state))
-                throw new InvalidOperationException("Z tej budowy nie mozna zrezygnowac.");
+                throw new InvalidOperationException("Z tej budowy nie można zrezygnować.");
             Refund(state);
             foreach (ActionDefinition action in state.Content.Actions)
             {

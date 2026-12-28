@@ -49,7 +49,7 @@ namespace Simulation
 
                 PhaseBlockReason reason = PhaseRules.BlockReason(state);
                 if (reason != PhaseBlockReason.None)
-                    throw new BotStuckException($"{bot.Name}, seed {seed}, dzien {state.CurrentDay} {state.Phase}: {reason}");
+                    throw new BotStuckException($"{bot.Name}, seed {seed}, dzień {state.CurrentDay} {state.Phase}: {reason}");
 
                 bool intoEvening = state.Phase == Phase.Day;
                 new AdvancePhaseCommand().Execute(state);

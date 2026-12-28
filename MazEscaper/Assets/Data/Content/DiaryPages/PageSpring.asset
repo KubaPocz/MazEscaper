@@ -15,14 +15,9 @@ MonoBehaviour:
   id: page_Spring
   landmark: 1
   writtenDay: 3
-  text: 'Jest woda. Leci prosto ze sciany, czysta i zimna, jakby ktos ja tu doprowadzil.
-
-    Przenosimy
-    sie na plac w srodku. Sa tam stare grzadki i studnia, wiec ktos mieszkal tu przed
-    nami. Nie wiemy, co sie z nim stalo.
-
-    {clue}
-
-    Marta pierwszy raz od trzech
-    dni sie smiala.'
+  text: "Jest woda. Leci prosto ze \u015Bciany, czysta i zimna, jakby kto\u015B j\u0105
+    tu doprowadzi\u0142.\nPrzenosimy si\u0119 na plac w \u015Brodku. S\u0105 tam
+    stare grz\u0105dki i studnia, wi\u0119c kto\u015B mieszka\u0142 tu przed nami.
+    Nie wiemy, co si\u0119 z nim sta\u0142o.\n{clue}\nMarta pierwszy raz od trzech
+    dni si\u0119 \u015Bmia\u0142a."
   author: Ola

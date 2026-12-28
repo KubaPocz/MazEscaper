@@ -14,17 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: dark
   displayName: Ciemny korytarz
-  description: Swiatlo tu nie siega. Slychac tylko echo krokow.
+  description: "\u015Awiat\u0142o tu nie si\u0119ga. S\u0142ycha\u0107 tylko echo
+    krok\xF3w."
   kind: 0
   condition: 0
   weight: 0
   weightPerThreat: 2
   options:
   - id: sense
-    label: Isc za echem
-    hint: Tropiciel znajdzie krotsza droge.
+    label: "I\u015B\u0107 za echem"
+    hint: "Tropiciel znajdzie kr\xF3tsz\u0105 drog\u0119."
     effect:
-      text: '{name} idzie za echem i znajduje skrot (-1 czasu).'
+      text: "{name} idzie za echem i znajduje skr\xF3t (-1 czasu)."
       timeCost: -1
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: lead
-    label: Poprowadzic po omacku
-    hint: Ktos idzie pierwszy z reka na scianie.
+    label: "Poprowadzi\u0107 po omacku"
+    hint: "Kto\u015B idzie pierwszy z r\u0119k\u0105 na \u015Bcianie."
     effect:
-      text: '{name} przeprowadza ekipe po omacku.'
+      text: "{name} przeprowadza ekip\u0119 po omacku."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +78,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: lantern
-    label: Poswiecic
-    hint: Wystarczy Latarka albo przedmiot z zarowka. Raz na wyprawe.
+    label: "Po\u015Bwieci\u0107"
+    hint: "Wystarczy Latarka albo przedmiot z \u017Car\xF3wk\u0105. Raz na wypraw\u0119."
     effect:
-      text: '{item} oswietla korytarz. Droga wolna.'
+      text: "{item} o\u015Bwietla korytarz. Droga wolna."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 471d62d1b1c511a439c338cfebaceffe, type: 2}
     upgradePart: {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
   - id: slow
-    label: Isc powoli
+    label: "I\u015B\u0107 powoli"
     hint: Kosztuje czas.
     effect:
-      text: Ekipa szla krok za krokiem (+3 czasu).
+      text: "Ekipa sz\u0142a krok za krokiem (+3 czasu)."
       timeCost: 3
       woundsMember: 0
       worsensWound: 0

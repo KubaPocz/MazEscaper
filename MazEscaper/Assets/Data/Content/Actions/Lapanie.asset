@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lapanie
   m_EditorClassIdentifier: MazEscaper.Data::Data.ActionAsset
   id: catch_rats
-  displayName: Lapanie
+  displayName: "\u0141apanie"
   diceLimitPerDay: 1
   costResource: 2
   costPerDie: 0

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Plotno
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: cloth
-  displayName: Plotno
-  description: Miekki, mocny material. Z nim wszystko lezy wygodniej.
+  displayName: "P\u0142\xF3tno"
+  description: "Mi\u0119kki, mocny materia\u0142. Z nim wszystko le\u017Cy wygodniej."
   extraUses: 0
   returnsRecipePart: 0
   freesCrewSlot: 0

@@ -18,7 +18,7 @@ namespace Core
         public void Execute(GameState state)
         {
             if (!PortionRules.CanChoose(state, portion))
-                throw new InvalidOperationException($"Nie mozna wybrac porcji {portion}.");
+                throw new InvalidOperationException($"Nie można wybrać porcji {portion}.");
             state.Portion = portion;
         }
     }

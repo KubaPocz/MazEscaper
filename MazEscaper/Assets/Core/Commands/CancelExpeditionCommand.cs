@@ -27,7 +27,7 @@ namespace Core
         {
             Expedition expedition = state.Expeditions.Find(e => e.Id == expeditionId);
             if (!CanCancel(state, expedition))
-                throw new InvalidOperationException("Tej wyprawy nie mozna odwolac.");
+                throw new InvalidOperationException("Tej wyprawy nie można odwołać.");
 
             index = state.Expeditions.IndexOf(expedition);
             state.Expeditions.RemoveAt(index);
@@ -46,7 +46,7 @@ namespace Core
         public void Undo(GameState state)
         {
             if (removed == null)
-                throw new InvalidOperationException("Nie ma czego cofnac.");
+                throw new InvalidOperationException("Nie ma czego cofnąć.");
             state.Storehouse.Food.RemoveResource(removed.FoodPacked);
             state.Storehouse.Water.RemoveResource(removed.WaterPacked);
             foreach (EquipmentItem item in removed.Items)

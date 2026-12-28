@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: chasm
   displayName: Rozpadlina
-  description: Podloga peka w poprzek korytarza. Na dnie slychac wode.
+  description: "Pod\u0142oga p\u0119ka w poprzek korytarza. Na dnie s\u0142ycha\u0107
+    wod\u0119."
   kind: 0
   condition: 0
   weight: 2
   weightPerThreat: 1
   options:
   - id: descend
-    label: Zejsc na dno
+    label: "Zej\u015B\u0107 na dno"
     hint: Woda trafi do magazynu.
     effect:
       text: '{name} schodzi na dno i nabiera wody (+10 wody).'
@@ -49,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: jump
-    label: Przeskoczyc pierwszy
-    hint: Ktos skacze i pomaga reszcie przejsc.
+    label: "Przeskoczy\u0107 pierwszy"
+    hint: "Kto\u015B skacze i pomaga reszcie przej\u015B\u0107."
     effect:
-      text: '{name} przeskakuje i przeprowadza reszte.'
+      text: "{name} przeskakuje i przeprowadza reszt\u0119."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +78,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: rope
-    label: Przejsc po linie
+    label: "Przej\u015B\u0107 po linie"
     hint: Wystarczy Lina albo przedmiot z hakiem.
     effect:
-      text: '{item} utrzymuje ekipe nad rozpadlina.'
+      text: "{item} utrzymuje ekip\u0119 nad rozpadlin\u0105."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 725149cb105618f40a4aaff166bf6bd0, type: 2}
     upgradePart: {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
   - id: around
-    label: Obejsc
+    label: "Obej\u015B\u0107"
     hint: Kosztuje czas.
     effect:
-      text: Obejscie zajelo czas (+3).
+      text: "Obej\u015Bcie zaj\u0119\u0142o czas (+3)."
       timeCost: 3
       woundsMember: 0
       worsensWound: 0

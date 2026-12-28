@@ -28,7 +28,7 @@ namespace Core
             int stressReliefPerDay = 0, int extraTime = 0, bool revealsSurprises = false)
         {
             if (extraUses < 0 || stressReliefPerDay < 0 || extraTime < 0)
-                throw new ArgumentException($"Czesc '{id}': premia nie moze byc ujemna.");
+                throw new ArgumentException($"Część '{id}': premia nie może być ujemna.");
             Id = id;
             Name = name;
             Description = description;

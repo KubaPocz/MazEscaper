@@ -63,7 +63,7 @@ namespace UI
             items.Show(rows, (view, row) => view.Show(row));
             noItemsText.SetActive(rows.Count == 0);
             medicineRow.Show(StorageBuilder.Medicine(state));
-            partsTitle.text = $"Czesci: {state.Parts.Total}";
+            partsTitle.text = $"Części: {state.Parts.Total}";
             parts.Show(WorkshopRows.Parts(state, null), (view, tile) => view.Show(tile, true));
             workshopNote.text = StorageBuilder.WorkshopNote(state);
         }

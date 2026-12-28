@@ -49,7 +49,7 @@ namespace Tests
                     float end = -LabyrinthSpace.SettlementHalfSide;
                     foreach (SettlementWallPiece piece in pieces.Where(piece => piece.Turn == turn && piece.Kind != SettlementWallKind.Corner))
                     {
-                        Assert.AreEqual(end, piece.Offset - piece.Width / 2, 0.51f, $"seed {seed}, bok {turn}: szpara albo nakladka");
+                        Assert.AreEqual(end, piece.Offset - piece.Width / 2, 0.51f, $"seed {seed}, bok {turn}: szpara albo nakładka");
                         end = piece.Offset + piece.Width / 2;
                     }
                     Assert.AreEqual(LabyrinthSpace.SettlementHalfSide, end, 0.51f, $"seed {seed}, bok {turn}");
@@ -84,7 +84,7 @@ namespace Tests
             {
                 Vector3 a = vertices[triangles[i]];
                 Vector3 normal = Vector3.Cross(vertices[triangles[i + 1]] - a, vertices[triangles[i + 2]] - a);
-                Assert.That(Vector3.Dot(normal, a - new Vector3(0, 3, 2)), Is.GreaterThan(0), $"trojkat {i / 3}");
+                Assert.That(Vector3.Dot(normal, a - new Vector3(0, 3, 2)), Is.GreaterThan(0), $"trójkąt {i / 3}");
                 Assert.That(Vector3.Dot(normal, built.normals[triangles[i]]), Is.GreaterThan(0), $"normalna {i / 3}");
             }
             Object.DestroyImmediate(built);
@@ -205,12 +205,12 @@ namespace Tests
             near.Landmark = Landmark.Statue;
             ZonePin unknown = Pin(state, near);
             Assert.IsTrue(unknown.NameOnly);
-            StringAssert.DoesNotContain("Posag", unknown.Name);
+            StringAssert.DoesNotContain("Posąg", unknown.Name);
             near.State = SectorState.Mapped;
             ZonePin mapped = Pin(state, near);
             Assert.AreEqual(ResourceType.Stone, mapped.Loot);
             StringAssert.Contains("40", mapped.Amount);
-            StringAssert.Contains("Posag", mapped.Name);
+            StringAssert.Contains("Posąg", mapped.Name);
         }
 
         [Test]
@@ -237,9 +237,9 @@ namespace Tests
             state.Phase = Phase.Evening;
             Sector near = state.Labyrinth.Get(TestHelpers.Near);
             List<(string caption, string value)> rows = UiZoneCard.Rows(state, near);
-            CollectionAssert.AreEqual(new[] { "Droga", "Czas misji", "Na osobe" }, rows.Select(row => row.caption));
-            StringAssert.Contains("1 przejscie", rows[0].value);
-            Assert.AreEqual("Zaplanuj wyprawe", UiZoneCard.ButtonLabel(state, near));
+            CollectionAssert.AreEqual(new[] { "Droga", "Czas misji", "Na osobę" }, rows.Select(row => row.caption));
+            StringAssert.Contains("1 przejście", rows[0].value);
+            Assert.AreEqual("Zaplanuj wyprawę", UiZoneCard.ButtonLabel(state, near));
             Assert.AreEqual("", UiZoneCard.Reason(state, near));
             Sector far = state.Labyrinth.Get(TestHelpers.Outer);
             Assert.IsEmpty(UiZoneCard.Rows(state, far), "nieznana droga");
@@ -258,7 +258,7 @@ namespace Tests
             selection.Render(state);
             Assert.AreEqual(TestHelpers.Near, selection.Target);
             selection.Toggle(TestHelpers.Near);
-            Assert.IsNull(selection.SectorId, "drugie klikniecie zdejmuje wybor");
+            Assert.IsNull(selection.SectorId, "drugie kliknięcie zdejmuje wybór");
             selection.Select(Sector.BaseId);
             Assert.IsNull(selection.SectorId);
             selection.Select(TestHelpers.Beyond);

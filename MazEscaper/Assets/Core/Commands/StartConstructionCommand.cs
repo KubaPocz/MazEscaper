@@ -20,7 +20,7 @@ namespace Core
         {
             ConstructionBlockReason reason = SettlementUpgradeRules.BlockReason(state, upgradeId);
             if (reason != ConstructionBlockReason.None)
-                throw new InvalidOperationException($"Nie mozna zaczac budowy '{upgradeId}': {reason}.");
+                throw new InvalidOperationException($"Nie można zacząć budowy '{upgradeId}': {reason}.");
             if (state.Construction != null)
                 CancelConstructionCommand.Refund(state);
             SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);

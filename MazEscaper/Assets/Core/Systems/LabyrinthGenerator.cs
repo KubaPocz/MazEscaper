@@ -228,11 +228,13 @@ namespace Core
             return pool[random.NextInt(0, pool.Length)];
         }
 
-        // Części jest kilka sztuk (które, losuje PartSystem), surowca tym więcej, im dalej od osady; w dużym sektorze więcej.
+        // Części (które, losuje PartSystem) i leków jest kilka sztuk, surowca tym więcej, im dalej od osady; w dużym sektorze więcej.
         private static int RollLootAmount(GameConfig config, IRandom random, ResourceType loot, int distance, bool large)
         {
             if (loot == ResourceType.Parts)
                 return random.NextInt(config.PartsPerSectorMin, config.PartsPerSectorMax + 1) + (large ? config.LargeSectorExtraParts : 0);
+            if (loot == ResourceType.Medicine)
+                return random.NextInt(config.MedicinePerSectorMin, config.MedicinePerSectorMax + 1) + (large ? config.LargeSectorExtraMedicine : 0);
             int amount = random.NextInt(config.SectorLootMin, config.SectorLootMax + 1) + config.LootPerDistance * distance;
             return large ? amount * config.LargeSectorLootPercent / 100 : amount;
         }

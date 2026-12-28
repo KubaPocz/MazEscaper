@@ -17,17 +17,17 @@ namespace Data
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
         [SerializeField] private bool isNegative = true;
-        [Tooltip("Krotki opis dla gracza: skad sie bierze i co znaczy (podpowiedz nad ikonka, slownik).")]
+        [Tooltip("Krótki opis dla gracza: skąd się bierze i co znaczy (podpowiedź nad ikonką, słownik).")]
         [TextArea(2, 4)]
         [SerializeField] private string description = "";
-        [Tooltip("Wyzszy stopien tego stanu (Silne zmeczenie -> Zmeczenie): wspolna ikonka i wpis w slowniku. Puste = stopien 1.")]
+        [Tooltip("Wyższy stopień tego stanu (Silne zmęczenie -> Zmęczenie): wspólna ikonka i wpis w słowniku. Puste = stopień 1.")]
         [SerializeField] private StatusAsset family;
         [SerializeField] private int level = 2;
-        [Tooltip("O tyle kosci mniej rano (Zmeczenie, Glod: 1).")]
+        [Tooltip("O tyle kości mniej rano (Zmęczenie, Głód: 1).")]
         [SerializeField] private int dicePenalty;
-        [Tooltip("O tyle oczek mniej na kazdej kosci (Choroba: 1).")]
+        [Tooltip("O tyle oczek mniej na każdej kości (Choroba: 1).")]
         [SerializeField] private int pipPenalty;
-        [Tooltip("Przerzuty kosci na dzien (Wypoczety: 1).")]
+        [Tooltip("Przerzuty kości na dzień (Wypoczęty: 1).")]
         [SerializeField] private int rerolls;
         [SerializeField] private bool hasDuration;
         [SerializeField] private int durationDays = 1;
@@ -38,26 +38,26 @@ namespace Data
         [SerializeField] private bool grantsProtection = true;
         [SerializeField] private List<PositionAsset> blockedPositions = new List<PositionAsset>();
         [SerializeField] private bool blocksAllWork;
-        [Tooltip("Dodatkowe oczka na kazdej kosci na stanowisku, ktorego dotyczy status (Wprawa: 1).")]
+        [Tooltip("Dodatkowe oczka na każdej kości na stanowisku, którego dotyczy status (Wprawa: 1).")]
         [SerializeField] private int pipBonus;
-        [Tooltip("Zmiana szansy na statusy negatywne z czynnosci (Wypoczety: -50).")]
+        [Tooltip("Zmiana szansy na statusy negatywne z czynności (Wypoczęty: -50).")]
         [SerializeField] private int negativeChancePercent;
-        [Tooltip("O ile dni skraca status kazdy dzien z odpoczynkiem (Przeziebienie: 1). Wymaga czasu trwania.")]
+        [Tooltip("O ile dni skraca status każdy dzień z odpoczynkiem (Przeziębienie: 1). Wymaga czasu trwania.")]
         [SerializeField] private int restShortensDays;
-        [Tooltip("Nie moze isc na wyprawe (Ranny, Ciezko ranny).")]
+        [Tooltip("Nie może iść na wyprawę (Ranny, Ciężko ranny).")]
         [SerializeField] private bool blocksExpedition;
-        [Tooltip("O ile dni dodatkowo skraca status kazdy dzien z opieka (Ranny: 1). Wymaga czasu trwania.")]
+        [Tooltip("O ile dni dodatkowo skraca status każdy dzień z opieką (Ranny: 1). Wymaga czasu trwania.")]
         [SerializeField] private int careShortensDays;
-        [Tooltip("Czas plynie tylko w dni z opieka; dni bez opieki z rzedu zabijaja (Ciezko ranny).")]
+        [Tooltip("Czas płynie tylko w dni z opieką; dni bez opieki z rzędu zabijają (Ciężko ranny).")]
         [SerializeField] private bool requiresCare;
-        [Tooltip("Zaniedbany status prowadzi do tego (Glod -> Ranny, Ranny bez opieki -> Ciezko ranny). Puste = nic.")]
+        [Tooltip("Zaniedbany status prowadzi do tego (Głód -> Ranny, Ranny bez opieki -> Ciężko ranny). Puste = nic.")]
         [SerializeField] private StatusAsset leadsTo;
-        [Tooltip("Po tylu dniach (Glod: dniach trwania, status leczony opieka: dniach bez opieki w osadzie).")]
+        [Tooltip("Po tylu dniach (Głód: dniach trwania, status leczony opieką: dniach bez opieki w osadzie).")]
         [SerializeField] private int leadsAfterDays = 2;
-        [Tooltip("Kazdego wieczoru szansa na ten status (Pragnienie -> Choroba). Puste = nic.")]
+        [Tooltip("Każdego wieczoru szansa na ten status (Pragnienie -> Choroba). Puste = nic.")]
         [SerializeField] private StatusAsset causes;
         [SerializeField] private int causesChancePercent = 25;
-        [Tooltip("Nie pracuje na jednym stanowisku ze wskazanym mieszkancem (Konflikt).")]
+        [Tooltip("Nie pracuje na jednym stanowisku ze wskazanym mieszkańcem (Konflikt).")]
         [SerializeField] private bool blocksWorkWithTarget;
 
         public string Id => id;

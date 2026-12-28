@@ -63,7 +63,7 @@ namespace UI
             personZone.Dropped += OnPersonDropped;
             rowZone.Dropped += OnRowDropped;
             rerollZone.Dropped += OnRerollDropped;
-            rerollTooltip.Text = "Upusc tu wolna kosc, zeby rzucic nia jeszcze raz. Przerzutu nie da sie cofnac.";
+            rerollTooltip.Text = "Upuść tu wolną kość, żeby rzucić nią jeszcze raz. Przerzutu nie da się cofnąć.";
         }
 
         private void OnEnable()

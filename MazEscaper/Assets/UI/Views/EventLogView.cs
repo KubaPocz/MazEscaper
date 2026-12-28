@@ -44,7 +44,7 @@ namespace UI
                 while (start > 0 && entries[start - 1].Day == day)
                     start--;
 
-                builder.AppendLine($"<b>Dzien {day}</b>");
+                builder.AppendLine($"<b>Dzień {day}</b>");
                 for (int i = start; i < end; i++)
                     builder.AppendLine($"<color={UiColors.MutedHex}>{UiText.PhaseName(entries[i].Phase)}:</color> {highlighter.Highlight(entries[i].Text)}");
                 builder.AppendLine();

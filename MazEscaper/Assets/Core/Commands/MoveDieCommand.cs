@@ -24,7 +24,7 @@ namespace Core
         {
             AssignBlockReason reason = AssignmentRules.MoveBlockReason(state, residentId, dieIndex, targetId);
             if (reason != AssignBlockReason.None)
-                throw new InvalidOperationException("Przeniesienie kosci niedozwolone: " + reason);
+                throw new InvalidOperationException("Przeniesienie kości niedozwolone: " + reason);
             fromTargetId = state.Assignments.TargetOf(residentId, dieIndex);
             state.Assignments.Remove(residentId, dieIndex);
             state.Assignments.Add(residentId, dieIndex, targetId);

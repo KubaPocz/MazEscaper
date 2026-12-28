@@ -28,7 +28,7 @@ namespace Core
                 if (wound.Definition.RequiresCare && state.Storehouse.Get(ResourceType.Medicine).RemoveResource(1) == 1)
                 {
                     wound.DaysLeft--;
-                    text += ", zuzyto 1 lek";
+                    text += ", zużyto 1 lek";
                 }
                 state.EventLog.Add(state.CurrentDay, state.Phase, text + ".");
             }

@@ -14,17 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: lost
   displayName: Zgubiona droga
-  description: Korytarze wygladaja tak samo. Ekipa nie jest pewna, ktoredy dalej.
+  description: "Korytarze wygl\u0105daj\u0105 tak samo. Ekipa nie jest pewna, kt\xF3r\u0119dy
+    dalej."
   kind: 0
   condition: 0
   weight: 2
   weightPerThreat: 1
   options:
   - id: search
-    label: Poszukac drogi
-    hint: Ktos sam sprawdza korytarze.
+    label: "Poszuka\u0107 drogi"
+    hint: "Kto\u015B sam sprawdza korytarze."
     effect:
-      text: '{name} odnajduje droge.'
+      text: "{name} odnajduje drog\u0119."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: compass
-    label: Sprawdzic Kompas
-    hint: Kompas pokaze kierunek.
+    label: "Sprawdzi\u0107 Kompas"
+    hint: "Kompas poka\u017Ce kierunek."
     effect:
-      text: '{item} wskazuje droge.'
+      text: "{item} wskazuje drog\u0119."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -78,10 +79,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6c10bf366049d39438e6f7c144fe6317, type: 2}
     upgradePart: {fileID: 0}
   - id: mark
-    label: Znaczyc droge
+    label: "Znaczy\u0107 drog\u0119"
     hint: Kosztuje czas.
     effect:
-      text: Ekipa szla powoli, znaczac sciany (+3 czasu).
+      text: "Ekipa sz\u0142a powoli, znacz\u0105c \u015Bciany (+3 czasu)."
       timeCost: 3
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: back
-    label: Wracac po sladach
-    hint: 'Misja przerwana: bez mapy i lupu.'
+    label: "Wraca\u0107 po \u015Bladach"
+    hint: "Misja przerwana: bez mapy i \u0142upu."
     effect:
-      text: Ekipa wrocila po wlasnych sladach.
+      text: "Ekipa wr\xF3ci\u0142a po w\u0142asnych \u015Bladach."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

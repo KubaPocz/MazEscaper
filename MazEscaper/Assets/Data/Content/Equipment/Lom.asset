@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Lom
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: crowbar
-  displayName: Lom
-  description: Podwaza ciezkie rzeczy.
+  displayName: "\u0141om"
+  description: "Podwa\u017Ca ci\u0119\u017Ckie rzeczy."
   recipe:
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
@@ -25,8 +25,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
   - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
   upgradeNotes:
-  - mocniejsza dzwignia
-  - owiniety uchwyt
+  - "mocniejsza d\u017Awignia"
+  - "owini\u0119ty uchwyt"
   - przy pasie
   extraTime: 0
   lootPercent: 0

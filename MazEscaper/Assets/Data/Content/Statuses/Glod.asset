@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Glod
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
   id: hunger
-  displayName: Glod
+  displayName: "G\u0142\xF3d"
   isNegative: 1
-  description: Za malo jedzenia wieczorem. Oslabia, a przeciagniety wyniszcza organizm.
+  description: "Za ma\u0142o jedzenia wieczorem. Os\u0142abia, a przeci\u0105gni\u0119ty
+    wyniszcza organizm."
   family: {fileID: 0}
   level: 2
   dicePenalty: 1

@@ -1,7 +1,7 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: nazwy punktów orientacyjnych i celów oraz treść wskazówki jednym zdaniem (dziennik i UI, bez polskich znaków).
+    /// Rola: nazwy punktów orientacyjnych i celów oraz treść wskazówki jednym zdaniem (dziennik i UI).
     /// </summary>
     public static class ClueWords
     {
@@ -9,11 +9,11 @@ namespace Core
         {
             switch (landmark)
             {
-                case Landmark.Spring: return "Zrodlo";
-                case Landmark.Collapse: return "Zawal";
-                case Landmark.Statue: return "Posag";
+                case Landmark.Spring: return "Źródło";
+                case Landmark.Collapse: return "Zawał";
+                case Landmark.Statue: return "Posąg";
                 case Landmark.Obelisk: return "Obelisk";
-                case Landmark.Camp: return "Stary oboz";
+                case Landmark.Camp: return "Stary obóz";
                 default: return "";
             }
         }
@@ -22,9 +22,9 @@ namespace Core
         {
             switch (landmark)
             {
-                case Landmark.Spring: return "Zrodla";
-                case Landmark.Collapse: return "Zawalu";
-                case Landmark.Statue: return "Posagu";
+                case Landmark.Spring: return "Źródła";
+                case Landmark.Collapse: return "Zawału";
+                case Landmark.Statue: return "Posągu";
                 case Landmark.Obelisk: return "Obelisku";
                 case Landmark.Camp: return "Starego obozu";
                 default: return "";
@@ -33,7 +33,7 @@ namespace Core
 
         public static string Goal(SectorLocation goal)
         {
-            return goal == SectorLocation.Exit ? "Wyjscie" : "Komora mechanizmu";
+            return goal == SectorLocation.Exit ? "Wyjście" : "Komora mechanizmu";
         }
 
         // Np. "w trzecim kregu", "2 strefy od Posagu (2H)", "zgodnie z ruchem zegara od Zrodla (1B)".
@@ -44,7 +44,7 @@ namespace Core
             switch (clue.Kind)
             {
                 case ClueKind.Ring:
-                    return $"w {RingName(clue.Value)} kregu";
+                    return $"w {RingName(clue.Value)} kręgu";
                 case ClueKind.Distance:
                     return $"{Sectors(clue.Value)} od {from}";
                 default:
@@ -55,7 +55,7 @@ namespace Core
         // Zdanie do dziennika i historii wyprawy; null = nic nowego.
         public static string Sentence(Labyrinth labyrinth, Clue clue)
         {
-            return clue != null ? $"Wskazowka: {Goal(clue.Goal)} lezy {Text(labyrinth, clue)}." : "Nic nowego o drodze.";
+            return clue != null ? $"Wskazówka: {Goal(clue.Goal)} leży {Text(labyrinth, clue)}." : "Nic nowego o drodze.";
         }
 
         private static string RingName(int ring)

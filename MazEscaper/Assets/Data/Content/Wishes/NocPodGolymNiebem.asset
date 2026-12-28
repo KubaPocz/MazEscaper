@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NocPodGolymNiebem
   m_EditorClassIdentifier: MazEscaper.Data::Data.WishAsset
   id: safe_night
-  displayName: Noc pod golym niebem
-  description: Wrocic bez Rany z wyprawy z noclegiem.
+  displayName: "Noc pod go\u0142ym niebem"
+  description: "Wr\xF3ci\u0107 bez Rany z wyprawy z noclegiem."
   kind: 2
   count: 1

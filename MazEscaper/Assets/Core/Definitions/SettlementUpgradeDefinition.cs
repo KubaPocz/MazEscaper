@@ -42,15 +42,15 @@ namespace Core
             string upkeepPositionId = null, int upkeepReduction = 0, int restDaysReduction = 0)
         {
             if (woodCost < 0 || stoneCost < 0)
-                throw new ArgumentException($"Ulepszenie osady '{id}': koszt nie moze byc ujemny.");
+                throw new ArgumentException($"Ulepszenie osady '{id}': koszt nie może być ujemny.");
             if (thresholdBonus < 0 || restStressRelief < 0 || restedExtraDays < 0 || restDaysReduction < 0 || storageBonus < 0 || upkeepReduction < 0)
-                throw new ArgumentException($"Ulepszenie osady '{id}': premia nie moze byc ujemna.");
+                throw new ArgumentException($"Ulepszenie osady '{id}': premia nie może być ujemna.");
             if ((positionId != null) != (thresholdBonus > 0))
                 throw new ArgumentException($"Ulepszenie osady '{id}': premia progu wymaga stanowiska, a stanowisko premii.");
             if (spoilagePercent < 0 || spoilagePercent > 100 || softenPercent < 0 || softenPercent > 100)
-                throw new ArgumentException($"Ulepszenie osady '{id}': procent musi byc w zakresie 0-100.");
+                throw new ArgumentException($"Ulepszenie osady '{id}': procent musi być w zakresie 0-100.");
             if ((softenedEventId != null) != (softenPercent > 0) || (upkeepPositionId != null) != (upkeepReduction > 0))
-                throw new ArgumentException($"Ulepszenie osady '{id}': oslabienie wymaga wydarzenia, a mniejsze zuzycie stanowiska.");
+                throw new ArgumentException($"Ulepszenie osady '{id}': osłabienie wymaga wydarzenia, a mniejsze zużycie stanowiska.");
             ImmuneEventIds = immuneEventIds ?? new string[0];
             if (thresholdBonus == 0 && restStressRelief == 0 && restedExtraDays == 0 && restDaysReduction == 0 && storageBonus == 0 && spoilagePercent == 100
                 && ImmuneEventIds.Count == 0 && softenPercent == 0 && upkeepReduction == 0)

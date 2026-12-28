@@ -14,17 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: nest
   displayName: Gniazdo
-  description: Korytarz zagradza wielkie gniazdo z galezi. Cos w nim spi.
+  description: "Korytarz zagradza wielkie gniazdo z ga\u0142\u0119zi. Co\u015B w
+    nim \u015Bpi."
   kind: 0
   condition: 0
   weight: 2
   weightPerThreat: 1
   options:
   - id: scare
-    label: Przepedzic
-    hint: Galezie z gniazda trafia do magazynu.
+    label: "Przep\u0119dzi\u0107"
+    hint: "Ga\u0142\u0119zie z gniazda trafi\u0105 do magazynu."
     effect:
-      text: '{name} przepedza stado i rozbiera gniazdo (+8 drewna).'
+      text: "{name} przep\u0119dza stado i rozbiera gniazdo (+8 drewna)."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +50,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: guard
-    label: Oslaniac przejscie
-    hint: Ktos stoi przy gniezdzie, az reszta przejdzie.
+    label: "Os\u0142ania\u0107 przej\u015Bcie"
+    hint: "Kto\u015B stoi przy gnie\u017Adzie, a\u017C reszta przejdzie."
     effect:
-      text: '{name} oslania ekipe. Nic sie nie obudzilo.'
+      text: "{name} os\u0142ania ekip\u0119. Nic si\u0119 nie obudzi\u0142o."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +78,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: decoy
-    label: Podlozyc Wabik
-    hint: Halas odciagnie stado.
+    label: "Pod\u0142o\u017Cy\u0107 Wabik"
+    hint: "Ha\u0142as odci\u0105gnie stado."
     effect:
-      text: '{item} halasuje w bocznym korytarzu. Gniazdo puste.'
+      text: "{item} ha\u0142asuje w bocznym korytarzu. Gniazdo puste."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -106,10 +107,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 64587a7a1f7124c40b7c8000b981ab6a, type: 2}
     upgradePart: {fileID: 0}
   - id: sneak
-    label: Przekrasc sie
+    label: "Przekra\u015B\u0107 si\u0119"
     hint: Kosztuje czas.
     effect:
-      text: Ekipa przeszla na palcach (+3 czasu).
+      text: "Ekipa przesz\u0142a na palcach (+3 czasu)."
       timeCost: 3
       woundsMember: 0
       worsensWound: 0
@@ -135,9 +136,9 @@ MonoBehaviour:
     upgradePart: {fileID: 0}
   - id: push
     label: Przebiec obok
-    hint: Bez straty czasu, ale ktos zostanie ranny.
+    hint: "Bez straty czasu, ale kto\u015B zostanie ranny."
     effect:
-      text: 'Stado sie obudzilo: {name} z rana.'
+      text: "Stado si\u0119 obudzi\u0142o: {name} z ran\u0105."
       timeCost: 0
       woundsMember: 1
       worsensWound: 0

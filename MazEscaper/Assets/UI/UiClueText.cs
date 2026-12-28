@@ -16,15 +16,15 @@ namespace UI
         private static string GoalBlock(GameState state, SectorLocation goal)
         {
             List<Clue> clues = ClueRules.About(state, goal);
-            var lines = new List<string> { $"<b>{(goal == SectorLocation.Exit ? "Wskazowki o Wyjsciu" : "Wskazowki o Komorze")}</b>" };
+            var lines = new List<string> { $"<b>{(goal == SectorLocation.Exit ? "Wskazówki o Wyjściu" : "Wskazówki o Komorze")}</b>" };
             // Bez wskazówki gracz wie o Wyjściu tylko, że leży w ostatnim kręgu; ze wskazówką o kręgu byłoby to samo dwa razy.
             if (goal == SectorLocation.Exit && !clues.Exists(clue => clue.Kind == ClueKind.Ring))
-                lines.Add(Soft("Lezy w trzecim kregu."));
+                lines.Add(Soft("Leży w trzecim kręgu."));
             foreach (Clue clue in clues)
                 lines.Add(Soft(Sentence(ClueWords.Text(state.Labyrinth, clue))));
             lines.Add(HasLead(state, goal)
                 ? UiText.Colored(UiColors.ClueHex, $"<b>{CandidatesText(ClueRules.Candidates(state, goal))}</b>")
-                : UiStyle.Secondary("Szukaj punktow orientacyjnych i sladow."));
+                : UiStyle.Secondary("Szukaj punktów orientacyjnych i śladów."));
             string shortcut = goal == SectorLocation.Exit ? EscapeNote(state) : "";
             if (shortcut.Length > 0)
                 lines.Add(shortcut);
@@ -38,8 +38,8 @@ namespace UI
             if (exit == null || exit.IsKnown)
                 return "";
             return EscapeRules.IsExitOpen(state)
-                ? "Nie trzeba go mapowac: cala osada moze uciekac."
-                : "Nie trzeba go mapowac: wystarczy element z Komory.";
+                ? "Nie trzeba go mapować: cała osada może uciekać."
+                : "Nie trzeba go mapować: wystarczy element z Komory.";
         }
 
         private static string Soft(string text)
@@ -53,20 +53,20 @@ namespace UI
             Sector sector = EscapeRules.Find(state.Labyrinth, goal);
             if (sector == null)
                 return "";
-            return sector.IsKnown ? $"<b>{(goal == SectorLocation.Exit ? "Wyjscie" : "Komora")}</b>\n{Soft(JournalBuilder.Located(state, sector).Lines[0].Text)}" : GoalBlock(state, goal);
+            return sector.IsKnown ? $"<b>{(goal == SectorLocation.Exit ? "Wyjście" : "Komora")}</b>\n{Soft(JournalBuilder.Located(state, sector).Lines[0].Text)}" : GoalBlock(state, goal);
         }
 
         // Pełne zdanie: "Lezy w trzecim kregu.", "2 strefy od Posagu (2H)."
         public static string Sentence(string text)
         {
-            return text.StartsWith("w ") ? $"Lezy {text}." : UiText.Capitalized(text) + ".";
+            return text.StartsWith("w ") ? $"Leży {text}." : UiText.Capitalized(text) + ".";
         }
 
         public static string CandidatesText(List<Sector> candidates)
         {
             if (candidates.Count == 1)
                 return $"Na pewno {candidates[0].Label}";
-            string count = candidates.Count <= 4 ? $"Pasuja {candidates.Count} strefy" : $"Pasuje {candidates.Count} stref";
+            string count = candidates.Count <= 4 ? $"Pasują {candidates.Count} strefy" : $"Pasuje {candidates.Count} stref";
             return candidates.Count > MaxListedSectors ? count
                 : $"{count}: {string.Join(", ", candidates.ConvertAll(sector => sector.Label))}";
         }
@@ -105,7 +105,7 @@ namespace UI
             foreach (SectorLocation goal in goals)
             {
                 string doubt = ClueRules.Candidates(state, goal).Count > 1 ? "?" : "";
-                marks.Add($"<b>{(goal == SectorLocation.Exit ? "Wyjscie" : "Komora")}{doubt}</b>");
+                marks.Add($"<b>{(goal == SectorLocation.Exit ? "Wyjście" : "Komora")}{doubt}</b>");
             }
             return string.Join("\n", marks);
         }
@@ -115,7 +115,7 @@ namespace UI
             var names = new List<string>();
             foreach (SectorLocation goal in goals)
                 names.Add(ClueWords.Goal(goal));
-            return $"Pasuje do wszystkich wskazowek: <b>{string.Join(", ", names)}</b>.";
+            return $"Pasuje do wszystkich wskazówek: <b>{string.Join(", ", names)}</b>.";
         }
     }
 }

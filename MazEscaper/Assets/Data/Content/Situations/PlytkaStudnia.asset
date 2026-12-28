@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: PlytkaStudnia
   m_EditorClassIdentifier: MazEscaper.Data::Data.StartingSituationAsset
   id: shallow_well
-  displayName: Plytka studnia
-  description: Woda jest blisko, ale szybko znika. Trzeba myslec o zapasie od pierwszego
-    dnia.
-  harderText: Susza wypada dwa razy czesciej
-  easierText: Cysterna kosztuje o polowe mniej
+  displayName: "P\u0142ytka studnia"
+  description: "Woda jest blisko, ale szybko znika. Trzeba my\u015Ble\u0107 o zapasie
+    od pierwszego dnia."
+  harderText: "Susza wypada dwa razy cz\u0119\u015Bciej"
+  easierText: "Cysterna kosztuje o po\u0142ow\u0119 mniej"
   position: {fileID: 0}
   thresholdBonusPercent: 100
   extraPartsPerSector: 0

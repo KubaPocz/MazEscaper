@@ -15,14 +15,8 @@ MonoBehaviour:
   id: page_Camp
   landmark: 5
   writtenDay: 1
-  text: 'Weszlismy wczoraj w siedem osob. Rano bramy juz nie bylo, tylko sciana.
-    Rozbilismy oboz tutaj, bo nikt nie chcial isc dalej po ciemku.
-
-    Darek mowi,
-    ze to na pare dni. Jedzenia mamy tez na pare dni.
-
-    {clue}
-
-    Zostawiamy
-    tu namiot i idziemy szukac wody.'
+  text: "Weszli\u015Bmy wczoraj w siedem os\xF3b. Rano bramy ju\u017C nie by\u0142o,
+    tylko \u015Bciana. Rozbili\u015Bmy ob\xF3z tutaj, bo nikt nie chcia\u0142 i\u015B\u0107
+    dalej po ciemku.\nDarek m\xF3wi, \u017Ce to na par\u0119 dni. Jedzenia mamy te\u017C
+    na par\u0119 dni.\n{clue}\nZostawiamy tu namiot i idziemy szuka\u0107 wody."
   author: Ola

@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: chamber
   displayName: Komora mechanizmu
-  description: Ekipa dotarla do komory ze starym mechanizmem. W jego wnetrzu tkwi
-    element potrzebny do ucieczki.
+  description: "Ekipa dotar\u0142a do komory ze starym mechanizmem. W jego wn\u0119trzu
+    tkwi element potrzebny do ucieczki."
   kind: 3
   condition: 0
   weight: 1
   weightPerThreat: 0
   options:
   - id: skill
-    label: Wyjac sprawnie
-    hint: Element trafi do osady po powrocie ekipy. Saper w ekipie obniza wymaganie.
+    label: "Wyj\u0105\u0107 sprawnie"
+    hint: "Element trafi do osady po powrocie ekipy. Saper w ekipie obni\u017Ca wymaganie."
     effect:
-      text: Ekipa sprawnie wyjela element z mechanizmu.
+      text: "Ekipa sprawnie wyj\u0119\u0142a element z mechanizmu."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -50,10 +50,11 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: take
-    label: Rozebrac mechanizm
-    hint: Bez kosci, ale kosztuje czas. Element trafi do osady po powrocie ekipy.
+    label: "Rozebra\u0107 mechanizm"
+    hint: "Bez ko\u015Bci, ale kosztuje czas. Element trafi do osady po powrocie
+      ekipy."
     effect:
-      text: Ekipa rozebrala mechanizm i wyjela element (+4 czasu).
+      text: "Ekipa rozebra\u0142a mechanizm i wyj\u0119\u0142a element (+4 czasu)."
       timeCost: 4
       woundsMember: 0
       worsensWound: 0
@@ -78,10 +79,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: later
-    label: Wrocic po niego pozniej
+    label: "Wr\xF3ci\u0107 po niego p\xF3\u017Aniej"
     hint: Bez straty czasu. Komora zostaje na mapie.
     effect:
-      text: Ekipa zostawila mechanizm na pozniej.
+      text: "Ekipa zostawi\u0142a mechanizm na p\xF3\u017Aniej."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

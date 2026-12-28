@@ -12,19 +12,19 @@ namespace Data
     {
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("Krotki opis w oknie Warsztatu.")]
+        [Tooltip("Krótki opis w oknie Warsztatu.")]
         [SerializeField] private string description = "";
-        [Tooltip("Wiecej uzyc przedmiotu (Blacha: 1).")]
+        [Tooltip("Więcej użyć przedmiotu (Blacha: 1).")]
         [SerializeField] private int extraUses;
-        [Tooltip("Po ostatnim uzyciu wraca jedna z czesci z przepisu (Drut).")]
+        [Tooltip("Po ostatnim użyciu wraca jedna z części z przepisu (Drut).")]
         [SerializeField] private bool returnsRecipePart;
         [Tooltip("Przedmiot nie zajmuje miejsca w ekipie (Pasek).")]
         [SerializeField] private bool freesCrewSlot;
-        [Tooltip("O tyle procent mniej stresu za dzien w labiryncie dla kazdego w ekipie (Plotno: 5).")]
+        [Tooltip("O tyle procent mniej stresu za dzień w labiryncie dla każdego w ekipie (Płótno: 5).")]
         [SerializeField] private int stressReliefPerDay;
-        [Tooltip("Dodatkowy czas misji (Sprezyna: 1).")]
+        [Tooltip("Dodatkowy czas misji (Sprężyna: 1).")]
         [SerializeField] private int extraTime;
-        [Tooltip("Wszystkie niespodzianki widac od poczatku wyprawy (Szklo).")]
+        [Tooltip("Wszystkie niespodzianki widać od początku wyprawy (Szkło).")]
         [SerializeField] private bool revealsSurprises;
 
         public string Id => id;

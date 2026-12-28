@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: RannyCzlonekEkipy
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: wounded
-  displayName: Ranny czlonek ekipy
-  description: '{name} ma rane. Ciezka rana bez opieki w osadzie zabija po 3 dniach.'
+  displayName: "Ranny cz\u0142onek ekipy"
+  description: "{name} ma ran\u0119. Ci\u0119\u017Cka rana bez opieki w osadzie zabija
+    po 3 dniach."
   kind: 2
   condition: 0
   weight: 1
   weightPerThreat: 0
   options:
   - id: bandage
-    label: Opatrzyc w marszu
-    hint: Ktos z ekipy zajmuje sie rannym.
+    label: "Opatrzy\u0107 w marszu"
+    hint: "Kto\u015B z ekipy zajmuje si\u0119 rannym."
     effect:
       text: Rana opatrzona w marszu.
       timeCost: 0
@@ -49,7 +50,7 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: fieldkit
-    label: Uzyc Apteczki polowej
+    label: "U\u017Cy\u0107 Apteczki polowej"
     hint: Opatrunek bez zwalniania marszu.
     effect:
       text: Rana opatrzona ({item}).
@@ -78,7 +79,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e72107b5d6bd6214490fb77f610020f1, type: 2}
     upgradePart: {fileID: 0}
   - id: dress
-    label: Opatrzyc spokojnie
+    label: "Opatrzy\u0107 spokojnie"
     hint: Kosztuje czas.
     effect:
       text: Rana opatrzona (+2 czasu).
@@ -106,10 +107,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: continue
-    label: Isc dalej mimo rany
-    hint: Bez straty czasu, ale rana sie pogorszy.
+    label: "I\u015B\u0107 dalej mimo rany"
+    hint: "Bez straty czasu, ale rana si\u0119 pogorszy."
     effect:
-      text: 'Rana sie pogorszyla: {name} ma ciezka rane.'
+      text: "Rana si\u0119 pogorszy\u0142a: {name} ma ci\u0119\u017Ck\u0105 ran\u0119."
       timeCost: 0
       woundsMember: 0
       worsensWound: 1
@@ -134,10 +135,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: back
-    label: Zawrocic
-    hint: 'Misja przerwana: bez mapy i lupu.'
+    label: "Zawr\xF3ci\u0107"
+    hint: "Misja przerwana: bez mapy i \u0142upu."
     effect:
-      text: Ekipa zawrocila z rannym.
+      text: "Ekipa zawr\xF3ci\u0142a z rannym."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

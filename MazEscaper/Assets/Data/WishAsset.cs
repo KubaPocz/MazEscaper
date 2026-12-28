@@ -15,7 +15,7 @@ namespace Data
         [Tooltip("{landmark} = nazwa wylosowanego punktu orientacyjnego.")]
         [TextArea] [SerializeField] private string description = "";
         [SerializeField] private WishKind kind;
-        [Tooltip("Ile razy ma sie to stac.")]
+        [Tooltip("Ile razy ma się to stać.")]
         [SerializeField] private int count = 1;
 
         public string Id => id;

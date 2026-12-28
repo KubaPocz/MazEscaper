@@ -51,7 +51,7 @@ namespace Tests
                     TestHelpers.ChooseFirstPossible(state, waiting);
                 PhaseSystem.NextPhase(state);
             }
-            Assert.IsTrue(expedition.IsFinished, "wyprawa wrocila");
+            Assert.IsTrue(expedition.IsFinished, "wyprawa wróciła");
         }
 
         private static void Choose(GameState state, Expedition expedition, string optionId)
@@ -116,7 +116,7 @@ namespace Tests
             Assert.IsFalse(EscapeRules.CanPlanEscape(state));
             foreach (Sector sector in ClueRules.Candidates(state, SectorLocation.Exit))
             {
-                Assert.AreEqual(MissionType.Mapping, ExpeditionRules.DefaultMission(state, sector), "obie strefy wygladaja tak samo");
+                Assert.AreEqual(MissionType.Mapping, ExpeditionRules.DefaultMission(state, sector), "obie strefy wyglądają tak samo");
                 Assert.AreEqual(ExpeditionBlockReason.NotAnExit, EscapeBlock(state, sector.Id));
             }
             Assert.AreEqual("", UiClueText.EscapeNote(state));
@@ -163,13 +163,13 @@ namespace Tests
                 Assert.IsTrue(chambers[0].HasEscapeElement);
                 Assert.IsFalse(chambers[0].IsBase);
                 int exit = exits[0].Id;
-                Assert.AreEqual(RingGeometry.RingCount, exits[0].Shape.OuterRing, $"seed {seed}: wyjscie w ostatnim kregu");
+                Assert.AreEqual(RingGeometry.RingCount, exits[0].Shape.OuterRing, $"seed {seed}: wyjście w ostatnim kręgu");
                 Assert.AreEqual(0, exits[0].LootRemaining);
                 Assert.LessOrEqual(Distance(labyrinth, chambers[0].Id), ExpeditionRules.MaxReachDistance(config, MissionType.Gathering),
-                    $"seed {seed}: Komora w zasiegu wyprawy");
+                    $"seed {seed}: Komora w zasięgu wyprawy");
                 Assert.LessOrEqual(Distance(labyrinth, exit), ExpeditionRules.MaxReachDistance(config, MissionType.Mapping),
-                    $"seed {seed}: Wyjscie w zasiegu wyprawy");
-                Assert.LessOrEqual(Distance(labyrinth, exit), config.ExitDistanceMax, $"seed {seed}: Wyjscie nie dalej niz zakres");
+                    $"seed {seed}: Wyjście w zasięgu wyprawy");
+                Assert.LessOrEqual(Distance(labyrinth, exit), config.ExitDistanceMax, $"seed {seed}: Wyjście nie dalej niż zakres");
             }
         }
 
@@ -189,7 +189,7 @@ namespace Tests
             PhaseSystem.NextPhase(state);
             int timeBefore = expedition.TimeSpent;
             Choose(state, expedition, "take");
-            Assert.AreEqual(timeBefore + 4, expedition.TimeSpent, "wyjecie elementu kosztuje czas");
+            Assert.AreEqual(timeBefore + 4, expedition.TimeSpent, "wyjęcie elementu kosztuje czas");
             Assert.AreEqual(0, state.EscapeElementsFound, "element trafia do osady dopiero po powrocie");
             RunUntilFinished(state, expedition);
 
@@ -198,7 +198,7 @@ namespace Tests
             Assert.IsFalse(chamber.HasEscapeElement);
             Assert.AreEqual(1, state.EscapeElementsFound);
             Assert.IsTrue(EscapeRules.IsExitOpen(state));
-            Assert.IsTrue(EscapeRules.CanPlanEscape(state), "Wyjscie zmapowane i otwarte");
+            Assert.IsTrue(EscapeRules.CanPlanEscape(state), "Wyjście zmapowane i otwarte");
         }
 
         [Test]
@@ -223,6 +223,22 @@ namespace Tests
             Assert.AreEqual(1, state.EscapeElementsFound);
         }
 
+        // Bez tego odłożenie elementu na później przy pustej Komorze blokowało wygraną na resztę gry.
+        [Test]
+        public void ChamberWithoutLoot_CanStillBeVisitedForTheElement()
+        {
+            GameState state = ChamberState(mapped: true);
+            state.Labyrinth.Get(Near).LootRemaining = 0;
+            Expedition expedition = Send(state, MissionType.Gathering, Near);
+            PhaseSystem.NextPhase(state);
+            Choose(state, expedition, "take");
+            RunUntilFinished(state, expedition);
+            Assert.AreEqual(1, state.EscapeElementsFound);
+
+            Assert.AreEqual(ExpeditionBlockReason.NoLootLeft, ExpeditionRules.Estimate(state,
+                new ExpeditionPlan(MissionType.Gathering, Near, new[] { 0, 1 })).BlockReason, "element już zabrany");
+        }
+
         [Test]
         public void Chamber_NoDecisionWithoutElement()
         {
@@ -241,7 +257,7 @@ namespace Tests
             Choose(state, expedition, "take");
             expedition.TurnedBack = true;
             RunUntilFinished(state, expedition);
-            Assert.AreEqual(1, state.EscapeElementsFound, "element jest juz w plecaku");
+            Assert.AreEqual(1, state.EscapeElementsFound, "element jest już w plecaku");
         }
 
         [Test]
@@ -276,7 +292,7 @@ namespace Tests
                         exit = sector;
                 }
                 Assert.IsTrue(LabyrinthGenerator.OnDifferentSides(chamber, exit),
-                    $"seed {seed}: Wyjscie po innej stronie bazy niz Komora");
+                    $"seed {seed}: Wyjście po innej stronie bazy niż Komora");
             }
         }
 
@@ -340,7 +356,7 @@ namespace Tests
 
             MortalitySystem.Kill(state, state.Residents[0], "test");
             Assert.AreEqual(ExpeditionBlockReason.None, ExpeditionRules.Estimate(state, EscapePlan(state)).BlockReason,
-                "cala osada to zyjacy");
+                "cała osada to żyjący");
         }
 
         [Test]
@@ -374,7 +390,7 @@ namespace Tests
             Assert.AreEqual(5 * state.Config.ExpeditionFoodPerPersonPerDay * estimate.SupplyDays, estimate.Food);
             Assert.AreEqual(5 * state.Config.ExpeditionWaterPerPersonPerDay * estimate.SupplyDays, estimate.Water);
 
-            Assert.AreEqual(15, estimate.CrewDice, "po trzy kosci od kazdego");
+            Assert.AreEqual(15, estimate.CrewDice, "po trzy kości od każdego");
         }
 
         [Test]
@@ -405,7 +421,7 @@ namespace Tests
             state.EscapeElementsFound = 1;
             Expedition expedition = Send(state, MissionType.Escape, Beyond);
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(3, expedition.Events.Count, "dwie niespodzianki ucieczki i zapowiedziana pulapka");
+            Assert.AreEqual(3, expedition.Events.Count, "dwie niespodzianki ucieczki i zapowiedziana pułapka");
         }
 
         // Kulminacja ucieczki: po wszystkich zdarzeniach brama, dopiero przy niej cała osada rzuca kośćmi.
@@ -443,7 +459,7 @@ namespace Tests
 
             Assert.IsTrue(expedition.Result.Escaped);
             Assert.AreEqual(GameOutcome.Escaped, state.Outcome);
-            Assert.AreEqual(1, state.ClosingDaysLeft, "po ucieczce licznik juz nie liczy");
+            Assert.AreEqual(1, state.ClosingDaysLeft, "po ucieczce licznik już nie liczy");
             Assert.AreEqual(PhaseBlockReason.GameOver, PhaseRules.BlockReason(state));
             Assert.AreEqual(ExpeditionBlockReason.GameOver,
                 ExpeditionRules.Estimate(state, new ExpeditionPlan(MissionType.Gathering, Near, new[] { 2, 3 })).BlockReason);

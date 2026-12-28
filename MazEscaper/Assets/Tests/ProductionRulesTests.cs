@@ -133,7 +133,7 @@ namespace Tests
             new AssignDieCommand(0, 0, "farm").Execute(state);
             Resident resident = state.Residents[0];
 
-            Assert.AreEqual(3 * 2 + 2, ProductionRules.DieGain(state, resident, 2, "farm"), "4 + 3 = 7: prog 6");
+            Assert.AreEqual(3 * 2 + 2, ProductionRules.DieGain(state, resident, 2, "farm"), "4 + 3 = 7: próg 6");
             int before = ProductionRules.Produced(state, ResourceType.Food);
             int preview = ProductionRules.DieGain(state, resident, 1, "farm");
             new AssignDieCommand(0, 1, "farm").Execute(state);

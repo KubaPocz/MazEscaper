@@ -76,7 +76,7 @@ namespace Tests
         [Test]
         public void Constructor_DuplicateOrEmptyStatusId_Throws()
         {
-            var status = new StatusDefinition("cold", "Przeziebienie", true);
+            var status = new StatusDefinition("cold", "Przeziębienie", true);
             Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
                 new[] { "Anna" }, new[] { status, status }));
             Assert.Throws<ArgumentException>(() => new GameContent(new[] { Trait("a") }, new[] { Position("farm") },
@@ -87,16 +87,16 @@ namespace Tests
         [Test]
         public void StatusFamily_HeadMustExistAndBeLevelOne()
         {
-            var head = new StatusDefinition("fatigue", "Zmeczenie", true);
-            var second = new StatusDefinition("exhaustion", "Silne zmeczenie", true, familyId: "fatigue", level: 2);
+            var head = new StatusDefinition("fatigue", "Zmęczenie", true);
+            var second = new StatusDefinition("exhaustion", "Silne zmęczenie", true, familyId: "fatigue", level: 2);
             var third = new StatusDefinition("collapse", "Upadek", true, familyId: "exhaustion", level: 3);
             var good = new StatusDefinition("bonus", "Premia", false, familyId: "fatigue", level: 2);
 
             Assert.DoesNotThrow(() => Make(statuses: new[] { head, second }));
             Assert.Throws<ArgumentException>(() => Make(statuses: new[] { second }), "brak glowy");
-            Assert.Throws<ArgumentException>(() => Make(statuses: new[] { head, second, third }), "glowa nie jest stopniem 1");
+            Assert.Throws<ArgumentException>(() => Make(statuses: new[] { head, second, third }), "głowa nie jest stopniem 1");
             Assert.Throws<ArgumentException>(() => Make(statuses: new[] { head, good }), "inny rodzaj");
-            Assert.Throws<ArgumentException>(() => new StatusDefinition("x", "X", true, level: 2), "stopien bez rodziny");
+            Assert.Throws<ArgumentException>(() => new StatusDefinition("x", "X", true, level: 2), "stopień bez rodziny");
         }
 
         [Test]

@@ -138,7 +138,7 @@ namespace Tests
 
             CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(state).Select(e => e.Id).ToList(), "frost");
             NextDay(state);
-            CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(state).Select(e => e.Id).ToList(), "frost", "Szczury trwaja dzisiaj");
+            CollectionAssert.DoesNotContain(SettlementEventRules.Candidates(state).Select(e => e.Id).ToList(), "frost", "Szczury trwają dzisiaj");
         }
 
         [Test]
@@ -199,7 +199,7 @@ namespace Tests
 
             Assert.IsTrue(SettlementEventRules.IsConditionMet(state, Event(state, "poisoning")));
             SettlementEventSystem.Schedule(state, Event(state, "poisoning"));
-            Assert.AreEqual(0, state.Residents.Count(r => StatusRules.Has(r, "sickness")), "w dzien mozna jeszcze odpowiedziec");
+            Assert.AreEqual(0, state.Residents.Count(r => StatusRules.Has(r, "sickness")), "w dzień można jeszcze odpowiedzieć");
             PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(2, state.Residents.Count(r => StatusRules.Has(r, "sickness")));

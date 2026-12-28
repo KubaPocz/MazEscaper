@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
   id: medkit
   displayName: Apteczka
-  description: Pod gruzem widac pogieta apteczke.
+  description: "Pod gruzem wida\u0107 pogi\u0119t\u0105 apteczk\u0119."
   kind: 0
   condition: 3
   weight: 1
   weightPerThreat: 0
   options:
   - id: quick
-    label: Zabrac po drodze
+    label: "Zabra\u0107 po drodze"
     hint: Znalezisko trafi do magazynu po powrocie.
     effect:
-      text: '{name} zabiera znalezisko (+2 lekow).'
+      text: "{name} zabiera znalezisko (+2 lek\xF3w)."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0
@@ -49,10 +49,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: take
-    label: Zabrac bez pospiechu
+    label: "Zabra\u0107 bez po\u015Bpiechu"
     hint: Znalezisko trafi do magazynu po powrocie. Kosztuje czas.
     effect:
-      text: Ekipa zabrala znalezisko (+2 lekow, +1 czasu).
+      text: "Ekipa zabra\u0142a znalezisko (+2 lek\xF3w, +1 czasu)."
       timeCost: 1
       woundsMember: 0
       worsensWound: 0
@@ -77,10 +77,10 @@ MonoBehaviour:
     equipment: []
     upgradePart: {fileID: 0}
   - id: leave
-    label: Zostawic
+    label: "Zostawi\u0107"
     hint: Bez straty czasu.
     effect:
-      text: Ekipa zostawila znalezisko.
+      text: "Ekipa zostawi\u0142a znalezisko."
       timeCost: 0
       woundsMember: 0
       worsensWound: 0

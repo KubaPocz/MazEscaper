@@ -32,7 +32,7 @@ namespace Core
         public static void Reroll(GameState state, Expedition expedition, int dieIndex)
         {
             if (!ExpeditionDiceRules.CanReroll(state, expedition, dieIndex))
-                throw new InvalidOperationException("Tej kosci nie mozna teraz przerzucic.");
+                throw new InvalidOperationException("Tej kości nie można teraz przerzucić.");
             PoolDie die = expedition.Dice.Dice[dieIndex];
             die.Value = RollFor(state, die.OwnerId.HasValue ? AssignmentRules.FindResident(state, die.OwnerId.Value) : null);
             expedition.Dice.RerollsLeft--;

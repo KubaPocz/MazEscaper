@@ -71,7 +71,7 @@ namespace UI
                 TargetId = AssignmentPlan.RestId,
                 IconId = AssignmentPlan.RestId,
                 Title = UiTargets.Name(state.Content, AssignmentPlan.RestId),
-                Details = $"1 kosc, caly dzien\n{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu",
+                Details = $"1 kość, cały dzień\n{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu",
                 Tooltip = UiTooltips.RestHeader(state),
                 Action = PlaceAction.Building
             };
@@ -141,13 +141,13 @@ namespace UI
                 PlaceId = TowerId,
                 IconId = TowerId,
                 Title = "Wyprawa",
-                Details = state.Phase == Phase.Evening ? "wybierz strefe na mapie" : "plan ukladasz wieczorem",
+                Details = state.Phase == Phase.Evening ? "wybierz strefę na mapie" : "plan układasz wieczorem",
                 Action = PlaceAction.Labyrinth
             };
             if (active == null)
             {
                 if (state.Phase == Phase.Evening && !state.IsOver)
-                    badge.ButtonLabel = "Zaplanuj wyprawe";
+                    badge.ButtonLabel = "Zaplanuj wyprawę";
                 return badge;
             }
             badge.Title = UiExpeditionText.MissionName(active.Mission);

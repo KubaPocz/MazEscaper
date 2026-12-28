@@ -32,7 +32,7 @@ namespace Core
         public void Add(EquipmentItem item)
         {
             if (Find(item.Id) != null)
-                throw new ArgumentException($"Przedmiot {item.Id} juz jest w osadzie.");
+                throw new ArgumentException($"Przedmiot {item.Id} już jest w osadzie.");
             int index = items.FindIndex(other => other.Id > item.Id);
             items.Insert(index < 0 ? items.Count : index, item);
             NextId = Math.Max(NextId, item.Id + 1);

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: conflict
   displayName: Konflikt
   isNegative: 1
-  description: Klotnia dwojga zestresowanych osadnikow. Nie stana razem do jednej
-    pracy.
+  description: "K\u0142\xF3tnia dwojga zestresowanych osadnik\xF3w. Nie stan\u0105
+    razem do jednej pracy."
   family: {fileID: 0}
   level: 2
   dicePenalty: 0

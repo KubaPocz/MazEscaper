@@ -17,7 +17,7 @@ namespace Tests
                 if (state.Situation.Id == id)
                     return (state, new GameState(new GameConfig { HasStartingSituation = false }, new SeededRandom(seed)));
             }
-            throw new AssertionException("Nie wypadla sytuacja " + id);
+            throw new AssertionException("Nie wypadła sytuacja " + id);
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace Tests
             command.Execute(state);
             Assert.AreEqual(stone - cistern.StoneCost / 2, state.Storehouse.Stone.CurrentAmount);
             new CancelConstructionCommand().Execute(state);
-            Assert.AreEqual(stone, state.Storehouse.Stone.CurrentAmount, "rezygnacja oddaje tyle, ile zabralo");
+            Assert.AreEqual(stone, state.Storehouse.Stone.CurrentAmount, "rezygnacja oddaje tyle, ile zabrało");
         }
 
         [Test]

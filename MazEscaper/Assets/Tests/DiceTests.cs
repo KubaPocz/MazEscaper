@@ -45,8 +45,8 @@ namespace Tests
             Grant(state, 1, StatusIds.Hunger);
             DiceSystem.RollMorning(state);
 
-            Assert.AreEqual(2, state.Dice.Count(0), "Zmeczenie: -1 kosc");
-            Assert.AreEqual(1, state.Dice.Count(1), "kara 3 przycieta do 2, zostaje 1 kosc");
+            Assert.AreEqual(2, state.Dice.Count(0), "Zmęczenie: -1 kość");
+            Assert.AreEqual(1, state.Dice.Count(1), "kara 3 przycięta do 2, zostaje 1 kość");
             Assert.AreEqual(3, state.Dice.Count(2));
         }
 
@@ -67,7 +67,7 @@ namespace Tests
                     for (int i = 0; i < 3; i++)
                     {
                         if (resident.Id != 0 || i != chosen)
-                            Assert.AreEqual(2 + 2 * i, state.Dice.Value(resident.Id, i), $"seed {seed}, osoba {resident.Id}, kosc {i}");
+                            Assert.AreEqual(2 + 2 * i, state.Dice.Value(resident.Id, i), $"seed {seed}, osoba {resident.Id}, kość {i}");
                     }
                 }
                 Assert.AreEqual(0, state.Dice.Of(0).RerollsLeft);
@@ -158,9 +158,9 @@ namespace Tests
             state.Dice.Set(0, new[] { 5, 2, 4 });
             Resident resident = state.Residents[0];
 
-            Assert.AreEqual(0, DiceRules.SuggestedDie(state, resident, "farm"), "najwyzsza: 5");
-            Assert.AreEqual(2, DiceRules.SuggestedDie(state, resident, "care"), "najnizsza 4+: 4");
-            Assert.AreEqual(1, DiceRules.SuggestedDie(state, resident, AssignmentPlan.RestId), "najnizsza: 2");
+            Assert.AreEqual(0, DiceRules.SuggestedDie(state, resident, "farm"), "najwyższa: 5");
+            Assert.AreEqual(2, DiceRules.SuggestedDie(state, resident, "care"), "najniższa 4+: 4");
+            Assert.AreEqual(1, DiceRules.SuggestedDie(state, resident, AssignmentPlan.RestId), "najniższa: 2");
         }
 
         [Test]

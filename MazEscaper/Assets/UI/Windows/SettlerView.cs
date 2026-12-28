@@ -105,7 +105,7 @@ namespace UI
                 return;
             wishTitle.text = $"{WishWords.Name(wish)} <size=80%>{UiWishText.Progress(wish)}</size>";
             wishText.text = UiWishText.DescriptionWithPlace(state, wish);
-            wishReward.text = wish.IsFulfilled ? $"Na stale {UiWishText.RerollsText(state.Config)} dziennie" : $"Nagroda: {UiWishText.Reward(state.Config)}";
+            wishReward.text = wish.IsFulfilled ? $"Na stałe {UiWishText.RerollsText(state.Config)} dziennie" : $"Nagroda: {UiWishText.Reward(state.Config)}";
         }
     }
 }

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: JalowaZiemia
   m_EditorClassIdentifier: MazEscaper.Data::Data.StartingSituationAsset
   id: barren_land
-  displayName: Jalowa ziemia
-  description: Ziemia ledwo rodzi, za to w korytarzach zostalo sporo rzeczy.
-  harderText: premie z progow na Uprawie o polowe mniejsze
-  easierText: w strefach z czesciami o 1 czesc wiecej
+  displayName: "Ja\u0142owa ziemia"
+  description: "Ziemia ledwo rodzi, za to w korytarzach zosta\u0142o sporo rzeczy."
+  harderText: "premie z prog\xF3w na Uprawie o po\u0142ow\u0119 mniejsze"
+  easierText: "w strefach z cz\u0119\u015Bciami o 1 cz\u0119\u015B\u0107 wi\u0119cej"
   position: {fileID: 11400000, guid: 6d0184d846cba484e9051c04e3be277a, type: 2}
   thresholdBonusPercent: 50
   extraPartsPerSector: 1

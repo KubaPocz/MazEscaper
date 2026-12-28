@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PelnaSpizarnia
   m_EditorClassIdentifier: MazEscaper.Data::Data.StartingSituationAsset
   id: full_pantry
-  displayName: Pelna spizarnia
-  description: Jedzenia starczy na dlugo, ale kola juz sie obracaja.
-  harderText: labirynt zamyka sie o 2 dni wczesniej
-  easierText: na start 120 zywnosci i 120 wody
+  displayName: "Pe\u0142na spi\u017Carnia"
+  description: "Jedzenia starczy na d\u0142ugo, ale ko\u0142a ju\u017C si\u0119 obracaj\u0105."
+  harderText: "labirynt zamyka si\u0119 o 2 dni wcze\u015Bniej"
+  easierText: "na start 120 \u017Cywno\u015Bci i 120 wody"
   position: {fileID: 0}
   thresholdBonusPercent: 100
   extraPartsPerSector: 0

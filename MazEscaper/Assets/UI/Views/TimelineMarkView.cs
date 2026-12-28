@@ -24,7 +24,7 @@ namespace UI
             TMP_Text label = mark.IsAbove ? above : below;
             above.gameObject.SetActive(mark.IsAbove);
             below.gameObject.SetActive(!mark.IsAbove);
-            label.text = $"{UiText.Colored(UiColors.MutedHex, $"Dzien {mark.Day}")}\n<b>{mark.Text}</b>";
+            label.text = $"{UiText.Colored(UiColors.MutedHex, $"Dzień {mark.Day}")}\n<b>{mark.Text}</b>";
             label.color = color;
         }
     }

@@ -35,12 +35,12 @@ namespace Core
             if (rolled == null)
                 throw new ArgumentNullException(nameof(rolled));
             if (rerollsLeft < 0)
-                throw new ArgumentException("Liczba przerzutow nie moze byc ujemna.");
+                throw new ArgumentException("Liczba przerzutów nie może być ujemna.");
             values = new int[rolled.Count];
             for (int i = 0; i < rolled.Count; i++)
             {
                 if (rolled[i] < 1)
-                    throw new ArgumentException("Kosc ma co najmniej 1 oczko.");
+                    throw new ArgumentException("Kość ma co najmniej 1 oczko.");
                 values[i] = rolled[i];
             }
             ResidentId = residentId;
@@ -50,7 +50,7 @@ namespace Core
         internal void SetValue(int index, int value)
         {
             if (value < 1)
-                throw new ArgumentException("Kosc ma co najmniej 1 oczko.");
+                throw new ArgumentException("Kość ma co najmniej 1 oczko.");
             values[index] = value;
         }
     }

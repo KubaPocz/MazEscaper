@@ -60,7 +60,7 @@ namespace Tests
             Schematic second = expedition.PendingEvent.Schematics[1];
 
             new ResolveExpeditionEventCommand(expedition.Id, "quick2", null, 0).Execute(state);
-            Assert.IsEmpty(state.Schematics, "schemat trafia do osady dopiero z ekipa");
+            Assert.IsEmpty(state.Schematics, "schemat trafia do osady dopiero z ekipą");
             CollectionAssert.DoesNotContain(SchematicRules.Available(state), second);
             StringAssert.Contains(SchematicRules.Name(state.Content, second), expedition.Events[0].Outcome);
             StringAssert.DoesNotContain("{", expedition.Events[0].Outcome);
@@ -116,7 +116,7 @@ namespace Tests
             Assert.AreEqual(1, WorkshopRules.UpgradeSlots(state, state.Residents[1], state.Content.FindEquipment("lantern")));
 
             new SetWorkshopOrderCommand(new WorkshopOrder("rope", new[] { "cloth", "strap" })).Execute(state);
-            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 1, "workshop"), "ze schematem dwa ulepszenia zrobi kazdy");
+            Assert.IsTrue(AssignmentRules.CanAssignAny(state, 1, "workshop"), "ze schematem dwa ulepszenia zrobi każdy");
         }
 
         // ---------- schemat części ----------
@@ -132,7 +132,7 @@ namespace Tests
 
             Learn(state, SchematicKind.Part, "spring");
             Assert.AreEqual(WorkshopBlockReason.None, WorkshopRules.BlockReason(state, order));
-            CollectionAssert.Contains(AssignmentRules.TargetsToday(state), "workshop", "Warsztat przydaje sie juz bez czesci");
+            CollectionAssert.Contains(AssignmentRules.TargetsToday(state), "workshop", "Warsztat przydaje się już bez części");
 
             state.Storehouse.Stone.RemoveResource(state.Storehouse.Stone.CurrentAmount);
             Assert.AreEqual(WorkshopBlockReason.NotEnoughMaterial, WorkshopRules.BlockReason(state, order));
@@ -156,7 +156,7 @@ namespace Tests
             Assert.AreEqual((wood - 10, stone - 10), (state.Storehouse.Wood.CurrentAmount, state.Storehouse.Stone.CurrentAmount));
             Assert.AreEqual("spring", state.CraftedPartId);
             Assert.IsNull(state.WorkshopOrder);
-            Assert.IsTrue(SchematicRules.Knows(state, SchematicKind.Part, "spring"), "schemat dziala do konca gry");
+            Assert.IsTrue(SchematicRules.Knows(state, SchematicKind.Part, "spring"), "schemat działa do końca gry");
         }
 
         [Test]

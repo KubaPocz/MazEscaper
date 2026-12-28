@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Zmeczenie
   m_EditorClassIdentifier: MazEscaper.Data::Data.StatusAsset
   id: fatigue
-  displayName: Zmeczenie
+  displayName: "Zm\u0119czenie"
   isNegative: 1
-  description: Kilka dni pelnej pracy bez przerwy. Zmeczony popelnia bledy, takze
-    w labiryncie.
+  description: "Kilka dni pe\u0142nej pracy bez przerwy. Zm\u0119czony pope\u0142nia
+    b\u0142\u0119dy, tak\u017Ce w labiryncie."
   family: {fileID: 0}
   level: 2
   dicePenalty: 1

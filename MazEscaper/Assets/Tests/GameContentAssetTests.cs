@@ -122,7 +122,7 @@ namespace Tests
             foreach (ActionDefinition expected in prototype.Actions)
             {
                 ActionDefinition actual = fromAsset.FindAction(expected.Id);
-                Assert.IsNotNull(actual, "Brak czynnosci " + expected.Id);
+                Assert.IsNotNull(actual, "Brak czynności " + expected.Id);
                 Assert.AreEqual(expected.Name, actual.Name, expected.Id);
                 Assert.AreEqual(expected.DiceLimitPerDay, actual.DiceLimitPerDay, expected.Id);
                 Assert.AreEqual(expected.CostResource, actual.CostResource, expected.Id);

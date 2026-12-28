@@ -8,7 +8,7 @@ namespace UI
     /// </summary>
     public class WindowSlide : MonoBehaviour
     {
-        [Tooltip("Skad przyjezdza, liczone od miejsca docelowego.")]
+        [Tooltip("Skąd przyjeżdża, liczone od miejsca docelowego.")]
         [SerializeField] private Vector2 offset = new Vector2(700, 0);
         [SerializeField] private float seconds = 0.2f;
 

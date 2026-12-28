@@ -17,21 +17,21 @@ namespace UI
         {
             var parts = new List<string>();
             if (part.ExtraUses > 0)
-                parts.Add($"+{part.ExtraUses} uzycie");
+                parts.Add($"+{part.ExtraUses} użycie");
             if (part.ReturnsRecipePart)
-                parts.Add("po ostatnim uzyciu wraca jedna z czesci");
+                parts.Add("po ostatnim użyciu wraca jedna z części");
             if (part.FreesCrewSlot)
                 parts.Add("nie zajmuje miejsca na przedmiot");
             if (part.StressReliefPerDay > 0)
-                parts.Add($"-{part.StressReliefPerDay}% stresu dziennie dla kazdego w ekipie");
+                parts.Add($"-{part.StressReliefPerDay}% stresu dziennie dla każdego w ekipie");
             if (part.ExtraTime > 0)
                 parts.Add($"+{part.ExtraTime} czasu misji");
             if (part.RevealsSurprises)
-                parts.Add("niespodzianki widac od startu wyprawy");
+                parts.Add("niespodzianki widać od startu wyprawy");
             string solved = string.Join(", ", EventNames(content, option => option.UpgradePartId == part.Id));
             if (solved.Length > 0)
-                parts.Add($"rozwiazuje tez: {solved} (-1 uzycie)");
-            return parts.Count > 0 ? string.Join(", ", parts) : "bez dzialania";
+                parts.Add($"rozwiązuje też: {solved} (-1 użycie)");
+            return parts.Count > 0 ? string.Join(", ", parts) : "bez działania";
         }
 
         public static string PartNames(GameContent content, IEnumerable<string> partIds, string separator = ", ")
@@ -69,16 +69,16 @@ namespace UI
             if (item.ExtraTime > 0)
                 parts.Add($"+{item.ExtraTime} czasu misji");
             if (item.LootPercent > 0)
-                parts.Add($"+{item.LootPercent}% zebranych surowcow");
+                parts.Add($"+{item.LootPercent}% zebranych surowców");
             if (item.ScoutsNeighbours)
-                parts.Add("po mapowaniu widac lup w sasiednich strefach");
+                parts.Add("po mapowaniu widać łup w sąsiednich strefach");
             if (item.StopsWound)
-                parts.Add("zatrzymuje jedna rane");
+                parts.Add("zatrzymuje jedną ranę");
             if (item.NightRest)
-                parts.Add("nocleg bez Zmeczenia i dodatkowego stresu");
+                parts.Add("nocleg bez Zmęczenia i dodatkowego stresu");
             List<string> solved = EventNames(content, option => option.AcceptsEquipment(item.Id));
             if (solved.Count > 0)
-                parts.Add($"rozwiazuje: {string.Join(" albo ", solved)}");
+                parts.Add($"rozwiązuje: {string.Join(" albo ", solved)}");
             return string.Join(", ", parts);
         }
 
@@ -104,7 +104,7 @@ namespace UI
 
         public static string Uses(int uses)
         {
-            return $"Uzycia: {(uses > EquipmentItem.BaseUses ? UiText.Bonus(uses.ToString()) : uses.ToString())}";
+            return $"Użycia: {(uses > EquipmentItem.BaseUses ? UiText.Bonus(uses.ToString()) : uses.ToString())}";
         }
 
         // "Zarowka + Drut + 6 drewna".
@@ -120,7 +120,7 @@ namespace UI
         {
             return schematic.Kind == SchematicKind.Item
                 ? $"schemat przedmiotu: +{state.Config.SchematicUpgradeSlots} miejsce na ulepszenie"
-                : "schemat czesci: mozna ja robic w Warsztacie";
+                : "schemat części: można ją robić w Warsztacie";
         }
 
         public static string PartCost(GameState state)
@@ -141,9 +141,9 @@ namespace UI
         {
             switch (tab)
             {
-                case WorkshopTab.Repair: return "Przedmiot, ktory straci ostatnie uzycie, przepada. Napraw go wczesniej.";
-                case WorkshopTab.Schematics: return "Schematy leza w Skrytkach rzemieslnika. Z kazdej ekipa zabiera jeden z dwoch.\n\n"
-                    + "<b>Schemat czesci:</b> mozesz ja wykonac w Warsztacie.\n<b>Schemat przedmiotu:</b> miejsce na jeszcze jedno ulepszenie.";
+                case WorkshopTab.Repair: return "Przedmiot, który straci ostatnie użycie, przepada. Napraw go wcześniej.";
+                case WorkshopTab.Schematics: return "Schematy leżą w Skrytkach rzemieślnika. Z każdej ekipa zabiera jeden z dwóch.\n\n"
+                    + "<b>Schemat części:</b> możesz ją wykonać w Warsztacie.\n<b>Schemat przedmiotu:</b> miejsce na jeszcze jedno ulepszenie.";
                 default: return "";
             }
         }
@@ -157,11 +157,11 @@ namespace UI
             if (item.LootPercent > 0)
                 parts.Add($"+{item.LootPercent}% ze zbierania");
             if (item.ScoutsNeighbours)
-                parts.Add("widac sasiednie strefy");
+                parts.Add("widać sąsiednie strefy");
             if (item.StopsWound)
-                parts.Add("zatrzymuje rane");
+                parts.Add("zatrzymuje ranę");
             if (item.NightRest)
-                parts.Add("nocleg bez Zmeczenia");
+                parts.Add("nocleg bez Zmęczenia");
             parts.AddRange(EventNames(content, option => option.AcceptsEquipment(item.Id)));
             return string.Join(", ", parts);
         }
@@ -170,9 +170,9 @@ namespace UI
         public static string UpgradeShort(GameContent content, PartDefinition part)
         {
             if (part.ExtraUses > 0)
-                return $"+{part.ExtraUses} uzycie";
+                return $"+{part.ExtraUses} użycie";
             if (part.ReturnsRecipePart)
-                return "odda czesc";
+                return "odda część";
             if (part.FreesCrewSlot)
                 return "nie zajmuje miejsca";
             if (part.StressReliefPerDay > 0)
@@ -180,20 +180,20 @@ namespace UI
             if (part.ExtraTime > 0)
                 return $"+{part.ExtraTime} czasu misji";
             if (part.RevealsSurprises)
-                return "widac niespodzianki";
-            return "tez " + string.Join(", ", EventNames(content, option => option.UpgradePartId == part.Id));
+                return "widać niespodzianki";
+            return "też " + string.Join(", ", EventNames(content, option => option.UpgradePartId == part.Id));
         }
 
         public static string UseCount(int uses)
         {
-            return uses == 1 ? "1 uzycie" : uses < 5 ? $"{uses} uzycia" : $"{uses} uzyc";
+            return uses == 1 ? "1 użycie" : uses < 5 ? $"{uses} użycia" : $"{uses} użyć";
         }
 
         // Czy da się go zrobić teraz, a jak nie, czego brakuje.
         public static string RecipeState(GameState state, EquipmentDefinition item)
         {
             List<string> missing = WorkshopRules.MissingParts(state, item);
-            return missing.Count == 0 ? UiText.Colored(UiColors.PositiveStatusHex, "mozesz zrobic teraz")
+            return missing.Count == 0 ? UiText.Colored(UiColors.PositiveStatusHex, "możesz zrobić teraz")
                 : UiText.Colored(UiColors.WarningHex, $"brakuje: {PartNames(state.Content, missing)}");
         }
 
@@ -208,10 +208,10 @@ namespace UI
             switch (reason)
             {
                 case WorkshopBlockReason.None: return "";
-                case WorkshopBlockReason.NotDayPhase: return "Pracowac mozna tylko w fazie Dzien";
-                case WorkshopBlockReason.PartMissing: return "Brakuje czesci";
-                case WorkshopBlockReason.NotEnoughMaterial: return $"Za malo surowca: potrzeba {OrderCost(state, order)}";
-                default: return "Tego nie da sie zrobic";
+                case WorkshopBlockReason.NotDayPhase: return "Pracować można tylko w fazie Dzień";
+                case WorkshopBlockReason.PartMissing: return "Brakuje części";
+                case WorkshopBlockReason.NotEnoughMaterial: return $"Za mało surowca: potrzeba {OrderCost(state, order)}";
+                default: return "Tego nie da się zrobić";
             }
         }
 
@@ -226,7 +226,7 @@ namespace UI
         {
             List<WorkshopEntry> ready = WorkshopCatalog.Ready(state);
             return ready.Count == 0 ? ""
-                : $"{UiText.Listed(ready.ConvertAll(entry => state.Content.FindEquipment(entry.Id).Name))}, masz wszystkie czesci";
+                : $"{UiText.Listed(ready.ConvertAll(entry => state.Content.FindEquipment(entry.Id).Name))}, masz wszystkie części";
         }
 
         // Nagłówek kolumny Warsztatu: co powstanie dziś.

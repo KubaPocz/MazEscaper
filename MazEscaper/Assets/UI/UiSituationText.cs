@@ -11,7 +11,7 @@ namespace UI
         public static string Effects(StartingSituationDefinition situation)
         {
             return $"{UiText.Colored(UiColors.WarningHex, $"<b>Trudniej:</b> {situation.HarderText}")}\n"
-                + UiText.Colored(UiColors.PositiveStatusHex, $"<b>Latwiej:</b> {situation.EasierText}");
+                + UiText.Colored(UiColors.PositiveStatusHex, $"<b>Łatwiej:</b> {situation.EasierText}");
         }
 
         public static string Tooltip(StartingSituationDefinition situation)

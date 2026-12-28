@@ -153,7 +153,7 @@ namespace Tests
             Assert.IsNull(state.WorkshopOrder);
             for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
-            Assert.IsNull(state.CraftedItem, "nastepny wieczor bez pracy w Warsztacie");
+            Assert.IsNull(state.CraftedItem, "nastepny wieczór bez pracy w Warsztacie");
         }
 
         [Test]
@@ -198,7 +198,7 @@ namespace Tests
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
 
             Assert.IsTrue(state.WorkshopOrder.SameAs(loaded.WorkshopOrder));
-            Assert.AreEqual("bulb", loaded.WorkshopOrder.ReturnPartId, "Drut oddaje domyslnie pierwsza czesc");
+            Assert.AreEqual("bulb", loaded.WorkshopOrder.ReturnPartId, "Drut oddaje domyślnie pierwsza część");
             Assert.AreEqual(3, loaded.Parts.Total);
             CollectionAssert.AreEqual(state.PartKinds, loaded.PartKinds);
 
@@ -250,7 +250,7 @@ namespace Tests
 
             new SetWorkshopOrderCommand(Order(state, "lantern"), 1).Execute(state);
             Assert.AreEqual((1, "lantern"), (WorkshopRules.Crafter(state).Id, state.WorkshopOrder.EquipmentId));
-            Assert.AreEqual(0, state.Assignments.DiceUsedBy(0), "poprzednia osoba odzyskuje kosc");
+            Assert.AreEqual(0, state.Assignments.DiceUsedBy(0), "poprzednia osoba odzyskuje kość");
         }
 
         [Test]
@@ -266,7 +266,7 @@ namespace Tests
             Assert.IsNull(state.WorkshopOrder);
 
             new SetWorkshopOrderCommand(Order(state, "rope"), 0).Execute(state);
-            Assert.AreEqual(AssignBlockReason.None, WorkshopRules.CrafterBlockReason(state, state.WorkshopOrder, 1), "mozna zmienic osobe");
+            Assert.AreEqual(AssignBlockReason.None, WorkshopRules.CrafterBlockReason(state, state.WorkshopOrder, 1), "można zmienić osobę");
             Assert.AreEqual(0, WorkshopRules.Crafter(state).Id);
             Assert.Throws<System.InvalidOperationException>(() => new SetWorkshopOrderCommand(state.WorkshopOrder, 2).Execute(state));
         }

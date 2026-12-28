@@ -14,16 +14,16 @@ namespace UI
         public static string Left(GameState state)
         {
             int days = state.ClosingDaysLeft;
-            string text = days == 1 ? "zostal 1 dzien" : days >= 2 && days <= 4 ? $"zostaly {days} dni" : $"zostalo {days} dni";
+            string text = days == 1 ? "został 1 dzień" : days >= 2 && days <= 4 ? $"zostały {days} dni" : $"zostało {days} dni";
             return days <= ClosingWarningDays ? UiText.Colored(UiColors.DangerHex, text) : text;
         }
 
         public static string Tooltip(GameState state)
         {
-            string exit = EscapeRules.IsExitOpen(state) ? "Wyjscie jest otwarte."
+            string exit = EscapeRules.IsExitOpen(state) ? "Wyjście jest otwarte."
                 : $"Elementy ucieczki: {state.EscapeElementsFound} z {state.Config.EscapeElementsRequired}.";
             string closing = UiMapText.ClosingNote(state);
-            return $"Labirynt zamknie sie po dniu {SituationRules.ClosingDays(state)}.\n{exit}"
+            return $"Labirynt zamknie się po dniu {SituationRules.ClosingDays(state)}.\n{exit}"
                 + (closing.Length > 0 ? "\n" + UiText.Colored(UiColors.WarningHex, UiText.Capitalized(closing) + ".") : "");
         }
     }

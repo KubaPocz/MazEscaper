@@ -17,15 +17,15 @@ namespace Tests
             string negative = UiText.Status(content.FindStatus(StatusIds.Fatigue));
             string positive = UiText.Status(content.FindStatus(StatusIds.Rested));
 
-            StringAssert.Contains("<b>Zmeczenie</b>", negative, "nazwa pogrubiona, po ikonce");
-            Assert.IsFalse(negative.Contains("<color"), "zly status bez koloru (czerwien = zagrozenie)");
+            StringAssert.Contains("<b>Zmęczenie</b>", negative, "nazwa pogrubiona, po ikonce");
+            Assert.IsFalse(negative.Contains("<color"), "zły status bez koloru (czerwień = zagrożenie)");
             StringAssert.Contains(UiColors.PositiveStatusHex, positive);
         }
 
         [Test]
         public void Resource_FoodAndWaterGetIcon_OthersPlainWord()
         {
-            StringAssert.Contains("name=\"food\"", UiText.Resource(ResourceType.Food, "zywnosci"));
+            StringAssert.Contains("name=\"food\"", UiText.Resource(ResourceType.Food, "żywności"));
             StringAssert.Contains("name=\"water\"", UiText.Resource(ResourceType.Water, "wody"));
             Assert.AreEqual("drewna", UiText.Resource(ResourceType.Wood, "drewna"));
         }
@@ -36,9 +36,9 @@ namespace Tests
             var content = Content();
             var highlighter = new LogHighlighter(content);
 
-            string text = highlighter.Highlight("Wyprodukowano 30 zywnosci i 24 wody. Bartek: Zmeczenie.");
+            string text = highlighter.Highlight("Wyprodukowano 30 żywności i 24 wody. Bartek: Zmęczenie.");
 
-            StringAssert.Contains(UiText.Resource(ResourceType.Food, "zywnosci"), text);
+            StringAssert.Contains(UiText.Resource(ResourceType.Food, "żywności"), text);
             StringAssert.Contains(UiText.Resource(ResourceType.Water, "wody"), text);
             StringAssert.Contains(UiText.Status(content.FindStatus(StatusIds.Fatigue)), text);
             StringAssert.StartsWith("Wyprodukowano 30 ", text);
@@ -50,7 +50,7 @@ namespace Tests
         {
             var highlighter = new LogHighlighter(Content());
 
-            Assert.AreEqual("Wodnosz wodypoj Glodny", highlighter.Highlight("Wodnosz wodypoj Glodny"));
+            Assert.AreEqual("Wodnosz wodypoj Głodny", highlighter.Highlight("Wodnosz wodypoj Głodny"));
         }
     }
 }

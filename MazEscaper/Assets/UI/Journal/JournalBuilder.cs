@@ -25,8 +25,8 @@ namespace UI
         {
             var card = new GoalCard { IconId = Icon(sector.Location), Title = Name(sector.Location), Count = sector.Label, SectorId = sector.Id };
             string next = sector.Location == SectorLocation.Exit
-                ? EscapeRules.IsExitOpen(state) ? "Jest otwarte: mozna ruszac." : "Otworzy je element z Komory."
-                : sector.HasEscapeElement ? "Element ucieczki dalej tam jest." : "Element ucieczki jest juz w osadzie.";
+                ? EscapeRules.IsExitOpen(state) ? "Jest otwarte: można ruszać." : "Otworzy je element z Komory."
+                : sector.HasEscapeElement ? "Element ucieczki dalej tam jest." : "Element ucieczki jest już w osadzie.";
             card.Lines.Add(($"Strefa {sector.Label}. {next}", ""));
             return card;
         }
@@ -37,13 +37,13 @@ namespace UI
             List<Clue> clues = ClueRules.About(state, goal);
             // Bez wskazówki o kręgu gracz i tak wie, że Wyjście leży w ostatnim.
             if (goal == SectorLocation.Exit && !clues.Exists(clue => clue.Kind == ClueKind.Ring))
-                card.Lines.Add(("Lezy w trzecim kregu.", ""));
+                card.Lines.Add(("Leży w trzecim kręgu.", ""));
             foreach (Clue clue in clues)
-                card.Lines.Add((UiClueText.Sentence(ClueWords.Text(state.Labyrinth, clue)), $"{(clue.FromLandmark ? "kartka" : "slad")}, dzien {clue.Day}"));
+                card.Lines.Add((UiClueText.Sentence(ClueWords.Text(state.Labyrinth, clue)), $"{(clue.FromLandmark ? "kartka" : "ślad")}, dzień {clue.Day}"));
             card.Summary = UiClueText.HasLead(state, goal)
                 ? UiText.Colored(UiColors.ClueHex, $"<b>{UiClueText.CandidatesText(ClueRules.Candidates(state, goal))}</b>")
                     + (goal == SectorLocation.Exit ? " " + UiClueText.EscapeNote(state) : "")
-                : UiText.Colored(UiColors.MutedHex, "Potrzeba wskazowek. Szukaj punktow orientacyjnych i sladow.");
+                : UiText.Colored(UiColors.MutedHex, "Potrzeba wskazówek. Szukaj punktów orientacyjnych i śladów.");
             return card;
         }
 
@@ -54,7 +54,7 @@ namespace UI
 
         private static string Name(SectorLocation goal)
         {
-            return goal == SectorLocation.Exit ? "Wyjscie" : "Komora";
+            return goal == SectorLocation.Exit ? "Wyjście" : "Komora";
         }
 
         public static List<WishLine> Wishes(GameState state)
@@ -75,10 +75,10 @@ namespace UI
             foreach (DiaryPageDefinition page in InOrder(state.Content))
             {
                 if (Found(state, page.Landmark) != null)
-                    entries.Add(new PageEntry { Landmark = page.Landmark, Number = entries.Count + 1, Title = $"Dzien {page.WrittenDay}", Note = ClueWords.Name(page.Landmark) });
+                    entries.Add(new PageEntry { Landmark = page.Landmark, Number = entries.Count + 1, Title = $"Dzień {page.WrittenDay}", Note = ClueWords.Name(page.Landmark) });
             }
             while (entries.Count < state.Content.Pages.Count)
-                entries.Add(new PageEntry { Title = "Nieznana kartka", Note = "lezy gdzies w labiryncie" });
+                entries.Add(new PageEntry { Title = "Nieznana kartka", Note = "leży gdzieś w labiryncie" });
             return entries;
         }
 
@@ -102,11 +102,11 @@ namespace UI
             {
                 Zone = $"Strefa {sector.Label}",
                 Title = ClueWords.Name(landmark),
-                Caption = $"Kartka z zeszytu, dzien {page.WrittenDay}",
+                Caption = $"Kartka z zeszytu, dzień {page.WrittenDay}",
                 Text = $"{DiaryWords.Text(state.Labyrinth, page, found.Clue)}\n<b>{page.Author}</b>",
                 ClueTitle = found.Clue != null
-                    ? $"Nowa wskazowka: {Name(found.Clue.Goal)} lezy {ClueWords.Text(state.Labyrinth, found.Clue)}" : "Bez nowej wskazowki",
-                ClueNote = found.Clue != null ? CandidatesNote(found) : "O drodze wiecie juz wszystko, co mowi ta kartka.",
+                    ? $"Nowa wskazówka: {Name(found.Clue.Goal)} leży {ClueWords.Text(state.Labyrinth, found.Clue)}" : "Bez nowej wskazówki",
+                ClueNote = found.Clue != null ? CandidatesNote(found) : "O drodze wiecie już wszystko, co mówi ta kartka.",
                 CountText = $"{state.Pages.Count} z {state.Content.Pages.Count} kartek",
                 SectorId = sector.Id,
                 IsNew = !found.IsRead
@@ -119,8 +119,8 @@ namespace UI
         private static string CandidatesNote(FoundPage page)
         {
             int left = page.CandidatesAfter;
-            string zones = left == 1 ? "Na mapie zostala 1 pasujaca strefa" : left <= 4 ? $"Na mapie zostaly {left} pasujace strefy"
-                : $"Na mapie zostalo {left} pasujacych stref";
+            string zones = left == 1 ? "Na mapie została 1 pasująca strefa" : left <= 4 ? $"Na mapie zostały {left} pasujące strefy"
+                : $"Na mapie zostało {left} pasujących stref";
             return $"{zones} zamiast {page.CandidatesBefore}.";
         }
 

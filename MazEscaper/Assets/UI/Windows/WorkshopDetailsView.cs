@@ -35,7 +35,7 @@ namespace UI
         [SerializeField] private TMP_Text craftersTitle;
         [SerializeField] private RectTransform craftersContainer;
         [SerializeField] private ChoiceTileView tilePrefab;
-        [Tooltip("Kafelek ze zdjeciem.")]
+        [Tooltip("Kafelek ze zdjęciem.")]
         [SerializeField] private ChoiceTileView crafterPrefab;
         [SerializeField] private Button actionButton;
         [SerializeField] private TMP_Text actionLabel;

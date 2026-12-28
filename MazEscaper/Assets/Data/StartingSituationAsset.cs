@@ -19,25 +19,25 @@ namespace Data
         [SerializeField] private string easierText = "";
         [Header("Stanowisko")]
         [SerializeField] private PositionAsset position;
-        [Tooltip("Jaka czesc premii z progow zostaje na tym stanowisku (100 = cala).")]
+        [Tooltip("Jaka część premii z progów zostaje na tym stanowisku (100 = cała).")]
         [SerializeField] private int thresholdBonusPercent = 100;
         [Header("Labirynt")]
-        [Tooltip("O tyle wiecej czesci w kazdej strefie z czesciami.")]
+        [Tooltip("O tyle więcej części w każdej strefie z częściami.")]
         [SerializeField] private int extraPartsPerSector;
-        [Tooltip("O tyle dni dluzszy licznik zamykania (ujemne = krotszy).")]
+        [Tooltip("O tyle dni dłuższy licznik zamykania (ujemne = krótszy).")]
         [SerializeField] private int closingDaysChange;
         [Header("Wydarzenia i ulepszenia")]
         [SerializeField] private SettlementEventAsset frequentEvent;
-        [Tooltip("Waga tego wydarzenia (200 = dwa razy czesciej).")]
+        [Tooltip("Waga tego wydarzenia (200 = dwa razy częściej).")]
         [SerializeField] private int eventWeightPercent = 100;
         [SerializeField] private SettlementUpgradeAsset cheaperUpgrade;
-        [Tooltip("Cena tego ulepszenia (50 = polowa).")]
+        [Tooltip("Cena tego ulepszenia (50 = połowa).")]
         [SerializeField] private int upgradeCostPercent = 100;
         [Header("Start")]
         [SerializeField] private int knownItemSchematics;
-        [Tooltip("Pojemnosc magazynu zywnosci i wody (0 = jak zwykle).")]
+        [Tooltip("Pojemność magazynu żywności i wody (0 = jak zwykłe).")]
         [SerializeField] private int foodWaterCapacity;
-        [Tooltip("Zapas zywnosci i wody na start (0 = jak zwykle).")]
+        [Tooltip("Zapas żywności i wody na start (0 = jak zwykłe).")]
         [SerializeField] private int startingSupplies;
 
         public string Id => id;

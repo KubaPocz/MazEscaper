@@ -27,7 +27,7 @@ MonoBehaviour:
   upgradeNotes:
   - koperta
   - na nadgarstku
-  - podswietlana tarcza
+  - "pod\u015Bwietlana tarcza"
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

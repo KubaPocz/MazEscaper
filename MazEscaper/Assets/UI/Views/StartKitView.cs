@@ -18,7 +18,7 @@ namespace UI
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text effectText;
-        [Tooltip("Ikony i nazwy obu czesci z przepisu, po kolei.")]
+        [Tooltip("Ikony i nazwy obu części z przepisu, po kolei.")]
         [SerializeField] private Image[] partIcons;
         [SerializeField] private TMP_Text[] partNames;
         [SerializeField] private TMP_Text costText;

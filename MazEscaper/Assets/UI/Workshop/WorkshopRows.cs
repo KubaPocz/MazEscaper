@@ -21,14 +21,14 @@ namespace UI
                     Add(sections, "Poznane schematy", UiColors.MutedHex, WorkshopCatalog.Schematics(state), state, selected);
                     break;
                 default:
-                    Add(sections, "Mozesz zrobic teraz", UiColors.PositiveStatusHex, WorkshopCatalog.Items(state, 0), state, selected);
+                    Add(sections, "Możesz zrobić teraz", UiColors.PositiveStatusHex, WorkshopCatalog.Items(state, 0), state, selected);
                     List<WorkshopEntry> missing = WorkshopCatalog.Items(state, 1);
-                    string count = missing.Count == 1 ? "1 przedmiot" : missing.Count < 5 ? $"{missing.Count} przedmioty" : $"{missing.Count} przedmiotow";
+                    string count = missing.Count == 1 ? "1 przedmiot" : missing.Count < 5 ? $"{missing.Count} przedmioty" : $"{missing.Count} przedmiotów";
                     if (!showAll && missing.Count > WorkshopCatalog.MissingShown)
                         missing = missing.GetRange(0, WorkshopCatalog.MissingShown);
-                    Add(sections, $"Brakuje jednej czesci: {count}", UiColors.WarningHex, missing, state, selected);
+                    Add(sections, $"Brakuje jednej części: {count}", UiColors.WarningHex, missing, state, selected);
                     if (showAll)
-                        Add(sections, "Brakuje dwoch czesci", UiColors.MutedHex, WorkshopCatalog.Items(state, EquipmentDefinition.RecipeParts), state, selected);
+                        Add(sections, "Brakuje dwóch części", UiColors.MutedHex, WorkshopCatalog.Items(state, EquipmentDefinition.RecipeParts), state, selected);
                     break;
             }
             return sections;
@@ -58,16 +58,16 @@ namespace UI
                 case WorkshopEntryKind.Repair:
                     EquipmentItem owned = state.Equipment.Find(entry.ItemId);
                     row.Name = UiWorkshopText.ItemName(owned);
-                    row.Note = !owned.IsUsed ? "jeszcze nieuzywany"
-                        : owned.MaxUses - owned.UsesLeft == 1 ? "zuzyty raz" : $"zuzyty {owned.MaxUses - owned.UsesLeft} razy";
+                    row.Note = !owned.IsUsed ? "jeszcze nieużywany"
+                        : owned.MaxUses - owned.UsesLeft == 1 ? "zużyty raz" : $"zużyty {owned.MaxUses - owned.UsesLeft} razy";
                     row.Uses = owned.UsesLeft;
                     row.MaxUses = owned.MaxUses;
                     row.Status = UiText.Colored(owned.IsUsed ? UiColors.WarningHex : UiColors.SoftHex, $"{owned.UsesLeft} z {owned.MaxUses}");
                     break;
                 case WorkshopEntryKind.PartSchematic:
                     row.Name = UiWorkshopText.PartName(state.Content, entry.Id);
-                    row.Note = "schemat czesci";
-                    row.Status = UiText.Colored(UiColors.PositiveStatusHex, "mozna robic");
+                    row.Note = "schemat części";
+                    row.Status = UiText.Colored(UiColors.PositiveStatusHex, "można robić");
                     break;
                 case WorkshopEntryKind.ItemSchematic:
                     row.Name = item.Name;
@@ -121,7 +121,7 @@ namespace UI
         private static string Stock(GameState state, string partId)
         {
             int count = state.Parts.Count(partId);
-            string owned = count == 0 ? "Nie masz ani jednej sztuki." : count == 1 ? "Masz 1 sztuke." : count < 5 ? $"Masz {count} sztuki." : $"Masz {count} sztuk.";
+            string owned = count == 0 ? "Nie masz ani jednej sztuki." : count == 1 ? "Masz 1 sztukę." : count < 5 ? $"Masz {count} sztuki." : $"Masz {count} sztuk.";
             return $"{owned} {PartSource.Find(state, partId).Text}";
         }
 

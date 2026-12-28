@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GlebszaStudnia
   m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
   id: deeper_well
-  displayName: Glebsza Studnia
-  description: Studnia siega nizej, wiec woda szybciej naplywa. Oplaca sie, gdy czesto
-    dobijasz do progow.
+  displayName: "G\u0142\u0119bsza Studnia"
+  description: "Studnia si\u0119ga ni\u017Cej, wi\u0119c woda szybciej nap\u0142ywa.
+    Op\u0142aca si\u0119, gdy cz\u0119sto dobijasz do prog\xF3w."
   woodCost: 10
   stoneCost: 20
   position: {fileID: 11400000, guid: 08151670696aaa14c9f0c62cc9609d46, type: 2}

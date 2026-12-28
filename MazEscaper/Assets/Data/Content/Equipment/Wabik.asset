@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: decoy
   displayName: Wabik
-  description: Halasem odciaga stworzenia.
+  description: "Ha\u0142asem odci\u0105ga stworzenia."
   recipe:
   - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
@@ -26,7 +26,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
   upgradeNotes:
   - rozbieralna obudowa
-  - blyska
+  - "b\u0142yska"
   - przy pasie
   extraTime: 0
   lootPercent: 0

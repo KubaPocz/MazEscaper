@@ -15,8 +15,8 @@ MonoBehaviour:
   id: sickness
   displayName: Choroba
   isNegative: 1
-  description: Przeziebienie, zatrucie albo goraczka. Chory pracuje wolniej, dopoki
-    nie wyzdrowieje.
+  description: "Przezi\u0119bienie, zatrucie albo gor\u0105czka. Chory pracuje wolniej,
+    dop\xF3ki nie wyzdrowieje."
   family: {fileID: 0}
   level: 2
   dicePenalty: 0

@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.PartAsset
   id: wire
   displayName: Drut
-  description: Wiaze czesci tak, ze da sie je potem rozlaczyc.
+  description: "Wi\u0105\u017Ce cz\u0119\u015Bci tak, \u017Ce da si\u0119 je potem
+    roz\u0142\u0105czy\u0107."
   extraUses: 0
   returnsRecipePart: 1
   freesCrewSlot: 0

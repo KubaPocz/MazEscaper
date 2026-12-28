@@ -295,7 +295,7 @@ Brak wartości oznaczaj typem dopuszczającym `null` (np. `int?`), nie liczbą z
 
 - Docelowo Core przechowuje rodzaj zdarzenia i liczby, a widok zamienia je na tekst. Dzięki temu zmiana sformułowań i tłumaczenia nie dotykają logiki.
 - Tymczasowe odstępstwa (tekst składany w Core) oznacz w komentarzu i trzymaj w jednym miejscu.
-- Dopóki czcionka TMP nie ma polskich znaków, teksty w widokach są bez ogonków.
+- Teksty dla gracza pisz z polskimi znakami. Czcionka gry to `Assets/UI/Fonts/Inter SDF` (licencja OFL obok). Atlas jest statyczny: znak spoza łaciny, polskich liter i podstawowych symboli trzeba do niego dodać.
 
 ### Komentarze nad klasą
 
@@ -366,7 +366,7 @@ Nad metodą, gdy nie jest oczywista: `// Czysta: niczego nie zmienia.` albo `// 
 | Przycisk nie reaguje | Brak EventSystem w scenie albo metoda nie jest `public` |
 | Widok się nie odświeża | Nie jest w tablicy kontrolera albo odświeżenie wołane przed komendą |
 | Test padający z mniejszą liczbą niż oczekiwano | Pojemność magazynu w stanie testowym jest za mała |
-| Tekst pokazuje kwadraty zamiast liter | Czcionka TMP bez polskich znaków |
+| Tekst pokazuje kwadraty zamiast liter | Znaku nie ma w atlasie `Inter SDF` albo tekst używa innej czcionki |
 | Błąd o niedostępnej funkcji C# | Zapis plikowy namespace'a, `record` z `init` lub inna funkcja nowsza niż C# 9 |
 | Kolejny uruchomiony Play startuje ze starymi danymi | Zmienne pole statyczne w klasie |
 

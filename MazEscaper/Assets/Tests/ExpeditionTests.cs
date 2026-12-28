@@ -75,7 +75,7 @@ namespace Tests
             Assert.AreEqual(ExpeditionBlockReason.None, estimate.BlockReason);
             Assert.AreEqual(4, estimate.TotalTime, "1 + 2 przeszukanie + 1");
             Assert.AreEqual(12, estimate.LootMin, "2 osoby x 6");
-            Assert.AreEqual(15, estimate.LootMax, "2 x 10 = 20, ale w sektorze zostalo 15");
+            Assert.AreEqual(15, estimate.LootMax, "2 x 10 = 20, ale w sektorze zostało 15");
         }
 
         // GDD 3.5: ponad budżet = nocleg, dwa dni i zapasy na dwa dni.
@@ -218,7 +218,7 @@ namespace Tests
             Assert.AreEqual(1, state.Expeditions.Count);
 
             PhaseSystem.NextPhase(state);
-            Assert.IsFalse(CancelExpeditionCommand.CanCancel(state, expedition), "ekipa juz wyruszyla");
+            Assert.IsFalse(CancelExpeditionCommand.CanCancel(state, expedition), "ekipa już wyruszyła");
         }
 
         // Partia testowa: po odwołaniu tę samą wyprawę (cel, ekipa, zapas) da się wysłać ponownie, także po wczytaniu gry.
@@ -253,7 +253,7 @@ namespace Tests
             Expedition expedition = Send(state, Plan(MissionType.Mapping, Near, 0, 1));
 
             PhaseSystem.NextPhase(state); // rano dnia 2
-            StringAssert.Contains("wyruszyla", state.EventLog.Entries[state.EventLog.Entries.Count - 1].Text);
+            StringAssert.Contains("wyruszyła", state.EventLog.Entries[state.EventLog.Entries.Count - 1].Text);
 
             Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]));
             Assert.AreEqual(AssignBlockReason.OnExpedition, AssignmentRules.BlockReasonAny(state, 0, "farm"));
@@ -267,14 +267,14 @@ namespace Tests
             Assert.AreEqual(0, expedition.Result.Nights);
             Assert.AreEqual(SectorState.Mapped, state.Labyrinth.Get(Near).State);
             Assert.AreEqual(state.Config.DepositPerSector, expedition.Result.DepositGain);
-            StringAssert.Contains($"zostalo {state.Deposits.Left("quarry")}", UiExpeditionText.Result(state, expedition), "raport mowi, ze zloze uroslo");
+            StringAssert.Contains($"zostało {state.Deposits.Left("quarry")}", UiExpeditionText.Result(state, expedition), "raport mówi, że złoże urosło");
             Assert.AreEqual(3, state.Residents[0].Experience);
             Assert.AreEqual(0, state.Residents[2].Experience);
             CollectionAssert.Contains(ExpeditionRules.ReturnedToday(state), expedition);
 
             NextDay(state);
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(3, AssignmentRules.AvailableDice(state, state.Residents[0]), "wrocil: znowu pracuje");
+            Assert.AreEqual(3, AssignmentRules.AvailableDice(state, state.Residents[0]), "wrócił: znowu pracuje");
         }
 
         [Test]
@@ -287,7 +287,7 @@ namespace Tests
 
             NextDay(state);
 
-            Assert.AreEqual(12, expedition.Result.LootFound, "FakeRandom: 6 na osobe");
+            Assert.AreEqual(12, expedition.Result.LootFound, "FakeRandom: 6 na osobę");
             Assert.AreEqual(stone + 12, state.Storehouse.Stone.CurrentAmount);
             Assert.AreEqual(28, state.Labyrinth.Get(Near).LootRemaining);
             Assert.AreEqual(SectorState.Explored, state.Labyrinth.Get(Near).State);
@@ -319,10 +319,10 @@ namespace Tests
 
             Assert.IsFalse(expedition.IsFinished);
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Fatigue));
-            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.Hunger), "pierwszy dzien: zapasy byly");
+            Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.Hunger), "pierwszy dzień: zapasy były");
 
             PhaseSystem.NextPhase(state);
-            Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]), "dzien 3: dalej w labiryncie");
+            Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]), "dzień 3: dalej w labiryncie");
             PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(expedition.IsFinished);
@@ -385,7 +385,7 @@ namespace Tests
             GameState state = EveningState();
             Send(state, Plan(MissionType.Mapping, Near, 0, 1));
 
-            Assert.AreEqual(20, ConsumptionRules.NeededFood(state), "dzis wieczorem jedli wszyscy");
+            Assert.AreEqual(20, ConsumptionRules.NeededFood(state), "dziś wieczorem jedli wszyscy");
             Assert.AreEqual(12, ConsumptionRules.NeededFood(state, 1));
             Assert.AreEqual(3, ExpeditionRules.AtHome(state, 1).Count);
         }

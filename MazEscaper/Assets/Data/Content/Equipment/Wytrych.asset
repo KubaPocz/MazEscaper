@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.Data::Data.EquipmentAsset
   id: lockpick
   displayName: Wytrych
-  description: Otwiera zamki bez halasu.
+  description: "Otwiera zamki bez ha\u0142asu."
   recipe:
   - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
   - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
@@ -25,7 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
   upgradeNotes:
-  - widac wnetrze zamka
+  - "wida\u0107 wn\u0119trze zamka"
   - twardszy grot
   - cicha praca
   extraTime: 0

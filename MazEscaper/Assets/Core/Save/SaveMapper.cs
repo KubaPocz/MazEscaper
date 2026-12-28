@@ -287,7 +287,7 @@ namespace Core
             if (data == null)
                 throw new SaveFormatException("Pusty zapis.");
             if (data.Version != SaveData.CurrentVersion)
-                throw new SaveFormatException($"Nieobslugiwana wersja zapisu: {data.Version}.");
+                throw new SaveFormatException($"Nieobsługiwana wersja zapisu: {data.Version}.");
             if (data.Config == null)
                 throw new SaveFormatException("Zapis bez configu.");
             if (!ulong.TryParse(data.RandomState, NumberStyles.None, CultureInfo.InvariantCulture, out ulong randomState))
@@ -314,12 +314,12 @@ namespace Core
             foreach (DepositData deposit in data.Deposits)
             {
                 if (!state.Deposits.Left(deposit.PositionId).HasValue)
-                    throw new SaveFormatException($"Nieznane zloze '{deposit.PositionId}'.");
+                    throw new SaveFormatException($"Nieznane złoże '{deposit.PositionId}'.");
                 state.Deposits.Set(deposit.PositionId, deposit.Left);
             }
 
             if (data.Storehouse.Count != StoreOrder.Length)
-                throw new SaveFormatException("Zla liczba zasobow w zapisie.");
+                throw new SaveFormatException("Zła liczba zasobów w zapisie.");
             for (int i = 0; i < StoreOrder.Length; i++)
                 state.Storehouse.Get(StoreOrder[i]).SetAmount(data.Storehouse[i]);
 
@@ -557,12 +557,12 @@ namespace Core
 
         private static EquipmentDefinition Equipment(GameContent content, string id)
         {
-            return content.FindEquipment(id) ?? throw new SaveFormatException($"Nieznane wyposazenie '{id}'.");
+            return content.FindEquipment(id) ?? throw new SaveFormatException($"Nieznane wyposażenie '{id}'.");
         }
 
         private static PartDefinition Part(GameContent content, string id)
         {
-            return content.FindPart(id) ?? throw new SaveFormatException($"Nieznana czesc '{id}'.");
+            return content.FindPart(id) ?? throw new SaveFormatException($"Nieznana część '{id}'.");
         }
 
         private static PartDefinition OptionalPart(GameContent content, string id)

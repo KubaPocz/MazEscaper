@@ -63,7 +63,7 @@ namespace Tests
             Assert.AreEqual(8, Count(state, UiColors.MapWall));
             Assert.AreEqual(faint - 4, Count(state, UiColors.MapFaintWall));
             state.Labyrinth.Disconnect(TestHelpers.Near, TestHelpers.Beyond);
-            Assert.AreEqual(7, Count(state, UiColors.MapWall), "zamkniete przejscie to pelna sciana");
+            Assert.AreEqual(7, Count(state, UiColors.MapWall), "zamknięte przejście to pełna ściana");
         }
 
         [Test]
@@ -75,8 +75,8 @@ namespace Tests
             StringAssert.Contains("nieznanej", UiEveningReportText.Tomorrow(state)[0].Text);
             state.Labyrinth.Get(TestHelpers.Near).State = SectorState.Mapped;
             Assert.AreEqual(1, Count(state, UiColors.Warning));
-            StringAssert.Contains("miedzy 1A i 2A", UiEveningReportText.Tomorrow(state)[0].Text);
-            Assert.AreEqual("jutro zamknie sie jedno przejscie", UiMapText.ClosingNote(state));
+            StringAssert.Contains("między 1A i 2A", UiEveningReportText.Tomorrow(state)[0].Text);
+            Assert.AreEqual("jutro zamknie się jedno przejście", UiMapText.ClosingNote(state));
         }
 
         [Test]
@@ -85,10 +85,10 @@ namespace Tests
             GameState state = MakeState();
             Sector near = state.Labyrinth.Get(TestHelpers.Near);
             near.Landmark = Landmark.Statue;
-            StringAssert.DoesNotContain("Posag", UiMapText.Label(state, near, null));
+            StringAssert.DoesNotContain("Posąg", UiMapText.Label(state, near, null));
             StringAssert.DoesNotContain("40", UiMapText.Label(state, near, null));
             near.State = SectorState.Mapped;
-            StringAssert.Contains("Posag", UiMapText.Label(state, near, null));
+            StringAssert.Contains("Posąg", UiMapText.Label(state, near, null));
             StringAssert.Contains("40", UiMapText.Label(state, near, null));
         }
 
@@ -103,11 +103,11 @@ namespace Tests
             StringAssert.Contains("Pasuje 12 stref", UiClueText.About(state, SectorLocation.MechanismChamber));
             foreach (Sector sector in state.Labyrinth.All)
                 Assert.AreEqual(sector.Shape.IsInRing(3) && !sector.IsBase, UiMapText.Label(state, sector, null).Contains("Komora?"),
-                    $"{sector.Label}: mapa zaznacza dokladnie strefy z karty, takze gdy jest ich duzo");
+                    $"{sector.Label}: mapa zaznacza dokładnie strefy z karty, także gdy jest ich dużo");
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, TestHelpers.Beyond, 1, false));
             string card = UiClueText.About(state, SectorLocation.MechanismChamber);
-            StringAssert.Contains("Lezy w trzecim kregu.", card);
-            StringAssert.Contains("Pasuja 2 strefy: 3A, 3B", card);
+            StringAssert.Contains("Leży w trzecim kręgu.", card);
+            StringAssert.Contains("Pasują 2 strefy: 3A, 3B", card);
             StringAssert.Contains("Komora?", UiMapText.Label(state, chamber, null));
         }
 

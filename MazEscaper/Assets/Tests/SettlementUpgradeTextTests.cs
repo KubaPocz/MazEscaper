@@ -42,12 +42,12 @@ namespace Tests
         public void Changes_CompareThresholdsNowAndAfter_AlsoWhenBuilt()
         {
             GameState state = DayState();
-            AssertChange(state, "better_farm", "Prog 6 oczek", "+2", "+8");
-            AssertChange(state, "better_farm", "Prog 24 oczka", "+16", "+22");
+            AssertChange(state, "better_farm", "Próg 6 oczek", "+2", "+8");
+            AssertChange(state, "better_farm", "Próg 24 oczka", "+16", "+22");
             StringAssert.Contains("20 drewna", UiSettlementUpgradeText.CostNote(state, Upgrade(state, "better_farm")));
 
             state.SettlementUpgrades.Add("better_farm");
-            AssertChange(state, "better_farm", "Prog 6 oczek", "+2", "+8");
+            AssertChange(state, "better_farm", "Próg 6 oczek", "+2", "+8");
             StringAssert.Contains("Gotowe", UiSettlementUpgradeText.CostNote(state, Upgrade(state, "better_farm")));
         }
 
@@ -56,9 +56,9 @@ namespace Tests
         {
             GameState state = DayState();
             AssertChange(state, "rest_corner", "Stres po dniu wolnym", "-30%", "-60%");
-            StringAssert.StartsWith("dzien wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
+            StringAssert.StartsWith("dzień wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
             state.SettlementUpgrades.Add("rest_corner");
-            StringAssert.StartsWith("dzien wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
+            StringAssert.StartsWith("dzień wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
             StringAssert.Contains("-60", UiTooltips.RestHeader(state));
         }
 
@@ -72,13 +72,13 @@ namespace Tests
             state.Storehouse.Stone.RemoveResource(state.Storehouse.Stone.CurrentAmount - 5);
             Assert.AreEqual("Brakuje: 15 drewna i 5 kamienia.", BlockText(state, "better_farm"));
             TestHelpers.Assign(state, 0, "campfire");
-            StringAssert.EndsWith("Czesc zuzyje dzisiejszy plan.", BlockText(state, "better_farm"));
+            StringAssert.EndsWith("Część zużyje dzisiejszy plan.", BlockText(state, "better_farm"));
 
             state.Construction = new Construction("deeper_well");
-            Assert.AreEqual("Zastapi budowe: Glebsza Studnia. Surowce z niej wroca.", UiSettlementUpgradeText.ReplaceNote(state, Upgrade(state, "better_farm")));
+            Assert.AreEqual("Zastąpi budowę: Głębsza Studnia. Surowce z niej wrócą.", UiSettlementUpgradeText.ReplaceNote(state, Upgrade(state, "better_farm")));
             Assert.IsEmpty(UiSettlementUpgradeText.ReplaceNote(state, Upgrade(state, "deeper_well")));
             state.Construction.DiceDone = 1;
-            Assert.AreEqual("Praca juz trwa, najpierw skoncz: Glebsza Studnia.", BlockText(state, "better_farm"));
+            Assert.AreEqual("Praca już trwa, najpierw skończ: Głębsza Studnia.", BlockText(state, "better_farm"));
         }
 
         [Test]
@@ -120,7 +120,7 @@ namespace Tests
         public void Cistern_ShowsStorageAndSofterDrought()
         {
             GameState state = DayState();
-            AssertChange(state, "cistern", "Miejsce na wode", "400", "450");
+            AssertChange(state, "cistern", "Miejsce na wodę", "400", "450");
             AssertChange(state, "cistern", "Susza: plon", "-50%", "-25%");
         }
 

@@ -19,47 +19,47 @@ namespace Simulation
             b.AppendLine();
             b.AppendLine("Wynik");
             Line(b, "Wygrane (ucieczka)", Share(summary.Escaped, summary.Games));
-            Line(b, "Porazka: labirynt zamkniety", Share(summary.LabyrinthClosed, summary.Games));
-            Line(b, "Porazka: wszyscy martwi", Share(summary.AllDead, summary.Games));
+            Line(b, "Porażka: labirynt zamknięty", Share(summary.LabyrinthClosed, summary.Games));
+            Line(b, "Porażka: wszyscy martwi", Share(summary.AllDead, summary.Games));
             if (summary.TimedOut > 0)
                 Line(b, "Przerwane (limit dni)", Share(summary.TimedOut, summary.Games));
-            Line(b, "Dzien konca: srednio / mediana", $"{Number(summary.AverageLastDay)} / {summary.MedianLastDay}");
-            Line(b, "Dzien porazki (srednio)", Number(summary.AverageLossDay));
+            Line(b, "Dzień końca: średnio / mediana", $"{Number(summary.AverageLastDay)} / {summary.MedianLastDay}");
+            Line(b, "Dzień porażki (średnio)", Number(summary.AverageLossDay));
             b.AppendLine();
             b.AppendLine("Przetrwanie");
             Line(b, "Gry z brakiem jedzenia lub wody", Percent(summary.ShortageGamesShare));
-            Line(b, "Pierwszy brak (sredni dzien)", Number(summary.AverageFirstShortageDay));
-            Line(b, "Wieczory z glodem / pragnieniem", $"{Number(summary.AverageHungerDays)} / {Number(summary.AverageThirstDays)}");
-            Line(b, "Rany w wyprawach na gre", Number(summary.AverageWounds));
-            Line(b, "Polegli na gre", Number(summary.AverageFallen));
-            Line(b, "Gry z poleglym", Percent(summary.FallenGamesShare));
+            Line(b, "Pierwszy brak (średni dzień)", Number(summary.AverageFirstShortageDay));
+            Line(b, "Wieczory z głodem / pragnieniem", $"{Number(summary.AverageHungerDays)} / {Number(summary.AverageThirstDays)}");
+            Line(b, "Rany w wyprawach na grę", Number(summary.AverageWounds));
+            Line(b, "Polegli na grę", Number(summary.AverageFallen));
+            Line(b, "Gry z poległym", Percent(summary.FallenGamesShare));
             Line(b, "Ocaleni przy wygranej", Number(summary.AverageSurvivorsOnWin));
-            Line(b, "Dni wolne (czesc osobodni)", Percent(summary.DayOffShare));
-            Line(b, "Stres sredni / czas w Strachu", $"{Number(summary.AverageStress)} / {Percent(summary.FearShare)}");
-            Line(b, "Konflikty na gre", Number(summary.AverageConflicts));
-            Line(b, "Ulepszenia osady na gre", Number(summary.AverageUpgrades));
+            Line(b, "Dni wolne (część osobodni)", Percent(summary.DayOffShare));
+            Line(b, "Stres średni / czas w Strachu", $"{Number(summary.AverageStress)} / {Percent(summary.FearShare)}");
+            Line(b, "Konflikty na grę", Number(summary.AverageConflicts));
+            Line(b, "Ulepszenia osady na grę", Number(summary.AverageUpgrades));
             b.AppendLine();
-            b.AppendLine("Wydarzenia na gre");
+            b.AppendLine("Wydarzenia na grę");
             foreach (KeyValuePair<string, double> pair in summary.AverageEvents)
                 Line(b, pair.Key, pair.Value.ToString("0.00", Invariant));
             b.AppendLine();
-            b.AppendLine("Wygrane wedlug sytuacji startowej");
+            b.AppendLine("Wygrane według sytuacji startowej");
             foreach (KeyValuePair<string, (int Won, int All)> pair in summary.Situations)
                 Line(b, pair.Key, Share(pair.Value.Won, pair.Value.All));
             b.AppendLine();
-            b.AppendLine("Spelnione pragnienia");
+            b.AppendLine("Spełnione pragnienia");
             foreach (KeyValuePair<string, (int Done, int All)> pair in summary.Wishes)
                 Line(b, pair.Key, Share(pair.Value.Done, pair.Value.All));
             b.AppendLine();
             b.AppendLine("Labirynt");
             Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
-            Line(b, "Dzien zdobycia (srednio)", Number(summary.AverageElementDay));
-            Line(b, "Wyprawy na gre", Number(summary.AverageExpeditions));
+            Line(b, "Dzień zdobycia (średnio)", Number(summary.AverageElementDay));
+            Line(b, "Wyprawy na grę", Number(summary.AverageExpeditions));
             Line(b, "W tym zbieranie", Number(summary.AverageGatherings));
             Line(b, "Przedmioty zrobione / zabrane", $"{Number(summary.AverageItemsMade)} / {Number(summary.AverageItemsUsed)}");
-            Line(b, "Osoby w ekipie (srednio)", Number(summary.AverageCrew));
-            Line(b, "Udzial dwoch najczesciej wysylanych", Percent(summary.TopTwoShare));
-            Line(b, "Znane sektory na gre", Number(summary.AverageSectorsKnown));
+            Line(b, "Osoby w ekipie (średnio)", Number(summary.AverageCrew));
+            Line(b, "Udział dwóch najczęściej wysyłanych", Percent(summary.TopTwoShare));
+            Line(b, "Znane sektory na grę", Number(summary.AverageSectorsKnown));
             return b.ToString();
         }
 

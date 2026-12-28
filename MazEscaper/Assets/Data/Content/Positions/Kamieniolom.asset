@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Kamieniolom
   m_EditorClassIdentifier: MazEscaper.Data::Data.PositionAsset
   id: quarry
-  displayName: Kamieniolom
+  displayName: "Kamienio\u0142om"
   resource: 3
   diceLimitPerDay: 6
   unitsPerPip: 1

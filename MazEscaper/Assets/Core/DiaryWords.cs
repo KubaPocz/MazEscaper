@@ -1,7 +1,7 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: treść kartki ze wskazówką napisaną słowami poprzedniej osady (bez polskich znaków, jak reszta tekstów gry).
+    /// Rola: treść kartki ze wskazówką napisaną słowami poprzedniej osady.
     /// Zmienia: nic. Używane przez: UI, testy.
     /// </summary>
     public static class DiaryWords
@@ -16,12 +16,12 @@ namespace Core
 
         private static string ClueLine(Labyrinth labyrinth, Clue clue)
         {
-            string goal = clue.Goal == SectorLocation.Exit ? "brama na zewnatrz" : "wielka sala z mechanizmem";
+            string goal = clue.Goal == SectorLocation.Exit ? "brama na zewnątrz" : "wielka sala z mechanizmem";
             switch (clue.Kind)
             {
-                case ClueKind.Ring: return $"Jedno wiemy na pewno: {goal} lezy {ClueWords.Text(labyrinth, clue)}.";
-                case ClueKind.Distance: return $"Liczymy strefy, bo kompas wariuje. Wychodzi, ze {goal} lezy {ClueWords.Text(labyrinth, clue)}.";
-                default: return $"Obeszlismy krag w obie strony. Blizej jest {ClueWords.Text(labyrinth, clue)}: tam lezy {goal}.";
+                case ClueKind.Ring: return $"Jedno wiemy na pewno: {goal} leży {ClueWords.Text(labyrinth, clue)}.";
+                case ClueKind.Distance: return $"Liczymy strefy, bo kompas wariuje. Wychodzi, że {goal} leży {ClueWords.Text(labyrinth, clue)}.";
+                default: return $"Obeszliśmy krąg w obie strony. Bliżej jest {ClueWords.Text(labyrinth, clue)}: tam leży {goal}.";
             }
         }
     }

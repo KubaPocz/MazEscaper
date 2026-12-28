@@ -36,10 +36,10 @@ namespace Core
             int knownItemSchematics = 0, int foodWaterCapacity = 0, int startingSupplies = 0, int closingDaysChange = 0)
         {
             if (string.IsNullOrEmpty(harderText) || string.IsNullOrEmpty(easierText))
-                throw new ArgumentException($"Sytuacja '{id}': gracz musi znac plus i minus.");
+                throw new ArgumentException($"Sytuacja '{id}': gracz musi znać plus i minus.");
             if (thresholdBonusPercent < 0 || eventWeightPercent < 0 || upgradeCostPercent < 0 || extraPartsPerSector < 0
                 || knownItemSchematics < 0 || foodWaterCapacity < 0 || startingSupplies < 0)
-                throw new ArgumentException($"Sytuacja '{id}': wartosc nie moze byc ujemna.");
+                throw new ArgumentException($"Sytuacja '{id}': wartość nie może być ujemna.");
             if ((positionId != null) != (thresholdBonusPercent != 100) || (frequentEventId != null) != (eventWeightPercent != 100)
                 || (cheaperUpgradeId != null) != (upgradeCostPercent != 100))
                 throw new ArgumentException($"Sytuacja '{id}': procent wymaga stanowiska, wydarzenia albo ulepszenia, i odwrotnie.");

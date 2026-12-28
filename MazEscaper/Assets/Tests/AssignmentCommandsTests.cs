@@ -68,7 +68,7 @@ namespace Tests
             Assert.AreEqual(AssignBlockReason.PositionFull, AssignmentRules.MoveBlockReason(state, resident, 0, "farm"));
             Assert.AreEqual("well", state.Assignments.TargetOf(resident, 0));
             Assert.AreEqual(farm.DiceLimitPerDay, state.Assignments.DiceOn("farm"));
-            Assert.IsTrue(AssignmentRules.CanMove(state, 0, 0, "well"), "z pelnej uprawy mozna zabrac");
+            Assert.IsTrue(AssignmentRules.CanMove(state, 0, 0, "well"), "z pełnej uprawy można zabrać");
         }
 
         [Test]
@@ -147,7 +147,7 @@ namespace Tests
 
             CollectionAssert.AreEqual(new[] { 6, 2, 3 }, state.Dice.Of(0).Values);
             Assert.AreEqual(0, state.Dice.Of(0).RerollsLeft);
-            Assert.Throws<InvalidOperationException>(() => new RerollDieCommand(0, 1).Execute(state), "bez przerzutow");
+            Assert.Throws<InvalidOperationException>(() => new RerollDieCommand(0, 1).Execute(state), "bez przerzutów");
         }
 
         [Test]
@@ -157,10 +157,10 @@ namespace Tests
             state.Dice.Set(0, new[] { 1, 2, 3 }, rerolls: 2);
             new AssignDieCommand(0, 0, "farm").Execute(state);
 
-            Assert.IsFalse(DiceRules.CanReroll(state, 0, 0), "kosc na stanowisku");
+            Assert.IsFalse(DiceRules.CanReroll(state, 0, 0), "kość na stanowisku");
             Assert.IsTrue(DiceRules.CanReroll(state, 0, 1));
             state.Phase = Phase.Evening;
-            Assert.IsFalse(DiceRules.CanReroll(state, 0, 1), "tylko w dzien");
+            Assert.IsFalse(DiceRules.CanReroll(state, 0, 1), "tylko w dzień");
         }
     }
 }

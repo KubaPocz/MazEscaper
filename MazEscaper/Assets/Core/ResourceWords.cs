@@ -1,7 +1,7 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: nazwy surowców w dopełniaczu do wpisów dziennika ("zuzyto 4 drewna"). Bez polskich znaków (czcionka UI).
+    /// Rola: nazwy surowców w dopełniaczu do wpisów dziennika ("zużyto 4 drewna").
     /// </summary>
     public static class ResourceWords
     {
@@ -9,12 +9,12 @@ namespace Core
         {
             switch (resource)
             {
-                case ResourceType.Food: return "zywnosci";
+                case ResourceType.Food: return "żywności";
                 case ResourceType.Water: return "wody";
                 case ResourceType.Wood: return "drewna";
                 case ResourceType.Stone: return "kamienia";
-                case ResourceType.Parts: return "czesci";
-                case ResourceType.Medicine: return "lekow";
+                case ResourceType.Parts: return "części";
+                case ResourceType.Medicine: return "leków";
                 default: return resource.ToString();
             }
         }
@@ -24,11 +24,11 @@ namespace Core
         {
             switch (resource)
             {
-                case ResourceType.Food: return "zywnosc";
-                case ResourceType.Water: return "wode";
+                case ResourceType.Food: return "żywność";
+                case ResourceType.Water: return "wodę";
                 case ResourceType.Wood: return "drewno";
-                case ResourceType.Stone: return "kamien";
-                case ResourceType.Parts: return "czesci";
+                case ResourceType.Stone: return "kamień";
+                case ResourceType.Parts: return "części";
                 case ResourceType.Medicine: return "leki";
                 default: return resource.ToString();
             }
@@ -39,11 +39,11 @@ namespace Core
         {
             switch (resource)
             {
-                case ResourceType.Food: return "zywnoscia";
+                case ResourceType.Food: return "żywnością";
                 case ResourceType.Water: return "woda";
                 case ResourceType.Wood: return "drewnem";
                 case ResourceType.Stone: return "kamieniem";
-                case ResourceType.Parts: return "czesciami";
+                case ResourceType.Parts: return "częściami";
                 case ResourceType.Medicine: return "lekami";
                 default: return resource.ToString();
             }

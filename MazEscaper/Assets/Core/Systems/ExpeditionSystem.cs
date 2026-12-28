@@ -25,8 +25,8 @@ namespace Core
                 {
                     state.EventLog.Add(state.CurrentDay, state.Phase,
                         expedition.Mission == MissionType.Escape
-                            ? $"Cala osada wyruszyla do Wyjscia w {state.Labyrinth.LabelOf(expedition.Target)}: {MemberNames(state, expedition)}."
-                            : $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} wyruszyla: {MemberNames(state, expedition)}.");
+                            ? $"Cała osada wyruszyła do Wyjścia w {state.Labyrinth.LabelOf(expedition.Target)}: {MemberNames(state, expedition)}."
+                            : $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} wyruszyła: {MemberNames(state, expedition)}.");
                     ExpeditionEventSystem.RollRandomEvents(state, expedition);
                 }
                 else
@@ -91,7 +91,7 @@ namespace Core
         private static void SpendNight(GameState state, Expedition expedition, EquipmentItem hammock)
         {
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}: ekipa nocuje w labiryncie"
-                + (hammock != null ? $" ({hammock.Name}: bez Zmeczenia i dodatkowego stresu)." : "."));
+                + (hammock != null ? $" ({hammock.Name}: bez Zmęczenia i dodatkowego stresu)." : "."));
             if (hammock != null)
             {
                 hammock.Use();
@@ -121,7 +121,7 @@ namespace Core
                 // Nikt nie wrócił: zapasy i łup zostają w labiryncie.
                 expedition.Result = new ExpeditionResult(false, target.LootResource, 0, 0,
                     expedition.ReturnDay - expedition.DepartureDay, 0, 0, 0, expedition.TurnedBack, true);
-                state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} nie wrocila.");
+                state.EventLog.Add(state.CurrentDay, state.Phase, $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} nie wróciła.");
                 return;
             }
 
@@ -169,7 +169,7 @@ namespace Core
             }
             else
             {
-                foreach (int unused in expedition.MemberIds)
+                foreach (Resident unused in survivors)
                     found += state.Random.NextInt(config.GatherPerMemberMin, config.GatherPerMemberMax + 1);
                 found = Math.Min(ExpeditionRules.WithLootBonus(expedition.Items, found), target.LootRemaining);
                 target.LootRemaining -= found;
@@ -232,8 +232,8 @@ namespace Core
                 if (item.ReturnPart != null)
                     state.Parts.Add(item.ReturnPart.Id);
                 state.EventLog.Add(state.CurrentDay, state.Phase, item.ReturnPart != null
-                    ? $"{item.Name}: zuzyty przedmiot, odzyskana czesc: {item.ReturnPart.Name}."
-                    : $"{item.Name}: zuzyty przedmiot.");
+                    ? $"{item.Name}: zużyty przedmiot, odzyskana część: {item.ReturnPart.Name}."
+                    : $"{item.Name}: zużyty przedmiot.");
             }
             return wornOut;
         }
@@ -249,7 +249,7 @@ namespace Core
                 names.Add(state.Content.FindPart(id).Name);
             }
             state.EventLog.Add(state.CurrentDay, state.Phase,
-                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosla czesci: {string.Join(", ", names)}.");
+                $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosła części: {string.Join(", ", names)}.");
         }
 
         private static void StoreSchematics(GameState state, Expedition expedition)
@@ -258,7 +258,7 @@ namespace Core
             {
                 state.Schematics.Add(schematic);
                 state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosla schemat: {SchematicRules.Name(state.Content, schematic)}.");
+                    $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosła schemat: {SchematicRules.Name(state.Content, schematic)}.");
             }
         }
 
@@ -278,9 +278,9 @@ namespace Core
             foreach (KeyValuePair<ResourceType, int> find in expedition.Finds)
             {
                 int stored = state.Storehouse.Get(find.Key).AddResource(find.Value);
-                string lost = stored < find.Value ? $" (magazyn pelny: przepadlo {find.Value - stored})" : "";
+                string lost = stored < find.Value ? $" (magazyn pełny: przepadło {find.Value - stored})" : "";
                 state.EventLog.Add(state.CurrentDay, state.Phase,
-                    $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosla znalezisko: {find.Value} {ResourceWords.Genitive(find.Key)}{lost}.");
+                    $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} przyniosła znalezisko: {find.Value} {ResourceWords.Genitive(find.Key)}{lost}.");
             }
         }
 
@@ -303,25 +303,27 @@ namespace Core
                 return;
             Sector exit = EscapeRules.LocatedExit(state);
             state.EventLog.Add(state.CurrentDay, state.Phase, exit != null
-                ? $"Otworzylo sie Wyjscie w strefie {exit.Label}. Cala osada moze ruszac."
-                : "Otworzylo sie Wyjscie. Trzeba je znalezc: wskazowki daja punkty orientacyjne i slady.");
+                ? $"Otworzyło się Wyjście w strefie {exit.Label}. Cała osada może ruszać."
+                : "Otworzyło się Wyjście. Trzeba je znaleźć: wskazówki dają punkty orientacyjne i ślady.");
         }
 
         private static string ResultText(GameState state, Expedition expedition)
         {
             ExpeditionResult result = expedition.Result;
-            string head = $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} wrocila";
+            string head = $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} wróciła";
             if (result.TurnedBack)
                 return head + ": misja przerwana.";
             if (result.Escaped)
-                return $"Osada dotarla do Wyjscia w {state.Labyrinth.LabelOf(expedition.Target)}. Ucieczka!";
+                return $"Osada dotarła do Wyjścia w {state.Labyrinth.LabelOf(expedition.Target)}. Ucieczka!";
             if (result.Mapped)
                 return head + ": strefa zmapowana.";
             if (result.LootResource == ResourceType.Parts)
                 return head + ": strefa przeszukana.";
+            if (result.LootFound == 0)
+                return head + ".";
             string text = $"{head}: przyniesiono {result.LootFound} {ResourceWords.Genitive(result.LootResource)}";
             if (result.LootStored < result.LootFound)
-                text += $" (magazyn pelny: przepadlo {result.LootFound - result.LootStored})";
+                text += $" (magazyn pełny: przepadło {result.LootFound - result.LootStored})";
             return text + ".";
         }
 

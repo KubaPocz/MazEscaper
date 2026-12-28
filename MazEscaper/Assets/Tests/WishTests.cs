@@ -71,7 +71,7 @@ namespace Tests
         {
             GameState state = DayState("make_item");
             WishSystem.ItemMade(state, state.Residents[1]);
-            Assert.IsFalse(Wish(state).IsFulfilled, "przedmiot zrobil ktos inny");
+            Assert.IsFalse(Wish(state).IsFulfilled, "przedmiot zrobił ktoś inny");
 
             WishSystem.ItemMade(state, state.Residents[0]);
             WishSystem.ItemMade(state, state.Residents[0]);
@@ -105,7 +105,7 @@ namespace Tests
             DayWith(state, AssignmentPlan.RestId);
             Assert.AreEqual(1, Wish(state).Progress);
             DayWith(state, "farm");
-            Assert.AreEqual(1, Wish(state).Progress, "dzien pracy sie nie liczy");
+            Assert.AreEqual(1, Wish(state).Progress, "dzień pracy się nie liczy");
             DayWith(state, AssignmentPlan.RestId);
             DayWith(state, AssignmentPlan.RestId);
             Assert.IsTrue(Wish(state).IsFulfilled);
@@ -152,7 +152,7 @@ namespace Tests
             Assert.IsFalse(Wish(state).IsFulfilled);
             state.Residents[0].Statuses.Clear();
             Return(state, Near, night: true, turnedBack: true);
-            Assert.IsTrue(Wish(state).IsFulfilled, "noc sie liczy, nawet gdy ekipa zawrocila");
+            Assert.IsTrue(Wish(state).IsFulfilled, "noc się liczy, nawet gdy ekipa zawróciła");
         }
 
         [Test]

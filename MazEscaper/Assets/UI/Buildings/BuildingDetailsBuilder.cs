@@ -24,7 +24,7 @@ namespace UI
             else
                 AddLines(badge, details);
             if (details.Workers.Count == 0 && state.Phase == Phase.Day)
-                details.Notes.Add(new DetailRow { IconId = "reroll", Text = "Przeciagnij tu kosc z listy osadnikow." });
+                details.Notes.Add(new DetailRow { IconId = "reroll", Text = "Przeciągnij tu kość z listy osadników." });
             return details;
         }
 
@@ -39,16 +39,16 @@ namespace UI
             foreach (YieldThreshold threshold in state.Config.YieldThresholds)
                 details.Thresholds.Add(Threshold(state, position, station, threshold));
             if (position.PairBonus > 0)
-                details.Notes.Add(new DetailRow { IconId = "wish", Text = $"Dwie takie same kosci: {UiText.Bonus($"+{position.PairBonus}")}" });
+                details.Notes.Add(new DetailRow { IconId = "wish", Text = $"Dwie takie same kości: {UiText.Bonus($"+{position.PairBonus}")}" });
             if (position.HighDieBonus > 0)
-                details.Notes.Add(new DetailRow { IconId = "wish", Text = $"Kazda wyrzucona {position.HighDieMin} lub wiecej: {UiText.Bonus($"+{position.HighDieBonus}")}" });
+                details.Notes.Add(new DetailRow { IconId = "wish", Text = $"Każda wyrzucona {position.HighDieMin} lub więcej: {UiText.Bonus($"+{position.HighDieBonus}")}" });
             if (position.UpkeepAmount > 0)
                 details.Notes.Add(Upkeep(state, position));
             if (state.Deposits.Left(position.Id) is int left)
                 details.Notes.Add(new DetailRow { IconId = ResourceEntry.Icon(position.Resource), Text = UiText.Capitalized(UiStationText.DepositLine(state, station, left)) });
             string risk = UiTooltips.PositionRiskShort(state, position);
             if (risk.Length > 0)
-                details.Notes.Add(new DetailRow { IconId = "care", Text = $"{UiText.Status(state.Content, position.RiskStatusId)}: {risk} za kazda kosc" });
+                details.Notes.Add(new DetailRow { IconId = "care", Text = $"{UiText.Status(state.Content, position.RiskStatusId)}: {risk} za każdą kość" });
         }
 
         // "11 oczek x 2, do tego +2 z progu"
@@ -60,11 +60,11 @@ namespace UI
             if (station.Bonus > 0)
                 parts.Add($"+{station.Bonus} z progu");
             if (station.SpecialBonus > 0)
-                parts.Add(position.PairBonus > 0 ? $"+{station.SpecialBonus} za pare" : $"+{station.SpecialBonus} za mocna kosc");
+                parts.Add(position.PairBonus > 0 ? $"+{station.SpecialBonus} za parę" : $"+{station.SpecialBonus} za mocną kość");
             if (station.EventBonus != 0)
                 parts.Add($"{station.EventBonus:+0;-0} wydarzenie");
             if (station.DepletedLoss > 0)
-                parts.Add($"-{station.DepletedLoss} puste zloze");
+                parts.Add($"-{station.DepletedLoss} puste złoże");
             return string.Join(", ", parts);
         }
 
@@ -121,7 +121,7 @@ namespace UI
             var parts = new List<string>();
             int trait = DiceRules.TraitPipBonus(state, resident, placeId);
             if (trait > 0)
-                parts.Add(UiText.Bonus($"{TraitName(resident, position)}: +{trait} do kazdej kosci"));
+                parts.Add(UiText.Bonus($"{TraitName(resident, position)}: +{trait} do każdej kości"));
             int skill = StatusRules.PipBonus(resident, placeId);
             if (skill > 0)
                 parts.Add(UiText.Bonus($"{state.Content.FindStatus(StatusIds.Skill).Name}: +{skill}"));

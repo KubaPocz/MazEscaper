@@ -22,7 +22,7 @@ namespace UI
             {
                 rows.Add(new DetailRow
                 {
-                    IconId = "closed", Tone = CardTone.Warning, Title = UiText.Colored(UiColors.WarningHex, "Jutro zamknie sie przejscie"),
+                    IconId = "closed", Tone = CardTone.Warning, Title = UiText.Colored(UiColors.WarningHex, "Jutro zamknie się przejście"),
                     Text = UiText.Capitalized(PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)) + "."
                 });
             }

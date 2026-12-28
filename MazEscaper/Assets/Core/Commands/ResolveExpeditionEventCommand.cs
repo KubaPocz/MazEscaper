@@ -28,7 +28,7 @@ namespace Core
         {
             ExpeditionChoiceBlockReason reason = ExpeditionEventRules.BlockReason(state, expeditionId, optionId, dice, memberId);
             if (reason != ExpeditionChoiceBlockReason.None)
-                throw new InvalidOperationException($"Nie mozna wybrac opcji '{optionId}': {reason}.");
+                throw new InvalidOperationException($"Nie można wybrać opcji '{optionId}': {reason}.");
             Expedition expedition = state.Expeditions.Find(e => e.Id == expeditionId);
             Resolved = ExpeditionEventSystem.Choose(state, expedition, optionId, dice, memberId);
         }

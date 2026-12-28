@@ -15,7 +15,7 @@ namespace Data
         [Serializable]
         public class EffectData
         {
-            [Tooltip("Co sie stalo; {name} zastepuje imie rannego albo osoby, ktora to zrobila.")]
+            [Tooltip("Co się stało; {name} zastępuje imię rannego albo osoby, która to zrobiła.")]
             [TextArea] public string text = "";
             public int timeCost;
             public bool woundsMember;
@@ -27,14 +27,14 @@ namespace Data
             public bool hasFind;
             public ResourceType findResource = ResourceType.Wood;
             public int findAmount;
-            [Tooltip("Tyle losowych czesci z rodzajow tej gry (rozbrojona pulapka); {part} w tekscie zastepuja ich nazwy.")]
+            [Tooltip("Tyle losowych części z rodzajów tej gry (rozbrojona pułapka); {part} w tekście zastępują ich nazwy.")]
             public int findParts;
-            [Tooltip("Slad: wskazowka o polozeniu Komory albo Wyjscia.")]
+            [Tooltip("Ślad: wskazówka o położeniu Komory albo Wyjścia.")]
             public bool givesClue;
             [Tooltip("Komora mechanizmu: ekipa niesie element ucieczki, trafia do osady po powrocie.")]
             public bool takesElement;
 
-            [Tooltip("Skrytka rzemieslnika: 1 albo 2 = ktory schemat zabiera ekipa, 0 = zaden. {schematic} w tekscie i nazwie opcji to jego nazwa.")]
+            [Tooltip("Skrytka rzemieślnika: 1 albo 2 = który schemat zabiera ekipa, 0 = żaden. {schematic} w tekście i nazwie opcji to jego nazwa.")]
             [Range(0, SchematicRules.OffersPerStash)] public int schematicOffer;
 
             public ExpeditionEffect ToEffect()
@@ -52,22 +52,22 @@ namespace Data
             public string label = "";
             [TextArea] public string hint = "";
             public EffectData effect = new EffectData();
-            [Tooltip("None: bez kosci. Single: kosc X+, Sum: suma X+, Pair: dwie rowne kosci X+.")]
+            [Tooltip("None: bez kości. Single: kość X+, Sum: suma X+, Pair: dwie równe kości X+.")]
             public DiceRequirementKind requirement = DiceRequirementKind.None;
             public int requirementValue = 1;
-            [Tooltip("Przy osobie: ta cecha robi to bez stresu. Przy kosciach: obniza wymaganie o traitPips.")]
+            [Tooltip("Przy osobie: ta cecha robi to bez stresu. Przy kościach: obniża wymaganie o traitPips.")]
             public TraitAsset trait;
             public int traitPips;
-            [Tooltip("Opcja tylko dla ekipy co najmniej tylu osob (0 = kazda).")]
+            [Tooltip("Opcja tylko dla ekipy co najmniej tylu osób (0 = każda).")]
             public int minCrew;
-            [Tooltip("Robi to wskazana osoba (raz na wyprawe) i dostaje stress.")]
+            [Tooltip("Robi to wskazana osoba (raz na wyprawę) i dostaje stress.")]
             public bool needsMember;
             public int stress;
-            [Tooltip("Tylko osoba z cecha trait.")]
+            [Tooltip("Tylko osoba z cechą trait.")]
             public bool expertOnly;
-            [Tooltip("Robi to jeden z tych przedmiotow i traci uzycie (Lom albo Rozporka).")]
+            [Tooltip("Robi to jeden z tych przedmiotów i traci użycie (Łom albo Rozpórka).")]
             public List<EquipmentAsset> equipment = new List<EquipmentAsset>();
-            [Tooltip("Przedmiot z tym ulepszeniem tez to zrobi i traci uzycie (Hak, Zarowka).")]
+            [Tooltip("Przedmiot z tym ulepszeniem też to zrobi i traci użycie (Hak, Żarówka).")]
             public PartAsset upgradePart;
 
             public ExpeditionOptionDefinition ToDefinition()
@@ -81,12 +81,12 @@ namespace Data
 
         [SerializeField] private string id = "";
         [SerializeField] private string displayName = "";
-        [Tooltip("{name} zastepuje imie czlonka ekipy, ktorego dotyczy (ranny).")]
+        [Tooltip("{name} zastępuje imię członka ekipy, którego dotyczy (ranny).")]
         [TextArea] [SerializeField] private string description = "";
         [SerializeField] private ExpeditionEventKind kind = ExpeditionEventKind.Random;
         [SerializeField] private ExpeditionEventCondition condition = ExpeditionEventCondition.Any;
         [SerializeField] private int weight = 1;
-        [Tooltip("Dodatkowa waga za kazdy poziom zagrozenia celu ponad niski.")]
+        [Tooltip("Dodatkowa waga za każdy poziom zagrożenia celu ponad niski.")]
         [SerializeField] private int weightPerThreat;
         [SerializeField] private List<OptionData> options = new List<OptionData>();
 

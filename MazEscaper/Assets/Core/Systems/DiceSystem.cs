@@ -29,7 +29,7 @@ namespace Core
         public static void Reroll(GameState state, int residentId, int dieIndex)
         {
             if (!DiceRules.CanReroll(state, residentId, dieIndex))
-                throw new InvalidOperationException("Tej kosci nie mozna teraz przerzucic.");
+                throw new InvalidOperationException("Tej kości nie można teraz przerzucić.");
             ResidentDice dice = state.Dice.Of(residentId);
             dice.SetValue(dieIndex, RollDie(state));
             dice.RerollsLeft--;

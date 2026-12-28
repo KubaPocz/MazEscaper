@@ -220,7 +220,8 @@ namespace Core
                 return ExpeditionBlockReason.AlreadyMapped;
             if (plan.Mission == MissionType.Gathering && !target.IsKnown)
                 return ExpeditionBlockReason.NotMappedYet;
-            if (plan.Mission == MissionType.Gathering && target.LootRemaining <= 0)
+            // Po element ucieczki odłożony na później można wrócić także do pustej Komory.
+            if (plan.Mission == MissionType.Gathering && target.LootRemaining <= 0 && !target.HasEscapeElement)
                 return ExpeditionBlockReason.NoLootLeft;
             // Ucieczka: cała osada niezależnie od limitów ekipy; inne misje: 2-4 osoby.
             bool escape = plan.Mission == MissionType.Escape;

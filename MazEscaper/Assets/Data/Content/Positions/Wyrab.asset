@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wyrab
   m_EditorClassIdentifier: MazEscaper.Data::Data.PositionAsset
   id: lumber
-  displayName: Wyrab
+  displayName: "Wyr\u0105b"
   resource: 2
   diceLimitPerDay: 6
   unitsPerPip: 1

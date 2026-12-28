@@ -16,7 +16,7 @@ namespace UI
         [SerializeField] private LabyrinthSelection selection;
         [SerializeField] private ExpeditionDraft draft;
         [SerializeField] private GameObject card;
-        [Tooltip("Czy w tym samym miejscu staja panele planu i wyprawy w toku, wiec karta im ustepuje.")]
+        [Tooltip("Czy w tym samym miejscu stają panele planu i wyprawy w toku, więc karta im ustępuje.")]
         [SerializeField] private bool yieldsToExpedition = true;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text subtitle;

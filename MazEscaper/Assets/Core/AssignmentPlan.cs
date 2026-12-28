@@ -75,7 +75,7 @@ namespace Core
         public void Add(int residentId, int dieIndex, string targetId)
         {
             if (IsAssigned(residentId, dieIndex))
-                throw new InvalidOperationException("Ta kosc jest juz przydzielona.");
+                throw new InvalidOperationException("Ta kość jest już przydzielona.");
             entries.Add(new Assignment(residentId, dieIndex, targetId));
         }
 
@@ -83,7 +83,7 @@ namespace Core
         {
             Assignment entry = Find(residentId, dieIndex);
             if (entry == null)
-                throw new InvalidOperationException("Ta kosc nie jest przydzielona.");
+                throw new InvalidOperationException("Ta kość nie jest przydzielona.");
             entries.Remove(entry);
         }
 

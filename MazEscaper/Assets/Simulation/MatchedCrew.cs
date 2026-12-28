@@ -18,7 +18,7 @@ namespace Simulation
 
         public string Name
         {
-            get { return "dobrany sklad"; }
+            get { return "dobrany skład"; }
         }
 
         public List<int> Choose(GameState state, MissionType mission, Sector target, int size)

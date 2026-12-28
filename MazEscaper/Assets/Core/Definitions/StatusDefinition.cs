@@ -74,25 +74,25 @@ namespace Core
             int pipPenalty = 0, int rerolls = 0)
         {
             if (level < 1 || (level == 1) != (familyId == null || familyId == id))
-                throw new ArgumentException($"Status '{id}': stopien 1 jest glowa rodziny (bez familyId), wyzszy stopien wymaga rodziny.");
+                throw new ArgumentException($"Status '{id}': stopień 1 jest głową rodziny (bez familyId), wyższy stopień wymaga rodziny.");
             if ((causesStatusId == null) != (causesChancePercent == 0) || causesChancePercent < 0 || causesChancePercent > 100)
-                throw new ArgumentException($"Status '{id}': wywolanie innego statusu wymaga celu i szansy 1-100%.");
+                throw new ArgumentException($"Status '{id}': wywołanie innego statusu wymaga celu i szansy 1-100%.");
             if (causesStatusId == id)
-                throw new ArgumentException($"Status '{id}': nie moze wywolywac sam siebie.");
+                throw new ArgumentException($"Status '{id}': nie może wywoływać sam siebie.");
             if ((leadsToStatusId == null) != !leadsAfterDays.HasValue || (leadsAfterDays.HasValue && leadsAfterDays.Value < 1))
-                throw new ArgumentException($"Status '{id}': przejscie w inny status wymaga celu i liczby dni (co najmniej 1).");
+                throw new ArgumentException($"Status '{id}': przejście w inny status wymaga celu i liczby dni (co najmniej 1).");
             if (leadsToStatusId == id)
-                throw new ArgumentException($"Status '{id}': nie moze przechodzic sam w siebie.");
+                throw new ArgumentException($"Status '{id}': nie może przechodzić sam w siebie.");
             if (durationMaxDays.HasValue && (!durationDays.HasValue || durationMaxDays.Value < durationDays.Value))
                 throw new ArgumentException($"Status '{id}': maksymalny czas trwania wymaga minimalnego i nie może być od niego krótszy.");
             if (durationDays.HasValue && durationDays.Value < 1)
                 throw new ArgumentException($"Status '{id}': czas trwania musi wynosić co najmniej 1 dzień.");
             if (restShortensDays < 0 || (restShortensDays > 0 && !durationDays.HasValue))
-                throw new ArgumentException($"Status '{id}': skracanie odpoczynkiem wymaga czasu trwania i nie moze byc ujemne.");
+                throw new ArgumentException($"Status '{id}': skracanie odpoczynkiem wymaga czasu trwania i nie może być ujemne.");
             if (careShortensDays < 0 || ((careShortensDays > 0 || requiresCare) && !durationDays.HasValue))
-                throw new ArgumentException($"Status '{id}': leczenie opieka wymaga czasu trwania i nie moze byc ujemne.");
+                throw new ArgumentException($"Status '{id}': leczenie opieką wymaga czasu trwania i nie może być ujemne.");
             if (dicePenalty < 0 || pipPenalty < 0 || pipBonus < 0 || rerolls < 0)
-                throw new ArgumentException($"Status '{id}': kary i premie do kosci nie moga byc ujemne.");
+                throw new ArgumentException($"Status '{id}': kary i premie do kości nie mogą być ujemne.");
             if (restDaysToRemove.HasValue && restDaysToRemove.Value < 1)
                 throw new ArgumentException($"Status '{id}': liczba dni odpoczynku musi wynosić co najmniej 1.");
 
