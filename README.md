@@ -1,71 +1,57 @@
 # MazEscaper
 
-A strategic survival game with base management, made in Unity. Five modern-day people live in a settlement in the middle of a huge labyrinth. The labyrinth closes in about 30 days, and everyone has to be out by then.
-
-You run the settlement during the day and send crews into the labyrinth to map it, bring back supplies and find the way out.
-
-> **Status:** the prototype is complete and playable from the first day to the ending. It is built entirely in 2D UI. The next step is moving the settlement and the labyrinth to 3D. The game text and the design documents are in Polish.
+A strategic survival game about five people trapped in the middle of a huge labyrinth. Run their settlement, send crews into the unknown and get everyone out before the labyrinth closes.
 
 ![Assigning dice to work in the settlement](Docs/Images/assignment.png)
 
-## How it plays
+> The game is a playable prototype in Polish, with temporary graphics and no sound. A 3D settlement and labyrinth come next.
 
-- **Dice are your workforce.** Every morning each settler rolls three dice. You drag them onto work: farm, well, lumber, quarry, workshop, building, care for the wounded or a day off. Production is the sum of the pips plus a threshold bonus.
-- **People are not interchangeable.** Traits, stress, wounds, illness and personal wishes decide who should stay and who should go.
-- **The labyrinth is a deduction puzzle.** The map has 24 zones in three rings around the settlement. Clues narrow down where the Chamber and the Exit are.
-- **Expeditions need decisions.** You choose the target, crew and equipment, then decide what to do when something happens on the way.
-- **The two halves feed each other.** The settlement supplies food and tools. The labyrinth gives parts, medicine, schematics and the way out.
-- **Every run is different.** The map, settlers, starting situation, events and diary pages change from game to game.
+## What it is about
+
+You have about 30 days. Somewhere in the labyrinth is the Chamber, which holds what you need to escape, and somewhere else is the Exit. Until you find them, people have to eat, drink, rest and stay sane.
+
+Every choice costs something. Someone who goes on an expedition does not work in the settlement that day, and someone who never rests will break down sooner or later.
+
+**You win** when you get the escape element and the whole settlement reaches the Exit.
+**You lose** when everyone dies or the labyrinth closes.
+
+## How to play
+
+1. **Morning.** Everyone in the settlement rolls three dice. See what happened and what threatens you today.
+2. **Day.** Drag the dice onto work: food, water, wood, stone, the workshop, building or care for the wounded. Higher rolls give more, and reaching a threshold adds a bonus. You can also give someone the day off.
+3. **Evening.** Read the report and plan the next expedition: where to go, who goes and what they take.
+
+In the labyrinth your crew will run into trouble, and you decide what they do. They bring back supplies, parts for new items and clues about where the Chamber and the Exit are.
 
 | Labyrinth map | Workshop |
 | --- | --- |
 | ![Round labyrinth map with clues](Docs/Images/labyrinth-map.png) | ![Workshop with item recipes](Docs/Images/workshop.png) |
 
-## Under the hood
+### Tips
 
-The game rules are plain C# with no dependency on the user interface, so the same code runs in Unity, in unit tests and in a command-line simulator.
+- Look after stress and rest. An exhausted settlement falls apart quickly.
+- Choose the crew with care. Traits and wounds matter more than having a free person.
+- Compare the clues. Together they often point to a single zone.
+- Do not wait too long. The way to the Exit takes time too.
 
-| Folder in `MazEscaper/Assets` | What it holds |
-| --- | --- |
-| `Core` | Game rules, state, commands and day phases |
-| `Data` | Balance and content stored as ScriptableObjects |
-| `UI` | Views, windows, drag and drop |
-| `Simulation` | Bots that play the game for balancing |
-| `Tests` | 748 edit mode unit tests (NUnit) |
-| `BuildTools` | Editor menu that builds the playtest version |
+### Controls
 
-- Every player action is a command. Reversible ones can be undone.
-- Randomness comes from a seed, so any game can be repeated exactly.
-- Balance is checked by bots over hundreds of games. A sensible bot wins about 36% of them, and a bot that plays at random wins none.
+- Everything is done with the mouse. Drag a die to place it, click a placed die to take it back.
+- Point at a name, icon or number to see what it means.
+- `Alt + Enter` switches between full screen and a window.
+- The game saves itself, so you can close it and finish later.
 
-## Getting started
+Each game has a different map, settlers, starting situation and events.
 
-You need **Unity 6000.3.27f1**.
+## Download
 
-1. Clone the repository.
-2. Open the `MazEscaper` folder inside it as a Unity project.
-3. Open `Assets/Scenes/Prototype.unity` and press Play.
+There is no ready-made download yet. For now you can run the game through Unity:
 
-**Standalone build:** in Unity choose `MazEscaper > Zbuduj wersje dla testerow`. The game is saved to `Builds/MazEscaper`.
-
-**Tests:** open `Window > General > Test Runner` and run the EditMode tests.
-
-**Balance simulator** (needs the .NET 9 SDK, run from the repository root):
-
-```
-dotnet run -c Release --project Tools/SimulationCli -- --games 500 --bot all
-```
-
-## Documents
-
-All in Polish:
-
-- [Game design document](Docs/MazEscaper_GDD.docx)
-- [Architecture](Docs/ARCHITECTURE.md)
-- [Project state](Docs/PROJECT_STATE.md)
-- [Prototype 2.0 plan](Docs/PROTOTYPE_2.md)
+1. Install **Unity 6000.3.27f1** with Unity Hub.
+2. On this page choose **Code > Download ZIP** and unpack it.
+3. In Unity Hub, add the `MazEscaper` folder from inside the unpacked one and open it.
+4. Open `Assets/Scenes/Prototype.unity` and press **Play**.
 
 ## Authors
 
-- **Kuba Pocztowski** ([KubaPocz](https://github.com/KubaPocz)): game design, programming
-- **Patryk Budniok** ([PatrickMonsterr](https://github.com/PatrickMonsterr)): game design, 3D models and animations
+**Kuba Pocztowski** ([KubaPocz](https://github.com/KubaPocz)) and **Patryk Budniok** ([PatrickMonsterr](https://github.com/PatrickMonsterr))
