@@ -78,7 +78,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** lista pokazuje wszystko, co dziś pokazuje wiersz tabeli.
 
-### Etap 4: kości na budynkach
+### Etap 4: kości na budynkach (zrobiony 2026-12-28)
 
 - Przeciąganie kości na budynek, z podświetleniem i podglądem wyniku.
 - Położone kości widać przy budynku. Można je przenieść, zdjąć i cofnąć ruch.
@@ -86,13 +86,14 @@ Czego brakuje:
 - Ulepszenia widać na mapie: plac budowy, a potem gotowy budynek.
 - Tabela przydziału znika.
 
+- Razem z tabelą zniknął panel „Dziś w osadzie”, więc wydarzenia (prawa kolumna) i porcje jedzenia (dół ekranu) mają już miejsca z makiety.
+
 **Gotowe, gdy:** cały dzień w osadzie da się rozegrać bez tabeli.
 
 ### Etap 5: osobne okienka zamiast stałego ekranu
 
 - Kliknięcie budynku otwiera jego okienko, np. Warsztat, magazyn albo ulepszenia.
 - Dziennik, raport i statusy wysuwają się z boku.
-- Porcja jedzenia i zdarzenia dnia dostają własne miejsca.
 - Stary ekran znika całkowicie.
 
 **Gotowe, gdy:** każda funkcja starego ekranu ma nowe miejsce. Sprawdzamy to z listą.

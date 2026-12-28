@@ -10,7 +10,7 @@ namespace UI
     public static class WorkshopDetailsBuilder
     {
         // Ikona surowca w przepisie (młotek, jak na karcie budowy).
-        private const string MaterialIcon = "build";
+        private const string MaterialIcon = "workshop";
         private const string Have = "masz";
         private const string Lack = "brakuje";
 

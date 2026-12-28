@@ -1,0 +1,25 @@
+using System;
+
+namespace UI
+{
+    /// <summary>
+    /// Rola: wspólna baza widoków z tabliczkami miejsc: budynki w świecie 3D i wydarzenia w prawej kolumnie.
+    /// Dzięki niej kość upuszcza się wszędzie tak samo, a GameController nie musi wiedzieć, co jest w 3D.
+    /// Zmienia: nic; chęci gracza przekazuje zdarzeniami.
+    /// Klasy pochodne: SettlementEventsView, World.SettlementPlacesView. Używane przez: GameController.
+    /// </summary>
+    public abstract class PlacesView : GameView
+    {
+        /// <summary>Osoba, kość i cel.</summary>
+        public event Action<int, int, string> DieDropped;
+        public event Action<int, int> TakeBackRequested;
+        public event Action<PlaceAction> PlaceClicked;
+
+        protected void Listen(PlaceBadgeView view)
+        {
+            view.DieDropped += (residentId, die, target) => DieDropped?.Invoke(residentId, die, target);
+            view.TakeBackRequested += (residentId, die) => TakeBackRequested?.Invoke(residentId, die);
+            view.Clicked += action => PlaceClicked?.Invoke(action);
+        }
+    }
+}

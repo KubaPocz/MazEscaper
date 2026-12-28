@@ -8,11 +8,14 @@ namespace UI
     /// <summary>
     /// Rola: wiersz jednej osoby na liście z boku ekranu: zdjęcie, imię, pasek stresu, ikonki statusów i kości.
     /// Przerzut i racja pojawiają się pod kośćmi tylko wtedy, gdy można ich użyć. Nazwy i skutki pokazuje klawisz szczegółów (DetailsOnly).
+    /// Położona kość upuszczona na wiersz wraca do wolnych.
     /// Wejście: Show (treść z SettlerRowBuilder). Zmienia: tylko własne UI; chęci gracza zgłasza zdarzeniami.
     /// Używane przez: SettlerListView.
     /// </summary>
     public class SettlerRowView : MonoBehaviour
     {
+        [SerializeField] private DieDropZone rowZone;
+        [SerializeField] private Image rowBackground;
         [SerializeField] private Button personButton;
         [SerializeField] private TooltipTrigger personTooltip;
         [SerializeField] private PortraitView portrait;
@@ -35,6 +38,7 @@ namespace UI
         [SerializeField] private TMP_Text detailsText;
 
         private ViewPool<DieSlotView> slots;
+        private SettlerRow row;
         private int residentId;
 
         public event Action<int> PersonClicked;
@@ -47,12 +51,24 @@ namespace UI
         {
             personButton.onClick.AddListener(() => PersonClicked?.Invoke(residentId));
             rationButton.onClick.AddListener(() => RationToggled?.Invoke(residentId));
+            rowZone.Dropped += OnRowDropped;
             rerollZone.Dropped += OnRerollDropped;
             rerollTooltip.Text = "Upusc tu wolna kosc, zeby rzucic nia jeszcze raz. Przerzutu nie da sie cofnac.";
         }
 
+        private void OnEnable()
+        {
+            DieDrag.Changed += ShowDrag;
+        }
+
+        private void OnDisable()
+        {
+            DieDrag.Changed -= ShowDrag;
+        }
+
         private void OnDestroy()
         {
+            rowZone.Dropped -= OnRowDropped;
             rerollZone.Dropped -= OnRerollDropped;
         }
 
@@ -60,6 +76,7 @@ namespace UI
         {
             // Nie w Awake: lista bywa odświeżana, zanim pierwszy raz się pokaże.
             slots ??= new ViewPool<DieSlotView>(slotPrefab, diceContainer, OnSlotCreated);
+            this.row = row;
             residentId = row.ResidentId;
             nameText.text = row.Name;
             nameText.color = row.IsAway ? UiColors.Muted : UiColors.Text;
@@ -82,7 +99,7 @@ namespace UI
         {
             rerollZone.gameObject.SetActive(left > 0);
             rerollText.text = left.ToString();
-            HighlightReroll(false);
+            ShowDrag();
         }
 
         private void ShowRation(SettlerRation ration)
@@ -98,13 +115,20 @@ namespace UI
         private void OnSlotCreated(DieSlotView slot)
         {
             slot.TakeBackRequested += dieIndex => TakeBackRequested?.Invoke(residentId, dieIndex);
-            slot.Die.DragStarted += _ => HighlightReroll(true);
-            slot.Die.DragEnded += _ => HighlightReroll(false);
         }
 
-        private void HighlightReroll(bool on)
+        // Trzymana kość tej osoby: gdzie na wierszu można ją upuścić (przerzut wolnej, odłożenie położonej).
+        private void ShowDrag()
         {
-            rerollBackground.color = on ? UiColors.DropTarget : UiColors.ControlBorder;
+            DieView held = DieDrag.Current;
+            SettlerDie own = held != null && row != null && held.ResidentId == residentId ? row.Dice.Find(die => die.Index == held.DieIndex) : null;
+            rerollBackground.color = own != null && own.CanReroll ? UiColors.DropTarget : UiColors.ControlBorder;
+            rowBackground.color = own != null ? UiColors.SelectedFill : UiColors.PanelBorder;
+        }
+
+        private void OnRowDropped(DieView die)
+        {
+            TakeBackRequested?.Invoke(die.ResidentId, die.DieIndex);
         }
 
         private void OnRerollDropped(DieView die)

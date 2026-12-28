@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera je kliknięcie osoby na liście osadników albo w tabeli przydziału.
+    /// Rola: okno osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera je kliknięcie osoby na liście osadników.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class SettlerView : GameView

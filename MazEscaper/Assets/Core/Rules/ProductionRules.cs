@@ -99,10 +99,15 @@ namespace Core
         {
             if (state.Content.FindPosition(positionId) == null)
                 return 0;
+            return StationWithDie(state, resident, dieIndex, positionId).Total - Station(state, positionId).Total;
+        }
+
+        // Plon stanowiska, gdyby położyć na nim jeszcze tę kość (podgląd przy przeciąganiu). Kość nie może już na nim leżeć.
+        public static StationYield StationWithDie(GameState state, Resident resident, int dieIndex, string positionId)
+        {
             PipsAndRolls(state, positionId, 0, out int pips, out List<int> rolls);
-            int before = YieldOf(state, positionId, pips, rolls, 0).Total;
             rolls.Add(DiceRules.RawValue(state, resident.Id, dieIndex));
-            return YieldOf(state, positionId, pips + DiceRules.EffectiveValue(state, resident, dieIndex, positionId), rolls, 0).Total - before;
+            return YieldOf(state, positionId, pips + DiceRules.EffectiveValue(state, resident, dieIndex, positionId), rolls, 0);
         }
 
         // Premia stanowiska za same wyrzucone wyniki: kary i premie oczek jej nie zmieniają.

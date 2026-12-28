@@ -2,6 +2,8 @@ using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 
 namespace World
 {
@@ -73,7 +75,7 @@ namespace World
                 return;
             }
 
-            bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool overUi = IsOverUi();
             Vector2 pan = move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
 
             // Przeciąganie zaczęte nad mapą trwa także wtedy, gdy kursor wjedzie na interfejs.
@@ -93,6 +95,15 @@ namespace World
             framing.Zoom(step, point.action.ReadValue<Vector2>() - center, Screen.height);
 
             Apply();
+        }
+
+        // Budynki też łapią mysz (BuildingPlace), ale to nie interfejs: nad nimi kamera ma działać dalej.
+        private static bool IsOverUi()
+        {
+            var module = EventSystem.current != null ? EventSystem.current.currentInputModule as InputSystemUIInputModule : null;
+            if (module == null || Mouse.current == null)
+                return false;
+            return module.GetLastRaycastResult(Mouse.current.deviceId).module is GraphicRaycaster;
         }
 
         private void Apply()

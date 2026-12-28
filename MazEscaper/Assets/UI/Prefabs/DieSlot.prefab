@@ -112,6 +112,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MazEscaper.UI::UI.DieSlotView
   die: {fileID: 51175681641807194}
+  freeBlock: {fileID: 6969111205649482132}
   placedButton: {fileID: 2925734747099396628}
   placedIcon: {fileID: 3410701401362581016}
   placedTooltip: {fileID: 8510224901913656437}

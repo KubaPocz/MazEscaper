@@ -1121,6 +1121,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1aa0873365fd3a6478a5a32ccf8c25c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MazEscaper.UI::UI.SettlerRowView
+  rowZone: {fileID: 7545480957240389437}
+  rowBackground: {fileID: 8959253407666828221}
   personButton: {fileID: 8630452335692860645}
   personTooltip: {fileID: 3042147916058881859}
   portrait: {fileID: 2927369977126520433}
@@ -2727,6 +2729,7 @@ GameObject:
   - component: {fileID: 8959253407666828221}
   - component: {fileID: 5922748555180375187}
   - component: {fileID: 2032052639781222588}
+  - component: {fileID: 7545480957240389437}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -2839,6 +2842,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &7545480957240389437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7941222870970831973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a74c43cb5ac19a49bafa5928f96a719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.UI::UI.DieDropZone
 --- !u!1 &8189218705623744079
 GameObject:
   m_ObjectHideFlags: 0

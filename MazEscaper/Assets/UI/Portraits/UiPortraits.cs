@@ -7,7 +7,7 @@ namespace UI
     /// <summary>
     /// Rola: zdjęcie osadnika po id, to samo w każdym miejscu ekranu, także dla poległych.
     /// Zmienia: nic poza własną pamięcią wczytanych wyglądów.
-    /// Używane przez: lista osadników, tabela przydziału, wybór ekipy, okno osadnika, ekran startu, Dziennik, ekran końca.
+    /// Używane przez: lista osadników, tabliczki budynków, wybór ekipy, okno osadnika, ekran startu, Dziennik, ekran końca.
     /// </summary>
     public static class UiPortraits
     {

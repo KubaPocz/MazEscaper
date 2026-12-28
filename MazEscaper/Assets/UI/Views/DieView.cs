@@ -8,9 +8,9 @@ namespace UI
     /// <summary>
     /// Rola: jedna kość na ekranie: liczba oczek (już z premiami i karami). Pomarańczowa ramka: oczka podniesione premią.
     /// Przeciąga się myszką na pole (DragToken); kliknięcie kości położonej na polu zgłasza chęć zdjęcia.
-    /// Wejście: Bind (wartości policzone przez wiersz z reguł Core).
+    /// Wejście: Bind (wartości policzone wcześniej z reguł Core).
     /// Zmienia: tylko własne UI; stan gry zmienia kontroler po upuszczeniu.
-    /// Używane przez: AssignmentRowView (kości wiersza), ExpeditionDecisionView (pula ekipy), DieDropZone (rozpoznaje upuszczoną kość).
+    /// Używane przez: DieSlotView i PlaceCrewView (kości osadników), ExpeditionDecisionView (pula ekipy), DieDropZone (rozpoznaje upuszczoną kość).
     /// </summary>
     public class DieView : DragToken
     {
@@ -48,11 +48,14 @@ namespace UI
 
         protected override void OnDragStarted()
         {
+            if (ResidentId != NoResident)
+                DieDrag.Begin(this);
             DragStarted?.Invoke(this);
         }
 
         protected override void OnDragEnded()
         {
+            DieDrag.End(this);
             DragEnded?.Invoke(this);
         }
 

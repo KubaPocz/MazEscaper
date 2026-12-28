@@ -1,8 +1,8 @@
 namespace UI
 {
     /// <summary>
-    /// Rola: miejsce na kość (pole celu, wolne kości wiersza, przerzut, opcja decyzji).
-    /// Używane przez: AssignmentCellView, AssignmentRowView, DecisionOptionView, ExpeditionDecisionView.
+    /// Rola: miejsce na kość (budynek i jego tabliczka, wiersz osadnika, przerzut, opcja decyzji).
+    /// Używane przez: PlaceBadgeView, World.BuildingPlace, SettlerRowView, DecisionOptionView, ExpeditionDecisionView.
     /// </summary>
     public class DieDropZone : DropZone<DieView>
     {

@@ -41,6 +41,7 @@ namespace UI
         public string PlaceIconId { get; set; }
         public string PlaceName { get; set; }
         public bool Wasted { get; set; }
+        public bool Draggable { get; set; }
         public bool CanReroll { get; set; }
         public bool CanTakeBack { get; set; }
 

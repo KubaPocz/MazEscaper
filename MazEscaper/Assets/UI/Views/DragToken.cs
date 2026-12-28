@@ -22,6 +22,7 @@ namespace UI
         private Transform homeParent;
         private int homeIndex;
         private Rect homeArea;
+        private bool dropped;
         private float restAlpha = 1f;
         private Canvas rootCanvas;
 
@@ -45,6 +46,7 @@ namespace UI
             if (!Draggable)
                 return;
             IsDragging = true;
+            dropped = false;
             homeParent = transform.parent;
             homeIndex = transform.GetSiblingIndex();
             homeArea = ClickArea(eventData.pressEventCamera);
@@ -69,6 +71,17 @@ namespace UI
                 Follow(eventData);
         }
 
+        public bool CameFrom(Transform zone)
+        {
+            return homeParent != null && homeParent.IsChildOf(zone);
+        }
+
+        // Element trafił na inne miejsce, więc puszczenie nie jest już kliknięciem.
+        public void MarkDropped()
+        {
+            dropped = true;
+        }
+
         // Upuszczenie (DropZone) przychodzi przed końcem przeciągania. Jeśli właściciel przeniósł już element na nowe miejsce,
         // zostaje tam; inaczej (upuszczenie obok pola albo niedozwolone) wraca, skąd go wzięto.
         public void OnEndDrag(PointerEventData eventData)
@@ -89,7 +102,7 @@ namespace UI
                 transform.SetSiblingIndex(homeIndex);
             }
             OnDragEnded();
-            if (eventData.button == PointerEventData.InputButton.Left && homeArea.Contains(eventData.position))
+            if (!dropped && eventData.button == PointerEventData.InputButton.Left && homeArea.Contains(eventData.position))
                 OnClicked();
         }
 

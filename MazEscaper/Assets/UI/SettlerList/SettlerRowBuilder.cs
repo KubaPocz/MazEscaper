@@ -64,6 +64,7 @@ namespace UI
                     PlaceIconId = target != null ? UiTargets.IconId(state.Content, target) : null,
                     PlaceName = target != null ? UiTargets.Name(state.Content, target) : null,
                     Wasted = dayOff && target == null,
+                    Draggable = state.Phase == Phase.Day && target == null && !dayOff,
                     CanReroll = DiceRules.CanReroll(state, resident.Id, i),
                     CanTakeBack = target != null && AssignmentRules.CanRemove(state, resident.Id, i)
                 });

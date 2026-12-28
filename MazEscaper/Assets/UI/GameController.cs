@@ -3,6 +3,7 @@ using UnityEngine;
 using Core;
 using Data;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Random = UnityEngine.Random;
 using Exception = System.Exception;
 
@@ -14,9 +15,10 @@ namespace UI
         [SerializeField] private GameContentAsset contentAsset;
         [SerializeField] private int fixedSeed = 0;
         [SerializeField] private List<GameView> views = new List<GameView>();
-        [SerializeField] private AssignmentPanelView assignmentPanelView;
         [SerializeField] private SettlerListView settlerListView;
-        [SerializeField] private SettlementDayView settlementDayView;
+        [SerializeField] private List<PlacesView> placesViews = new List<PlacesView>();
+        [SerializeField] private PortionBarView portionBarView;
+        [SerializeField] private Button undoButton;
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
@@ -43,28 +45,28 @@ namespace UI
             state = (useSave ? TryLoad(content) : null) ?? NewGame(content);
             RenderViews();
             
-            assignmentPanelView.AssignRequested += OnAssignRequested;
-            assignmentPanelView.DieMoveRequested += OnDieMoveRequested;
-            assignmentPanelView.RerollRequested += OnRerollRequested;
-            assignmentPanelView.RationToggled += OnRationToggled;
+            foreach (PlacesView places in placesViews)
+            {
+                places.DieDropped += OnDieMoveRequested;
+                places.TakeBackRequested += OnDieTakeBackRequested;
+                places.PlaceClicked += OnPlaceClicked;
+            }
             settlerListView.PersonClicked += settlerView.Open;
             settlerListView.TakeBackRequested += OnDieTakeBackRequested;
             settlerListView.RerollRequested += OnRerollRequested;
             settlerListView.RationToggled += OnRationToggled;
-            assignmentPanelView.WorkshopRequested += workshopView.Open;
             workshopView.OrderRequested += OnWorkshopOrderRequested;
             workshopView.SectorRequested += OnSectorRequested;
-            settlementDayView.PortionChosen += OnPortionChosen;
+            portionBarView.PortionChosen += OnPortionChosen;
             settlementUpgradesView.BuildRequested += OnBuildRequested;
             settlementUpgradesView.CancelRequested += OnBuildCancelRequested;
-            assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
+            undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             endingView.NewGameRequested += OnNewGameRequested;
             startScreenView.KitChosen += OnStartingKitChosen;
-            assignmentPanelView.PersonClicked += settlerView.Open;
             journalView.MapRequested += OnMapRequested;
             journalView.PageRequested += diaryPageView.Open;
             diaryPageView.MapRequested += OnMapRequested;
@@ -115,18 +117,19 @@ namespace UI
 
         void OnDestroy()
         {
-            assignmentPanelView.AssignRequested -= OnAssignRequested;
-            assignmentPanelView.DieMoveRequested -= OnDieMoveRequested;
-            assignmentPanelView.RerollRequested -= OnRerollRequested;
-            assignmentPanelView.RationToggled -= OnRationToggled;
+            foreach (PlacesView places in placesViews)
+            {
+                places.DieDropped -= OnDieMoveRequested;
+                places.TakeBackRequested -= OnDieTakeBackRequested;
+                places.PlaceClicked -= OnPlaceClicked;
+            }
             settlerListView.PersonClicked -= settlerView.Open;
             settlerListView.TakeBackRequested -= OnDieTakeBackRequested;
             settlerListView.RerollRequested -= OnRerollRequested;
             settlerListView.RationToggled -= OnRationToggled;
-            assignmentPanelView.WorkshopRequested -= workshopView.Open;
             workshopView.OrderRequested -= OnWorkshopOrderRequested;
             workshopView.SectorRequested -= OnSectorRequested;
-            settlementDayView.PortionChosen -= OnPortionChosen;
+            portionBarView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
             settlementUpgradesView.CancelRequested -= OnBuildCancelRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
@@ -135,7 +138,6 @@ namespace UI
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             endingView.NewGameRequested -= OnNewGameRequested;
             startScreenView.KitChosen -= OnStartingKitChosen;
-            assignmentPanelView.PersonClicked -= settlerView.Open;
             journalView.MapRequested -= OnMapRequested;
             journalView.PageRequested -= diaryPageView.Open;
             diaryPageView.MapRequested -= OnMapRequested;
@@ -146,7 +148,7 @@ namespace UI
         {
             foreach (GameView view in views)
                 view.Render(state);
-            assignmentPanelView.undoButton.interactable = commandHistory.CanUndo(state);
+            undoButton.interactable = commandHistory.CanUndo(state);
         }
 
         // Przycisk fazy: gdy zalecane czynności nie są zrobione (PhaseReadiness), najpierw "Na pewno?".
@@ -179,13 +181,23 @@ namespace UI
             RenderViews();
         }
 
-        // "+ wstaw": najlepsza pasująca wolna kość (DiceRules.SuggestedDie).
-        private void OnAssignRequested(int residentId, string targetId)
+        private void OnPlaceClicked(PlaceAction action)
         {
-            if (!AssignmentRules.CanAssignAny(state, residentId, targetId))
-                return;
-            Resident resident = AssignmentRules.FindResident(state, residentId);
-            Execute(new AssignDieCommand(residentId, DiceRules.SuggestedDie(state, resident, targetId), targetId));
+            switch (action)
+            {
+                case PlaceAction.Workshop:
+                    workshopView.Open();
+                    break;
+                case PlaceAction.Upgrades:
+                    settlementUpgradesView.Open();
+                    break;
+                case PlaceAction.Labyrinth:
+                    centerTabs.ShowLabyrinth();
+                    break;
+                case PlaceAction.Decision:
+                    expeditionDecisionView.Open();
+                    break;
+            }
         }
 
         private void OnDieTakeBackRequested(int residentId, int dieIndex)
@@ -193,7 +205,7 @@ namespace UI
             OnDieMoveRequested(residentId, dieIndex, null);
         }
 
-        // Upuszczenie kości: na pole (położenie albo przeniesienie z innego pola) albo do wolnych (cel null = zdjęcie).
+        // Upuszczenie kości: na cel (położenie albo przeniesienie z innego celu) albo do wolnych (cel null = zdjęcie).
         // Upuszczenie niedozwolone nic nie zmienia: kość wraca na swoje miejsce.
         private void OnDieMoveRequested(int residentId, int dieIndex, string targetId)
         {

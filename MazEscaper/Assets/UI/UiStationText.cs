@@ -4,8 +4,8 @@ using Core;
 namespace UI
 {
     /// <summary>
-    /// Rola: teksty nagłówka stanowiska w tabeli przydziału: plon, ile brakuje do progu, skąd premia, ile materiału zużyje dzień pracy i co zostało w złożu.
-    /// Zmienia: nic (czyste funkcje). Używane przez: StationHeaderView.
+    /// Rola: teksty stanowiska na tabliczce nad budynkiem: plon, ile brakuje do progu, skąd premia, ile materiału zużyje dzień pracy i co zostało w złożu.
+    /// Zmienia: nic (czyste funkcje). Używane przez: PlaceBadges, DropPreview.
     /// </summary>
     public static class UiStationText
     {
@@ -40,7 +40,7 @@ namespace UI
             return string.Join("\n", lines);
         }
 
-        private static string PipsLine(PositionDefinition position, StationYield station)
+        public static string PipsLine(PositionDefinition position, StationYield station)
         {
             string pips = UiText.Pips(station.Pips);
             if (station.SpecialBonus > 0)

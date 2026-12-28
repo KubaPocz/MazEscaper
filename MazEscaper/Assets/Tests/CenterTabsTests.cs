@@ -14,12 +14,12 @@ namespace Tests
             Assert.AreEqual(CenterTab.Settlement, CenterTabsView.ForPhase(CenterTab.Settlement, phase, false));
         }
 
-        [TestCase(Phase.Day, false, CenterTab.Assignment)]
+        [TestCase(Phase.Morning, false, CenterTab.Settlement)]
+        [TestCase(Phase.Day, false, CenterTab.Settlement)]
         [TestCase(Phase.Evening, false, CenterTab.Labyrinth)]
-        [TestCase(Phase.Evening, true, CenterTab.Assignment)]
-        public void ForPhase_InPanels_ShowsWhatPhaseNeeds(Phase phase, bool expeditionActive, CenterTab expected)
+        [TestCase(Phase.Evening, true, CenterTab.Settlement)]
+        public void ForPhase_OnMap_StaysOnlyToPlan(Phase phase, bool expeditionActive, CenterTab expected)
         {
-            Assert.AreEqual(expected, CenterTabsView.ForPhase(CenterTab.Assignment, phase, expeditionActive));
             Assert.AreEqual(expected, CenterTabsView.ForPhase(CenterTab.Labyrinth, phase, expeditionActive));
         }
     }

@@ -365,22 +365,14 @@ namespace UI
                 b.AppendLine($"Wolne: {AssignmentRules.FreeDiceCount(state, resident.Id)}");
             ResidentDice dice = state.Dice.Of(resident.Id);
             if (dice != null && dice.RerollsLeft > 0)
-                b.AppendLine($"Przerzuty: {dice.RerollsLeft} (przeciagnij wolna kosc na \"Przerzuc\").");
-            b.Append(UiText.Colored(UiColors.MutedHex, "Przeciagnij kosc myszka na pole. Kosc z pola przeciagnij z powrotem albo kliknij, zeby ja zdjac."));
+                b.AppendLine($"Przerzuty: {dice.RerollsLeft} (przeciagnij wolna kosc na znak przerzutu).");
+            b.Append(UiText.Colored(UiColors.MutedHex, "Przeciagnij kosc myszka na budynek. Kliknij polozona kosc, zeby ja zabrac."));
             return b.ToString();
         }
 
-        // ---------- Komórka przydziału ----------
+        // ---------- Upuszczanie kości ----------
 
-        // Znak w polu, na którym dziś nic nie położy: ikonka statusu, który blokuje, albo kreska. Powód jest w podpowiedzi.
-        public static string CellNote(GameState state, int residentId, string targetId)
-        {
-            Resident resident = AssignmentRules.FindResident(state, residentId);
-            StatusDefinition blocking = resident != null ? StatusRules.BlockingStatus(resident, targetId) : null;
-            return blocking != null ? UiText.StatusIconOnly(blocking) : UiText.Colored(UiColors.MutedHex, "-");
-        }
-
-        // Krótko w polu, nad którym gracz trzyma kość: co da (plon, koszt) albo czemu nie można jej tu położyć.
+        // Krótko na tabliczce, nad którą gracz trzyma kość: co da (plon, koszt) albo czemu nie można jej tu położyć.
         public static string DropPreview(GameState state, int residentId, int dieIndex, string targetId, AssignBlockReason reason)
         {
             Resident resident = AssignmentRules.FindResident(state, residentId);
@@ -430,113 +422,7 @@ namespace UI
             }
         }
 
-        public static string Cell(GameState state, int residentId, string targetId)
-        {
-            Resident resident = AssignmentRules.FindResident(state, residentId);
-            if (resident == null)
-                return "";
-            if (targetId == AssignmentPlan.RestId)
-                return Rest(state, resident);
-
-            ActionDefinition action = state.Content.FindAction(targetId);
-            if (action != null)
-                return ActionCell(state, resident, action);
-
-            PositionDefinition position = state.Content.FindPosition(targetId);
-            if (position == null)
-                return "";
-            var b = new StringBuilder();
-            b.AppendLine($"<b>{resident.Name}: {position.Name}</b>");
-
-            AssignBlockReason reason = AssignmentRules.BlockReasonAny(state, residentId, targetId);
-            if (reason != AssignBlockReason.None)
-                b.AppendLine(BlockReasonText(state, resident, targetId, reason));
-
-            ProductionBreakdown breakdown = ProductionRules.Breakdown(state, residentId, targetId);
-            var parts = new List<string>();
-            foreach (int index in state.Assignments.DiceIndexes(residentId, targetId))
-                parts.Add(DiceRules.EffectiveValue(state, resident, index, targetId).ToString());
-            if (parts.Count > 0)
-                b.AppendLine($"Kosci: {string.Join(", ", parts)}");
-            foreach (TraitDefinition trait in resident.Traits)
-            {
-                if (breakdown.TraitBonus != 0 && (position.Resource == ResourceType.Food ? trait.FoodPipBonus : trait.WaterPipBonus) != 0)
-                    b.AppendLine($"{trait.Name}: {UiText.Bonus(Signed(breakdown.TraitBonus))} oczek");
-            }
-            if (breakdown.StatusBonus != 0)
-                b.AppendLine($"Statusy ({UiText.Status(state.Content, StatusIds.Skill)}): {UiText.Bonus(Signed(breakdown.StatusBonus))} oczek");
-            AppendStation(b, state, position);
-
-            StatusDefinition riskStatus = position.RiskStatusId != null ? state.Content.FindStatus(position.RiskStatusId) : null;
-            if (riskStatus != null)
-            {
-                int perPointRisk = (int)System.Math.Round(state.Config.RiskChancePerDie * 100f);
-                string line = UiText.Colored(UiColors.DangerHex, $"Ryzyko {RiskPercent(state, resident, targetId)}%")
-                    + $": {UiText.Status(riskStatus)} ({perPointRisk}% za kosc";
-                int modifier = StatusRules.NegativeChancePercent(resident);
-                if (modifier != 0)
-                    line += $", statusy {Signed(modifier)}%";
-                b.AppendLine(line + ")");
-                b.AppendLine($"{UiText.Status(riskStatus)}: {UiText.Colored(UiColors.MutedHex, StatusEffects(state, riskStatus))}");
-            }
-            return b.ToString().TrimEnd();
-        }
-
-        public static string BlockReasonText(GameState state, Resident resident, string targetId, AssignBlockReason reason)
-        {
-            switch (reason)
-            {
-                case AssignBlockReason.NotDayPhase: return "Przydzial tylko w fazie Dzien.";
-                case AssignBlockReason.OnExpedition:
-                    return "Na wyprawie: " + UiExpeditionText.AwayLine(state, ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay)) + ".";
-                case AssignBlockReason.BlockedByStatus:
-                    return $"Zablokowane przez status {UiText.Status(StatusRules.BlockingStatus(resident, targetId))}.";
-                case AssignBlockReason.NoFreeDice: return "Brak wolnych kosci.";
-                case AssignBlockReason.PositionFull: return "Stanowisko ma juz komplet kosci na dzis.";
-                case AssignBlockReason.DieTooLow:
-                    return $"Potrzebna kosc {DiceRules.MinValue(state, targetId)}+, a wolne kosci sa nizsze.";
-                case AssignBlockReason.DieAlreadyAssigned: return "Ta kosc jest juz przydzielona.";
-                case AssignBlockReason.NoSuchDie: return "Nie ma takiej kosci.";
-                case AssignBlockReason.ActionUnavailable: return "Ta czynnosc nie jest dzis potrzebna.";
-                case AssignBlockReason.NobodyToTalkTo: return "Nikt inny w osadzie nie ma stresu.";
-                case AssignBlockReason.NotEnoughResources: return "Za malo surowcow na te czynnosc.";
-                case AssignBlockReason.ConflictWithPartner:
-                    return $"Konflikt: {StatusRules.ConflictPartnerOn(state, resident, targetId).Name} juz tu pracuje.";
-                case AssignBlockReason.DayOff:
-                    return "Ma dzis dzien wolny. Zdejmij kosc z Odpoczynku, zeby pracowal.";
-                case AssignBlockReason.HasWork:
-                    return (targetId == AssignmentPlan.RestId ? "Dzien wolny" : "Praca w Warsztacie")
-                        + " to caly dzien: najpierw zdejmij kosci tej osoby z pracy.";
-                case AssignBlockReason.CraftDay:
-                    return "Pracuje dzis caly dzien w Warsztacie.";
-                case AssignBlockReason.NoWorkshopOrder:
-                    return "Najpierw wybierz, co zrobic: kliknij naglowek kolumny albo Warsztat na gornym pasku.";
-                case AssignBlockReason.NeedsCraftsman:
-                    return "Na tyle ulepszen potrzeba Majsterkowicza.";
-                default: return "Nie mozna przydzielic.";
-            }
-        }
-
         // ---------- Odpoczynek ----------
-
-        public static string Rest(GameState state, Resident resident)
-        {
-            var b = new StringBuilder();
-            b.AppendLine($"<b>{resident.Name}: Odpoczynek</b>");
-            GameContent content = state.Content;
-            AssignBlockReason reason = AssignmentRules.BlockReasonAny(state, resident.Id, AssignmentPlan.RestId);
-            if (reason != AssignBlockReason.None && reason != AssignBlockReason.DayOff)
-                b.AppendLine(BlockReasonText(state, resident, AssignmentPlan.RestId, reason));
-            b.AppendLine("Dowolna kosc = caly dzien wolny (pozostale kosci przepadaja):");
-            b.AppendLine($"- {UiText.Status(content, StatusIds.Rested)}{RestedDays(state)}, jesli osoba dostanie pelna dawke {UiText.Resource(ResourceType.Food, "jedzenia")} i {UiText.Resource(ResourceType.Water, "wody")}");
-            b.AppendLine($"- {UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu");
-            b.AppendLine($"- zeruje dni pracy ({UiText.Status(content, StatusIds.Fatigue)})");
-            b.AppendLine($"- pomaga zdjac: {UiText.Status(content, StatusIds.Fatigue)}, {UiText.Status(content, StatusIds.Exhaustion)}");
-            string tonight = TonightText(state, resident);
-            if (tonight.Length > 0)
-                b.Append("Dzis wieczorem (+ dojdzie, - zniknie): " + tonight);
-            return b.ToString().TrimEnd();
-        }
 
         // Jak długo trwa Wypoczęty, np. " na 2 dni"; bez stałego czasu pusty tekst.
         private static string RestedDays(GameState state)
@@ -563,9 +449,9 @@ namespace UI
                 + $"Zdejmuje {UiText.Status(content, StatusIds.Fatigue)}{RestDays(state, StatusIds.Fatigue)} i {UiText.Status(content, StatusIds.Exhaustion)}{RestDays(state, StatusIds.Exhaustion)}.";
         }
 
-        // ---------- Stanowisko (nagłówek kolumny) ----------
+        // ---------- Stanowisko ----------
 
-        // Krótki znacznik ryzyka do nagłówka kolumny, np. "ryzyko 5%" (za kosc; szczegóły w podpowiedzi). Pusty dla stanowisk bez ryzyka.
+        // Krótki znacznik ryzyka na tabliczkę, np. "ryzyko 5%" (za kosc; szczegóły w podpowiedzi). Pusty dla stanowisk bez ryzyka.
         public static string PositionRiskShort(GameState state, PositionDefinition position)
         {
             if (position.RiskStatusId == null || state.Content.FindStatus(position.RiskStatusId) == null)
@@ -618,17 +504,6 @@ namespace UI
 
         // ---------- Czynności (np. Ognisko) ----------
 
-        private static string ActionCell(GameState state, Resident resident, ActionDefinition action)
-        {
-            var b = new StringBuilder();
-            b.AppendLine($"<b>{resident.Name}: {action.Name}</b>");
-            AssignBlockReason reason = AssignmentRules.BlockReasonAny(state, resident.Id, action.Id);
-            if (reason != AssignBlockReason.None && state.Assignments.DiceCount(resident.Id, action.Id) == 0)
-                b.AppendLine(BlockReasonText(state, resident, action.Id, reason));
-            b.Append(ActionDescription(state, action));
-            return b.ToString().TrimEnd();
-        }
-
         public static string ActionHeader(GameState state, ActionDefinition action)
         {
             return $"<b>{action.Name}</b>\n{ActionDescription(state, action)}";
@@ -639,7 +514,7 @@ namespace UI
         {
             b.AppendLine("Jedna osoba na caly dzien robi albo naprawia jeden przedmiot na wyprawe, gotowy wieczorem. Zdejmuje to z niej "
                 + $"{UiText.Status(state.Content, StatusIds.Fatigue)} i nie liczy sie jako dzien pracy.");
-            b.AppendLine("Kliknij naglowek, zeby wybrac przedmiot i osobe.");
+            b.AppendLine("Kliknij Warsztat, zeby wybrac przedmiot i osobe.");
             EquipmentDefinition item = WorkshopRules.Item(state, state.WorkshopOrder);
             if (item != null)
                 b.AppendLine($"Wybrane: <b>{item.Name}</b> ({UiWorkshopText.Recipe(state.Content, item)}).");
@@ -833,7 +708,7 @@ namespace UI
 
         // ---------- Pomocnicze ----------
 
-        private static int RiskPercent(GameState state, Resident resident, string targetId)
+        public static int RiskPercent(GameState state, Resident resident, string targetId)
         {
             PositionDefinition position = state.Content.FindPosition(targetId);
             if (position == null)

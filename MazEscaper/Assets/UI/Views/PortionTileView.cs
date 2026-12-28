@@ -7,14 +7,16 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: jeden kafelek wyboru porcji jedzenia: nazwa, ile żywności zje osada i co ze stresem.
-    /// Zmienia: tylko własne UI; wybór zgłasza zdarzeniem. Używane przez: SettlementDayView.
+    /// Rola: jeden kafelek wyboru porcji jedzenia: ile żywności zje osada, a z klawiszem szczegółów także nazwa i co ze stresem.
+    /// Zmienia: tylko własne UI; wybór zgłasza zdarzeniem. Używane przez: PortionBarView.
     /// </summary>
     public class PortionTileView : MonoBehaviour
     {
         [SerializeField] private FoodPortion portion;
         [SerializeField] private Image border;
         [SerializeField] private Image fill;
+        [SerializeField] private Image icon;
+        [SerializeField] private TMP_Text amount;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text details;
         [SerializeField] private Button button;
@@ -31,7 +33,8 @@ namespace UI
             bool selected = PortionRules.On(state) == portion;
             bool affordable = portion != FoodPortion.Lavish || PortionRules.IsAffordable(state, portion);
             title.text = UiEveningReportText.PortionName(portion);
-            title.color = affordable ? UiColors.Text : UiColors.Muted;
+            amount.text = $"<b>{ConsumptionRules.FoodNeeded(state, portion)}</b>";
+            title.color = amount.color = icon.color = affordable ? UiColors.Text : UiColors.Muted;
             details.text = UiPortionText.Details(state, portion);
             button.interactable = PortionRules.CanChoose(state, portion);
             UiSkin.PaintOutlined(border, fill, selected ? UiColors.Primary : UiColors.ControlBorder,

@@ -12,13 +12,13 @@ namespace UI
     public class DieSlotView : MonoBehaviour
     {
         [SerializeField] private DieView die;
+        // Chowa się miejsce, nie kość: trzymana przez gracza kość musi zostać włączona do końca przeciągania.
+        [SerializeField] private GameObject freeBlock;
         [SerializeField] private Button placedButton;
         [SerializeField] private Image placedIcon;
         [SerializeField] private TooltipTrigger placedTooltip;
 
         private int dieIndex;
-
-        public DieView Die => die;
 
         public event Action<int> TakeBackRequested;
 
@@ -30,11 +30,11 @@ namespace UI
         public void Show(int residentId, SettlerDie content)
         {
             dieIndex = content.Index;
-            die.gameObject.SetActive(!content.IsPlaced);
+            freeBlock.SetActive(!content.IsPlaced);
             placedButton.gameObject.SetActive(content.IsPlaced);
             if (!content.IsPlaced)
             {
-                die.Bind(residentId, content.Index, content.Value, content.Delta, content.CanReroll, content.Wasted);
+                die.Bind(residentId, content.Index, content.Value, content.Delta, content.Draggable, content.Wasted);
                 return;
             }
             placedIcon.sprite = UiItemIcons.Get(content.PlaceIconId);

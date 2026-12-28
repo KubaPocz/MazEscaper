@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using Core;
+using UI;
+using UnityEngine;
+
+namespace World
+{
+    /// <summary>
+    /// Rola: tabliczki nad budynkami osady: trzyma je nad właściwym miejscem świata i łączy budynek z jego tabliczką,
+    /// żeby najechanie, kliknięcie i upuszczenie kości działało tak samo na jednym i drugim.
+    /// Pod miejscem, które przyjmie trzymaną kość, rysuje krąg.
+    /// Zmienia: tylko własne UI i krąg. Używane przez: GameController.
+    /// </summary>
+    public class SettlementPlacesView : PlacesView
+    {
+        [SerializeField] private new Camera camera;
+        [SerializeField] private List<BuildingPlace> places = new List<BuildingPlace>();
+        [SerializeField] private PlaceStackView stackPrefab;
+        [SerializeField] private RectTransform container;
+        [SerializeField] private GroundRing ring;
+        // Panele na wierzchu, spod których tabliczki się odsuwają.
+        [SerializeField] private RectTransform[] panels;
+        [SerializeField] private float panelGap = 8;
+
+        private readonly List<PlaceStackView> stacks = new List<PlaceStackView>();
+
+        public override void Render(GameState state)
+        {
+            CreateStacks();
+            List<PlaceBadge> badges = PlaceBadges.Buildings(state);
+            for (int i = 0; i < places.Count; i++)
+                stacks[i].Show(state, BadgesOf(places[i], badges), Listen);
+        }
+
+        // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
+        private void LateUpdate()
+        {
+            BuildingPlace target = null;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                PlaceLabel((RectTransform)stacks[i].transform, camera.WorldToScreenPoint(places[i].LabelPoint));
+                if (stacks[i].IsDropTarget)
+                    target = places[i];
+            }
+            if (target != null)
+                ring.Show(target.transform.position, target.Radius);
+            else
+                ring.Hide();
+        }
+
+        // Płótno leży na ekranie (Overlay), więc jego współrzędne świata to piksele.
+        private void PlaceLabel(RectTransform label, Vector2 anchor)
+        {
+            label.position = new Vector3(Mathf.Round(anchor.x), Mathf.Round(anchor.y), 0);
+            foreach (RectTransform panel in panels)
+            {
+                Vector2 push = LabelPlacement.PushOut(ScreenRect(label), anchor, ScreenRect(panel), panelGap * label.lossyScale.x);
+                label.position += (Vector3)push;
+            }
+        }
+
+        private static Rect ScreenRect(RectTransform rect)
+        {
+            Vector2 min = rect.TransformPoint(rect.rect.min);
+            Vector2 max = rect.TransformPoint(rect.rect.max);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private void OnDisable()
+        {
+            if (ring != null)
+                ring.Hide();
+        }
+
+        private void CreateStacks()
+        {
+            while (stacks.Count < places.Count)
+            {
+                PlaceStackView stack = Instantiate(stackPrefab, container);
+                BuildingPlace place = places[stacks.Count];
+                stack.name = place.name;
+                place.Hovered += stack.SetBuildingHovered;
+                place.DieDropped += stack.DropDie;
+                place.Clicked += stack.Click;
+                stacks.Add(stack);
+            }
+        }
+
+        // W kolejności identyfikatorów miejsca: główna tabliczka pierwsza.
+        private static List<PlaceBadge> BadgesOf(BuildingPlace place, List<PlaceBadge> badges)
+        {
+            var result = new List<PlaceBadge>();
+            foreach (string id in place.Ids)
+            {
+                PlaceBadge badge = badges.Find(candidate => candidate.PlaceId == id);
+                if (badge != null)
+                    result.Add(badge);
+            }
+            return result;
+        }
+    }
+}

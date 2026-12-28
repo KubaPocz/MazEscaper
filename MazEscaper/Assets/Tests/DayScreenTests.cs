@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Tests
 {
-    // Ekran osady: które karty widać i co mówią, nagłówek stanowiska, księga wieczoru i raport.
+    // Ekran osady: które karty widać i co mówią, szczegóły stanowiska, księga wieczoru i raport.
     public class DayScreenTests
     {
         private static GameState DayState(IRandom random = null)
@@ -112,9 +112,9 @@ namespace Tests
             StringAssert.Contains("gotowe dzis wieczorem", Card(state, "build").Effect);
         }
 
-        // Każda kość położona poza tabelą musi mieć kartę, inaczej zniknęłaby z ekranu.
+        // Każda kość położona na czynności musi mieć kartę, inaczej zniknęłaby z ekranu.
         [Test]
-        public void EveryActionOutsideTable_WithDie_HasCard()
+        public void EveryActionExceptWorkshop_WithDie_HasCard()
         {
             GameState state = DayState();
             state.Construction = new Construction("granary");
@@ -140,7 +140,7 @@ namespace Tests
                 Assert.IsNotNull(UiItemIcons.Get(id), id);
         }
 
-        // ---------- nagłówek stanowiska ----------
+        // ---------- szczegóły stanowiska ----------
 
         [Test]
         public void StationDetails_ShowThresholdUpkeepAndDeposit()

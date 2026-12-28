@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 775 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 790 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -723,6 +723,14 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Zdjęcia: `SettlerLooks.asset` łączy imiona z twarzami, `UiPortraits` daje każdemu stałą twarz, a `PortraitView` pokazuje ją w każdym miejscu. Twarzy jest 6, więc przy czterech osobach z jednej grupy imion jedna się powtarza (w lustrze).
 - Statusy mają ikony zamiast kolorowych kwadratów, w całej grze.
 
+**Etap 4: kości na budynkach (2026-12-28).** Tabela przydziału i zakładka „Przydział” usunięte.
+
+- Kość z listy osadników upuszcza się na budynek albo na jego tabliczkę. Pod kursorem widać nowy wynik („+20 > +33”, oczka, próg, ryzyko) albo powód odmowy, a pod budynkiem krąg. Liczy to `DropPreview` (`ProductionRules.StationWithDie`).
+- Tabliczka: ikona, wynik, pasek do progu, osoby z kośćmi. Położoną kość można przenieść, kliknąć (wraca do wolnych) albo upuścić na wiersz osadnika. „Cofnij” stoi obok przycisku fazy.
+- Miejsca: Ognisko i Rozmowa nad placem, Opieka w lecznicy, dzień wolny przy namiotach, budowa na placu, wyprawa przy wieży. Bez rannych albo bez stresu tabliczki czynności nie ma. Kliknięcie Warsztatu, placu i wieży otwiera Warsztat, ulepszenia i labirynt; decyzja ekipy ma przycisk nad wieżą.
+- Plac budowy przenosi się tam, gdzie stanie wybrane ulepszenie. Modele gotowych budynków mają: Głębsza Studnia, Kąt do odpoczynku, Spichlerz, Piec. Lepsza Uprawa i Cysterna czekają na modele.
+- Wydarzenia dnia (z miejscem na kość odpowiedzi), zapowiedzi i ryzyka są w prawej kolumnie, porcje jedzenia i ostrzeżenie o niedoborze na dole.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).
@@ -731,7 +739,6 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 
 - Teksty logu składane w Core (docelowo rodzaj zdarzenia + liczby, tekst w widoku).
 - Polskie znaki w TMP: teksty w UI bez ogonków do czasu dodania fontu z ogonkami.
-- Ekran przydziału: przycisk "Cofnij" pole panelu (czytelniej w kontrolerze).
 
 ---
 

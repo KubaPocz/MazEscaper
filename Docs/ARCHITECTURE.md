@@ -36,6 +36,7 @@
       │  ├─ Views/       widoki
       │  ├─ Windows/     okna otwierane na wierzchu ekranu (WindowView)
       │  ├─ SettlerList/ lista osadników z boku ekranu
+      │  ├─ Places/      tabliczki budynków i wydarzeń, przeciąganie kości
       │  ├─ Details/     szczegóły pod przytrzymanym klawiszem
       │  ├─ Portraits/   zdjęcia osadników i ich przydział do imion
       │  └─ Prefabs/     prefaby ekranów i elementów
@@ -165,6 +166,8 @@ Zasady:
 - Tłumaczenie enumów i identyfikatorów na tekst dla gracza robi widok. Kolory trzymaj w polach Inspectora.
 - Widok musi radzić sobie z danymi, które jeszcze nie istnieją (np. brak pierwszego raportu).
 - **Każda funkcja to osobne okno** (`WindowView`), które może otworzyć dowolny obiekt: przycisk, karta, a po prototypie model 3D. Okno otwiera się zawsze; gdy czegoś nie wolno, blokuje się tylko akcja w środku i widok podaje powód.
+- **Miejsca na kości mają jedną drogę.** Treść tabliczki układa `PlaceBadges` (czyste dane), pokazuje `PlaceBadgeView`, a chęci gracza zbiera baza `PlacesView`, więc `GameController` nie wie, czy kość spadła na budynek 3D (`World.BuildingPlace`), czy na wydarzenie w kolumnie. Trzymaną kość zna tylko `DieDrag`; podświetlenia słuchają jego `Changed`.
+- **Kość chowa się razem ze swoim miejscem, nigdy sama.** Wyłączony obiekt nie dostaje końca przeciągania.
 - **Na ekranie stoją ikony, a nazwy i skutki pokazuje klawisz szczegółów.** Jedno źródło: `DetailsMode`. Do samego pokazania obiektu wystarczy komponent `DetailsOnly`; żaden widok nie czyta klawiatury sam.
 - Osobę pokazuje `PortraitView` ze zdjęciem z `UiPortraits.Of`, tak samo w każdym miejscu.
 - Teksty z liczbami składają klasy `Ui...Text` bez stanu, żeby dało się je testować bez sceny.

@@ -4,40 +4,58 @@ using Core;
 namespace UI
 {
     /// <summary>
-    /// Rola: wybiera karty panelu "Dzis w osadzie" i pisze ich treść. Pokazuje tylko to, co dziś coś daje: trwające wydarzenia z odpowiedzią,
+    /// Rola: wybiera wydarzenia i czynności do pokazania w widoku osady i pisze ich treść. Pokazuje tylko to, co dziś coś daje: trwające wydarzenia z odpowiedzią,
     /// opiekę, gdy ktoś jest ranny, Ognisko i Rozmowę, gdy ktoś ma stres, budowę w toku i zapowiedzi na jutro.
-    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: SettlementDayView.
+    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: PlaceBadges.
     /// </summary>
     public static class UiDayCards
     {
         public static List<DayCard> Build(GameState state)
         {
-            var cards = new List<DayCard>();
-            foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
-                cards.Add(EventCard(state, settlementEvent));
-            foreach (ActionDefinition action in OrderedActions(state))
-                cards.Add(ActionCard(state, action));
-            foreach (SettlementEvent settlementEvent in SettlementEventRules.Announced(state))
-                cards.Add(AnnouncedCard(state, settlementEvent.Definition));
+            List<DayCard> cards = Events(state);
+            cards.AddRange(Actions(state));
             return cards;
         }
 
-        // Wydarzenia, których warunek jest dziś spełniony, jednym zdaniem; pusty, gdy nic nie grozi.
-        public static string Risks(GameState state)
+        // Dzisiejsze wydarzenia, zapowiedzi na jutro i to, co może przyjść.
+        public static List<DayCard> Events(GameState state)
         {
-            var parts = new List<string>();
-            foreach (SettlementEventDefinition risk in SettlementEventRules.Risks(state))
-            {
-                bool present = false;
-                foreach (SettlementEvent current in state.SettlementEvents)
-                    present |= current.Definition.Id == risk.Id && current.LastDay >= state.CurrentDay;
-                if (!present)
-                    parts.Add($"{risk.Name} ({UiTooltips.RiskReason(risk)})");
-            }
-            return parts.Count == 0 ? "" : UiText.Colored(UiColors.WarningHex, "Moze przyjsc: ") + string.Join(", ", parts);
+            var cards = new List<DayCard>();
+            foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
+                cards.Add(EventCard(state, settlementEvent));
+            foreach (SettlementEvent settlementEvent in SettlementEventRules.Announced(state))
+                cards.Add(AnnouncedCard(state, settlementEvent.Definition));
+            foreach (SettlementEventDefinition risk in PossibleSoon(state))
+                cards.Add(RiskCard(state, risk));
+            return cards;
         }
 
-        // Czynności, które mają dziś sens. Warsztat ma kolumnę w tabeli, a odpowiedź na wydarzenie leży na karcie wydarzenia.
+        public static List<DayCard> Actions(GameState state)
+        {
+            return OrderedActions(state).ConvertAll(action => ActionCard(state, action));
+        }
+
+        // Wydarzenia, których warunek jest dziś spełniony, a które jeszcze nie trwają ani nie są zapowiedziane.
+        private static List<SettlementEventDefinition> PossibleSoon(GameState state)
+        {
+            return SettlementEventRules.Risks(state).FindAll(risk => !state.SettlementEvents.Exists(current =>
+                current.Definition.Id == risk.Id && current.LastDay >= state.CurrentDay));
+        }
+
+        private static DayCard RiskCard(GameState state, SettlementEventDefinition definition)
+        {
+            return new DayCard
+            {
+                IconId = definition.Id,
+                IsEvent = true,
+                Short = UiText.Colored(UiColors.MutedHex, "?"),
+                Title = $"Moze przyjsc: {definition.Name}",
+                Detail = $"powod: {UiTooltips.RiskReason(definition)}",
+                Tooltip = $"{UiTooltips.EventName(definition)}: {UiTooltips.EventEffects(state, definition)}."
+            };
+        }
+
+        // Czynności, które mają dziś sens. Warsztat ma stałą tabliczkę, a odpowiedź na wydarzenie leży przy wydarzeniu.
         private static List<ActionDefinition> OrderedActions(GameState state)
         {
             var result = new List<ActionDefinition>();
@@ -76,6 +94,8 @@ namespace UI
             var card = new DayCard
             {
                 IconId = definition.Id,
+                IsEvent = true,
+                Short = ShortText(state, settlementEvent),
                 Title = definition.Name + WhenText(state, settlementEvent),
                 Tone = definition.IsNegative ? CardTone.Warning : CardTone.Good,
                 Tooltip = $"{UiTooltips.EventName(definition)}: {UiTooltips.EventEffects(state, definition)}."
@@ -120,13 +140,35 @@ namespace UI
             return settlementEvent.Definition.IsNegative ? " dzis" : "";
         }
 
+        // Szczury: ile jedzenia zabiorą przy dzisiejszym planie. Reszta: ile jeszcze potrwa.
+        private static string ShortText(GameState state, SettlementEvent settlementEvent)
+        {
+            SettlementEventDefinition definition = settlementEvent.Definition;
+            if (SettlementUpgradeRules.IsImmune(state, definition.Id))
+                return "bez szkod";
+            if (definition.FoodLossPercent != 0)
+            {
+                bool countered = SettlementEventRules.IsCountered(state, definition);
+                int percent = countered ? definition.CounteredFoodLossPercent : definition.FoodLossPercent;
+                return "-" + UiText.Amount(FoodBeforeLoss(state) * percent / 100, ResourceType.Food);
+            }
+            int days = settlementEvent.DaysLeftOn(state.CurrentDay);
+            return days > 1 ? $"{days} dni" : "dzis";
+        }
+
+        // Zapas jedzenia na wieczór przed stratą z wydarzenia.
+        private static int FoodBeforeLoss(GameState state)
+        {
+            EveningReport report = EveningPhaseSystem.CalculateReport(state);
+            return state.Storehouse.Food.CurrentAmount + report.ProducedFood - report.LostFood - report.UsedFood;
+        }
+
         // Odpowiedź w liczbach z dzisiejszego planu, np. "strata 9 zamiast 18 zywnosci".
         private static string ResponseText(GameState state, SettlementEventDefinition definition)
         {
             if (definition.FoodLossPercent == 0)
                 return UiTooltips.ResponseEffect(state, definition);
-            EveningReport report = EveningPhaseSystem.CalculateReport(state);
-            int stock = state.Storehouse.Food.CurrentAmount + report.ProducedFood - report.LostFood - report.UsedFood;
+            int stock = FoodBeforeLoss(state);
             return $"strata {stock * definition.CounteredFoodLossPercent / 100} zamiast {stock * definition.FoodLossPercent / 100} zywnosci";
         }
 
@@ -136,6 +178,8 @@ namespace UI
             return new DayCard
             {
                 IconId = definition.Id,
+                IsEvent = true,
+                Short = "jutro",
                 Title = $"Jutro: {definition.Name}",
                 Tone = !definition.IsNegative || immune ? CardTone.Good : CardTone.Warning,
                 Detail = immune ? $"{SettlementUpgradeRules.ProtectionFrom(state, definition.Id)?.Name}: bez szkod" : UiTooltips.EventHarm(state, definition),
@@ -195,7 +239,7 @@ namespace UI
             ResidentStatus worst = CareRules.CareableStatus(patients[0]);
             card.Effect = worst.Definition.RequiresCare
                 ? UiText.Colored(UiColors.WarningHex, $"<b>{patients[0].Name}: {worst.Definition.Name}, bez opieki umrze</b>")
-                : UiText.Bonus("<b>rana goi sie o dzien szybciej</b>");
+                : UiText.Bonus("<b>rana: -1 dzien</b>");
         }
 
         private static void DescribeBuild(GameState state, DayCard card)
@@ -205,6 +249,7 @@ namespace UI
                 return;
             int done = SettlementUpgradeRules.DiceWithToday(state);
             int left = state.Config.ConstructionDice - done;
+            card.Short = $"<b>{done}/{state.Config.ConstructionDice}</b>";
             card.Title = $"Budowa: {upgrade.Name}";
             card.Detail = $"Dowolne kosci, {done} z {state.Config.ConstructionDice} gotowe";
             card.Effect = left > 0 ? UiText.Bonus($"<b>jeszcze {left} {UiTooltips.DiceWord(left)}</b>")
@@ -220,7 +265,7 @@ namespace UI
         private static void FillSlot(GameState state, ActionDefinition action, DayCard card)
         {
             card.TargetId = action.Id;
-            card.SlotLabel = action.MinDieValue > 1 ? $"{action.MinDieValue}+" : "+";
+            card.SlotLabel = action.MinDieValue > 1 ? $"{action.MinDieValue}+" : DayCard.AnyDie;
             card.HasRoom = state.Phase == Phase.Day && state.Assignments.DiceOn(action.Id) < ActionRules.DiceLimit(state, action);
             if (!card.HasRoom || ActionRules.CanAffordOneMore(state, action))
                 return;
