@@ -36,6 +36,10 @@
       │  ├─ Views/       widoki
       │  ├─ Windows/     okna otwierane na wierzchu ekranu (WindowView)
       │  └─ Prefabs/     prefaby ekranów i elementów
+      ├─ World/          świat 3D: kamera, osada, widoki modeli
+      │  └─ Prefabs/     złożona osada (Settlement)
+      ├─ Art/3D/         modele, animacje, materiał i tekstura
+      ├─ Prefabs/        prefaby pojedynczych modeli z koliderami
       ├─ Simulation/     boty i statystyki do balansu (tylko Core)
       ├─ Scenes/         scena Prototype.unity
       ├─ Tests/          testy EditMode
@@ -55,6 +59,8 @@
 | `Core/Config/`, `Core/Definitions/` | Konfiguracja; szablony treści i `GameContent` | Logika gry |
 | `Data/` | Skrypty ScriptableObject i pliki `.asset` z treścią i configiem | Logika gry |
 | `UI/` | Kontrolery, widoki (`Views/`), implementacje usług opartych o Unity, prefaby (`Prefabs/`) | Reguły gry, zmiana stanu |
+| `World/` | Kamera i widoki 3D, które czytają stan gry | Reguły gry, zmiana stanu, panele UI |
+| `Art/3D/`, `Prefabs/` | Modele i ich prefaby, bez skryptów gry | Kod |
 | `Scenes/` | Scena gry (na razie jedna: `Prototype.unity`) | Wiele scen bez potrzeby |
 | `Tests/` | Testy logiki z Core | Testy zależne od sceny |
 | `Docs/` | GDD, plany, ten plik | Pliki, które mają trafić do gry |
@@ -79,19 +85,21 @@ Reguła dla namespace'ów: podfolder nie zmienia namespace'a. Folder jest do por
 | `MazEscaper.Core` | nikogo (No Engine References = ON) | Unity, Data, UI |
 | `MazEscaper.Data` | Core | UI |
 | `MazEscaper.UI` | Core, Data, TextMeshPro, UnityEngine.UI | Tests |
+| `MazEscaper.World` | Core, UI, UnityEngine.UI, Input System | Data, Tests |
 | `MazEscaper.Simulation` | Core | Unity, Data, UI |
-| `MazEscaper.Tests` | Core, Data, UI, Simulation, TestRunner, NUnit (tylko Editor) | |
+| `MazEscaper.Tests` | Core, Data, UI, World, Simulation, TestRunner, NUnit (tylko Editor) | |
 
 ```
+World ──► UI, Core
 UI ──► Data ──► Core
 UI ──► Core
 Simulation ──► Core
-Tests ──► Core, Data, UI, Simulation
+Tests ──► Core, Data, UI, World, Simulation
 ```
 
 Zasady:
 
-- **Strzałki idą w jedną stronę.** Core nie zna nikogo, nikt nie zna UI.
+- **Strzałki idą w jedną stronę.** Core nie zna nikogo, a z UI korzysta tylko World (i testy).
 - Ustawienia wspólne: Auto Referenced = OFF dla wszystkich.
 - Test rozdziału: `using UnityEngine;` w Core ma się nie kompilować. Jeśli się kompiluje, asmdef Core jest źle ustawiony.
 - **Nowe assembly** zakładaj tylko wtedy, gdy kod ma osobny cel i osobne zależności, np. symulacje i bot (widzą tylko Core) albo narzędzia edytora (tylko Editor). Nie dziel Core na wiele assembly bez konkretnego powodu.

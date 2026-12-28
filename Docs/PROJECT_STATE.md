@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 748 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 761 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -704,6 +704,16 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Budowę, przy której nikt nie pracował, zastępuje wybór innej (`StartConstructionCommand`) albo porzuca `CancelConstructionCommand`; surowce wracają.
 - Kąt do odpoczynku: Silne zmęczenie znika po 1 dniu wolnym (`RestDaysReduction`, `SettlementUpgradeRules.RestDaysNeeded`).
 - Złoża: nagłówek stanowiska pokazuje, ile zostało, "dzis sie skonczy" i "zloze puste: 50% plonu". Raport wieczorny mówi, o ile złoże urosło po zmapowaniu strefy (`ExpeditionResult.DepositGain`).
+
+### Przejście na 3D (od 2026-12-28, gałąź `prototype-3d`, plan w `PLAN_3D.md`)
+
+**Etap 1: scena 3D, modele i kamera (2026-12-28).**
+
+- Modele Patryka scalone z `patryk/models`. `Assets/World/Prefabs/Settlement.prefab` składa z nich osadę: mapę, budynki przy ścieżkach i ulepszenia.
+- Kamera patrzy pod kątem 40° i obrotem 135°. Pod ten kierunek Patryk podzielił mury: `Walls_Far` widać, `Walls_Near` jest wyłączone.
+- `SettlementCamera` czyta wejście (`CameraControls.inputactions`: WASD lub strzałki, przeciąganie prawym albo środkowym przyciskiem, kółko), a `CameraFraming` liczy przesunięcie, przybliżenie do kursora i granice.
+- `SettlementUpgradesModelsView` pokazuje zbudowane ulepszenia. Bez modelu są Cysterna i Lepsza Uprawa.
+- `CenterTabsView` ma trzy zakładki: Osada, Przydział, Labirynt. Kto ogląda osadę, zostaje przy niej po zmianie fazy. Pod panelami świat nie jest rysowany.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
