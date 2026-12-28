@@ -1,11 +1,25 @@
 using System.Collections.Generic;
-using System.Text;
 using Core;
 
 namespace UI
 {
     /// <summary>Rola: grupa na liście ulepszeń osady: więcej plonu, ochrona przed wydarzeniami, ludzie.</summary>
     public enum UpgradeGroup { Yield, Protection, People }
+
+    /// <summary>Rola: jedna rzecz, którą poprawia ulepszenie: ile jest bez niego i ile z nim. Używane przez: UpgradeChangeView.</summary>
+    public readonly struct UpgradeChange
+    {
+        public string Name { get; }
+        public string Before { get; }
+        public string After { get; }
+
+        public UpgradeChange(string name, string before, string after)
+        {
+            Name = name;
+            Before = before;
+            After = after;
+        }
+    }
 
     /// <summary>
     /// Rola: teksty ulepszeń osady (GDD 4.2): okno ulepszeń, karta Budowy i raport.
@@ -14,10 +28,6 @@ namespace UI
     /// </summary>
     public static class UiSettlementUpgradeText
     {
-        // Kolumny tabelki porównania (procent szerokości pola).
-        private const int NowColumn = 45;
-        private const int AfterColumn = 72;
-
         private static readonly ResourceType[] Materials = { ResourceType.Wood, ResourceType.Stone };
 
         // ---------- lista ----------
@@ -60,23 +70,16 @@ namespace UI
             }
         }
 
-        // Prawa strona wiersza: koszt i czy da się teraz zbudować; przy budowie i po niej sam stan.
+        // Prawa strona wiersza: cena "drewno + kamien" (żółta, gdy brakuje) albo stan budowy.
         public static string RowState(GameState state, SettlementUpgradeDefinition upgrade)
         {
-            string cost = UiText.Colored(UiColors.SoftHex, $"{upgrade.WoodCost} dr. · {upgrade.StoneCost} kam.") + "\n";
-            switch (SettlementUpgradeRules.BlockReason(state, upgrade.Id))
-            {
-                case ConstructionBlockReason.AlreadyBuilt:
-                    return UiText.Colored(UiColors.PositiveStatusHex, "<b>gotowe, dziala</b>");
-                case ConstructionBlockReason.InProgress:
-                    return UiText.Colored(UiColors.PrimaryHex, $"<b>w budowie</b>\n{Progress(state)} kosci");
-                case ConstructionBlockReason.NotEnoughResources:
-                    return cost + UiText.Colored(UiColors.WarningHex, $"<b>brakuje {MissingText(state, upgrade)}</b>");
-                case ConstructionBlockReason.None:
-                    return cost + UiText.Colored(UiColors.PrimaryHex, "<b>mozna budowac</b>");
-                default:
-                    return cost + UiText.Colored(UiColors.MutedHex, state.Construction != null ? "po obecnej budowie" : "w dzien");
-            }
+            if (SettlementUpgradeRules.IsBuilt(state, upgrade.Id))
+                return UiText.Colored(UiColors.PositiveStatusHex, "<b>gotowe</b>");
+            if (IsInProgress(state, upgrade))
+                return UiText.Colored(UiColors.PrimaryHex, "<b>w budowie</b>");
+            string price = $"<b>{upgrade.WoodCost} + {upgrade.StoneCost}</b>";
+            return SettlementUpgradeRules.BlockReason(state, upgrade.Id) == ConstructionBlockReason.NotEnoughResources
+                ? UiText.Colored(UiColors.WarningHex, price) : price;
         }
 
         // ---------- działanie ----------
@@ -102,7 +105,7 @@ namespace UI
             if (upgrade.RestedExtraDays > 0)
                 parts.Add($"Wypoczety +{upgrade.RestedExtraDays} dzien");
             if (upgrade.RestDaysReduction > 0)
-                parts.Add($"{state.Content.FindStatus(StatusIds.Exhaustion).Name} mija po {ExhaustionDaysWith(state, upgrade)} dn. wolnym");
+                parts.Add($"{state.Content.FindStatus(StatusIds.Exhaustion).Name} mija po {UiText.AfterDays(ExhaustionDaysWith(state, upgrade))} bez pracy");
             return string.Join(", ", parts);
         }
 
@@ -117,20 +120,14 @@ namespace UI
             return $"{SettlementUpgradeRules.DiceWithToday(state)} z {state.Config.ConstructionDice}";
         }
 
-        public static string Details(GameState state, SettlementUpgradeDefinition upgrade)
+        // Dół karty: ile kosztuje i ile osada ma; przy budowie i po niej sam stan.
+        public static string CostNote(GameState state, SettlementUpgradeDefinition upgrade)
         {
-            bool built = SettlementUpgradeRules.IsBuilt(state, upgrade.Id);
-            var b = new StringBuilder();
-            b.Append(UiText.Colored(UiColors.SoftHex, upgrade.Description)).Append("\n\n").Append(Comparison(state, upgrade, built));
-            if (built)
-                return b.Append("\n\n").Append(UiStyle.Caption("Stan")).Append("\nGotowe, dziala do konca gry.").ToString();
-            bool inProgress = IsInProgress(state, upgrade);
-            b.Append("\n\n").Append(UiStyle.Caption(inProgress ? "Koszt, juz zaplacony" : "Koszt, platny od razu")).Append('\n');
-            b.Append(inProgress ? $"{upgrade.WoodCost} drewna i {upgrade.StoneCost} kamienia"
-                : $"{CostWithStock(state, upgrade, ResourceType.Wood)} i {CostWithStock(state, upgrade, ResourceType.Stone)}");
-            b.Append("\n\n").Append(UiStyle.Caption("Praca"));
-            b.Append($"\n{state.Config.ConstructionDice} dowolne kosci na karcie Budowa, takze w roznych dniach");
-            return inProgress ? b.Append($"\nPolozone: <b>{Progress(state)}</b>").ToString() : b.ToString();
+            if (SettlementUpgradeRules.IsBuilt(state, upgrade.Id))
+                return "Gotowe, dziala do konca gry.";
+            if (IsInProgress(state, upgrade))
+                return $"Zaplacone z gory: {upgrade.WoodCost} drewna i {upgrade.StoneCost} kamienia.";
+            return $"Koszt, platny od razu: {CostWithStock(state, upgrade, ResourceType.Wood)} i {CostWithStock(state, upgrade, ResourceType.Stone)}.";
         }
 
         private static string CostWithStock(GameState state, SettlementUpgradeDefinition upgrade, ResourceType resource)
@@ -138,81 +135,63 @@ namespace UI
             return $"{SettlementUpgradeRules.Cost(state, upgrade, resource)} {ResourceWords.Genitive(resource)} (masz {state.Storehouse.Get(resource).CurrentAmount})";
         }
 
-        // Tabelka: co się zmienia, ile jest bez ulepszenia i ile z nim.
-        private static string Comparison(GameState state, SettlementUpgradeDefinition upgrade, bool built)
+        // Co się zmienia: ile jest bez ulepszenia i ile z nim (tak samo przed budową i po niej).
+        public static List<UpgradeChange> Changes(GameState state, SettlementUpgradeDefinition upgrade)
         {
-            var rows = new List<string>
-            {
-                $"<size={UiStyle.SecondarySize}><b>" + UiText.Colored(UiColors.MutedHex, built
-                    ? TableRow("Co sie zmienilo", "Wczesniej", "Teraz") : TableRow("Co sie zmieni", "Teraz", "Po budowie")) + "</b></size>"
-            };
+            bool built = SettlementUpgradeRules.IsBuilt(state, upgrade.Id);
+            var rows = new List<UpgradeChange>();
             PositionDefinition position = state.Content.FindPosition(upgrade.PositionId);
             if (position != null)
             {
                 foreach (YieldThreshold threshold in state.Config.YieldThresholds)
                 {
                     int bare = ProductionRules.BonusFor(state, position.Id, threshold.Pips) - (built ? upgrade.ThresholdBonus : 0);
-                    rows.Add(Changed(UiText.Pips(threshold.Pips), $"+{bare}", $"+{bare + upgrade.ThresholdBonus}"));
+                    rows.Add(new UpgradeChange($"Prog {UiText.Pips(threshold.Pips)}", $"+{bare}", $"+{bare + upgrade.ThresholdBonus}"));
                 }
             }
             if (upgrade.StorageBonus > 0)
             {
                 int capacity = state.Storehouse.Get(upgrade.StorageResource).Capacity - (built ? upgrade.StorageBonus : 0);
-                rows.Add(Changed($"Miejsce na {ResourceWords.Accusative(upgrade.StorageResource)}", capacity.ToString(), (capacity + upgrade.StorageBonus).ToString()));
+                rows.Add(new UpgradeChange($"Miejsce na {ResourceWords.Accusative(upgrade.StorageResource)}", capacity.ToString(), (capacity + upgrade.StorageBonus).ToString()));
             }
             if (upgrade.SpoilagePercent < 100)
             {
                 int rate = (int)System.Math.Round(state.Config.FoodSpoilageRate * 1000f);
-                rows.Add(Changed("Psucie zywnosci", $"{rate / 10f:0.#}%", $"{rate * upgrade.SpoilagePercent / 1000f:0.#}%"));
+                rows.Add(new UpgradeChange("Psucie zywnosci", $"{rate / 10f:0.#}%", $"{rate * upgrade.SpoilagePercent / 1000f:0.#}%"));
             }
             foreach (string id in upgrade.ImmuneEventIds)
-                rows.Add(Changed(state.Content.FindEvent(id).Name, "szkodzi", "bez szkod"));
+                rows.Add(new UpgradeChange(state.Content.FindEvent(id).Name, "szkodzi", "bez szkod"));
             if (upgrade.SoftenedEventId != null)
             {
                 SettlementEventDefinition softened = state.Content.FindEvent(upgrade.SoftenedEventId);
                 int penalty = System.Math.Min(softened.WaterProductionPercent, softened.FoodProductionPercent);
-                rows.Add(Changed($"{softened.Name}: plon", $"{penalty}%", $"{penalty * (100 - upgrade.SoftenPercent) / 100}%"));
+                rows.Add(new UpgradeChange($"{softened.Name}: plon", $"{penalty}%", $"{penalty * (100 - upgrade.SoftenPercent) / 100}%"));
             }
             if (upgrade.UpkeepReduction > 0)
             {
                 PositionDefinition served = state.Content.FindPosition(upgrade.UpkeepPositionId);
                 string material = ResourceWords.Genitive(served.UpkeepResource);
-                rows.Add(Changed($"{served.Name} zuzywa", $"{served.UpkeepAmount} {material}",
+                rows.Add(new UpgradeChange($"{served.Name} zuzywa", $"{served.UpkeepAmount} {material}",
                     $"{System.Math.Max(0, served.UpkeepAmount - upgrade.UpkeepReduction)} {material}"));
             }
             if (upgrade.RestStressRelief > 0)
             {
                 int relief = ReliefWith(state, upgrade);
-                rows.Add(Changed("Stres po dniu wolnym", $"-{relief - upgrade.RestStressRelief}%", $"-{relief}%"));
+                rows.Add(new UpgradeChange("Stres po dniu wolnym", $"-{relief - upgrade.RestStressRelief}%", $"-{relief}%"));
             }
             if (upgrade.RestedExtraDays > 0 && state.Content.FindStatus(StatusIds.Rested)?.DurationDays is int days)
-                rows.Add(Changed("Wypoczety trwa", Days(days), Days(days + upgrade.RestedExtraDays)));
+                rows.Add(new UpgradeChange("Wypoczety trwa", UiText.Days(days), UiText.Days(days + upgrade.RestedExtraDays)));
             if (upgrade.RestDaysReduction > 0)
             {
                 StatusDefinition exhaustion = state.Content.FindStatus(StatusIds.Exhaustion);
-                rows.Add(Changed($"{exhaustion.Name} mija po", Days(exhaustion.RestDaysToRemove.Value) + " wolnych", Days(ExhaustionDaysWith(state, upgrade)) + " wolnym"));
+                rows.Add(new UpgradeChange($"{exhaustion.Name} mija po", UiText.Days(exhaustion.RestDaysToRemove.Value) + " wolnych", UiText.Days(ExhaustionDaysWith(state, upgrade)) + " wolnym"));
             }
-            return string.Join("\n", rows);
+            return rows;
         }
 
         private static int ExhaustionDaysWith(GameState state, SettlementUpgradeDefinition upgrade)
         {
             return System.Math.Max(1, state.Content.FindStatus(StatusIds.Exhaustion).RestDaysToRemove.Value - upgrade.RestDaysReduction);
-        }
-
-        private static string Days(int count)
-        {
-            return count == 1 ? "1 dzien" : $"{count} dni";
-        }
-
-        private static string Changed(string caption, string now, string after)
-        {
-            return TableRow(UiText.Colored(UiColors.SoftHex, caption), now, UiText.Bonus($"<b>{after}</b>"));
-        }
-
-        private static string TableRow(string caption, string now, string after)
-        {
-            return $"{caption}<pos={NowColumn}%>{now}<pos={AfterColumn}%>{after}";
         }
 
         private static int ReliefWith(GameState state, SettlementUpgradeDefinition upgrade)
@@ -225,7 +204,7 @@ namespace UI
 
         public static string BuildButton(GameState state, SettlementUpgradeDefinition upgrade)
         {
-            return IsInProgress(state, upgrade) ? SettlementUpgradeRules.CanCancel(state) ? "Zrezygnuj, surowce wroca" : "W budowie. Poloz kosci na karcie Budowa" : $"Buduj: {upgrade.Name}";
+            return IsInProgress(state, upgrade) ? SettlementUpgradeRules.CanCancel(state) ? "Zrezygnuj, surowce wroca" : "W budowie" : $"Buduj: {upgrade.Name}";
         }
 
         // Dlaczego nie można zacząć; pusty, gdy można albo gdy mówi to już przycisk lub opis.

@@ -1,76 +1,65 @@
-﻿using Core;
+using Core;
 using NUnit.Framework;
+
 namespace Tests
 {
+    // Przebieg dnia: gra zaczyna się dniem, po nim wieczór, a nowy dzień zaczyna się bez osobnej fazy poranka.
     public class PhaseSystemTests
     {
-        [Test]
-        public void ExecutingAdvancePhaseCommand_AtMorning_ChangePhase()
+        private static GameState NewGame()
         {
-            var config = new GameConfig();
-            var random = new SeededRandom(42);
-            GameState state = new GameState(config, random);
+            var state = new GameState(new GameConfig(), new SeededRandom(42));
             state.StartingKits.Clear();
-            AdvancePhaseCommand command =  new AdvancePhaseCommand();
-            command.Execute(state);
+            return state;
+        }
+
+        private static void Advance(GameState state, int phases)
+        {
+            for (int i = 0; i < phases; i++)
+                new AdvancePhaseCommand().Execute(state);
+        }
+
+        [Test]
+        public void NewGame_StartsWithDayOne_AndDiceRolled()
+        {
+            GameState state = NewGame();
             Assert.AreEqual(Phase.Day, state.Phase);
             Assert.AreEqual(1, state.CurrentDay);
+            Assert.Greater(state.Dice.Count(state.Residents[0].Id), 0);
         }
+
         [Test]
-        public void ExecutingAdvancePhaseCommand_AtDay_ChangePhase()
+        public void Day_Advances_ToEveningOfTheSameDay()
         {
-            var config = new GameConfig();
-            var random = new SeededRandom(42);
-            GameState state = new GameState(config, random);
-            state.StartingKits.Clear();
-            AdvancePhaseCommand command =  new AdvancePhaseCommand();
-            command.Execute(state);
-            command.Execute(state);
+            GameState state = NewGame();
+            Advance(state, 1);
             Assert.AreEqual(Phase.Evening, state.Phase);
             Assert.AreEqual(1, state.CurrentDay);
         }
+
         [Test]
-        public void ExecutingAdvancePhaseCommand_AtEvening_ChangePhaseAndDay()
+        public void Evening_Advances_StraightToNextDay()
         {
-            var config = new GameConfig();
-            var random = new SeededRandom(42);
-            GameState state = new GameState(config, random);
-            state.StartingKits.Clear();
-            AdvancePhaseCommand command =  new AdvancePhaseCommand();
-            command.Execute(state);
-            command.Execute(state);
-            Assert.AreEqual(1, state.CurrentDay);
-            Assert.AreEqual(Phase.Evening, state.Phase);
-            command.Execute(state);
+            GameState state = NewGame();
+            Advance(state, 2);
+            Assert.AreEqual(Phase.Day, state.Phase);
             Assert.AreEqual(2, state.CurrentDay);
-            Assert.AreEqual(Phase.Morning, state.Phase);
         }
+
         [Test]
-        public void ExecutingAdvancePhaseCommand_3Times_ChangeDay()
+        public void NewDay_ClearsPlanAndRollsDice()
         {
-            var config = new GameConfig();
-            var random = new SeededRandom(42);
-            GameState state = new GameState(config, random);
-            state.StartingKits.Clear();
-            AdvancePhaseCommand command =  new AdvancePhaseCommand();
-            command.Execute(state);
-            command.Execute(state);
-            command.Execute(state);
-            Assert.AreEqual(2, state.CurrentDay);
-            Assert.AreEqual(Phase.Morning, state.Phase);
-        }
-        [Test]
-        public void ExecutingAdvancePhaseCommand_30Times_ChangeDayTo11AndPhaseToMorning()
-        {
-            var config = new GameConfig();
-            var random = new SeededRandom(42);
-            GameState state = new GameState(config, random);
-            state.StartingKits.Clear();
-            AdvancePhaseCommand command =  new AdvancePhaseCommand();
-            for (int i = 1; i <= 30; i++)
-                command.Execute(state);
-            Assert.AreEqual(11, state.CurrentDay);
-            Assert.AreEqual(Phase.Morning, state.Phase);
+            GameState state = NewGame();
+            TestHelpers.AddDie(state, 0, "farm");
+            state.Portion = FoodPortion.Modest;
+            Advance(state, 1);
+            state.Dice.Clear();
+
+            Advance(state, 1);
+
+            Assert.AreEqual(0, state.Assignments.Entries.Count);
+            Assert.AreEqual(FoodPortion.Normal, state.Portion);
+            Assert.Greater(state.Dice.Count(state.Residents[0].Id), 0);
         }
     }
 }

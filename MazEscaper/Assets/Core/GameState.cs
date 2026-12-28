@@ -18,7 +18,7 @@ namespace Core
         // Kości wyrzucone dziś rano (prototyp 2.0, Etap 2) i plan dnia: która kość idzie do którego celu.
         public SettlementDice Dice { get; } = new SettlementDice();
         public AssignmentPlan Assignments { get; } = new AssignmentPlan();
-        // Porcja żywności wybrana na dziś (GDD 4.5); Poranek wraca do zwykłej.
+        // Porcja żywności wybrana na dziś (GDD 4.5); nowy dzień wraca do zwykłej.
         public FoodPortion Portion { get; set; }
         // Ile surowca zostało w złożach przy osadzie, wg id stanowiska (GDD 4.6). Zmienia DepositSystem.
         public DepositStore Deposits { get; }
@@ -85,7 +85,7 @@ namespace Core
         {
             Config = config;
             Random = random;
-            Phase = Phase.Morning;
+            Phase = Phase.Day;
             CurrentDay = 1;
             Content = content ?? GameContent.CreatePrototype();
             var story = new SeededRandom(random.Seed ^ StorySeedSalt);

@@ -92,7 +92,7 @@ namespace Tests
             state.Phase = Phase.Evening;
             new PlanExpeditionCommand(new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 })).Execute(state);
 
-            PhaseSystem.NextPhase(state); // Poranek: wymarsz i rzut
+            PhaseSystem.NextPhase(state); // nowy dzień: wymarsz i rzut
 
             Assert.AreEqual(0, state.Dice.Count(0));
             Assert.AreEqual(0, state.Dice.Count(1));
@@ -108,7 +108,7 @@ namespace Tests
             TestHelpers.Assign(state, 0, "farm");
 
             PhaseSystem.NextPhase(state); // Wieczór
-            PhaseSystem.NextPhase(state); // Poranek
+            PhaseSystem.NextPhase(state); // nowy dzień
 
             Assert.AreEqual(0, state.Assignments.Entries.Count);
             CollectionAssert.AreEqual(new[] { 6, 6, 6 }, state.Dice.Of(0).Values);

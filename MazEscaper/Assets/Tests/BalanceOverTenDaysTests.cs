@@ -9,10 +9,9 @@ namespace Tests
         private const string Farm = "farm";
         private const string Well = "well";
 
-        // Jeden pelny dzien: Poranek -> Dzien (przydzial) -> Wieczor (raport) -> Poranek.
+        // Jeden pelny dzien: Dzien (przydzial) -> Wieczor (raport) -> nastepny Dzien.
         private static EveningReport RunDay(GameState state, params ICommand[] commands)
         {
-            new AdvancePhaseCommand().Execute(state); // Dzien
             TestHelpers.SetDice(state, TestHelpers.DefaultDieValue); // liczby bez losowania kości
             foreach (ICommand command in commands)
             {
@@ -21,7 +20,7 @@ namespace Tests
 
             new AdvancePhaseCommand().Execute(state); // Wieczor
             EveningReport report = state.EveningReport;
-            new AdvancePhaseCommand().Execute(state); // Poranek (czysci plan)
+            new AdvancePhaseCommand().Execute(state); // nastepny dzien (czysci plan)
             return report;
         }
 

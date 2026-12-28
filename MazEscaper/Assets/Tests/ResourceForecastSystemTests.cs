@@ -79,9 +79,8 @@ namespace Tests
                 int predictedFood = ResourceForecastSystem.ForecastFood(state).TomorrowAmount;
                 int predictedWater = ResourceForecastSystem.ForecastWater(state).TomorrowAmount;
 
-                command.Execute(state); // Poranek -> Dzień
                 command.Execute(state); // Dzień -> Wieczór (rozliczenie)
-                command.Execute(state); // Wieczór -> Poranek
+                command.Execute(state); // Wieczór -> następny Dzień
 
                 Assert.AreEqual(predictedFood, state.Storehouse.Food.CurrentAmount, "żywność, dzień " + day);
                 Assert.AreEqual(predictedWater, state.Storehouse.Water.CurrentAmount, "woda, dzień " + day);

@@ -89,7 +89,6 @@ namespace Tests
             var state = TestHelpers.MakeState(80, 80);
             var command = new AdvancePhaseCommand();
 
-            command.Execute(state); // Poranek -> Dzień
             Assert.IsNull(state.EveningReport);
             Assert.AreEqual(80, state.Storehouse.Food.CurrentAmount);
 
@@ -98,7 +97,7 @@ namespace Tests
             Assert.AreEqual(57, state.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(60, state.Storehouse.Water.CurrentAmount);
 
-            command.Execute(state); // Wieczór -> Poranek (magazyn bez zmian)
+            command.Execute(state); // Wieczór -> nowy dzień (magazyn bez zmian)
             Assert.AreEqual(57, state.Storehouse.Food.CurrentAmount);
             Assert.AreEqual(2, state.CurrentDay);
         }

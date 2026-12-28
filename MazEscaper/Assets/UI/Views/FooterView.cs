@@ -6,20 +6,23 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: stopka obok przycisku końca fazy: dlaczego nie można iść dalej (np. ekipa czeka na decyzję) i co zalecane zostało niezrobione (PhaseReadiness).
+    /// Rola: żółta kartka nad przyciskiem końca fazy: co jeszcze warto zrobić (PhaseReadiness) albo co nie pozwala iść dalej.
+    /// Gdy nic nie zostało, znika. Zmienia: tylko własne UI.
     /// </summary>
     public class FooterView : GameView
     {
+        [SerializeField] private GameObject note;
         [SerializeField] private TMP_Text text;
 
         public override void Render(GameState state)
         {
             var parts = new List<string>();
             if (PhaseRules.BlockReason(state) == PhaseBlockReason.ExpeditionDecisionPending)
-                parts.Add("Dzien skonczysz po decyzji ekipy.");
+                parts.Add("Ekipa czeka na decyzje");
             foreach (PhaseTodo item in PhaseReadiness.Pending(state))
-                parts.Add(UiText.TodoText(state, item));
-            text.text = string.Join(UiText.Colored(UiColors.MutedHex, "  ·  "), parts);
+                parts.Add(UiText.TodoShort(state, item));
+            note.SetActive(parts.Count > 0);
+            text.text = string.Join("\n", parts);
         }
     }
 }

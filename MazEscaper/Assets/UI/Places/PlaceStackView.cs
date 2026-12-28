@@ -57,6 +57,12 @@ namespace UI
                 Main.DropDie(die);
         }
 
+        public void Select(string placeId)
+        {
+            foreach (PlaceBadgeView view in views)
+                view.Select(placeId);
+        }
+
         public void Click()
         {
             if (Main != null)

@@ -17,7 +17,6 @@ namespace UI
         {
             switch (phase)
             {
-                case Phase.Morning: return "Poranek";
                 case Phase.Day: return "Dzien";
                 case Phase.Evening: return "Wieczor";
                 default: return phase.ToString();
@@ -78,6 +77,18 @@ namespace UI
         public static string Stress(GameConfig config, int stress)
         {
             return StressLabel(config, stress, "Stres ");
+        }
+
+        // "1 dzien", "3 dni": ile coś trwa.
+        public static string Days(int count)
+        {
+            return count == 1 ? "1 dzien" : $"{count} dni";
+        }
+
+        // "1 dniu", "3 dniach": po ilu dniach coś mija.
+        public static string AfterDays(int count)
+        {
+            return count == 1 ? "1 dniu" : $"{count} dniach";
         }
 
         // Najkrócej, do ciasnych miejsc (kafelek ekipy): sama ikonka i "40%", ten sam kolor i opis.
@@ -296,23 +307,10 @@ namespace UI
         {
             switch (phase)
             {
-                case Phase.Morning: return "Rozpocznij dzien";
                 case Phase.Day: return "Zakoncz dzien";
-                case Phase.Evening: return "Nastepny ranek";
+                case Phase.Evening: return "Nowy dzien";
                 default: return "Dalej";
             }
-        }
-
-        // Pasek faz: obecna faza wyróżniona kolorem akcji głównej, pozostałe wyciszone.
-        public static string PhaseSteps(Phase current)
-        {
-            var steps = new System.Collections.Generic.List<string>();
-            foreach (Phase phase in new[] { Phase.Morning, Phase.Day, Phase.Evening })
-            {
-                string name = PhaseName(phase);
-                steps.Add(phase == current ? $"<b><color={UiColors.PrimaryHex}>{name}</color></b>" : Colored(UiColors.MutedHex, name));
-            }
-            return string.Join(Colored(UiColors.MutedHex, "  >  "), steps);
         }
 
         // Czego gracz nie zrobił w tej fazie (PhaseReadiness), jednym zdaniem.
@@ -330,6 +328,38 @@ namespace UI
                 default:
                     return "";
             }
+        }
+
+        // To samo w dwóch, trzech słowach: dymek nad przyciskiem końca dnia.
+        public static string TodoShort(GameState state, PhaseTodo todo)
+        {
+            switch (todo)
+            {
+                case PhaseTodo.UnspentDice:
+                    int count = 0;
+                    foreach (Resident resident in PhaseReadiness.ResidentsWithUnspentDice(state))
+                        count += AssignmentRules.FreeDiceCount(state, resident.Id);
+                    return $"Wolne kosci: {count}";
+                case PhaseTodo.ExpeditionNotPlanned:
+                    return "Wyprawa niezaplanowana";
+                default:
+                    return "";
+            }
+        }
+
+        // Pierwsza litera wielka; tekst zaczynający się od znacznika koloru zostaje bez zmian.
+        public static string Capitalized(string text)
+        {
+            return text.Length > 0 ? char.ToUpperInvariant(text[0]) + text.Substring(1) : text;
+        }
+
+        // "Lina", "Lina i Lom", "Lina, Lom i Hak"
+        public static string Listed(IReadOnlyList<string> names)
+        {
+            string text = "";
+            for (int i = 0; i < names.Count; i++)
+                text += (i == 0 ? "" : i == names.Count - 1 ? " i " : ", ") + names[i];
+            return text;
         }
 
         public static string ResourceName(ResourceType type)

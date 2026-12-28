@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using Core;
 
@@ -88,7 +88,8 @@ namespace Tests
         [Test]
         public void AssignDie_WhenNotAllowed_Throws()
         {
-            var state = TestHelpers.MakeState(); // Poranek, przydział niedozwolony
+            var state = TestHelpers.MakeState();
+            state.Phase = Phase.Evening; // przydział niedozwolony
 
             Assert.Throws<InvalidOperationException>(() => new AssignDieCommand(0, 0, "farm").Execute(state));
         }

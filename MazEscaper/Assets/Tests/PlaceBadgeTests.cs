@@ -21,6 +21,22 @@ namespace Tests
         }
 
         [Test]
+        public void Tower_InvitesToPlanOnlyInTheEvening()
+        {
+            GameState state = DayState();
+            Assert.IsEmpty(Badge(state, "tower").ButtonLabel);
+            state.Phase = Phase.Evening;
+            Assert.AreEqual("Zaplanuj wyprawe", Badge(state, "tower").ButtonLabel);
+        }
+
+        [Test]
+        public void Stations_OpenTheirWindow()
+        {
+            foreach (string id in new[] { "farm", "well", "lumber", "quarry", "rest" })
+                Assert.AreEqual(PlaceAction.Building, Badge(DayState(), id).Action, id);
+        }
+
+        [Test]
         public void EveryPlaceHasIconAndTitle()
         {
             GameState state = DayState();

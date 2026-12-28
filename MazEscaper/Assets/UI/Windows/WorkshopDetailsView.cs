@@ -35,6 +35,8 @@ namespace UI
         [SerializeField] private TMP_Text craftersTitle;
         [SerializeField] private RectTransform craftersContainer;
         [SerializeField] private ChoiceTileView tilePrefab;
+        [Tooltip("Kafelek ze zdjeciem.")]
+        [SerializeField] private ChoiceTileView crafterPrefab;
         [SerializeField] private Button actionButton;
         [SerializeField] private TMP_Text actionLabel;
 
@@ -56,7 +58,7 @@ namespace UI
             recipe = new ViewPool<RecipeBoxView>(recipePrefab, recipeContainer, box => box.Clicked += id => RepairPartClicked?.Invoke(id));
             upgrades = new ViewPool<ChoiceTileView>(tilePrefab, upgradesContainer, tile => tile.Clicked += id => UpgradeClicked?.Invoke(id));
             useful = new ViewPool<IconLineView>(linePrefab, usefulContainer);
-            crafters = new ViewPool<ChoiceTileView>(tilePrefab, craftersContainer, tile => tile.Clicked += id => CrafterClicked?.Invoke(int.Parse(id)));
+            crafters = new ViewPool<ChoiceTileView>(crafterPrefab, craftersContainer, tile => tile.Clicked += id => CrafterClicked?.Invoke(int.Parse(id)));
             returnPartButton.onClick.AddListener(() => ReturnPartClicked?.Invoke());
             mapButton.onClick.AddListener(() => MapClicked?.Invoke(sectorId.Value));
             actionButton.onClick.AddListener(() => ActionClicked?.Invoke());

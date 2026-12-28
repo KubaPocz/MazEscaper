@@ -151,7 +151,7 @@ namespace Tests
             Assert.AreEqual(1, state.Parts.Count("wire"));
             Assert.IsTrue(state.CraftedItem.HasUpgrade("cloth"));
             Assert.IsNull(state.WorkshopOrder);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
             Assert.IsNull(state.CraftedItem, "nastepny wieczor bez pracy w Warsztacie");
         }

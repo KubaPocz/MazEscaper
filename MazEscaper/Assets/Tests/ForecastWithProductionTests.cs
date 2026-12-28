@@ -65,7 +65,6 @@ namespace Tests
 
             for (int day = 1; day <= 20; day++)
             {
-                advance.Execute(state); // Poranek -> Dzień
                 AssignFirstAble(state, "farm");
                 AssignFirstAble(state, "well");
 
@@ -77,7 +76,7 @@ namespace Tests
                 Assert.AreEqual(predictedFood, state.Storehouse.Food.CurrentAmount, "żywność, dzień " + day);
                 Assert.AreEqual(predictedWater, state.Storehouse.Water.CurrentAmount, "woda, dzień " + day);
 
-                advance.Execute(state); // Wieczór -> Poranek
+                advance.Execute(state); // Wieczór -> następny Dzień
             }
         }
     }

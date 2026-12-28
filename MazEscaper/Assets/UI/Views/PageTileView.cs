@@ -7,15 +7,15 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: kafelek kartki w Dzienniku; znalezioną można kliknąć i przeczytać jeszcze raz.
+    /// Rola: kafelek kartki w Dzienniku: numer, a w podpowiedzi dzień wpisu i gdzie leżała; znalezioną można kliknąć i przeczytać jeszcze raz.
     /// Zmienia: tylko własne UI; kliknięcie zgłasza Clicked. Używane przez: JournalView.
     /// </summary>
     public class PageTileView : MonoBehaviour
     {
         [SerializeField] private Button button;
         [SerializeField] private PageSlotView slot;
-        [SerializeField] private TMP_Text title;
-        [SerializeField] private TMP_Text note;
+        [SerializeField] private TMP_Text number;
+        [SerializeField] private TooltipTrigger tooltip;
 
         public event Action<Landmark> Clicked;
 
@@ -31,9 +31,9 @@ namespace UI
             landmark = entry.Landmark;
             button.interactable = entry.IsFound;
             slot.Show(entry.IsFound);
-            title.text = entry.Title;
-            title.color = entry.IsFound ? UiColors.Text : UiColors.Muted;
-            note.text = entry.Note;
+            number.text = entry.IsFound ? entry.Number.ToString() : "?";
+            number.color = entry.IsFound ? UiColors.Ink : UiColors.Muted;
+            tooltip.Text = $"<b>{entry.Title}</b>\n{UiText.Capitalized(entry.Note)}";
         }
     }
 }

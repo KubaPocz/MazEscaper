@@ -73,15 +73,14 @@ namespace Tests
         [Test]
         public void MorningGrant_TwoDays_ActiveOnDayOneAndTwo()
         {
-            var state = TestHelpers.MakeState(); // dzień 1, Poranek
+            var state = TestHelpers.MakeState(); // dzień 1
             StatusSystem.Grant(state, state.Residents[0], Cold, false);
             DiceSystem.RollMorning(state); // jak w grze: rzut rano po porannych wydarzeniach
 
-            Advance(state, 1); // dzień 1, Dzień
             Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
-            Advance(state, 3); // dzień 2, Dzień
+            Advance(state, 2); // dzień 2, Dzień
             Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
-            Advance(state, 3); // dzień 3, Dzień
+            Advance(state, 2); // dzień 3, Dzień
             Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 0));
         }
 
@@ -90,14 +89,14 @@ namespace Tests
         public void EveningGrant_TwoDays_ActiveOnNextTwoDays()
         {
             var state = TestHelpers.MakeState();
-            Advance(state, 2); // dzień 1, Wieczór (po rozliczeniu)
+            Advance(state, 1); // dzień 1, Wieczór (po rozliczeniu)
             StatusSystem.Grant(state, state.Residents[0], Cold, false);
 
-            Advance(state, 2); // dzień 2, Dzień
+            Advance(state, 1); // dzień 2, Dzień
             Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
-            Advance(state, 3); // dzień 3, Dzień
+            Advance(state, 2); // dzień 3, Dzień
             Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 0));
-            Advance(state, 3); // dzień 4, Dzień
+            Advance(state, 2); // dzień 4, Dzień
             Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 0));
         }
 
@@ -108,16 +107,16 @@ namespace Tests
             var state = TestHelpers.MakeState();
             var resident = state.Residents[0];
             StatusSystem.Grant(state, resident, Burn, false); // 1 dzień
-            Advance(state, 2); // dzień 1, Wieczór: Oparzenie się skończyło
+            Advance(state, 1); // dzień 1, Wieczór: Oparzenie się skończyło
 
             Assert.IsFalse(StatusRules.Has(resident, "burn"));
             Assert.AreEqual(2, resident.ProtectedUntilDay);
             Assert.IsFalse(StatusSystem.Grant(state, resident, Burn, true));
 
-            Advance(state, 3); // dzień 2, Wieczór
+            Advance(state, 2); // dzień 2, Wieczór
             Assert.IsFalse(StatusSystem.Grant(state, resident, Burn, true));
 
-            Advance(state, 3); // dzień 3, Wieczór
+            Advance(state, 2); // dzień 3, Wieczór
             Assert.IsTrue(StatusSystem.Grant(state, resident, Burn, true));
         }
 

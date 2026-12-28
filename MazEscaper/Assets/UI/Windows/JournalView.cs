@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace UI
 {
@@ -14,9 +13,10 @@ namespace UI
     /// </summary>
     public class JournalView : GameView
     {
+        private const int NotesTab = 0;
+
         [SerializeField] private WindowView window;
-        [SerializeField] private Button notesTab;
-        [SerializeField] private Button logTab;
+        [SerializeField] private TabStripView tabs;
         [SerializeField] private GameObject notesPage;
         [SerializeField] private GameObject logPage;
         [SerializeField] private RectTransform goalsContainer;
@@ -41,14 +41,14 @@ namespace UI
             goals = new ViewPool<GoalCardView>(goalPrefab, goalsContainer, card => card.MapClicked += OnMapClicked);
             wishes = new ViewPool<WishLineView>(wishPrefab, wishesContainer);
             pages = new ViewPool<PageTileView>(pagePrefab, pagesContainer, tile => tile.Clicked += landmark => PageRequested?.Invoke(landmark));
-            notesTab.onClick.AddListener(() => ShowTab(false));
-            logTab.onClick.AddListener(() => ShowTab(true));
+            tabs.Clicked += ShowTab;
             window.Opened += Refresh;
-            ShowTab(false);
+            ShowTab(NotesTab);
         }
 
         private void OnDestroy()
         {
+            tabs.Clicked -= ShowTab;
             window.Opened -= Refresh;
         }
 
@@ -69,17 +69,15 @@ namespace UI
             pages.Show(JournalBuilder.Pages(state), (view, entry) => view.Show(entry));
         }
 
-        private void ShowTab(bool log)
+        private void ShowTab(int tab)
         {
-            notesPage.SetActive(!log);
-            logPage.SetActive(log);
-            notesTab.targetGraphic.color = log ? UiColors.ToggleOff : UiColors.ToggleOn;
-            logTab.targetGraphic.color = log ? UiColors.ToggleOn : UiColors.ToggleOff;
+            tabs.Select(tab);
+            notesPage.SetActive(tab == NotesTab);
+            logPage.SetActive(tab != NotesTab);
         }
 
         private void OnMapClicked(int? sectorId)
         {
-            window.Close();
             MapRequested?.Invoke(sectorId);
         }
     }

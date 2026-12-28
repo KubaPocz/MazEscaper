@@ -9,14 +9,13 @@ namespace UI
 {
     /// <summary>
     /// Rola: okno Ulepszenia osady (GDD 4.2): z lewej lista ulepszeń w grupach, z prawej opis wybranego i przycisk budowy.
-    /// Otwiera je w każdej fazie przycisk w panelu "Dzis w osadzie". Zacząć budowę można tylko w dzień.
+    /// Otwiera się w każdej fazie: przyciskiem na górnym pasku albo kliknięciem placu. Zacząć budowę można tylko w dzień.
     /// Zmienia: tylko własne UI; decyzję wysyła zdarzeniami BuildRequested i CancelRequested do GameController.
     /// Co wolno, mówi SettlementUpgradeRules, a co napisać, UiSettlementUpgradeText.
     /// </summary>
     public class SettlementUpgradesView : GameView
     {
         [SerializeField] private WindowView window;
-        [SerializeField] private TMP_Text materialsText;
         [SerializeField] private RectTransform rowsContainer;
         [SerializeField] private SettlementUpgradeRowView rowPrefab;
         [Tooltip("Naglowek grupy: pierwszy z listy, kolejne powstaja z niego.")]
@@ -24,6 +23,11 @@ namespace UI
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private RectTransform changesContainer;
+        [SerializeField] private UpgradeChangeView changePrefab;
+        [SerializeField] private TMP_Text costText;
+        [SerializeField] private GameObject workBlock;
+        [SerializeField] private TMP_Text workText;
         [SerializeField] private ProgressPipsView pips;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button buildButton;
@@ -34,11 +38,13 @@ namespace UI
 
         private readonly List<SettlementUpgradeRowView> rows = new List<SettlementUpgradeRowView>();
         private readonly List<SettlementUpgradeDefinition> listed = new List<SettlementUpgradeDefinition>();
+        private ViewPool<UpgradeChangeView> changes;
         private SettlementUpgradeDefinition selected;
         private GameState state;
 
         private void Awake()
         {
+            changes = new ViewPool<UpgradeChangeView>(changePrefab, changesContainer);
             window.Opened += OnOpened;
             buildButton.onClick.AddListener(OnBuildClicked);
         }
@@ -69,7 +75,6 @@ namespace UI
 
         private void Refresh()
         {
-            materialsText.text = UiWorkshopText.Materials(state);
             ShowRows();
             ShowDetails();
         }
@@ -105,16 +110,22 @@ namespace UI
         {
             icon.sprite = UiItemIcons.Get(selected.Id);
             titleText.text = selected.Name;
-            bodyText.text = UiSettlementUpgradeText.Details(state, selected);
-            if (UiSettlementUpgradeText.IsInProgress(state, selected))
+            bodyText.text = selected.Description;
+            changes.Show(UiSettlementUpgradeText.Changes(state, selected), (view, change) => view.Show(change));
+            costText.text = UiSettlementUpgradeText.CostNote(state, selected);
+            bool inProgress = UiSettlementUpgradeText.IsInProgress(state, selected);
+            workBlock.SetActive(inProgress);
+            if (inProgress)
+            {
+                workText.text = $"{UiSettlementUpgradeText.Progress(state)} kosci";
                 pips.Show(SettlementUpgradeRules.DiceWithToday(state), state.Config.ConstructionDice);
-            else
-                pips.Hide();
+            }
 
             ConstructionBlockReason reason = SettlementUpgradeRules.BlockReason(state, selected.Id);
             messageText.text = reason == ConstructionBlockReason.None
                 ? $"{UiSettlementUpgradeText.ReplaceNote(state, selected)} {UiSettlementUpgradeText.LeftoverWarning(state, selected)}".Trim()
                 : UiSettlementUpgradeText.BlockReasonText(state, selected, reason);
+            messageText.gameObject.SetActive(messageText.text.Length > 0);
             buildButton.gameObject.SetActive(reason != ConstructionBlockReason.AlreadyBuilt);
             buildButton.interactable = reason == ConstructionBlockReason.None || IsCancelable();
             buildLabel.text = UiSettlementUpgradeText.BuildButton(state, selected);

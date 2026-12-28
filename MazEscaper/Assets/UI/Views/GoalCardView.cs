@@ -11,7 +11,9 @@ namespace UI
     /// </summary>
     public class GoalCardView : MonoBehaviour
     {
+        [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text count;
         [SerializeField] private RectTransform linesContainer;
         [SerializeField] private ClueLineView linePrefab;
         [SerializeField] private TMP_Text summary;
@@ -32,7 +34,9 @@ namespace UI
         {
             lines ??= new ViewPool<ClueLineView>(linePrefab, linesContainer);
             sectorId = card.SectorId;
+            icon.sprite = UiItemIcons.Get(card.IconId);
             title.text = card.Title;
+            count.text = UiText.Bonus(card.Count);
             lines.Show(card.Lines, (view, line) => view.Show(line.Text, line.Source));
             summary.text = card.Summary;
         }

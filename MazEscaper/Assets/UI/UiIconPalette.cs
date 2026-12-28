@@ -16,9 +16,22 @@ namespace UI
     {
         public static readonly IReadOnlyDictionary<string, Color32> Resources = new Dictionary<string, Color32>
         {
-            ["food"] = new Color32(141, 90, 43, 255),
-            ["water"] = new Color32(47, 128, 237, 255)
+            ["food"] = new Color32(0xE0, 0xA0, 0x62, 0xFF),
+            ["water"] = new Color32(0x5B, 0xA6, 0xF5, 0xFF)
         };
+
+        // Ikony surowców w paskach i oknach (w tekście takie same); leki i części są białe.
+        public static Color ResourceTint(ResourceType resource)
+        {
+            switch (resource)
+            {
+                case ResourceType.Food: return Resources["food"];
+                case ResourceType.Water: return Resources["water"];
+                case ResourceType.Wood: return new Color32(0xC4, 0x93, 0x55, 0xFF);
+                case ResourceType.Stone: return new Color32(0xA7, 0xB0, 0xB9, 0xFF);
+                default: return UiColors.Text;
+            }
+        }
 
         // Stres to nie status, tylko skala osadnika, ale jego ikonka stoi obok statusów i jest w tym samym atlasie.
         public const string Stress = "stress";

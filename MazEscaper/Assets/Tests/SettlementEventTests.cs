@@ -7,16 +7,9 @@ namespace Tests
     // Wydarzenia w osadzie (GDD 4.9): losowanie i zapowiedzi, warunki, skutki, Ognisko, modyfikatory i prognoza.
     public class SettlementEventTests
     {
-        private static GameState MorningState(FakeRandom random, int food = 80, int water = 80)
-        {
-            return TestHelpers.MakeState(food: food, water: water, random: random);
-        }
-
         private static GameState DayState(FakeRandom random, int food = 80, int water = 80)
         {
-            var state = MorningState(random, food, water);
-            PhaseSystem.NextPhase(state);
-            return state;
+            return TestHelpers.MakeState(food: food, water: water, random: random);
         }
 
         private static SettlementEventDefinition Event(GameState state, string id) => state.Content.FindEvent(id);
@@ -24,7 +17,6 @@ namespace Tests
         // Z Dnia do następnego Dnia (wieczór, poranek z rzutem na wydarzenie).
         private static void NextDay(GameState state)
         {
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
         }
@@ -55,7 +47,7 @@ namespace Tests
             random.ChanceResult = true;
             random.ChanceRequests.Clear();
 
-            PhaseSystem.NextPhase(state); // poranek
+            PhaseSystem.NextPhase(state); // nowy dzień
 
             Assert.AreEqual(state.Config.DailyEventChance, random.ChanceRequests[0], 0.0001f);
             Assert.AreEqual(1, state.SettlementEvents.Count);
@@ -87,7 +79,7 @@ namespace Tests
             PhaseSystem.NextPhase(state); // wieczór
             random.ChanceRequests.Clear();
 
-            PhaseSystem.NextPhase(state); // poranek
+            PhaseSystem.NextPhase(state); // nowy dzień
 
             CollectionAssert.IsEmpty(random.ChanceRequests);
         }

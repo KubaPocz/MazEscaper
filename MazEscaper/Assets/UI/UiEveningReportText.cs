@@ -11,10 +11,10 @@ namespace UI
     {
         // ---------- surowce ----------
 
-        // "Zywnosc: 96 > 82"
-        public static string LedgerTitle(EveningLedger ledger, ResourceType resource)
+        // "96 → 82", wynik większy i pogrubiony.
+        public static string LedgerBalance(EveningLedger ledger, ResourceType resource)
         {
-            return $"{UiText.ResourceName(resource)}: {ledger.Before(resource)} > {ledger.After(resource)}";
+            return $"{ledger.Before(resource)} → <size={UiStyle.KeySize}><b>{ledger.After(resource)}</b></size>";
         }
 
         public static string EntryName(GameState state, LedgerEntry entry)
@@ -91,68 +91,94 @@ namespace UI
 
         // ---------- ludzie ----------
 
-        public static string People(GameState state)
+        public static List<DetailRow> People(GameState state)
         {
-            var lines = new List<string>();
+            var rows = new List<DetailRow>();
             foreach (FallenResident fallen in state.Fallen)
             {
                 if (fallen.Day == state.CurrentDay)
-                    lines.Add(UiText.Colored(UiColors.DangerHex, $"<b>Nie zyje {fallen.Name}</b>") + $" ({fallen.Cause})");
+                    rows.Add(new DetailRow { IconId = "fallen", Title = UiText.Colored(UiColors.DangerHex, $"Nie zyje {fallen.Name}"), Text = UiText.Capitalized(fallen.Cause) });
             }
-            var alike = new List<(string change, List<string> names)>();
+            // Komu zmienił się tylko stres, i to tak samo: jeden wiersz dla wszystkich.
+            var alike = new List<(StressChange change, string text, List<string> names)>();
             foreach (Resident resident in state.Residents)
             {
                 string statuses = StatusChanges(state, resident);
                 StressChange stress = state.RecentStressChanges.Find(change => change.ResidentId == resident.Id);
                 if (statuses.Length > 0)
-                    lines.Add($"<b>{resident.Name}</b>: {statuses}{(stress != null ? ", " + StressLine(stress, true) : "")}");
-                else if (stress != null)
-                    Group(alike, StressLine(stress, false), resident.Name);
-            }
-            // Komu zmienił się tylko stres, i to tak samo: jedna linia dla wszystkich.
-            foreach ((string change, List<string> names) in alike)
-                lines.Add($"<b>{string.Join(", ", names)}</b>: {change}");
-
-            foreach (ChronicleEntry entry in state.Chronicle)
-            {
-                if (entry.Kind == ChronicleKind.WishFulfilled && entry.Day == state.CurrentDay && AssignmentRules.FindResident(state, entry.ResidentId.Value) is Resident happy)
-                    lines.Add(UiText.Colored(UiColors.PositiveStatusHex, $"<b>{happy.Name}: spelnione pragnienie</b>")
-                        + $" ({WishWords.Name(happy.Wish)}). Codziennie {UiWishText.RerollsText(state.Config)}.");
-            }
-
-            if (state.CraftedItem != null)
-                lines.Add($"Warsztat: gotowy przedmiot <b>{UiWorkshopText.ItemName(state.CraftedItem)}</b> ({UiWorkshopText.ItemEffect(state.Content, state.CraftedItem.Definition)})");
-            if (state.RepairedItemId != null && state.Equipment.Find(state.RepairedItemId.Value) is EquipmentItem repaired)
-                lines.Add($"Warsztat: naprawiony przedmiot <b>{UiWorkshopText.ItemName(repaired)}</b> (uzycia {repaired.UsesLeft})");
-            if (state.CraftedPartId != null)
-                lines.Add($"Warsztat: gotowa czesc <b>{UiWorkshopText.PartName(state.Content, state.CraftedPartId)}</b>");
-            string built = UiSettlementUpgradeText.ReportLine(state);
-            if (built.Length > 0)
-                lines.Add(built);
-            return lines.Count > 0 ? string.Join("\n", lines) : UiText.Colored(UiColors.MutedHex, "Nic sie nie zmienilo.");
-        }
-
-        private static void Group(List<(string change, List<string> names)> groups, string change, string name)
-        {
-            foreach ((string known, List<string> names) in groups)
-            {
-                if (known == change)
                 {
-                    names.Add(name);
-                    return;
+                    rows.Add(new DetailRow
+                    {
+                        Portrait = UiPortraits.Of(state, resident.Id), Title = resident.Name,
+                        Text = stress != null ? $"{statuses}, {Reasons(stress)}" : statuses,
+                        Side = stress != null ? StressAmount(stress, $"stres {stress.Before} → {stress.After}%") : ""
+                    });
+                }
+                else if (stress != null)
+                {
+                    string text = StressAmount(stress, $"stres {stress.After - stress.Before:+0;-0}%") + Reasons(stress);
+                    List<string> names = alike.Find(group => group.text == text).names;
+                    if (names != null)
+                        names.Add(resident.Name);
+                    else
+                        alike.Add((stress, text, new List<string> { resident.Name }));
                 }
             }
-            groups.Add((change, new List<string> { name }));
+            foreach ((StressChange change, string _, List<string> names) in alike)
+            {
+                rows.Add(new DetailRow
+                {
+                    IconText = UiText.StressIcon, Title = UiText.Listed(names), Text = UiText.Capitalized(Reasons(change)),
+                    Side = StressAmount(change, $"stres {change.After - change.Before:+0;-0}%")
+                });
+            }
+            AddWishes(state, rows);
+            AddWork(state, rows);
+            if (rows.Count == 0)
+                rows.Add(new DetailRow { Text = UiText.Colored(UiColors.MutedHex, "Nic sie nie zmienilo.") });
+            return rows;
         }
 
-        private static string StressLine(StressChange change, bool withLevels)
+        private static void AddWishes(GameState state, List<DetailRow> rows)
+        {
+            foreach (ChronicleEntry entry in state.Chronicle)
+            {
+                if (entry.Kind != ChronicleKind.WishFulfilled || entry.Day != state.CurrentDay || !(AssignmentRules.FindResident(state, entry.ResidentId.Value) is Resident happy))
+                    continue;
+                rows.Add(new DetailRow
+                {
+                    Portrait = UiPortraits.Of(state, happy.Id), Title = UiText.Colored(UiColors.PositiveStatusHex, $"{happy.Name}: spelnione pragnienie"),
+                    Text = $"{WishWords.Name(happy.Wish)}. Codziennie {UiWishText.RerollsText(state.Config)}."
+                });
+            }
+        }
+
+        // Co powstało wieczorem: przedmiot, naprawa, część i ulepszenie osady.
+        private static void AddWork(GameState state, List<DetailRow> rows)
+        {
+            if (state.CraftedItem != null)
+                rows.Add(new DetailRow { IconId = state.CraftedItem.Definition.Id, Title = $"Gotowe: {UiWorkshopText.ItemName(state.CraftedItem)}", Text = UiText.Capitalized(UiWorkshopText.ItemEffect(state.Content, state.CraftedItem.Definition)) });
+            if (state.RepairedItemId != null && state.Equipment.Find(state.RepairedItemId.Value) is EquipmentItem repaired)
+                rows.Add(new DetailRow { IconId = repaired.Definition.Id, Title = $"Naprawione: {UiWorkshopText.ItemName(repaired)}", Side = UiWorkshopText.UseCount(repaired.UsesLeft) });
+            if (state.CraftedPartId != null)
+                rows.Add(new DetailRow { IconId = state.CraftedPartId, Title = $"Gotowa czesc: {UiWorkshopText.PartName(state.Content, state.CraftedPartId)}" });
+            string built = UiSettlementUpgradeText.ReportLine(state);
+            if (built.Length > 0)
+                rows.Add(new DetailRow { IconId = PlaceBadges.BuildId, Text = built });
+        }
+
+        // Mniej stresu to dobra wiadomość, więc zielona.
+        private static string StressAmount(StressChange change, string text)
+        {
+            return change.After < change.Before ? UiText.Colored(UiColors.PositiveStatusHex, text) : text;
+        }
+
+        private static string Reasons(StressChange change)
         {
             var reasons = new List<string>();
             foreach (StressReason reason in change.Reasons)
                 reasons.Add(UiText.StressReasonText(reason));
-            string amount = withLevels ? $"stres {change.Before}% > {change.After}%" : $"stres {change.After - change.Before:+0;-0}%";
-            return (change.After < change.Before ? UiText.Colored(UiColors.PositiveStatusHex, amount) : amount)
-                + UiText.Colored(UiColors.MutedHex, $" ({string.Join(", ", reasons)})");
+            return string.Join(", ", reasons);
         }
 
         private static string StatusChanges(GameState state, Resident resident)
@@ -183,27 +209,32 @@ namespace UI
         // ---------- jutro ----------
 
         // Zapowiedziane i trwające wydarzenia z tym, co na nie pomaga, oraz kłótnia, której da się jeszcze uniknąć.
-        public static string Tomorrow(GameState state)
+        public static List<DetailRow> Tomorrow(GameState state)
         {
-            var lines = new List<string>();
+            var rows = new List<DetailRow>();
             foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveOn(state, state.CurrentDay + 1))
-            {
-                SettlementEventDefinition definition = settlementEvent.Definition;
-                if (SettlementUpgradeRules.ProtectionFrom(state, definition.Id) is SettlementUpgradeDefinition protection)
-                {
-                    lines.Add($"{definition.Name}: {protection.Name} chroni osade.");
-                    continue;
-                }
-                string preparation = UiTooltips.Preparation(state, definition);
-                lines.Add(UiText.Colored(definition.IsNegative ? UiColors.WarningHex : UiColors.PositiveStatusHex,
-                    $"<b>{definition.Name}</b>: {UiTooltips.EventHarm(state, definition)}.") + (preparation.Length > 0 ? $" {preparation}." : ""));
-            }
+                rows.Add(TomorrowEvent(state, settlementEvent.Definition));
             if (state.NextClosing != null)
-                lines.Add(UiText.Colored(UiColors.WarningHex, $"<b>Zamknie sie przejscie</b> {PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)}."));
+                rows.Add(new DetailRow { IconId = "closed", Tone = CardTone.Warning, Text = $"{UiText.Colored(UiColors.WarningHex, "<b>Zamknie sie przejscie</b>")} {PassageWords.Name(state.Labyrinth, state.NextClosing.Passage)}." });
             IReadOnlyList<Resident> quarrel = state.Phase == Phase.Evening ? ConflictRules.PairOn(state, state.CurrentDay + 1) : null;
             if (quarrel != null)
-                lines.Add($"Rano {UiText.Status(state.Content, StatusIds.Conflict)}: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie).");
-            return lines.Count > 0 ? string.Join("\n", lines) : UiText.Colored(UiColors.MutedHex, "Nic nie zapowiedziano.");
+                rows.Add(new DetailRow { IconText = UiText.StatusIconOnly(state.Content.FindStatus(StatusIds.Conflict)), Text = $"Rano klotnia: {quarrel[0].Name} i {quarrel[1].Name} (obie osoby w stresie)." });
+            if (rows.Count == 0)
+                rows.Add(new DetailRow { Text = UiText.Colored(UiColors.MutedHex, "Nic nie zapowiedziano.") });
+            return rows;
+        }
+
+        private static DetailRow TomorrowEvent(GameState state, SettlementEventDefinition definition)
+        {
+            if (SettlementUpgradeRules.ProtectionFrom(state, definition.Id) is SettlementUpgradeDefinition protection)
+                return new DetailRow { IconId = definition.Id, Tone = CardTone.Good, Text = $"{definition.Name}: {protection.Name} chroni osade." };
+            string preparation = UiTooltips.Preparation(state, definition);
+            CardTone tone = definition.IsNegative ? CardTone.Warning : CardTone.Good;
+            return new DetailRow
+            {
+                IconId = definition.Id, Tone = tone,
+                Text = UiText.Colored(UiColors.HexOf(tone), $"<b>{definition.Name}</b>: {UiTooltips.EventHarm(state, definition)}.") + (preparation.Length > 0 ? $" {preparation}." : "")
+            };
         }
 
         private static string Names(GameState state, IReadOnlyList<int> residentIds)

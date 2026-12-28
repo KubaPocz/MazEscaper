@@ -72,10 +72,10 @@ namespace Tests
             GameState state = MakeState();
             state.NextClosing = new PassageClosing(new SectorPair(TestHelpers.Near, TestHelpers.Beyond), 2);
             Assert.AreEqual(0, Count(state, UiColors.Warning));
-            StringAssert.Contains("nieznanej", UiEveningReportText.Tomorrow(state));
+            StringAssert.Contains("nieznanej", UiEveningReportText.Tomorrow(state)[0].Text);
             state.Labyrinth.Get(TestHelpers.Near).State = SectorState.Mapped;
             Assert.AreEqual(1, Count(state, UiColors.Warning));
-            StringAssert.Contains("miedzy 1A i 2A", UiEveningReportText.Tomorrow(state));
+            StringAssert.Contains("miedzy 1A i 2A", UiEveningReportText.Tomorrow(state)[0].Text);
             Assert.AreEqual("jutro zamknie sie jedno przejscie", UiMapText.ClosingNote(state));
         }
 
@@ -100,12 +100,12 @@ namespace Tests
             chamber.Location = SectorLocation.MechanismChamber;
             chamber.HasEscapeElement = true;
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Ring, Sector.BaseId, 3, false));
-            StringAssert.Contains("Pasuje 12 stref", UiClueText.Card(state, ClueRules.SearchedGoals(state)));
+            StringAssert.Contains("Pasuje 12 stref", UiClueText.About(state, SectorLocation.MechanismChamber));
             foreach (Sector sector in state.Labyrinth.All)
                 Assert.AreEqual(sector.Shape.IsInRing(3) && !sector.IsBase, UiMapText.Label(state, sector, null).Contains("Komora?"),
                     $"{sector.Label}: mapa zaznacza dokladnie strefy z karty, takze gdy jest ich duzo");
             state.Clues.Add(new Clue(1, SectorLocation.MechanismChamber, ClueKind.Distance, TestHelpers.Beyond, 1, false));
-            string card = UiClueText.Card(state, ClueRules.SearchedGoals(state));
+            string card = UiClueText.About(state, SectorLocation.MechanismChamber);
             StringAssert.Contains("Lezy w trzecim kregu.", card);
             StringAssert.Contains("Pasuja 2 strefy: 3A, 3B", card);
             StringAssert.Contains("Komora?", UiMapText.Label(state, chamber, null));

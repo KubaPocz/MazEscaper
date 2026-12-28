@@ -20,9 +20,9 @@ Ten plik razem z `ARCHITECTURE.md` (zasady kodu) i GDD (reguły gry) wystarcza, 
 
 ## 1. Gra w skrócie
 
-MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, kości), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Dzień ma fazy: **Poranek** (raport, wydarzenie w osadzie), **Dzień** (przydział PA, produkcja, wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
+MazEscaper: strategiczny survival z zarządzaniem osadą w labiryncie. Gracz zarządza osadą (mieszkańcy, surowce, kości), wysyła ekspedycje do labiryntu, cel: zebrać elementy ucieczki i wyjść. Doba ma dwie fazy: **Dzień** (wydarzenie w osadzie, kości na budynki, decyzje wyprawy), **Wieczór** (raport: produkcja, zużycie, psucie, wpisy do logu; planowanie wypraw).
 
-Prototyp: zwykły ekran UI (bez izometrii), okrągły labirynt z 24 stref, 5 mieszkańców, cztery stanowiska produkcji (Uprawa, Studnia, Wyrąb, Kamieniołom), Warsztat i trzy ulepszenia osady. Prototyp 2.0 (sekcja 8) zastępuje liczby i część reguł z wcześniejszych opisów.
+Gra: osada w 3D z osobnymi okienkami (gałąź `prototype-3d`), okrągły labirynt z 24 stref, 5 mieszkańców, cztery stanowiska produkcji (Uprawa, Studnia, Wyrąb, Kamieniołom), Warsztat i trzy ulepszenia osady. Prototyp 2.0 (sekcja 8) zastępuje liczby i część reguł z wcześniejszych opisów.
 
 ### Plan prototypu (części)
 
@@ -94,7 +94,7 @@ Namespace'y: jeden na assembly: `Core`, `Data`, `UI`, `Tests` (także GameConfig
 
 ### Fazy
 
-`PhaseSystem.NextPhase(state)`: Poranek → Dzień → Wieczór → Poranek; dzień rośnie przy zawinięciu z Wieczoru; liczba faz z enuma. Potem `OnPhaseEntered`: `switch (state.Phase)`: **Evening** → `EveningPhaseSystem.ApplyPhase(state)`; **Morning** → `state.Assignments.Clear()`.
+`PhaseSystem.NextPhase(state)`: Dzień → Wieczór → Dzień (Poranek usunięty w Etapie 5 planu 3D); dzień rośnie przy zawinięciu z Wieczoru; liczba faz z enuma. Potem `OnPhaseEntered`: `switch (state.Phase)`: **Evening** → `EveningPhaseSystem.ApplyPhase(state)`; **Day** → `state.Assignments.Clear()`.
 
 ### Wieczór (GDD 2.1, 4.7)
 
@@ -739,6 +739,16 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Miejsca: Ognisko i Rozmowa nad placem, Opieka w lecznicy, dzień wolny przy namiotach, budowa na placu, wyprawa przy wieży. Bez rannych albo bez stresu tabliczki czynności nie ma. Kliknięcie Warsztatu, placu i wieży otwiera Warsztat, ulepszenia i labirynt; decyzja ekipy ma przycisk nad wieżą.
 - Plac budowy przenosi się tam, gdzie stanie wybrane ulepszenie. Modele gotowych budynków mają: Głębsza Studnia, Kąt do odpoczynku, Spichlerz, Piec. Lepsza Uprawa i Cysterna czekają na modele.
 - Wydarzenia dnia (z miejscem na kość odpowiedzi), zapowiedzi i ryzyka są w prawej kolumnie, porcje jedzenia i ostrzeżenie o niedoborze na dole.
+
+**Etap 5: osobne okienka (2026-12-28).** Makieta zaakceptowana. Stary ekran (tło, zakładki, prawa kolumna, stopka) usunięty.
+
+- Doba ma dwie fazy: `Phase.Day` i `Phase.Evening`. Wszystko, co działo się rano, dzieje się na początku dnia, a nowości podaje `DayNewsWindow` („Co się zmieniło”, treść: `DayNews`).
+- Na ekranie stoją tylko: dzień i faza (`DayBoxView`), zasoby (`ResourceBoxView`, klik otwiera Magazyn), przyciski okien, lista osadników, wydarzenia, porcje, „Cofnij”, żółta notka i przycisk fazy (`FooterView`).
+- Okna w `Canvas/Windows` należą do `WindowGroup`: naraz otwarte jest jedno, a kliknięcie w przyciemnienie je zamyka. `Canvas/Modals` (pytanie „Na pewno?” i kartka z dziennika) leży wyżej, więc zwykłe okno nigdy ich nie zasłoni. `WindowSlide` wysuwa okno z boku.
+- Kliknięcie budynku otwiera `BuildingWindowView` (treść: `BuildingDetailsBuilder`); Warsztat, plac budowy i wieża otwierają swoje okna. Nowe okna: Magazyn (`StorageView`) i Pomoc (`HelpView`: statusy, kolory, zasady). Raport i Dziennik wysuwają się z prawej.
+- Wspólne klocki: `DetailRowView`, `TabStripView`, `ChoiceTileView`. Rozmiary tekstu w `UiStyle`: 34 / 26 / 19 / 17.
+- Tabliczki budynków odsuwają się od wszystkich paneli naraz (`LabelPlacement`).
+- `Assets/UI/Prefabs`: PartToken, SectorCell, UpgradeSlot i WorkshopTile są nieużywane i mają brakujące skrypty.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

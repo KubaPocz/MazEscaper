@@ -10,7 +10,6 @@ namespace Tests
         private static GameState DayState(FakeRandom random = null)
         {
             var state = TestHelpers.MakeState(food: 400, water: 400, random: random ?? new FakeRandom());
-            PhaseSystem.NextPhase(state); // Dzień 1
             return state;
         }
 
@@ -20,10 +19,10 @@ namespace Tests
                 TestHelpers.Assign(state, residentId, targetId);
         }
 
-        // Z Dnia do Dnia następnego (przez Wieczór i Poranek).
+        // Z Dnia do Dnia następnego (przez Wieczór).
         private static void NextDay(GameState state)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
         }
 
@@ -236,7 +235,6 @@ namespace Tests
         public void Rested_NotGrantedWhenHungry()
         {
             var state = TestHelpers.MakeState(food: 0, water: 400, random: new FakeRandom());
-            PhaseSystem.NextPhase(state);
             Assign(state, 0, AssignmentPlan.RestId, 1);
 
             NextDay(state);

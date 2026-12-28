@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Core;
 using Data;
@@ -22,7 +22,9 @@ namespace UI
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
-        [SerializeField] private CenterTabsView centerTabs;
+        [SerializeField] private WindowView labyrinthWindow;
+        [SerializeField] private BuildingWindowView buildingWindow;
+        [SerializeField] private StorageView storageView;
         [SerializeField] private SettlementUpgradesView settlementUpgradesView;
         [SerializeField] private EndingView endingView;
         [SerializeField] private JournalView journalView;
@@ -51,7 +53,12 @@ namespace UI
                 places.TakeBackRequested += OnDieTakeBackRequested;
                 places.PlaceClicked += OnPlaceClicked;
             }
-            settlerListView.PersonClicked += settlerView.Open;
+            settlerListView.PersonClicked += settlerView.Toggle;
+            settlerView.PersonShown += settlerListView.Select;
+            buildingWindow.PlaceShown += OnPlaceShown;
+            buildingWindow.DieDropped += OnDieMoveRequested;
+            buildingWindow.TakeBackRequested += OnDieTakeBackRequested;
+            storageView.WorkshopRequested += OnWorkshopRequested;
             settlerListView.TakeBackRequested += OnDieTakeBackRequested;
             settlerListView.RerollRequested += OnRerollRequested;
             settlerListView.RationToggled += OnRationToggled;
@@ -63,6 +70,7 @@ namespace UI
             undoButton.onClick.AddListener(OnUndoButtonClicked);
             expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
+            expeditionPanelView.DecisionRequested += expeditionDecisionView.Open;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             endingView.NewGameRequested += OnNewGameRequested;
@@ -123,7 +131,12 @@ namespace UI
                 places.TakeBackRequested -= OnDieTakeBackRequested;
                 places.PlaceClicked -= OnPlaceClicked;
             }
-            settlerListView.PersonClicked -= settlerView.Open;
+            settlerListView.PersonClicked -= settlerView.Toggle;
+            settlerView.PersonShown -= settlerListView.Select;
+            buildingWindow.PlaceShown -= OnPlaceShown;
+            buildingWindow.DieDropped -= OnDieMoveRequested;
+            buildingWindow.TakeBackRequested -= OnDieTakeBackRequested;
+            storageView.WorkshopRequested -= OnWorkshopRequested;
             settlerListView.TakeBackRequested -= OnDieTakeBackRequested;
             settlerListView.RerollRequested -= OnRerollRequested;
             settlerListView.RationToggled -= OnRationToggled;
@@ -134,6 +147,7 @@ namespace UI
             settlementUpgradesView.CancelRequested -= OnBuildCancelRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
+            expeditionPanelView.DecisionRequested -= expeditionDecisionView.Open;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             endingView.NewGameRequested -= OnNewGameRequested;
@@ -151,9 +165,11 @@ namespace UI
             undoButton.interactable = commandHistory.CanUndo(state);
         }
 
-        // Przycisk fazy: gdy zalecane czynności nie są zrobione (PhaseReadiness), najpierw "Na pewno?".
+        // Przycisk fazy: gdy ekipa czeka na decyzję, otwiera ją; gdy zalecane czynności nie są zrobione (PhaseReadiness), najpierw "Na pewno?".
         public void OnNextPhaseClicked()
         {
+            if (PhaseRules.BlockReason(state) == PhaseBlockReason.ExpeditionDecisionPending)
+                expeditionDecisionView.Open();
             if (!PhaseRules.CanAdvance(state))
                 return;
             List<PhaseTodo> todos = PhaseReadiness.Pending(state);
@@ -176,15 +192,17 @@ namespace UI
             var advancePhaseCommand = new AdvancePhaseCommand();
             advancePhaseCommand.Execute(state);
             commandHistory.Clear();
-            if (state.Phase != Phase.Day || state.IsOver)
-                AutoSave();
+            AutoSave();
             RenderViews();
         }
 
-        private void OnPlaceClicked(PlaceAction action)
+        private void OnPlaceClicked(PlaceBadgeView place)
         {
-            switch (action)
+            switch (place.Badge.Action)
             {
+                case PlaceAction.Building:
+                    buildingWindow.Toggle(place.Badge.PlaceId, (RectTransform)place.transform);
+                    break;
                 case PlaceAction.Workshop:
                     workshopView.Open();
                     break;
@@ -192,12 +210,27 @@ namespace UI
                     settlementUpgradesView.Open();
                     break;
                 case PlaceAction.Labyrinth:
-                    centerTabs.ShowLabyrinth();
+                    labyrinthWindow.Open();
                     break;
                 case PlaceAction.Decision:
                     expeditionDecisionView.Open();
                     break;
             }
+        }
+
+        private void OnPlaceShown(string placeId)
+        {
+            foreach (PlacesView places in placesViews)
+                places.Select(placeId);
+        }
+
+        // Z Magazynu: strona klikniętej części albo sam Warsztat.
+        private void OnWorkshopRequested(string partId)
+        {
+            if (partId != null)
+                workshopView.OpenPart(partId);
+            else
+                workshopView.Open();
         }
 
         private void OnDieTakeBackRequested(int residentId, int dieIndex)
@@ -267,7 +300,7 @@ namespace UI
         // null: sama mapa, bez zaznaczania strefy.
         private void OnMapRequested(int? sectorId)
         {
-            centerTabs.ShowLabyrinth();
+            labyrinthWindow.Open();
             if (sectorId.HasValue)
                 expeditionPanelView.ShowSector(sectorId.Value);
         }

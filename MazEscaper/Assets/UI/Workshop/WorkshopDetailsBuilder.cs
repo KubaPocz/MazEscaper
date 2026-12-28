@@ -58,7 +58,7 @@ namespace UI
                 return details;
             }
             int slots = System.Math.Max(WorkshopRules.UpgradeSlots(state, item), draft.Upgrades.Count);
-            details.UpgradesTitle = $"Ulepszenie, nieobowiazkowe: wybrane {draft.Upgrades.Count} z {slots}{ExtraSlots(state, item)}";
+            details.UpgradesTitle = $"Ulepszenie (mozesz pominac): {draft.Upgrades.Count} z {slots}{ExtraSlots(state, item)}";
             foreach (string id in item.UpgradePartIds)
                 details.Upgrades.Add(Upgrade(state, draft, item, id));
             string returned = draft.ToOrder(state).ReturnPartId;
@@ -117,7 +117,7 @@ namespace UI
         private static RecipeBox MaterialBox(GameState state, int amount, ResourceType resource, string separator)
         {
             bool owned = state.Storehouse.Get(resource).CurrentAmount >= amount;
-            return new RecipeBox { IconId = MaterialIcon, Name = UiText.Amount(amount, resource), Owned = owned, Note = owned ? Have : Lack, Separator = separator };
+            return new RecipeBox { IconId = resource == ResourceType.Wood ? "wood" : "stone", Name = UiText.Amount(amount, resource), Owned = owned, Note = owned ? Have : Lack, Separator = separator };
         }
 
         // ---------- naprawa ----------
@@ -224,7 +224,7 @@ namespace UI
         {
             if (state.Phase != Phase.Day)
                 return;
-            details.CraftersTitle = "Kto to zrobi? Zajmie caly dzien";
+            details.CraftersTitle = "Kto to zrobi? Zajmie mu to caly dzien";
             WorkshopOrder order = draft.ToOrder(state);
             int? crafter = draft.Crafter(state);
             foreach (Resident resident in ExpeditionRules.AtHome(state))
@@ -232,7 +232,7 @@ namespace UI
                 AssignBlockReason reason = WorkshopRules.CrafterBlockReason(state, order, resident.Id);
                 details.Crafters.Add(new TileContent
                 {
-                    Key = resident.Id.ToString(), Name = resident.Name, Selected = crafter == resident.Id, Enabled = reason == AssignBlockReason.None,
+                    Key = resident.Id.ToString(), Portrait = UiPortraits.Of(state, resident.Id), Name = resident.Name, Selected = crafter == resident.Id, Enabled = reason == AssignBlockReason.None,
                     Note = CrafterNote(state, resident, reason)
                 });
             }

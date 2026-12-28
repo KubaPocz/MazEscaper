@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Core;
 using NUnit.Framework;
 using UI;
@@ -33,17 +34,20 @@ namespace Tests
         }
 
         [Test]
-        public void Glossary_ShowsOnlyKnown_AndCountsTheRest()
+        public void Help_ShowsOnlyKnown_AndCountsTheRest()
         {
             GameState state = TestHelpers.MakeState(content: GameContent.CreatePrototype());
             var codex = new StatusCodex(new InMemoryKnownIdsStore());
             codex.MarkKnown(StatusIds.Hunger);
 
-            string glossary = UiTooltips.StatusGlossary(state, codex);
-
-            StringAssert.Contains("Glod", glossary);
-            Assert.IsFalse(glossary.Contains("Strach"));
-            StringAssert.Contains($"Nieznane: {state.Content.Statuses.Count - 1}", glossary);
+            List<DetailRow> rows = HelpBuilder.Statuses(state, codex);
+            Assert.AreEqual(2, rows.Count, "stres i jeden poznany status");
+            StringAssert.StartsWith("Glod", rows[1].Title);
+            StringAssert.Contains("Jak zdjac", rows[1].Text);
+            StringAssert.Contains($"{state.Content.Statuses.Count - 1}", HelpBuilder.UnknownNote(state, codex));
+            foreach (StatusDefinition status in state.Content.Statuses)
+                codex.MarkKnown(status.Id);
+            Assert.IsEmpty(HelpBuilder.UnknownNote(state, codex));
         }
 
         [Test]

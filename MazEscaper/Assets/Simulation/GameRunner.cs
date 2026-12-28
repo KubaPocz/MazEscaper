@@ -55,7 +55,7 @@ namespace Simulation
                 new AdvancePhaseCommand().Execute(state);
                 if (intoEvening)
                     RecordEvening(state, record);
-                else if (state.Phase == Phase.Morning)
+                else
                     RecordMorning(state, record);
             }
 

@@ -25,7 +25,7 @@ namespace UI
         public static string Subtitle(GameState state, Sector sector)
         {
             string text = UiExpeditionText.StateName(sector.State);
-            text = char.ToUpperInvariant(text[0]) + text.Substring(1);
+            text = UiText.Capitalized(text);
             if (sector.IsLarge)
                 text += ", duza";
             if (sector.IsKnown && sector.Landmark != Landmark.None)

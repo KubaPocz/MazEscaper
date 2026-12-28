@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -12,14 +13,19 @@ namespace UI
     public class LedgerBoxView : MonoBehaviour
     {
         [SerializeField] private ResourceType resource;
+        [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text balance;
         [SerializeField] private TMP_Text names;
         [SerializeField] private TMP_Text amounts;
         [SerializeField] private TMP_Text note;
 
         public void Render(GameState state)
         {
-            title.text = UiEveningReportText.LedgerTitle(state.EveningLedger, resource);
+            icon.sprite = UiItemIcons.Get(ResourceEntry.Icon(resource));
+            icon.color = UiIconPalette.ResourceTint(resource);
+            title.text = UiText.ResourceName(resource);
+            balance.text = UiEveningReportText.LedgerBalance(state.EveningLedger, resource);
             var nameLines = new List<string>();
             var amountLines = new List<string>();
             foreach (LedgerEntry entry in state.EveningLedger.EntriesOf(resource))

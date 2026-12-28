@@ -90,11 +90,12 @@ Czego brakuje:
 
 **Gotowe, gdy:** cały dzień w osadzie da się rozegrać bez tabeli.
 
-### Etap 5: osobne okienka zamiast stałego ekranu
+### Etap 5: osobne okienka zamiast stałego ekranu (zrobiony 2026-12-28)
 
 - Kliknięcie budynku otwiera jego okienko, np. Warsztat, magazyn albo ulepszenia.
 - Dziennik, raport i statusy wysuwają się z boku.
 - Stary ekran znika całkowicie.
+- Faza Poranek znika: doba to Dzień i Wieczór, a poranne nowości podaje okienko „Co się zmieniło”.
 
 **Gotowe, gdy:** każda funkcja starego ekranu ma nowe miejsce. Sprawdzamy to z listą.
 

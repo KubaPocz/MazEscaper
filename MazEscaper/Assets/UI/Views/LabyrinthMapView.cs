@@ -30,13 +30,14 @@ namespace UI
         private Labyrinth shown;
 
         // selected: wybrany cel (null = nic); expedition: ekipa w drodze albo zaplanowana (null = brak).
-        public void Show(GameState state, int? selected, Expedition expedition)
+        // focus: cel, którego strefy mapa podświetla; null = oba (podpisy "Komora?" i "Wyjscie?" widać zawsze).
+        public void Show(GameState state, int? selected, Expedition expedition, SectorLocation? focus = null)
         {
             if (shown != state.Labyrinth)
                 Build(state.Labyrinth);
             foreach (Sector sector in state.Labyrinth.All)
             {
-                graphics[sector.Id].color = Fill(state, sector);
+                graphics[sector.Id].color = Fill(state, sector, focus);
                 tooltips[sector.Id].Text = UiExpeditionText.SectorTooltip(state, sector);
                 labels[sector.Id].text = UiMapText.Label(state, sector, expedition);
             }
@@ -45,11 +46,14 @@ namespace UI
             linesGraphic.SetLines(MapLines.Build(state, target, route));
         }
 
-        private static Color Fill(GameState state, Sector sector)
+        private static Color Fill(GameState state, Sector sector, SectorLocation? focus)
         {
             if (sector.IsBase)
                 return UiColors.MapSettlement;
-            if (EscapeRules.IsLocationVisible(sector) || UiClueText.PossibleGoals(state, sector).Count > 0)
+            if (EscapeRules.IsLocationVisible(sector))
+                return UiColors.MapClue;
+            List<SectorLocation> possible = UiClueText.PossibleGoals(state, sector);
+            if (focus.HasValue ? possible.Contains(focus.Value) : possible.Count > 0)
                 return UiColors.MapClue;
             return sector.IsKnown ? UiColors.MapKnown : UiColors.MapUnknown;
         }

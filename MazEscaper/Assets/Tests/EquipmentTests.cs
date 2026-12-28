@@ -280,7 +280,7 @@ namespace Tests
 
             while (expedition.PendingEvent != null)
                 TestHelpers.ChooseFirstPossible(state, expedition);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
 
             Assert.IsEmpty(expedition.Foreseen);
@@ -315,7 +315,6 @@ namespace Tests
             GameState state = EveningState();
             state.Config.TravelTimePerSector = 6;
             Expedition expedition = Depart(state, taken ? Plan(TestHelpers.AddUsedItem(state, 1, "hammock")) : Plan());
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
             Assert.IsFalse(expedition.IsFinished, "ekipa nocuje");

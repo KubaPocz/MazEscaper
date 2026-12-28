@@ -21,9 +21,9 @@ namespace UI
             return cards;
         }
 
-        private static GoalCard Located(GameState state, Sector sector)
+        public static GoalCard Located(GameState state, Sector sector)
         {
-            var card = new GoalCard { Title = Name(sector.Location), SectorId = sector.Id };
+            var card = new GoalCard { IconId = Icon(sector.Location), Title = Name(sector.Location), Count = sector.Label, SectorId = sector.Id };
             string next = sector.Location == SectorLocation.Exit
                 ? EscapeRules.IsExitOpen(state) ? "Jest otwarte: mozna ruszac." : "Otworzy je element z Komory."
                 : sector.HasEscapeElement ? "Element ucieczki dalej tam jest." : "Element ucieczki jest juz w osadzie.";
@@ -33,7 +33,7 @@ namespace UI
 
         private static GoalCard Searched(GameState state, SectorLocation goal)
         {
-            var card = new GoalCard { Title = "Gdzie jest " + Name(goal) };
+            var card = new GoalCard { IconId = Icon(goal), Title = Name(goal), Count = UiClueText.HasLead(state, goal) ? UiClueText.ZoneCount(ClueRules.Candidates(state, goal).Count) : "" };
             List<Clue> clues = ClueRules.About(state, goal);
             // Bez wskazówki o kręgu gracz i tak wie, że Wyjście leży w ostatnim.
             if (goal == SectorLocation.Exit && !clues.Exists(clue => clue.Kind == ClueKind.Ring))
@@ -45,6 +45,11 @@ namespace UI
                     + (goal == SectorLocation.Exit ? " " + UiClueText.EscapeNote(state) : "")
                 : UiText.Colored(UiColors.MutedHex, "Potrzeba wskazowek. Szukaj punktow orientacyjnych i sladow.");
             return card;
+        }
+
+        private static string Icon(SectorLocation goal)
+        {
+            return goal == SectorLocation.Exit ? "escape" : "wish";
         }
 
         private static string Name(SectorLocation goal)
@@ -70,7 +75,7 @@ namespace UI
             foreach (DiaryPageDefinition page in InOrder(state.Content))
             {
                 if (Found(state, page.Landmark) != null)
-                    entries.Add(new PageEntry { Landmark = page.Landmark, Title = $"Dzien {page.WrittenDay}", Note = ClueWords.Name(page.Landmark) });
+                    entries.Add(new PageEntry { Landmark = page.Landmark, Number = entries.Count + 1, Title = $"Dzien {page.WrittenDay}", Note = ClueWords.Name(page.Landmark) });
             }
             while (entries.Count < state.Content.Pages.Count)
                 entries.Add(new PageEntry { Title = "Nieznana kartka", Note = "lezy gdzies w labiryncie" });
@@ -79,8 +84,8 @@ namespace UI
 
         public static string PagesCaption(GameState state)
         {
-            string count = $"{state.Pages.Count} z {state.Content.Pages.Count}.";
-            return state.Pages.Count > 0 ? count + " Kliknij, zeby przeczytac jeszcze raz." : count + " Kazda lezy przy punkcie orientacyjnym.";
+            string count = $"{state.Pages.Count} z {state.Content.Pages.Count}";
+            return count;
         }
 
         public static DiaryPageDetails Page(GameState state, Landmark landmark)

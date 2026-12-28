@@ -35,7 +35,6 @@ namespace Tests
         {
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
         }
 
         private static Expedition Send(GameState state, ExpeditionPlan plan)
@@ -255,7 +254,6 @@ namespace Tests
 
             PhaseSystem.NextPhase(state); // rano dnia 2
             StringAssert.Contains("wyruszyla", state.EventLog.Entries[state.EventLog.Entries.Count - 1].Text);
-            PhaseSystem.NextPhase(state); // dzień
 
             Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]));
             Assert.AreEqual(AssignBlockReason.OnExpedition, AssignmentRules.BlockReasonAny(state, 0, "farm"));
@@ -318,13 +316,11 @@ namespace Tests
             PhaseSystem.NextPhase(state);
             expedition.ReturnDay++;
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             Assert.IsFalse(expedition.IsFinished);
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Fatigue));
             Assert.IsFalse(StatusRules.Has(state.Residents[0], StatusIds.Hunger), "pierwszy dzien: zapasy byly");
 
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
             Assert.AreEqual(0, AssignmentRules.AvailableDice(state, state.Residents[0]), "dzien 3: dalej w labiryncie");
             PhaseSystem.NextPhase(state);
@@ -342,7 +338,6 @@ namespace Tests
             Expedition expedition = Send(state, PlanWithReserve(MissionType.Mapping, Near, 0, 1));
             PhaseSystem.NextPhase(state);
             expedition.ReturnDay++;
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
             NextDay(state);
 
@@ -413,7 +408,6 @@ namespace Tests
         {
             GameState state = EveningState();
             Send(state, Plan(MissionType.Mapping, Near, 0, 1));
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
             List<Resident> order = RationRules.FeedingOrder(state);

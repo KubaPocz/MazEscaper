@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
@@ -6,12 +8,12 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera je kliknięcie osoby na liście osadników.
+    /// Rola: karta osadnika (GDD 5.7, 5.10): cechy, pragnienie, stres, statusy i historia. Otwiera się obok listy osadników po kliknięciu osoby; drugie kliknięcie ją zamyka.
     /// Zmienia: tylko własne UI.
     /// </summary>
     public class SettlerView : GameView
     {
-        private const int HistoryLines = 7;
+        private const int HistoryLines = 4;
 
         [SerializeField] private WindowView window;
         [SerializeField] private PortraitView portrait;
@@ -22,12 +24,38 @@ namespace UI
         [SerializeField] private TMP_Text wishText;
         [SerializeField] private TMP_Text wishReward;
         [SerializeField] private TMP_Text stressText;
-        [SerializeField] private RectTransform stressFill;
-        [SerializeField] private TMP_Text statusesText;
-        [SerializeField] private TMP_Text historyText;
+        [SerializeField] private TMP_Text stressHint;
+        [SerializeField] private StressBarView stressBar;
+        [SerializeField] private RectTransform statusesContainer;
+        [SerializeField] private DetailRowView statusPrefab;
+        [SerializeField] private RectTransform historyContainer;
+        [SerializeField] private DetailRowView historyPrefab;
+        [SerializeField] private GameObject noHistoryText;
 
+        /// <summary>Osoba, której karta jest otwarta; null po zamknięciu.</summary>
+        public event Action<int?> PersonShown;
+
+        private ViewPool<DetailRowView> statuses;
+        private ViewPool<DetailRowView> history;
         private GameState state;
         private int residentId;
+
+        private void Awake()
+        {
+            statuses = new ViewPool<DetailRowView>(statusPrefab, statusesContainer);
+            history = new ViewPool<DetailRowView>(historyPrefab, historyContainer);
+            window.Closed += OnClosed;
+        }
+
+        private void OnDestroy()
+        {
+            window.Closed -= OnClosed;
+        }
+
+        private void OnClosed()
+        {
+            PersonShown?.Invoke(null);
+        }
 
         public override void Render(GameState gameState)
         {
@@ -36,11 +64,17 @@ namespace UI
                 Refresh();
         }
 
-        public void Open(int id)
+        public void Toggle(int id)
         {
+            if (window.IsOpen && residentId == id)
+            {
+                window.Close();
+                return;
+            }
             residentId = id;
-            Refresh();
             window.Open();
+            Refresh();
+            PersonShown?.Invoke(id);
         }
 
         private void Refresh()
@@ -55,10 +89,13 @@ namespace UI
             nameText.text = resident.Name;
             traitsText.text = UiSettlerText.Traits(state, resident);
             ShowWish(resident.Wish);
-            stressText.text = UiSettlerText.Stress(state.Config, resident);
-            stressFill.anchorMax = new Vector2((float)resident.Stress / state.Config.MaxStress, 1f);
-            statusesText.text = UiSettlerText.Statuses(state, resident);
-            historyText.text = UiSettlerText.History(state, resident, HistoryLines);
+            stressText.text = $"Stres {resident.Stress}%";
+            stressHint.text = UiSettlerText.StressHint(state.Config, resident);
+            stressBar.Show((float)resident.Stress / state.Config.MaxStress, SettlerRowBuilder.StressMarks(state.Config));
+            statuses.Show(UiSettlerText.Statuses(state, resident), (view, row) => view.Show(row));
+            List<DetailRow> days = UiSettlerText.History(state, resident, HistoryLines);
+            history.Show(days, (view, row) => view.Show(row));
+            noHistoryText.SetActive(days.Count == 0);
         }
 
         private void ShowWish(ResidentWish wish)

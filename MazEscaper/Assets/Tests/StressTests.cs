@@ -211,7 +211,6 @@ namespace Tests
             state.Residents[3].Stress = 90;
 
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
             TestHelpers.SetDice(state, TestHelpers.DefaultDieValue);
 
             // Najbardziej zestresowani: 3, potem 1 (niższy numer przy remisie).

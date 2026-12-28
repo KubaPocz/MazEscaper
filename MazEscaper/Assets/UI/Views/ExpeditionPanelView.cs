@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: planowanie wyprawy (GDD 3, 10.1): mapa z wyborem strefy, a obok panel tej strefy: liczby planu, ekipa, wyposażenie,
+    /// Rola: okno Labiryntu (GDD 3, 10.1): zakładki szukanego celu, wskazówki o nim, mapa z wyborem strefy, a obok panel tej strefy: liczby planu, ekipa, wyposażenie,
     /// zapas na dodatkowy dzień, ocena i przycisk. Misja wynika ze strefy (nieznana: mapowanie, znana: zbieranie, otwarte Wyjście: ucieczka).
     /// Gdy wyprawa już jest: jej stan i odwołanie przed wymarszem.
     /// Szkic planu (cel, ekipa, wyposażenie) to stan tego widoku, nie gry: liczy i sprawdza go Core.
@@ -17,6 +17,11 @@ namespace UI
     /// </summary>
     public class ExpeditionPanelView : GameView
     {
+        // Kolejność zakładek.
+        private static readonly SectorLocation[] Goals = { SectorLocation.MechanismChamber, SectorLocation.Exit };
+
+        [SerializeField] private TabStripView goalTabs;
+        [SerializeField] private HintsCardView hints;
         [SerializeField] private LabyrinthMapView map;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text subtitle;
@@ -36,12 +41,14 @@ namespace UI
 
         public event Action<ExpeditionPlan> PlanRequested;
         public event Action<int> CancelRequested;
+        public event Action DecisionRequested;
 
         private readonly List<InfoRowView> rows = new List<InfoRowView>();
         private readonly List<(int residentId, CrewTileView tile)> memberTiles = new List<(int, CrewTileView)>();
         private readonly List<(int itemId, ItemTileView tile)> equipmentTiles = new List<(int, ItemTileView)>();
 
         private GameState state;
+        private int goalTab;
         private int? selected;
         private readonly List<int> members = new List<int>();
         private bool reserve;
@@ -50,6 +57,7 @@ namespace UI
         private void Awake()
         {
             map.SectorClicked += OnSectorClicked;
+            goalTabs.Clicked += OnGoalClicked;
             reserveButton.onClick.AddListener(() => { reserve = !reserve; Refresh(); });
             sendButton.onClick.AddListener(OnSendClicked);
         }
@@ -57,9 +65,13 @@ namespace UI
         public override void Render(GameState gameState)
         {
             // Nowa gra albo wczytany zapis: szkic planu dotyczył innego labiryntu.
-            if (state != gameState)
-                ClearPlan();
+            bool newGame = state != gameState;
             state = gameState;
+            if (newGame)
+            {
+                ClearPlan();
+                goalTab = DefaultGoal();
+            }
             EnsureMembers();
             EnsureEquipment();
             Refresh();
@@ -116,7 +128,9 @@ namespace UI
         private void Refresh()
         {
             Expedition active = ExpeditionRules.FindActive(state);
-            map.Show(state, selected, active);
+            goalTabs.Select(goalTab);
+            hints.Show(state, Goals[goalTab]);
+            map.Show(state, selected, active, Goals[goalTab]);
             Sector target = active != null ? state.Labyrinth.Get(active.Target) : SelectedSector;
             title.text = target != null ? UiExpeditionPlanText.Title(state, target) : "Wyprawa";
             subtitle.text = target != null ? UiExpeditionPlanText.Subtitle(state, target) : "Wybierz strefe na mapie.";
@@ -164,19 +178,16 @@ namespace UI
             ShowRows(UiExpeditionText.ActiveRows(state, active));
             assessment.text = UiExpeditionText.History(state, active);
 
-            // Decyzja czeka w osobnym oknie; tu tylko przypomnienie.
             bool pending = ExpeditionEventRules.PendingDecision(state) == active && state.Phase != Phase.Evening;
             bool canCancel = state.Phase == Phase.Evening && CancelExpeditionCommand.CanCancel(state, active);
-            reasonText.text = UiStyle.Secondary(pending
-                ? "Ekipa czeka na rozkaz: decyzja jest w oknie zdarzenia (karta wyprawy)."
-                : canCancel
-                    ? "Odwolanie oddaje zapasy i wyposazenie do magazynu."
-                    : "Kolejna wyprawa po powrocie ekipy.");
-            SetSendButton(canCancel ? "Odwolaj wyprawe" : "Wyprawa w toku", canCancel);
+            reasonText.text = pending ? UiText.Colored(UiColors.WarningHex, "Ekipa czeka na decyzje.")
+                : UiStyle.Secondary(canCancel ? "Odwolanie oddaje zapasy i wyposazenie do magazynu." : "Kolejna wyprawa po powrocie ekipy.");
+            SetSendButton(pending ? "Decyzja w labiryncie" : canCancel ? "Odwolaj wyprawe" : "Wyprawa w toku", pending || canCancel);
         }
 
         private void ShowRows(List<(string caption, string value)> values)
         {
+            rowsContainer.gameObject.SetActive(values.Count > 0);
             while (rows.Count < values.Count)
                 rows.Add(Instantiate(rowPrefab, rowsContainer));
             for (int i = 0; i < rows.Count; i++)
@@ -212,17 +223,17 @@ namespace UI
             foreach ((int itemId, ItemTileView tile) in equipmentTiles)
             {
                 EquipmentItem item = state.Equipment.Find(itemId);
-                tile.Show(UiWorkshopText.ItemName(item), UiExpeditionPlanText.ItemDetail(state, item, target), equipment.Contains(itemId),
+                tile.Show(item.Definition.Id, UiWorkshopText.ItemName(item), UiExpeditionPlanText.ItemDetail(state, item, target), equipment.Contains(itemId),
                     state.Phase == Phase.Evening, UiWorkshopText.ItemTooltip(state, item));
             }
         }
 
-        // Pod imieniem na kafelku: cecha i stres ze statusami; gdy osoba nie może iść, zamiast cechy powód.
+        // Pod imieniem na kafelku: cecha labiryntowa (cecha pracy na wyprawie nic nie daje) i stres ze statusami; gdy osoba nie może iść, zamiast cechy powód.
         private static string MemberDetail(GameState state, Resident resident, bool canJoin)
         {
             var lines = new List<string>
             {
-                canJoin ? string.Join(", ", new List<TraitDefinition>(resident.Traits).ConvertAll(trait => trait.Name))
+                canJoin ? resident.TraitOf(TraitKind.Labyrinth)?.Name ?? ""
                     : UiExpeditionText.UnavailableReason(state, resident)
             };
             var statuses = new List<string> { UiText.StressCompact(state.Config, resident.Stress) };
@@ -254,6 +265,19 @@ namespace UI
         {
             selected = sectorId;
             Refresh();
+        }
+
+        private void OnGoalClicked(int tab)
+        {
+            goalTab = tab;
+            Refresh();
+        }
+
+        // Po znalezieniu Komory szuka się już tylko Wyjścia.
+        private int DefaultGoal()
+        {
+            List<Sector> searched = ClueRules.SearchedGoals(state);
+            return searched.Count == 1 ? Array.IndexOf(Goals, searched[0].Location) : 0;
         }
 
         private void OnSectorClicked(int sectorId)
@@ -319,6 +343,10 @@ namespace UI
                     // Po odwołaniu plan wraca do panelu: gracz poprawia cel, ekipę lub zapas i wysyła ponownie.
                     RestorePlan(active.ToPlan());
                     CancelRequested?.Invoke(active.Id);
+                }
+                else if (ExpeditionEventRules.PendingDecision(state) == active && state.Phase != Phase.Evening)
+                {
+                    DecisionRequested?.Invoke();
                 }
                 return;
             }

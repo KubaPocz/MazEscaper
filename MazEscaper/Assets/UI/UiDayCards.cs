@@ -30,6 +30,20 @@ namespace UI
             return cards;
         }
 
+        // To, o czym gracz jeszcze nie wie: wydarzenia, które zaczęły się dzisiaj, i zapowiedzi na jutro.
+        public static List<DayCard> New(GameState state)
+        {
+            var cards = new List<DayCard>();
+            foreach (SettlementEvent settlementEvent in SettlementEventRules.ActiveToday(state))
+            {
+                if (settlementEvent.StartDay == state.CurrentDay)
+                    cards.Add(EventCard(state, settlementEvent));
+            }
+            foreach (SettlementEvent settlementEvent in SettlementEventRules.Announced(state))
+                cards.Add(AnnouncedCard(state, settlementEvent.Definition));
+            return cards;
+        }
+
         public static List<DayCard> Actions(GameState state)
         {
             return OrderedActions(state).ConvertAll(action => ActionCard(state, action));
@@ -150,7 +164,7 @@ namespace UI
             {
                 bool countered = SettlementEventRules.IsCountered(state, definition);
                 int percent = countered ? definition.CounteredFoodLossPercent : definition.FoodLossPercent;
-                return "-" + UiText.Amount(FoodBeforeLoss(state) * percent / 100, ResourceType.Food);
+                return $"-{FoodBeforeLoss(state) * percent / 100} zywnosci";
             }
             int days = settlementEvent.DaysLeftOn(state.CurrentDay);
             return days > 1 ? $"{days} dni" : "dzis";
@@ -196,7 +210,7 @@ namespace UI
             {
                 IconId = action.Id,
                 Title = action.Name,
-                Detail = Capitalized(Requirement(action)),
+                Detail = UiText.Capitalized(Requirement(action)),
                 Tooltip = UiTooltips.ActionHeader(state, action)
             };
             switch (action.Kind)
@@ -273,11 +287,6 @@ namespace UI
             card.Blocked = true;
             card.Detail = UiText.Colored(UiColors.WarningHex,
                 $"Potrzeba {action.CostPerDie} {ResourceWords.Genitive(action.CostResource)}, wolne {System.Math.Max(0, available)}");
-        }
-
-        private static string Capitalized(string text)
-        {
-            return char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
     }
 }

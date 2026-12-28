@@ -196,7 +196,6 @@ namespace Tests
             PhaseSystem.NextPhase(state);
             TestHelpers.ChooseFirstPossible(state, command.Expedition);
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(command.Expedition.IsFinished);
             CollectionAssert.AreEqual(new[] { "trap" }, sector.HazardIds, "niskie zagrozenie: jedno, bez zawalonego korytarza");

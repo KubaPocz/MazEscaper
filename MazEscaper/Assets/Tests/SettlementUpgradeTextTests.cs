@@ -26,32 +26,36 @@ namespace Tests
             return UiSettlementUpgradeText.BlockReasonText(state, Upgrade(state, id), SettlementUpgradeRules.BlockReason(state, id));
         }
 
-        private static string Row(string caption, string now, string after)
+        private static UpgradeChange Change(GameState state, string id, string name)
         {
-            return $"{UiText.Colored(UiColors.SoftHex, caption)}<pos=45%>{now}<pos=72%>{UiText.Bonus($"<b>{after}</b>")}";
+            return UiSettlementUpgradeText.Changes(state, Upgrade(state, id)).Find(change => change.Name == name);
+        }
+
+        private static void AssertChange(GameState state, string id, string name, string before, string after)
+        {
+            UpgradeChange change = Change(state, id, name);
+            Assert.AreEqual(before, change.Before, name);
+            Assert.AreEqual(after, change.After, name);
         }
 
         [Test]
-        public void Details_CompareThresholdsNowAndAfter_AlsoWhenBuilt()
+        public void Changes_CompareThresholdsNowAndAfter_AlsoWhenBuilt()
         {
             GameState state = DayState();
-            string before = UiSettlementUpgradeText.Details(state, Upgrade(state, "better_farm"));
-            StringAssert.Contains("Po budowie", before);
-            StringAssert.Contains(Row("6 oczek", "+2", "+8"), before);
-            StringAssert.Contains(Row("24 oczka", "+16", "+22"), before);
+            AssertChange(state, "better_farm", "Prog 6 oczek", "+2", "+8");
+            AssertChange(state, "better_farm", "Prog 24 oczka", "+16", "+22");
+            StringAssert.Contains("20 drewna", UiSettlementUpgradeText.CostNote(state, Upgrade(state, "better_farm")));
 
             state.SettlementUpgrades.Add("better_farm");
-            string after = UiSettlementUpgradeText.Details(state, Upgrade(state, "better_farm"));
-            StringAssert.Contains("Wczesniej", after);
-            StringAssert.Contains(Row("6 oczek", "+2", "+8"), after);
-            StringAssert.Contains("Gotowe", after);
+            AssertChange(state, "better_farm", "Prog 6 oczek", "+2", "+8");
+            StringAssert.Contains("Gotowe", UiSettlementUpgradeText.CostNote(state, Upgrade(state, "better_farm")));
         }
 
         [Test]
         public void RestCorner_ShowsReliefBeforeAndAfter()
         {
             GameState state = DayState();
-            StringAssert.Contains(Row("Stres po dniu wolnym", "-30%", "-60%"), UiSettlementUpgradeText.Details(state, Upgrade(state, "rest_corner")));
+            AssertChange(state, "rest_corner", "Stres po dniu wolnym", "-30%", "-60%");
             StringAssert.StartsWith("dzien wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
             state.SettlementUpgrades.Add("rest_corner");
             StringAssert.StartsWith("dzien wolny -60% stresu", UiSettlementUpgradeText.Effect(state, Upgrade(state, "rest_corner")));
@@ -84,7 +88,7 @@ namespace Tests
             state.Construction = new Construction("better_farm", 1);
             TestHelpers.Assign(state, 0, "build");
             Assert.AreEqual("2 z 3", UiSettlementUpgradeText.Progress(state));
-            StringAssert.Contains("2 z 3", UiSettlementUpgradeText.RowState(state, Upgrade(state, "better_farm")));
+            StringAssert.Contains("w budowie", UiSettlementUpgradeText.RowState(state, Upgrade(state, "better_farm")));
         }
 
         [Test]
@@ -92,9 +96,9 @@ namespace Tests
         {
             GameState state = DayState();
             SettlementUpgradeDefinition farm = Upgrade(state, "better_farm");
-            StringAssert.Contains("mozna budowac", UiSettlementUpgradeText.RowState(state, farm));
+            Assert.AreEqual($"<b>{farm.WoodCost} + {farm.StoneCost}</b>", UiSettlementUpgradeText.RowState(state, farm));
             state.Storehouse.Wood.RemoveResource(state.Storehouse.Wood.CurrentAmount - 18);
-            StringAssert.Contains("brakuje 2 drewna", UiSettlementUpgradeText.RowState(state, farm));
+            StringAssert.Contains(UiColors.WarningHex, UiSettlementUpgradeText.RowState(state, farm));
             state.SettlementUpgrades.Add("better_farm");
             StringAssert.Contains("gotowe", UiSettlementUpgradeText.RowState(state, farm));
         }
@@ -106,7 +110,7 @@ namespace Tests
             GameState state = DayState();
             foreach (SettlementUpgradeDefinition upgrade in state.Content.SettlementUpgrades)
             {
-                Assert.Greater(UiSettlementUpgradeText.Details(state, upgrade).Split(new[] { "<pos=72%>" }, System.StringSplitOptions.None).Length, 2, upgrade.Id);
+                Assert.IsNotEmpty(UiSettlementUpgradeText.Changes(state, upgrade), upgrade.Id);
                 Assert.IsNotEmpty(UiSettlementUpgradeText.Effect(state, upgrade), upgrade.Id);
                 Assert.IsNotEmpty(UiSettlementUpgradeText.Summary(state, upgrade), upgrade.Id);
             }
@@ -116,9 +120,8 @@ namespace Tests
         public void Cistern_ShowsStorageAndSofterDrought()
         {
             GameState state = DayState();
-            string details = UiSettlementUpgradeText.Details(state, Upgrade(state, "cistern"));
-            StringAssert.Contains(Row("Miejsce na wode", "400", "450"), details);
-            StringAssert.Contains(Row("Susza: plon", "-50%", "-25%"), details);
+            AssertChange(state, "cistern", "Miejsce na wode", "400", "450");
+            AssertChange(state, "cistern", "Susza: plon", "-50%", "-25%");
         }
 
         // Budowa zabrałaby kamień, którego jutro potrzebuje Studnia.

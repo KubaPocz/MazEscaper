@@ -221,6 +221,14 @@ namespace UI
             return item != null ? UiText.Amount(item.CostAmount, item.CostResource) : PartCost(state);
         }
 
+        // "Lina i Lom, masz wszystkie czesci"; puste, gdy nic nie da się zrobić.
+        public static string ReadyLine(GameState state)
+        {
+            List<WorkshopEntry> ready = WorkshopCatalog.Ready(state);
+            return ready.Count == 0 ? ""
+                : $"{UiText.Listed(ready.ConvertAll(entry => state.Content.FindEquipment(entry.Id).Name))}, masz wszystkie czesci";
+        }
+
         // Nagłówek kolumny Warsztatu: co powstanie dziś.
         public static string OrderLine(GameState state)
         {

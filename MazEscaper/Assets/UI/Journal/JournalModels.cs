@@ -6,7 +6,10 @@ namespace UI
     /// <summary>Rola: co wiadomo o jednym celu (Komora, Wyjście). SectorId: znana już strefa celu.</summary>
     public class GoalCard
     {
+        public string IconId { get; set; }
         public string Title { get; set; }
+        /// <summary>Ile stref jeszcze pasuje, np. "3 strefy"; puste bez tropu.</summary>
+        public string Count { get; set; } = "";
         public List<(string Text, string Source)> Lines { get; } = new List<(string Text, string Source)>();
         public string Summary { get; set; } = "";
         public int? SectorId { get; set; }
@@ -25,6 +28,8 @@ namespace UI
     public class PageEntry
     {
         public Landmark Landmark { get; set; }
+        // Kolejność według dnia wpisu, od 1.
+        public int Number { get; set; }
         public string Title { get; set; }
         public string Note { get; set; }
 

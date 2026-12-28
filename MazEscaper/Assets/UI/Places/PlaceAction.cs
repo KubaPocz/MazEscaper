@@ -4,6 +4,8 @@ namespace UI
     public enum PlaceAction
     {
         None,
+        /// <summary>Okienko samego budynku: plon, progi i osoby.</summary>
+        Building,
         Workshop,
         Upgrades,
         Labyrinth,

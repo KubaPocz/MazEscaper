@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: kafelek przedmiotu przy pakowaniu wyprawy: nazwa, pod nią co załatwi i ile ma użyć. Wybrany ma niebieską obwódkę i tło.
+    /// Rola: kafelek przedmiotu przy pakowaniu wyprawy: ikona, nazwa, pod nią co załatwi i ile ma użyć. Wybrany ma niebieską obwódkę i tło.
     /// Zmienia: tylko własne UI. Kliknięcie zgłasza zdarzeniem Clicked. Używane przez: ExpeditionPanelView.
     /// </summary>
     public class ItemTileView : MonoBehaviour
@@ -14,6 +14,7 @@ namespace UI
         [SerializeField] private Button button;
         [SerializeField] private Image border;
         [SerializeField] private Image fill;
+        [SerializeField] private Image icon;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text detailText;
         [SerializeField] private TooltipTrigger tooltip;
@@ -25,8 +26,9 @@ namespace UI
             button.onClick.AddListener(() => Clicked?.Invoke());
         }
 
-        public void Show(string itemName, string detail, bool selected, bool interactable, string tooltipText)
+        public void Show(string iconId, string itemName, string detail, bool selected, bool interactable, string tooltipText)
         {
+            icon.sprite = UiItemIcons.Get(iconId);
             nameText.text = itemName;
             detailText.text = detail;
             border.color = selected ? UiColors.ToggleOn : UiColors.ToggleOff;

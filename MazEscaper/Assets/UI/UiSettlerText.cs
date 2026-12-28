@@ -40,7 +40,7 @@ namespace UI
         }
 
         // Tylko najważniejszy skutek dla dzisiejszych kości i pracy.
-        private static string StatusEffect(StatusDefinition definition)
+        public static string StatusEffect(StatusDefinition definition)
         {
             if (definition.BlocksAllWork)
                 return "nie pracuje";
@@ -61,30 +61,33 @@ namespace UI
             return string.Join("\n", lines);
         }
 
-        // Stres i to, od kiedy szkodzi; próg, który już działa, jest wyróżniony.
-        public static string Stress(GameConfig config, Resident resident)
+        // Co się stanie przy wyższym stresie, np. "jeszcze 5% i kosci maja -1 oczko"; próg, który już działa, jest wyróżniony.
+        public static string StressHint(GameConfig config, Resident resident)
         {
-            string pips = $"od {config.StressPipPenaltyMin}%: -{config.StressPipPenalty} oczko";
-            string fear = $"od {config.StressFearMin}%: Strach";
             if (resident.Stress >= config.StressFearMin)
-                fear = UiText.Colored(UiColors.DangerHex, fear);
-            else if (resident.Stress >= config.StressPipPenaltyMin)
-                pips = UiText.Colored(UiColors.WarningHex, pips);
-            return $"<b>{UiText.Stress(config, resident.Stress)}</b>  {UiText.Colored(UiColors.MutedHex, $"{pips} · {fear}")}";
+                return UiText.Colored(UiColors.DangerHex, "Strach: nie idzie na wyprawe");
+            if (resident.Stress >= config.StressPipPenaltyMin)
+                return UiText.Colored(UiColors.WarningHex, $"-{config.StressPipPenalty} oczko na kosci") + $", jeszcze {config.StressFearMin - resident.Stress}% i Strach";
+            return $"jeszcze {config.StressPipPenaltyMin - resident.Stress}% i kosci maja -{config.StressPipPenalty} oczko";
         }
 
-        public static string Statuses(GameState state, Resident resident)
+        public static List<DetailRow> Statuses(GameState state, Resident resident)
         {
-            var lines = new List<string>();
-            foreach (ResidentStatus status in resident.Statuses)
-                lines.Add($"{UiText.Status(status.Definition, UiText.StatusLabel(state, status))}: {UiTooltips.StatusEffects(state, status.Definition)}");
-            return lines.Count > 0 ? string.Join("\n", lines) : UiText.Colored(UiColors.MutedHex, "Brak");
+            return resident.Statuses.ConvertAll(status => new DetailRow
+            {
+                IconText = UiText.StatusIconOnly(status.Definition),
+                Title = UiText.StatusLabel(state, status),
+                Side = StatusEffect(status.Definition),
+                Text = UiText.Capitalized(UiTooltips.StatusEffects(state, status.Definition)) + "; " + UiTooltips.StatusEnds(state, status)
+            });
         }
 
-        public static string History(GameState state, Resident resident, int max)
+        // Najnowsze na górze.
+        public static List<DetailRow> History(GameState state, Resident resident, int max)
         {
-            List<string> lines = UiHistoryText.Lines(state, resident.Id, max);
-            return lines.Count > 0 ? string.Join("\n", lines) : UiText.Colored(UiColors.MutedHex, "Jeszcze nic waznego");
+            List<DetailRow> rows = UiHistoryText.Entries(state, resident.Id, max).ConvertAll(entry => new DetailRow { Title = $"Dzien {entry.day}", Text = entry.text });
+            rows.Reverse();
+            return rows;
         }
     }
 }

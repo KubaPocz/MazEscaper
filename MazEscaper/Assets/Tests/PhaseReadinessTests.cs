@@ -69,11 +69,5 @@ namespace Tests
             Assert.IsFalse(PhaseReadiness.CanPlanAnyExpedition(state), "zostala jedna zdrowa osoba");
             Assert.IsTrue(PhaseReadiness.IsReady(state));
         }
-
-        [Test]
-        public void Morning_AlwaysReady()
-        {
-            Assert.IsTrue(PhaseReadiness.IsReady(State(Phase.Morning)));
-        }
     }
 }

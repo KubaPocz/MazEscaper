@@ -23,6 +23,13 @@ namespace World
         [SerializeField] private float panelGap = 8;
 
         private readonly List<PlaceStackView> stacks = new List<PlaceStackView>();
+        // Położenia paneli w tej klatce, wspólne dla wszystkich tabliczek.
+        private Rect[] panelRects;
+
+        private void Awake()
+        {
+            panelRects = new Rect[panels.Length];
+        }
 
         public override void Render(GameState state)
         {
@@ -32,9 +39,17 @@ namespace World
                 stacks[i].Show(state, BadgesOf(places[i], badges), Listen);
         }
 
+        public override void Select(string placeId)
+        {
+            foreach (PlaceStackView stack in stacks)
+                stack.Select(placeId);
+        }
+
         // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
         private void LateUpdate()
         {
+            for (int i = 0; i < panels.Length; i++)
+                panelRects[i] = ScreenRect(panels[i]);
             BuildingPlace target = null;
             for (int i = 0; i < stacks.Count; i++)
             {
@@ -52,11 +67,7 @@ namespace World
         private void PlaceLabel(RectTransform label, Vector2 anchor)
         {
             label.position = new Vector3(Mathf.Round(anchor.x), Mathf.Round(anchor.y), 0);
-            foreach (RectTransform panel in panels)
-            {
-                Vector2 push = LabelPlacement.PushOut(ScreenRect(label), anchor, ScreenRect(panel), panelGap * label.lossyScale.x);
-                label.position += (Vector3)push;
-            }
+            label.position += (Vector3)LabelPlacement.PushOut(ScreenRect(label), anchor, panelRects, panelGap * label.lossyScale.x);
         }
 
         private static Rect ScreenRect(RectTransform rect)

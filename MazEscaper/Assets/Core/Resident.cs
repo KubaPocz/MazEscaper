@@ -20,7 +20,7 @@ namespace Core
         public int ProtectedUntilDay { get; set; }
 
         // Przy niedoborze zaznaczony do jedzenia ("Je", GDD 4.5): dostaje dawkę przed innymi.
-        // Zmienia ToggleRationCommand, czyści Poranek.
+        // Zmienia ToggleRationCommand, czyści nowy dzień.
         public bool RationReserved { get; set; }
 
         // Stres w procentach, 0..MaxStress (StressRules). Zmienia tylko StressSystem.

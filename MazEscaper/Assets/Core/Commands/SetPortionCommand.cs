@@ -3,7 +3,7 @@ using System;
 namespace Core
 {
     /// <summary>
-    /// Rola: gracz wybiera porcję żywności na dziś (GDD 4.5). Obowiązuje do wieczora; Poranek wraca do zwykłej.
+    /// Rola: gracz wybiera porcję żywności na dziś (GDD 4.5). Obowiązuje do wieczora; nowy dzień wraca do zwykłej.
     /// Widok sprawdza wcześniej PortionRules.CanChoose; niedozwolone wykonanie to błąd programisty.
     /// </summary>
     public class SetPortionCommand : ICommand

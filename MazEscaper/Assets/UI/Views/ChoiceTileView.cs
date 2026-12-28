@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: kafelek do wybrania: ikona (niekonieczna), nazwa i krótki dopisek. Wybrany ma niebieską obwódkę i tło, niedostępny jest wyszarzony.
+    /// Rola: kafelek do wybrania: ikona albo zdjęcie (niekonieczne), nazwa i krótki dopisek. Wybrany ma niebieską obwódkę i tło, niedostępny jest wyszarzony.
     /// Zmienia: tylko własne UI. Używane przez: okno Warsztatu (części, ulepszenia, osoby), ekran startu.
     /// </summary>
     public class ChoiceTileView : MonoBehaviour
@@ -14,7 +14,10 @@ namespace UI
         [SerializeField] private Button button;
         [SerializeField] private Image border;
         [SerializeField] private Image fill;
+        [Tooltip("Niekonieczne, gdy kafelek ma zdjecie.")]
         [SerializeField] private Image icon;
+        [Tooltip("Niekonieczne: tylko w kafelkach osob.")]
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text noteText;
 
@@ -35,11 +38,17 @@ namespace UI
             noteText.text = content.Note;
             nameText.color = content.Enabled ? UiColors.Text : UiColors.Muted;
             noteText.color = content.Enabled ? UiColors.TextSoft : UiColors.Muted;
-            icon.gameObject.SetActive(content.IconId.Length > 0);
-            if (content.IconId.Length > 0)
+            if (icon != null)
             {
+                icon.gameObject.SetActive(content.IconId.Length > 0);
                 icon.sprite = UiItemIcons.Get(content.IconId);
                 icon.color = content.Enabled ? UiColors.Text : UiColors.IconDimmed;
+            }
+            if (portrait != null)
+            {
+                portrait.gameObject.SetActive(content.Portrait.HasValue);
+                if (content.Portrait.HasValue)
+                    portrait.Show(content.Portrait.Value, !content.Enabled);
             }
             border.color = content.Selected ? UiColors.ToggleOn : UiColors.ToggleOff;
             fill.color = content.Selected ? UiColors.SelectedFill : content.Enabled ? UiColors.Row : UiColors.RowDimmed;

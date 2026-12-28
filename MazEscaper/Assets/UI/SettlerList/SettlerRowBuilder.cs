@@ -26,7 +26,7 @@ namespace UI
                 Name = resident.Name,
                 Portrait = UiPortraits.Of(state, resident.Id),
                 Stress = (float)resident.Stress / config.MaxStress,
-                StressMarks = new[] { (float)config.StressPipPenaltyMin / config.MaxStress, (float)config.StressFearMin / config.MaxStress },
+                StressMarks = StressMarks(config),
                 Statuses = StatusIcons(resident),
                 AwayZone = away != null ? $"strefa {state.Labyrinth.LabelOf(away.Target)}" : null,
                 Details = UiSettlerText.Brief(state, resident, away),
@@ -84,6 +84,12 @@ namespace UI
                 CanToggle = RationRules.CanToggleRation(state, resident.Id),
                 Tooltip = UiTooltips.Ration(state, resident)
             };
+        }
+
+        // Progi na pasku stresu od 0 do 1: gorsze kości i Strach.
+        public static float[] StressMarks(GameConfig config)
+        {
+            return new[] { (float)config.StressPipPenaltyMin / config.MaxStress, (float)config.StressFearMin / config.MaxStress };
         }
     }
 }

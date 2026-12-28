@@ -23,7 +23,7 @@ namespace Tests
 
         private static void NextEvening(GameState state)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
         }
 

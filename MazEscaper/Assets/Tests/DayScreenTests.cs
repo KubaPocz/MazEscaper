@@ -206,8 +206,8 @@ namespace Tests
             string json = JsonUtility.ToJson(SaveMapper.ToData(state));
             GameState loaded = SaveMapper.ToState(JsonUtility.FromJson<SaveData>(json), GameContent.CreatePrototype());
             CollectionAssert.AreEqual(Lines(state), Lines(loaded));
-            Assert.AreEqual(UiEveningReportText.LedgerTitle(state.EveningLedger, ResourceType.Food),
-                UiEveningReportText.LedgerTitle(loaded.EveningLedger, ResourceType.Food));
+            Assert.AreEqual(UiEveningReportText.LedgerBalance(state.EveningLedger, ResourceType.Food),
+                UiEveningReportText.LedgerBalance(loaded.EveningLedger, ResourceType.Food));
         }
 
         private static List<string> Lines(GameState state)
@@ -224,9 +224,10 @@ namespace Tests
                 resident.Stress = 60;
             TestHelpers.Assign(state, 0, AssignmentPlan.RestId);
             PhaseSystem.NextPhase(state);
-            string people = UiEveningReportText.People(state);
-            StringAssert.Contains($"<b>{string.Join(", ", state.Residents.Skip(1).Select(resident => resident.Name))}</b>", people);
-            StringAssert.Contains($"<b>{state.Residents[0].Name}</b>: ", people);
+            List<DetailRow> people = UiEveningReportText.People(state);
+            Assert.AreEqual(2, people.Count);
+            CollectionAssert.Contains(people.ConvertAll(row => row.Title), UiText.Listed(state.Residents.Skip(1).Select(resident => resident.Name).ToList()));
+            CollectionAssert.Contains(people.ConvertAll(row => row.Title), state.Residents[0].Name);
         }
 
         [Test]
@@ -234,7 +235,7 @@ namespace Tests
         {
             GameState state = DayState();
             StartEvent(state, "frost", state.CurrentDay + 1);
-            StringAssert.Contains("Ognisko (dowolna kosc i 4 drewna)", UiEveningReportText.Tomorrow(state));
+            StringAssert.Contains("Ognisko (dowolna kosc i 4 drewna)", UiEveningReportText.Tomorrow(state)[0].Text);
         }
     }
 }

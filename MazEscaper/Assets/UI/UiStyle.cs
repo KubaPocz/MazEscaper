@@ -11,11 +11,11 @@ namespace UI
     /// </summary>
     public static class UiStyle
     {
-        public const int TitleSize = 26;
-        public const int KeySize = 24;
-        public const int BodySize = 18;
-        public const int SecondarySize = 15;
-        public const int CaptionSize = 14;
+        public const int TitleSize = 34;
+        public const int KeySize = 26;
+        public const int BodySize = 19;
+        public const int SecondarySize = 17;
+        public const int CaptionSize = 17;
 
         public static string Key(string text)
         {

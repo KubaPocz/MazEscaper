@@ -24,6 +24,14 @@ namespace UI
             return entries;
         }
 
+        // Co można dziś zlecić: są części i materiał, a Warsztat nie ma jeszcze pracy.
+        public static List<WorkshopEntry> Ready(GameState state)
+        {
+            if (state.WorkshopOrder != null || state.IsOver)
+                return new List<WorkshopEntry>();
+            return Items(state, 0).FindAll(entry => WorkshopRules.HasMaterial(state, WorkshopRules.CreateOrder(state.Content, entry.Id)));
+        }
+
         // Gotowe sztuki w osadzie: najpierw używane, bo tylko te można naprawić.
         public static List<WorkshopEntry> Owned(GameState state)
         {

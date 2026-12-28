@@ -65,6 +65,16 @@ namespace UI
         public static readonly Color MapFaintWall = new Color32(0x30, 0x3A, 0x45, 0xFF);
         public static readonly Color MapGate = TextSoft;
 
+        public static Color Of(CardTone tone)
+        {
+            return tone == CardTone.Warning ? Warning : tone == CardTone.Good ? Good : TextSoft;
+        }
+
+        public static string HexOf(CardTone tone)
+        {
+            return tone == CardTone.Warning ? WarningHex : tone == CardTone.Good ? PositiveStatusHex : TextHex;
+        }
+
         // Kolory w tekście TMP (rich text). Każdy kolor ma jedno znaczenie:
         // - czerwony: zagrożenie (ryzyko stanowiska, niedobór);
         // - zielony: coś dobrego dla osoby (dobry status);

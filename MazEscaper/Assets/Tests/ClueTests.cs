@@ -163,7 +163,6 @@ namespace Tests
             Expedition expedition = SendMapping(state);
             Assert.AreEqual(0, state.Clues.Count, "dopiero po powrocie z mapa");
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(expedition.Result.Mapped);
             Assert.AreEqual(1, state.Clues.Count);
@@ -179,7 +178,6 @@ namespace Tests
             state.Labyrinth.Get(Near).Landmark = Landmark.Spring;
             Expedition expedition = SendMapping(state);
             expedition.TurnedBack = true;
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
             Assert.AreEqual(0, state.Clues.Count);
         }

@@ -115,7 +115,7 @@ namespace Tests
         {
             var command = new PlanExpeditionCommand(new ExpeditionPlan(mission, Near, new[] { 0, 1 }));
             command.Execute(state);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
             return command.Expedition;
         }
@@ -151,7 +151,6 @@ namespace Tests
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             new ResolveExpeditionEventCommand(command.Expedition.Id, "lockpick").Execute(state);
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(4, command.Expedition.Result.PartIds.Count);

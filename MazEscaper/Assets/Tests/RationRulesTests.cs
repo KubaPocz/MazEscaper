@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using NUnit.Framework;
 using Core;
@@ -13,7 +13,6 @@ namespace Tests
 
         private static void ToEvening(GameState state)
         {
-            PhaseSystem.NextPhase(state); // Dzień
             PhaseSystem.NextPhase(state); // Wieczór (rozliczenie)
         }
 
@@ -151,17 +150,19 @@ namespace Tests
         public void ToggleRationCommand_NoShortageOrOutsideDay_Throws()
         {
             Assert.Throws<InvalidOperationException>(() => new ToggleRationCommand(0).Execute(DayState(80, 80)));
-            Assert.Throws<InvalidOperationException>(() => new ToggleRationCommand(0).Execute(TestHelpers.MakeState(food: 12)));
+            GameState evening = TestHelpers.MakeState(food: 12);
+            evening.Phase = Phase.Evening;
+            Assert.Throws<InvalidOperationException>(() => new ToggleRationCommand(0).Execute(evening));
         }
 
         [Test]
-        public void Morning_ClearsReservations()
+        public void NewDay_ClearsReservations()
         {
             var state = DayState(food: 12, water: 80);
             new ToggleRationCommand(0).Execute(state);
 
             PhaseSystem.NextPhase(state); // Wieczór
-            PhaseSystem.NextPhase(state); // Poranek
+            PhaseSystem.NextPhase(state); // nowy dzień
 
             Assert.AreEqual(0, RationRules.ReservedCount(state));
         }
@@ -179,8 +180,7 @@ namespace Tests
             Assert.IsFalse(StatusRules.Has(state.Residents[4], StatusIds.Hunger));
             Assert.AreEqual(0, state.Storehouse.Food.CurrentAmount);
 
-            PhaseSystem.NextPhase(state); // Poranek dnia 2
-            PhaseSystem.NextPhase(state); // Dzień
+            PhaseSystem.NextPhase(state); // nowy dzień dnia 2
             Assert.AreEqual(2, AssignmentRules.FreeDiceCount(state, 2));
             Assert.AreEqual(3, AssignmentRules.FreeDiceCount(state, 4));
         }
@@ -205,7 +205,7 @@ namespace Tests
             Assert.IsTrue(StatusRules.Has(state.Residents[4], StatusIds.Hunger));
 
             state.Storehouse.Food.AddResource(40);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state); // Wieczór dnia 2
 
             Assert.IsFalse(StatusRules.Has(state.Residents[4], StatusIds.Hunger));
@@ -217,7 +217,7 @@ namespace Tests
         {
             var state = TestHelpers.MakeState(food: 16);
             ToEvening(state);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(1, state.Residents[4].Statuses.Count(s => s.Definition.Id == StatusIds.Hunger));

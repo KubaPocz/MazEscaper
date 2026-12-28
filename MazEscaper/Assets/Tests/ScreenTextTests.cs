@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Core;
 using NUnit.Framework;
 using UI;
@@ -20,6 +21,15 @@ namespace Tests
             command.Execute(state);
             PhaseSystem.NextPhase(state);
             return (state, command.Expedition);
+        }
+
+        [Test]
+        public void Days_AreFullWords()
+        {
+            Assert.AreEqual("1 dzien", UiText.Days(1));
+            Assert.AreEqual("3 dni", UiText.Days(3));
+            Assert.AreEqual("1 dniu", UiText.AfterDays(1));
+            Assert.AreEqual("2 dniach", UiText.AfterDays(2));
         }
 
         [Test]
@@ -58,33 +68,36 @@ namespace Tests
         }
 
         [Test]
-        public void ResourceStrip_ListsEveryResource()
+        public void ResourceBox_ListsEveryResource_TomorrowOnlyWhereItChanges()
         {
             GameState state = TestHelpers.MakeState();
-
-            string strip = UiTooltips.ResourceStrip(state);
-            foreach (ResourceType type in new[] { ResourceType.Food, ResourceType.Water, ResourceType.Wood,
-                         ResourceType.Stone, ResourceType.Parts, ResourceType.Medicine })
-                StringAssert.Contains(UiText.ResourceName(type), strip);
+            List<ResourceEntry> entries = ResourceEntry.All(state);
+            CollectionAssert.AreEquivalent(new[] { ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Parts, ResourceType.Medicine },
+                entries.ConvertAll(entry => entry.Resource));
+            foreach (ResourceEntry entry in entries)
+            {
+                Assert.IsNotNull(UiItemIcons.Get(entry.IconId), entry.IconId);
+                Assert.AreEqual(entry.Resource != ResourceType.Parts && entry.Resource != ResourceType.Medicine, entry.Tomorrow.HasValue, entry.IconId);
+            }
+            Assert.AreEqual(ResourceForecastSystem.ForecastFood(state).TomorrowAmount, entries[0].Tomorrow);
         }
 
         [Test]
-        public void ResourceStrip_EmptyFoodIsDanger()
+        public void ResourceBox_EmptyFoodIsDanger()
         {
             GameState state = TestHelpers.MakeState();
             ResourceStore food = state.Storehouse.Get(ResourceType.Food);
             food.RemoveResource(food.CurrentAmount);
-
-            StringAssert.Contains(UiColors.DangerHex, UiTooltips.ResourceStrip(state));
+            StringAssert.Contains(UiColors.DangerHex, ResourceEntry.Build(state, ResourceType.Food).Amount);
         }
 
         [Test]
-        public void ResourceStrip_ShowsTomorrowAmounts()
+        public void DaysLeft_RedAtTheEnd()
         {
             GameState state = TestHelpers.MakeState();
-            ResourceForecast food = ResourceForecastSystem.ForecastFood(state);
-
-            StringAssert.Contains($"jutro {food.TomorrowAmount}", UiTooltips.ResourceStrip(state));
+            Assert.AreEqual($"zostalo {state.ClosingDaysLeft} dni", UiDayText.Left(state));
+            state.ClosingDaysLeft = 1;
+            Assert.AreEqual(UiText.Colored(UiColors.DangerHex, "zostal 1 dzien"), UiDayText.Left(state));
         }
 
         [Test]

@@ -15,7 +15,8 @@ namespace Tests
         [Test]
         public void CanAssign_OutsideDayPhase_IsFalse()
         {
-            var state = TestHelpers.MakeState(); // Poranek
+            var state = TestHelpers.MakeState();
+            state.Phase = Phase.Evening;
 
             Assert.IsFalse(AssignmentRules.CanAssignAny(state, 0, "farm"));
         }

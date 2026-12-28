@@ -14,9 +14,13 @@ namespace UI
     {
         [SerializeField] private GameObject overlay;
         [SerializeField] private Button closeButton;
+        [Tooltip("Czy pod oknem przyciemnic osade (WindowGroup).")]
+        [SerializeField] private bool dimsWorld;
 
         public event Action Opened;
+        public event Action Closed;
 
+        public bool DimsWorld => dimsWorld;
         public bool IsOpen => overlay.activeSelf;
 
         private void Awake()
@@ -35,7 +39,10 @@ namespace UI
 
         public void Close()
         {
+            if (!IsOpen)
+                return;
             overlay.SetActive(false);
+            Closed?.Invoke();
         }
 
         public void Toggle()

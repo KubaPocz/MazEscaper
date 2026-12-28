@@ -300,7 +300,7 @@ namespace Core
 
             var state = new GameState(data.Config, random, content, ToLabyrinth(data.Labyrinth, content), residents, Situation(content, data.SituationId))
             {
-                Phase = data.Phase,
+                Phase = PhaseOf(data.Phase),
                 CurrentDay = data.CurrentDay,
                 ClosingDaysLeft = data.ClosingDaysLeft,
                 EscapeElementsFound = data.EscapeElementsFound,
@@ -371,7 +371,7 @@ namespace Core
                 state.NextClosing = ToClosing(closing);
             state.ClosedPassages.AddRange(data.Labyrinth.ClosedPassages.ConvertAll(ToClosing));
             foreach (LogEntryData entry in data.Log)
-                state.EventLog.Add(entry.Day, entry.Phase, entry.Text);
+                state.EventLog.Add(entry.Day, PhaseOf(entry.Phase), entry.Text);
             if (data.HasReport)
                 state.EveningReport = ToReport(data.Report);
             if (data.Ledger.Before.Count > 0)
@@ -547,6 +547,12 @@ namespace Core
         {
             return new EquipmentItem(data.Id, Equipment(content, data.EquipmentId), data.UpgradePartIds.ConvertAll(id => Part(content, id)),
                 OptionalPart(content, data.ReturnPartId), data.UsesLeft);
+        }
+
+        // Dawniej dzień zaczynał się osobną fazą (0); jej rozliczenie było już w zapisie, więc to po prostu dzień.
+        private static Phase PhaseOf(Phase saved)
+        {
+            return saved == Phase.Evening ? Phase.Evening : Phase.Day;
         }
 
         private static EquipmentDefinition Equipment(GameContent content, string id)

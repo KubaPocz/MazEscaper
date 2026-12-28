@@ -6,14 +6,16 @@ namespace UI
 {
     /// <summary>
     /// Rola: raport wieczorny otwiera się sam raz na wieczór (GDD 3.7: gracz ma go zobaczyć);
-    /// potem z przycisku "Raport" na górnym pasku. Rano zamyka się sam, żeby nie zasłaniał nowego dnia.
+    /// potem z przycisku "Raport" na górnym pasku (wysuwa się z prawej). Rano zamyka się sam, żeby nie zasłaniał nowego dnia.
     /// Przycisk "Zaplanuj wyprawe" (wieczorem, gdy można kogoś wysłać) zamyka okno i pokazuje mapę.
     /// </summary>
     public class EveningReportWindow : GameView
     {
         [SerializeField] private WindowView window;
+        [Tooltip("Przyciski wieczoru: plan wyprawy i nowy dzien (okno zaslania zwykly przycisk).")]
+        [SerializeField] private GameObject footer;
         [SerializeField] private Button planButton;
-        [SerializeField] private CenterTabsView tabs;
+        [SerializeField] private WindowView labyrinth;
 
         private int openedOnDay = -1;
         private Phase? lastPhase;
@@ -25,13 +27,13 @@ namespace UI
 
         private void PlanExpedition()
         {
-            window.Close();
-            tabs.ShowLabyrinth();
+            labyrinth.Open();
         }
 
         public override void Render(GameState state)
         {
-            planButton.gameObject.SetActive(state.Phase == Phase.Evening && !state.IsOver && ExpeditionRules.FindActive(state) == null);
+            footer.SetActive(state.Phase == Phase.Evening && !state.IsOver);
+            planButton.gameObject.SetActive(ExpeditionRules.FindActive(state) == null);
             bool phaseChanged = lastPhase != state.Phase;
             lastPhase = state.Phase;
             if (phaseChanged && state.Phase != Phase.Evening)

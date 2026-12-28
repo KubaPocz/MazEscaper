@@ -6,7 +6,7 @@ namespace Core
     /// Rola: rzuty kości (prototyp 2.0, Etap 2). Rano każdy mieszkaniec w osadzie rzuca tyloma kośćmi,
     /// ile zostawiają mu statusy (StatusRules.DiceToRoll), i dostaje przerzuty ze statusów (Wypoczęty) i spełnionego pragnienia.
     /// Ekipa w labiryncie nie rzuca. Kolejność rzutów: mieszkańcy po kolei (stała dla seeda).
-    /// Zmienia: GameState.Dice, zużywa losowania. Używane przez: PhaseSystem (Poranek), GameState (dzień 1),
+    /// Zmienia: GameState.Dice, zużywa losowania. Używane przez: PhaseSystem (nowy dzień), GameState (dzień 1),
     /// RerollDieCommand.
     /// </summary>
     public static class DiceSystem

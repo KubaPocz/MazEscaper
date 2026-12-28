@@ -67,7 +67,6 @@ namespace Tests
             Assert.IsFalse(state.EventLog.Entries.Any(entry => entry.Text.Contains("{")));
 
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             CollectionAssert.AreEqual(new[] { second }, state.Schematics);
             CollectionAssert.AreEqual(new[] { second }, expedition.Result.Schematics);

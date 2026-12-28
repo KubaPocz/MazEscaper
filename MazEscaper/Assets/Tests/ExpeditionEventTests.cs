@@ -26,7 +26,7 @@ namespace Tests
             return state;
         }
 
-        // Wysyła wyprawę wieczorem i przechodzi do porannego wymarszu (faza Poranek dnia 2).
+        // Wysyła wyprawę wieczorem i przechodzi do porannego wymarszu (dzień 2).
         private static Expedition SendAndDepart(GameState state, MissionType mission, params int[] members)
         {
             if (mission == MissionType.Gathering)
@@ -83,7 +83,6 @@ namespace Tests
             Choose(state, expedition, "long");
             expedition.ReturnDay = 3;
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             PhaseSystem.NextPhase(state); // rano dnia 3
 
@@ -98,7 +97,7 @@ namespace Tests
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
             Choose(state, expedition, "back");
             expedition.ReturnDay = 3;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
                 PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(1, expedition.Events.Count);
@@ -128,7 +127,6 @@ namespace Tests
         {
             GameState state = EveningState();
             Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
-            PhaseSystem.NextPhase(state); // Dzień
 
             Assert.AreEqual(PhaseBlockReason.ExpeditionDecisionPending, PhaseRules.BlockReason(state));
             Assert.Throws<System.InvalidOperationException>(() => new AdvancePhaseCommand().Execute(state));
@@ -361,7 +359,6 @@ namespace Tests
             Expedition expedition = Wounded(state);
             Choose(state, expedition, "back");
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(expedition.IsFinished);
             Assert.IsTrue(expedition.Result.TurnedBack);
@@ -376,7 +373,6 @@ namespace Tests
             Expedition expedition = SendAndDepart(state, MissionType.Gathering, 0, 1);
             Choose(state, expedition, "careful");
             Choose(state, expedition, "around");
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
             Assert.AreEqual(25, expedition.Result.LootFound, "2 x 10 + 25%");
@@ -408,7 +404,6 @@ namespace Tests
             Assert.AreEqual(3, expedition.ReturnDay);
             Assert.IsNull(expedition.PendingEvent, "nocleg starcza czasu: nie pyta drugi raz");
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
             Assert.IsTrue(StatusRules.Has(state.Residents[0], StatusIds.Fatigue));
             Assert.IsFalse(expedition.IsFinished);
         }
@@ -419,7 +414,6 @@ namespace Tests
             GameState state = EveningState();
             Expedition expedition = LateExpedition(state);
             ChooseBy(state, expedition, "dark", 0);
-            PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
             Assert.IsTrue(expedition.IsFinished);

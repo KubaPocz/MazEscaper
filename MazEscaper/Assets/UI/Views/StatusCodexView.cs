@@ -10,7 +10,7 @@ namespace UI
     /// Rola: wiedza gracza o statusach w UI.
     /// - Źródło podpowiedzi nad ikonkami statusów (LinkTooltips, prefiks "status:").
     /// - Karta "Nowy status" przy pierwszym spotkaniu statusu (kolejno, po jednej; "Rozumiem" zapisuje go jako poznany).
-    /// - Słownik statusów (okno z przycisku): poznane z opisem, reszta ukryta.
+    /// - Codex: co gracz już zna (Pomoc pokazuje tylko poznane statusy).
     /// Wiedza jest w profilu gracza (IStatusCodex), nie w zapisie gry. Zmienia: tylko wiedzę gracza i własne UI.
     /// </summary>
     public class StatusCodexView : GameView
@@ -19,24 +19,19 @@ namespace UI
         [SerializeField] private GameObject cardPanel;
         [SerializeField] private TMP_Text cardText;
         [SerializeField] private Button cardConfirmButton;
-        [Header("Slownik")]
-        [SerializeField] private GameObject glossaryPanel;
-        [SerializeField] private TMP_Text glossaryText;
-        [SerializeField] private Button glossaryOpenButton;
-        [SerializeField] private Button glossaryCloseButton;
 
-        private IStatusCodex codex;
         private GameState state;
         private StatusDefinition shownCard;
 
+        private IStatusCodex codex;
+
+        // Pomoc może zapytać wcześniej, niż obudzi się ten obiekt.
+        public IStatusCodex Codex => codex ??= new StatusCodex(new PlayerPrefsKnownIdsStore(PlayerPrefsKnownIdsStore.Statuses));
+
         private void Awake()
         {
-            codex = new StatusCodex(new PlayerPrefsKnownIdsStore(PlayerPrefsKnownIdsStore.Statuses));
             cardPanel.SetActive(false);
-            glossaryPanel.SetActive(false);
             cardConfirmButton.onClick.AddListener(OnCardConfirmed);
-            glossaryOpenButton.onClick.AddListener(() => SetGlossaryVisible(!glossaryPanel.activeSelf));
-            glossaryCloseButton.onClick.AddListener(() => SetGlossaryVisible(false));
         }
 
         private void OnEnable()
@@ -55,8 +50,6 @@ namespace UI
         {
             state = gameState;
             ShowNextCard();
-            if (glossaryPanel.activeSelf)
-                glossaryText.text = UiTooltips.StatusGlossary(state, codex);
         }
 
         private string StatusTooltip(string statusId)
@@ -74,7 +67,7 @@ namespace UI
         {
             if (shownCard != null)
                 return;
-            List<StatusDefinition> unknown = StatusDiscoveryRules.Unknown(state, codex);
+            List<StatusDefinition> unknown = StatusDiscoveryRules.Unknown(state, Codex);
             if (unknown.Count == 0)
                 return;
             shownCard = unknown[0];
@@ -86,22 +79,10 @@ namespace UI
         private void OnCardConfirmed()
         {
             if (shownCard != null)
-                codex.MarkKnown(shownCard.Id);
+                Codex.MarkKnown(shownCard.Id);
             shownCard = null;
             cardPanel.SetActive(false);
             ShowNextCard();
-            if (glossaryPanel.activeSelf)
-                glossaryText.text = UiTooltips.StatusGlossary(state, codex);
-        }
-
-        private void SetGlossaryVisible(bool visible)
-        {
-            glossaryPanel.SetActive(visible);
-            if (visible)
-            {
-                glossaryText.text = UiTooltips.StatusGlossary(state, codex);
-                glossaryPanel.transform.SetAsLastSibling();
-            }
         }
     }
 }

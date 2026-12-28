@@ -9,13 +9,12 @@ namespace World
 {
     /// <summary>
     /// Rola: kamera nad osadą: przesuwanie klawiszami albo przeciąganiem myszą i przybliżanie kółkiem.
-    /// Działa tylko w zakładce Osada, a nad interfejsem nie reaguje na mysz. Rachunki: CameraFraming.
+    /// Nad interfejsem nie reaguje na mysz. Rachunki: CameraFraming.
     /// Zmienia: tylko położenie i kadr kamery.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class SettlementCamera : MonoBehaviour
     {
-        [SerializeField] private CenterTabsView tabs;
         [SerializeField] private CameraLimits limits = new CameraLimits { MapHalfSide = 62, MinSize = 9, MaxSize = 38, ZoomStep = 0.88f };
         [SerializeField] private float pitch = 40;
         [SerializeField] private float yaw = 135;
@@ -34,7 +33,6 @@ namespace World
 
         private new Camera camera;
         private CameraFraming framing;
-        private int worldLayers;
         private bool dragging;
         // Zaległe ząbki kółka: przybliżenie rozkłada się na kilka klatek.
         private float pendingZoom;
@@ -42,7 +40,6 @@ namespace World
         private void Awake()
         {
             camera = GetComponent<Camera>();
-            worldLayers = camera.cullingMask;
             framing = new CameraFraming(limits, pitch, yaw, startFocus, startSize);
             Apply();
         }
@@ -50,31 +47,15 @@ namespace World
         private void OnEnable()
         {
             move.action.actionMap.Enable();
-            tabs.TabChanged += OnTabChanged;
-            OnTabChanged(tabs.Current);
         }
 
         private void OnDisable()
         {
             move.action.actionMap.Disable();
-            tabs.TabChanged -= OnTabChanged;
-        }
-
-        // Pod panelami gry świata nie widać, więc nie ma po co go rysować.
-        private void OnTabChanged(CenterTab tab)
-        {
-            camera.cullingMask = tab == CenterTab.Settlement ? worldLayers : 0;
         }
 
         private void Update()
         {
-            if (tabs.Current != CenterTab.Settlement)
-            {
-                dragging = false;
-                pendingZoom = 0;
-                return;
-            }
-
             bool overUi = IsOverUi();
             Vector2 pan = move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
 

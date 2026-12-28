@@ -28,7 +28,6 @@ namespace Tests
         {
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
         }
 
         // Treść tylko ze zdarzeniami systemowymi (rana, noc, Komora mechanizmu).

@@ -214,7 +214,7 @@ namespace UI
             return mission == MissionType.Escape ? "Dotarcie" : "Powrot";
         }
 
-        // Wiersze wyprawy, która już jest zaplanowana albo w drodze (ekipa i postęp są na karcie wyprawy obok).
+        // Wiersze wyprawy, która już jest zaplanowana albo w drodze (okno Labiryntu).
         public static List<(string caption, string value)> ActiveRows(GameState state, Expedition expedition)
         {
             var rows = new List<(string, string)>
@@ -224,6 +224,13 @@ namespace UI
                 (ArrivalName(expedition.Mission), $"dnia {expedition.PlannedReturnDay} wieczorem"),
                 ("Ekipa", MemberNames(state, expedition))
             };
+            if (expedition.DepartureDay <= state.CurrentDay)
+            {
+                (int spent, int budget) = MissionTime(state, expedition);
+                string left = spent > budget ? UiText.Colored(UiColors.DangerHex, "nocleg w labiryncie") : $"do nocy {budget - spent}";
+                rows.Add(("Czas misji", $"<b>{spent}</b> z {budget}, {left}"));
+                rows.Add(("Zdarzenia", EventCountsText(expedition)));
+            }
             if (expedition.Items.Count > 0)
                 rows.Add(("Wyposazenie", EquipmentNames(expedition.Items)));
             List<string> foreseen = Foreseen(expedition);

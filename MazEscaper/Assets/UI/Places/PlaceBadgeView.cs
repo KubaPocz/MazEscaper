@@ -45,10 +45,11 @@ namespace UI
         private bool hovered;
         // Drugie źródło najechania: sam budynek w świecie 3D.
         private bool buildingHovered;
+        private bool selected;
 
         public event Action<int, int, string> DieDropped;
         public event Action<int, int> TakeBackRequested;
-        public event Action<PlaceAction> Clicked;
+        public event Action<PlaceBadgeView> Clicked;
 
         public PlaceBadge Badge => badge;
         public bool Hovered => hovered || buildingHovered;
@@ -104,10 +105,16 @@ namespace UI
                 DieDropped?.Invoke(die.ResidentId, die.DieIndex, badge.TargetId);
         }
 
+        public void Select(string placeId)
+        {
+            selected = badge != null && badge.PlaceId == placeId;
+            Refresh();
+        }
+
         public void Click()
         {
             if (badge.Action != PlaceAction.None)
-                Clicked?.Invoke(badge.Action);
+                Clicked?.Invoke(this);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -162,7 +169,8 @@ namespace UI
             plateButton.interactable = badge.Action != PlaceAction.None;
             tooltip.Text = badge.Tooltip;
             canvasGroup.alpha = 1f;
-            Paint(badge.ButtonLabel.Length > 0 || Hovered && badge.Action != PlaceAction.None ? UiColors.Primary : UiColors.PanelBorder, UiColors.Panel);
+            Paint(selected || badge.ButtonLabel.Length > 0 || Hovered && badge.Action != PlaceAction.None ? UiColors.Primary : UiColors.PanelBorder,
+                selected ? UiColors.SelectedFill : UiColors.Panel);
         }
 
         private void ShowDrag(DropPreview preview)

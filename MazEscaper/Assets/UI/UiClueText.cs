@@ -13,12 +13,6 @@ namespace UI
         // Więcej sektorów nie wypisujemy z nazwy: widać je na mapie.
         private const int MaxListedSectors = 5;
 
-        // Blok o każdym szukanym celu: co wiadomo i które strefy pasują.
-        public static string Card(GameState state, List<Sector> goals)
-        {
-            return string.Join("\n\n", goals.ConvertAll(goal => GoalBlock(state, goal.Location)));
-        }
-
         private static string GoalBlock(GameState state, SectorLocation goal)
         {
             List<Clue> clues = ClueRules.About(state, goal);
@@ -53,10 +47,19 @@ namespace UI
             return UiText.Colored(UiColors.SoftHex, text);
         }
 
+        // Wszystko o jednym celu do okna Labiryntu; o znanym już celu to samo, co w Dzienniku.
+        public static string About(GameState state, SectorLocation goal)
+        {
+            Sector sector = EscapeRules.Find(state.Labyrinth, goal);
+            if (sector == null)
+                return "";
+            return sector.IsKnown ? $"<b>{(goal == SectorLocation.Exit ? "Wyjscie" : "Komora")}</b>\n{Soft(JournalBuilder.Located(state, sector).Lines[0].Text)}" : GoalBlock(state, goal);
+        }
+
         // Pełne zdanie: "Lezy w trzecim kregu.", "2 strefy od Posagu (2H)."
         public static string Sentence(string text)
         {
-            return text.StartsWith("w ") ? $"Lezy {text}." : $"{char.ToUpperInvariant(text[0])}{text.Substring(1)}.";
+            return text.StartsWith("w ") ? $"Lezy {text}." : UiText.Capitalized(text) + ".";
         }
 
         public static string CandidatesText(List<Sector> candidates)
@@ -66,6 +69,12 @@ namespace UI
             string count = candidates.Count <= 4 ? $"Pasuja {candidates.Count} strefy" : $"Pasuje {candidates.Count} stref";
             return candidates.Count > MaxListedSectors ? count
                 : $"{count}: {string.Join(", ", candidates.ConvertAll(sector => sector.Label))}";
+        }
+
+        // "1 strefa", "3 strefy", "12 stref"
+        public static string ZoneCount(int count)
+        {
+            return count == 1 ? "1 strefa" : count <= 4 ? $"{count} strefy" : $"{count} stref";
         }
 
         // Czy gracz ma już trop: wskazówkę albo jedyny możliwy sektor (reszta jest zmapowana). Bez tropu nic nie zaznaczamy.

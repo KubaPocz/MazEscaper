@@ -4,8 +4,8 @@ using Core;
 namespace UI
 {
     /// <summary>
-    /// Rola: listy po lewej stronie okna Warsztatu i pasek części nad nimi, gotowe do pokazania.
-    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: WorkshopView.
+    /// Rola: listy po lewej stronie okna Warsztatu i części z Magazynu, gotowe do pokazania.
+    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: WorkshopView, StorageView.
     /// </summary>
     public static class WorkshopRows
     {
@@ -80,14 +80,14 @@ namespace UI
                     foreach (string part in item.RecipePartIds)
                         row.Parts.Add((part, state.Parts.Count(part) > 0));
                     List<string> missing = WorkshopRules.MissingParts(state, item);
-                    row.Status = missing.Count == 0 ? UiText.Colored(UiColors.PositiveStatusHex, "gotowe czesci")
-                        : UiText.Colored(UiColors.WarningHex, UiWorkshopText.PartNames(state.Content, missing));
+                    if (missing.Count > 0)
+                        row.Note = UiText.Colored(UiColors.WarningHex, $"brakuje: {UiWorkshopText.PartNames(state.Content, missing)}");
                     break;
             }
             return row;
         }
 
-        // ---------- pasek części ----------
+        // ---------- części ----------
 
         public static List<TileContent> Parts(GameState state, string selectedPartId)
         {
@@ -95,7 +95,7 @@ namespace UI
             foreach (PartDefinition part in state.Content.Parts)
             {
                 int count = state.Parts.Count(part.Id);
-                tiles.Add(new TileContent { Key = part.Id, IconId = part.Id, Name = part.Name, Note = $"{count} szt.", Selected = part.Id == selectedPartId, Enabled = count > 0 });
+                tiles.Add(new TileContent { Key = part.Id, IconId = part.Id, Name = part.Name, Note = count.ToString(), Selected = part.Id == selectedPartId, Enabled = count > 0 });
             }
             return tiles;
         }

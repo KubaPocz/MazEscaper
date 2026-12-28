@@ -13,13 +13,18 @@ namespace UI
         /// <summary>Osoba, kość i cel.</summary>
         public event Action<int, int, string> DieDropped;
         public event Action<int, int> TakeBackRequested;
-        public event Action<PlaceAction> PlaceClicked;
+        public event Action<PlaceBadgeView> PlaceClicked;
+
+        // Miejsce, którego okienko jest otwarte (null: żadne), ma niebieską obwódkę.
+        public virtual void Select(string placeId)
+        {
+        }
 
         protected void Listen(PlaceBadgeView view)
         {
             view.DieDropped += (residentId, die, target) => DieDropped?.Invoke(residentId, die, target);
             view.TakeBackRequested += (residentId, die) => TakeBackRequested?.Invoke(residentId, die);
-            view.Clicked += action => PlaceClicked?.Invoke(action);
+            view.Clicked += clicked => PlaceClicked?.Invoke(clicked);
         }
     }
 }

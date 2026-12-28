@@ -51,6 +51,8 @@ namespace UI
     {
         public string Key = "";
         public string IconId = "";
+        // Zdjęcie zamiast ikony, gdy kafelek to osoba.
+        public SettlerPortrait? Portrait;
         public string Name = "";
         public string Note = "";
         public bool Selected;

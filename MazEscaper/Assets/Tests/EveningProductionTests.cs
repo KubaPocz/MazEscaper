@@ -120,17 +120,16 @@ namespace Tests
         }
 
         [Test]
-        public void EnteringMorning_ClearsAssignmentPlan()
+        public void NewDay_ClearsAssignmentPlan()
         {
             var state = TestHelpers.MakeState();
             var advance = new AdvancePhaseCommand();
 
-            advance.Execute(state); // Poranek -> Dzień
             TestHelpers.Assign(state, 0, "farm");
             advance.Execute(state); // Dzień -> Wieczór
-            advance.Execute(state); // Wieczór -> Poranek
+            advance.Execute(state); // Wieczór -> następny Dzień
 
-            Assert.AreEqual(Phase.Morning, state.Phase);
+            Assert.AreEqual(Phase.Day, state.Phase);
             Assert.AreEqual(0, state.Assignments.Entries.Count);
         }
     }

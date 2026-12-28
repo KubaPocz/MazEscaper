@@ -16,8 +16,12 @@ namespace UI
         [SerializeField] private LedgerBoxView[] ledgers;
         [SerializeField] private GameObject expeditionBox;
         [SerializeField] private TMP_Text expeditionText;
-        [SerializeField] private TMP_Text peopleText;
-        [SerializeField] private TMP_Text tomorrowText;
+        [SerializeField] private RectTransform peopleContainer;
+        [SerializeField] private RectTransform tomorrowContainer;
+        [SerializeField] private DetailRowView rowPrefab;
+
+        private ViewPool<DetailRowView> people;
+        private ViewPool<DetailRowView> tomorrow;
 
         // Raport opisuje wieczór, więc rano i w dzień zostaje bez zmian (statusy i stres już należą do nowego dnia).
         private bool shown;
@@ -28,7 +32,7 @@ namespace UI
             content.SetActive(ready);
             if (!ready)
             {
-                title.text = "Raport: pierwszy wieczor jeszcze przed nami";
+                title.text = "Raport po pierwszym wieczorze";
                 shown = false;
                 return;
             }
@@ -42,8 +46,10 @@ namespace UI
             string expeditions = UiEveningReportText.Expeditions(state);
             expeditionBox.SetActive(expeditions.Length > 0);
             expeditionText.text = expeditions;
-            peopleText.text = UiEveningReportText.People(state);
-            tomorrowText.text = UiEveningReportText.Tomorrow(state);
+            people ??= new ViewPool<DetailRowView>(rowPrefab, peopleContainer);
+            tomorrow ??= new ViewPool<DetailRowView>(rowPrefab, tomorrowContainer);
+            people.Show(UiEveningReportText.People(state), (view, row) => view.Show(row));
+            tomorrow.Show(UiEveningReportText.Tomorrow(state), (view, row) => view.Show(row));
         }
     }
 }

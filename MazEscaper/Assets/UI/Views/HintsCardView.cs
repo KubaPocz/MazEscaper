@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Core;
 using TMPro;
 using UnityEngine;
@@ -6,20 +5,17 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: wskazówki po lewej stronie mapy: o każdym szukanym celu (Komora, Wyjście) zebrane wskazówki i strefy, które pasują
-    /// do wszystkich (te same zaznacza mapa). Gdy nic już nie trzeba szukać, blok jest schowany.
-    /// Zmienia: tylko własne UI.
+    /// Rola: wskazówki po lewej stronie mapy o celu wybranym w zakładce (Komora albo Wyjście): co wiadomo i które strefy pasują
+    /// (te same podświetla mapa). Zmienia: tylko własne UI. Używane przez: ExpeditionPanelView.
     /// </summary>
-    public class HintsCardView : GameView
+    public class HintsCardView : MonoBehaviour
     {
-        [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text text;
 
-        public override void Render(GameState state)
+        public void Show(GameState state, SectorLocation goal)
         {
-            List<Sector> goals = ClueRules.SearchedGoals(state);
-            card.SetActive(goals.Count > 0 && !state.IsOver);
-            text.text = UiClueText.Card(state, goals);
+            text.text = UiClueText.About(state, goal);
+            gameObject.SetActive(text.text.Length > 0);
         }
     }
 }

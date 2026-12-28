@@ -6,7 +6,7 @@ namespace Core
     /// <summary>
     /// Rola: plan dnia: która kość którego mieszkańca idzie do którego celu (prototyp 2.0, Etap 2).
     /// Same dane. Reguły (co wolno przydzielić) są w AssignmentRules, wartości kości w SettlementDice.
-    /// Plan jest czyszczony na początku każdego dnia (wejście w Poranek).
+    /// Plan jest czyszczony na początku każdego dnia (PhaseSystem).
     /// </summary>
     public class AssignmentPlan
     {

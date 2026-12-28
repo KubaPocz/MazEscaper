@@ -6,28 +6,21 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: przycisk następnej fazy i pasek faz (Poranek › Dzien › Wieczor).
-    /// - Gdy ekipa w labiryncie czeka na decyzję, dzień nie może się skończyć: przycisk jest nieaktywny (PhaseRules).
-    /// - Gdy zalecane czynności fazy są zrobione (PhaseReadiness), przycisk jest niebieski (akcja główna);
-    ///   inaczej szary, ale nadal działa: GameController pyta wtedy "Na pewno?".
+    /// Rola: przycisk końca dnia i nowego dnia. Gdy ekipa w labiryncie czeka na decyzję, prowadzi do niej
+    /// (dnia nie da się wtedy skończyć). O tym, co zostało niezrobione, mówi dymek nad nim (FooterView).
+    /// Zmienia: tylko własne UI. Kliknięcie obsługuje GameController.
     /// </summary>
     public class NextPhaseButtonView : GameView
     {
         [SerializeField] private TMP_Text label;
         [SerializeField] private Button button;
-        [SerializeField] private TMP_Text stepsText;
 
         public override void Render(GameState state)
         {
             PhaseBlockReason reason = PhaseRules.BlockReason(state);
-            button.interactable = reason == PhaseBlockReason.None;
-            label.text = reason == PhaseBlockReason.ExpeditionDecisionPending
-                ? "Decyzja w labiryncie"
-                : UiText.NextPhaseAction(state.Phase);
-            if (button.targetGraphic != null)
-                button.targetGraphic.color = PhaseReadiness.IsReady(state) ? UiColors.Primary : UiColors.ToggleOff;
-            if (stepsText != null)
-                stepsText.text = UiText.PhaseSteps(state.Phase);
+            bool decision = reason == PhaseBlockReason.ExpeditionDecisionPending;
+            button.interactable = reason == PhaseBlockReason.None || decision;
+            label.text = decision ? "Decyzja w labiryncie" : UiText.NextPhaseAction(state.Phase);
         }
     }
 }

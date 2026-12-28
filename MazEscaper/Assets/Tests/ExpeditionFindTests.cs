@@ -33,7 +33,6 @@ namespace Tests
         private static void ToEvening(GameState state)
         {
             PhaseSystem.NextPhase(state);
-            PhaseSystem.NextPhase(state);
         }
 
         [Test]

@@ -13,7 +13,6 @@ namespace Tests
         private static GameState MakeDayState()
         {
             GameState state = TestHelpers.MakeState(80, 80, null);
-            new AdvancePhaseCommand().Execute(state);
             return state;
         }
 

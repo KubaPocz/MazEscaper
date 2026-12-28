@@ -16,6 +16,7 @@ namespace UI
     {
         [SerializeField] private DieDropZone rowZone;
         [SerializeField] private Image rowBackground;
+        [SerializeField] private Image rowFill;
         [SerializeField] private Button personButton;
         [SerializeField] private TooltipTrigger personTooltip;
         [SerializeField] private PortraitView portrait;
@@ -40,6 +41,9 @@ namespace UI
         private ViewPool<DieSlotView> slots;
         private SettlerRow row;
         private int residentId;
+        private bool selected;
+
+        public int ResidentId => residentId;
 
         public event Action<int> PersonClicked;
         /// <summary>Osoba i kość, którą gracz zabiera z miejsca pracy.</summary>
@@ -95,6 +99,12 @@ namespace UI
             chips.SetActive(row.Rerolls > 0 || row.Ration != null);
         }
 
+        public void SetSelected(bool value)
+        {
+            selected = value;
+            ShowDrag();
+        }
+
         private void ShowReroll(int left)
         {
             rerollZone.gameObject.SetActive(left > 0);
@@ -123,7 +133,8 @@ namespace UI
             DieView held = DieDrag.Current;
             SettlerDie own = held != null && row != null && held.ResidentId == residentId ? row.Dice.Find(die => die.Index == held.DieIndex) : null;
             rerollBackground.color = own != null && own.CanReroll ? UiColors.DropTarget : UiColors.ControlBorder;
-            rowBackground.color = own != null ? UiColors.SelectedFill : UiColors.PanelBorder;
+            bool marked = own != null || selected;
+            UiSkin.PaintOutlined(rowBackground, rowFill, marked ? UiColors.Primary : UiColors.PanelBorder, marked ? UiColors.SelectedFill : UiColors.Panel, UiSkin.PanelScale);
         }
 
         private void OnRowDropped(DieView die)

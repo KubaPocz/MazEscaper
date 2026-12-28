@@ -51,7 +51,8 @@ namespace UI
                 Title = position.Name,
                 Details = UiStationText.Details(state, position),
                 Depleted = state.Deposits.Left(position.Id) == 0,
-                Tooltip = UiTooltips.PositionHeader(state, position)
+                Tooltip = UiTooltips.PositionHeader(state, position),
+                Action = PlaceAction.Building
             };
             AddCrew(state, badge);
             if (badge.Crew.Count > 0)
@@ -71,7 +72,8 @@ namespace UI
                 IconId = AssignmentPlan.RestId,
                 Title = UiTargets.Name(state.Content, AssignmentPlan.RestId),
                 Details = $"1 kosc, caly dzien\n{UiText.StressDelta(-SettlementUpgradeRules.DayOffRelief(state))} stresu",
-                Tooltip = UiTooltips.RestHeader(state)
+                Tooltip = UiTooltips.RestHeader(state),
+                Action = PlaceAction.Building
             };
             AddCrew(state, badge);
             return badge;
@@ -90,6 +92,9 @@ namespace UI
                 Action = PlaceAction.Workshop
             };
             AddCrew(state, badge);
+            int ready = WorkshopCatalog.Ready(state).Count;
+            if (badge.Crew.Count == 0 && ready > 0)
+                badge.Value = UiText.Colored(UiColors.PositiveStatusHex, $"<b>{ready} do zrobienia</b>");
             return badge;
         }
 
@@ -120,7 +125,7 @@ namespace UI
                 Title = card.Title,
                 Details = card.Effect.Length > 0 && card.Detail.Length > 0 ? $"{card.Detail}\n{card.Effect}" : card.Detail + card.Effect,
                 Tooltip = card.Tooltip,
-                Action = card.TargetId == BuildId ? PlaceAction.Upgrades : PlaceAction.None
+                Action = card.TargetId == BuildId ? PlaceAction.Upgrades : card.IsEvent ? PlaceAction.None : PlaceAction.Building
             };
             AddCrew(state, badge);
             return badge;
@@ -140,7 +145,11 @@ namespace UI
                 Action = PlaceAction.Labyrinth
             };
             if (active == null)
+            {
+                if (state.Phase == Phase.Evening && !state.IsOver)
+                    badge.ButtonLabel = "Zaplanuj wyprawe";
                 return badge;
+            }
             badge.Title = UiExpeditionText.MissionName(active.Mission);
             badge.Value = $"<b>{state.Labyrinth.LabelOf(active.Target)}</b>";
             badge.Details = UiExpeditionText.CrewLine(state, active);

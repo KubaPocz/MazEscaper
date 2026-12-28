@@ -96,6 +96,24 @@ namespace Tests
             Assert.Throws<SaveFormatException>(() => SaveMapper.ToState(broken, GameContent.CreatePrototype()));
         }
 
+        // Zapisy sprzed usunięcia fazy Poranek mają w niej 0, także przy wpisach w dzienniku.
+        [Test]
+        public void Load_OldMorningPhase_BecomesDay()
+        {
+            GameState state = TestHelpers.MakeState(random: new SeededRandom(3));
+            state.EventLog.Add(1, Phase.Evening, "wieczorny wpis");
+            state.EventLog.Add(1, Phase.Day, "poranny wpis");
+            SaveData data = SaveMapper.ToData(state);
+            data.Phase = 0;
+            data.Log[data.Log.Count - 1].Phase = 0;
+
+            GameState loaded = SaveMapper.ToState(data, GameContent.CreatePrototype());
+
+            Assert.AreEqual(Phase.Day, loaded.Phase);
+            Assert.AreEqual(Phase.Day, loaded.EventLog.Entries[loaded.EventLog.Entries.Count - 1].Phase);
+            Assert.AreEqual(Phase.Evening, loaded.EventLog.Entries[loaded.EventLog.Entries.Count - 2].Phase);
+        }
+
         [Test]
         public void Save_RequiresSeededRandom()
         {

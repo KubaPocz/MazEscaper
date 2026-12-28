@@ -4,7 +4,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: zaznacza albo odznacza "Je" u mieszkańca przy niedoborze (GDD 4.5): zaznaczeni dostają
-    /// pełną dawkę przed innymi. Wybór obowiązuje tylko dziś (czyści go Poranek).
+    /// pełną dawkę przed innymi. Wybór obowiązuje tylko dziś (czyści go nowy dzień).
     /// Widok sprawdza wcześniej RationRules.CanToggleRation; niedozwolone wykonanie to błąd programisty.
     /// </summary>
     public class ToggleRationCommand : ICommand

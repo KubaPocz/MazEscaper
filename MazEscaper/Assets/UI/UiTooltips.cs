@@ -46,12 +46,8 @@ namespace UI
 
         // ---------- Zasoby na górnym pasku i w stopce ----------
 
-        private static readonly ResourceType[] StripOrder =
-        {
-            ResourceType.Food, ResourceType.Water, ResourceType.Wood, ResourceType.Stone, ResourceType.Medicine
-        };
-
-        private static ResourceForecast Forecast(GameState state, ResourceType type)
+        // Prognoza na jutro; null dla surowców bez dziennego zużycia.
+        public static ResourceForecast Forecast(GameState state, ResourceType type)
         {
             switch (type)
             {
@@ -62,7 +58,7 @@ namespace UI
         }
 
         // Ilość w kolorze zapasu: zwykła, żółta (na niewiele dni), czerwona (brak lub zaraz zabraknie).
-        private static string Amount(GameState state, ResourceType type)
+        public static string StockAmount(GameState state, ResourceType type)
         {
             int amount = state.Storehouse.Get(type).CurrentAmount;
             ResourceForecast forecast = Forecast(state, type);
@@ -72,48 +68,22 @@ namespace UI
             return UiText.Colored(forecast.Level == ForecastLevel.Red ? UiColors.DangerHex : UiColors.WarningHex, text);
         }
 
-        // Pasek jak na planszy: "[ikonka] Zywnosc 96/150 · jutro 82   Drewno 14 · jutro 22   ...": ile jest i ile będzie jutro przy obecnym planie.
-        // Szczegóły w podpowiedzi.
-        public static string ResourceStrip(GameState state)
-        {
-            var parts = new List<string>();
-            foreach (ResourceType type in StripOrder)
-            {
-                ResourceForecast forecast = Forecast(state, type);
-                if (forecast == null)
-                {
-                    int balance = ResourceForecastSystem.MaterialBalance(state, type);
-                    int tomorrow = System.Math.Min(state.Storehouse.Get(type).Capacity, state.Storehouse.Get(type).CurrentAmount + balance);
-                    parts.Add($"{UiText.ResourceName(type)} {Amount(state, type)}{(balance != 0 ? Tomorrow(tomorrow) : "")}");
-                    continue;
-                }
-                ResourceStore store = state.Storehouse.Get(type);
-                parts.Add($"{UiText.Resource(type, UiText.ResourceName(type))} {Amount(state, type)}"
-                    + UiText.Colored(UiColors.MutedHex, $"/{store.Capacity}") + Tomorrow(forecast.TomorrowAmount));
-            }
-            parts.Add($"{UiText.ResourceName(ResourceType.Parts)} <b>{state.Parts.Total}</b>");
-            return string.Join("    ", parts);
-        }
-
-        private static string Tomorrow(int amount)
-        {
-            return UiText.Colored(UiColors.MutedHex, $" · jutro {amount}");
-        }
-
         // Podpowiedź paska: zapas, pojemność, jutro rano, bilans dnia i na ile dni starczy.
         public static string ResourceDetails(GameState state)
         {
             var b = new StringBuilder();
             b.AppendLine("<b>Magazyn</b>");
-            foreach (ResourceType type in StripOrder)
+            foreach (ResourceType type in ResourceEntry.Order)
             {
+                if (type == ResourceType.Parts)
+                    continue;
                 ResourceStore store = state.Storehouse.Get(type);
-                string line = $"{UiText.Resource(type, UiText.ResourceName(type))}: {Amount(state, type)}/{store.Capacity}";
+                string line = $"{UiText.Resource(type, UiText.ResourceName(type))}: {StockAmount(state, type)}/{store.Capacity}";
                 ResourceForecast forecast = Forecast(state, type);
                 if (forecast != null)
                 {
                     string days = forecast.DaysToEmpty.HasValue
-                        ? $"starczy na {forecast.DaysToEmpty} dn."
+                        ? $"starczy na {UiText.Days(forecast.DaysToEmpty.Value)}"
                         : $"starczy na ponad {state.Config.ForecastHorizonDays} dni";
                     line += $", jutro {forecast.TomorrowAmount} ({forecast.DailyBalance:+0;-0;0}), {days}";
                 }
@@ -176,39 +146,8 @@ namespace UI
             if (remedy.Length > 0)
                 b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Jak zdjac: ") + remedy);
             else if (!definition.IsNegative && definition.DurationDays.HasValue)
-                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Trwa: ") + $"{definition.DurationDays} dn.");
+                b.Append("\n" + UiText.Colored(UiColors.MutedHex, "Trwa: ") + UiText.Days(definition.DurationDays.Value));
             return b.ToString();
-        }
-
-        // Słownik statusów: poznane z ikonką, nazwą (link do pełnego opisu) i jednym zdaniem; niepoznane jako "???".
-        // Stopnie jednego stanu stoją pod jego pierwszym stopniem.
-        public static string StatusGlossary(GameState state, IStatusCodex codex)
-        {
-            var lines = new List<string>();
-            int unknown = 0;
-            foreach (StatusDefinition head in state.Content.Statuses)
-            {
-                if (head.FamilyId != head.Id)
-                    continue;
-                foreach (StatusDefinition status in state.Content.Statuses)
-                {
-                    if (status.FamilyId != head.Id)
-                        continue;
-                    if (!codex.IsKnown(status.Id))
-                    {
-                        unknown++;
-                        continue;
-                    }
-                    string indent = status.Level > 1 && codex.IsKnown(head.Id) ? "    " : "";
-                    lines.Add($"{indent}{UiText.Status(status)}  {UiText.Colored(UiColors.MutedHex, status.Description)}");
-                }
-            }
-            if (lines.Count == 0)
-                lines.Add(UiText.Colored(UiColors.MutedHex, "Jeszcze zaden status. Opis kazdego pojawi sie, gdy spotkasz go pierwszy raz."));
-            if (unknown > 0)
-                lines.Add(UiText.Colored(UiColors.MutedHex, $"\nNieznane: {unknown}. Odkryjesz je w trakcie gry."));
-            lines.Add(UiText.Colored(UiColors.MutedHex, "Najedz na status, zeby zobaczyc skutki i jak go zdjac."));
-            return string.Join("\n", lines);
         }
 
         // Jak pozbyć się złego statusu, z jego definicji: dawka, odpoczynek, opieka, czas. Dobry status: pusty tekst.
@@ -222,17 +161,17 @@ namespace UI
             if (definition.Id == StatusIds.Thirst)
                 parts.Add($"pelna dawka {UiText.Resource(ResourceType.Water, "wody")} wieczorem");
             if (definition.RestDaysToRemove.HasValue)
-                parts.Add($"{SettlementUpgradeRules.RestDaysNeeded(state, definition)} dn. wolnego");
+                parts.Add($"{UiText.Days(SettlementUpgradeRules.RestDaysNeeded(state, definition).Value)} bez pracy");
             if (definition.RequiresCare)
                 parts.Add("codziennie ktos na Opiece w osadzie, inaczej rana sie pogarsza");
             else if (definition.CareShortensDays > 0)
-                parts.Add($"Opieka skraca o {definition.CareShortensDays} dn.");
+                parts.Add($"Opieka skraca o {UiText.Days(definition.CareShortensDays)}");
             if (definition.RestShortensDays > 0)
-                parts.Add($"dzien wolny skraca o {definition.RestShortensDays} dn.");
+                parts.Add($"dzien wolny skraca o {UiText.Days(definition.RestShortensDays)}");
             if (definition.DurationDays.HasValue && !definition.RequiresCare)
                 parts.Add(definition.DurationMaxDays.HasValue && definition.DurationMaxDays != definition.DurationDays
-                    ? $"mija sam po {definition.DurationDays}-{definition.DurationMaxDays} dn."
-                    : $"mija sam po {definition.DurationDays} dn.");
+                    ? $"mija sam po {definition.DurationDays}-{definition.DurationMaxDays} dniach"
+                    : $"mija sam po {UiText.AfterDays(definition.DurationDays.Value)}");
             return string.Join("; ", parts);
         }
 
@@ -257,6 +196,11 @@ namespace UI
             return "; " + (soon ? UiText.Colored(UiColors.DangerHex, text) : text);
         }
 
+        public static string DaysLeft(int days)
+        {
+            return days == 1 ? "jeszcze 1 dzien" : $"jeszcze {days} dni";
+        }
+
         private static string Ends(GameState state, ResidentStatus status)
         {
             StatusDefinition definition = status.Definition;
@@ -268,9 +212,9 @@ namespace UI
                 return $"jeszcze {status.DaysLeft} dni z opieka{untreated}";
             }
             if (status.DaysLeft.HasValue)
-                return status.DaysLeft == 1 ? "jeszcze 1 dzien" : $"jeszcze {status.DaysLeft} dni";
+                return DaysLeft(status.DaysLeft.Value);
             if (definition.RestDaysToRemove.HasValue)
-                return $"znika po {SettlementUpgradeRules.RestDaysNeeded(state, definition)} dn. z odpoczynkiem (jest {status.RestDays}/{SettlementUpgradeRules.RestDaysNeeded(state, definition)})";
+                return $"znika po {UiText.AfterDays(SettlementUpgradeRules.RestDaysNeeded(state, definition).Value)} z odpoczynkiem (jest {status.RestDays}/{SettlementUpgradeRules.RestDaysNeeded(state, definition)})";
             return "znika, gdy minie przyczyna (np. posilek)";
         }
 

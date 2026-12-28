@@ -22,10 +22,9 @@ namespace Tests
             return StatusRules.Find(resident, statusId);
         }
 
-        // Poranek -> Dzień (opcjonalnie opieka) -> Wieczór -> Poranek następnego dnia.
+        // Dzień (opcjonalnie opieka) -> Wieczór -> następny Dzień.
         private static void LiveDay(GameState state, params int[] caregivers)
         {
-            PhaseSystem.NextPhase(state);
             TestHelpers.SetDice(state, TestHelpers.DefaultDieValue); // opieka wymaga kości 4+, bez losowania
             foreach (int id in caregivers)
                 TestHelpers.Assign(state, id, Care);
@@ -84,7 +83,6 @@ namespace Tests
             LiveDay(state);
             Assert.AreEqual(1, wound.UntreatedDays);
 
-            PhaseSystem.NextPhase(state);
             TestHelpers.SetDice(state, TestHelpers.DefaultDieValue);
             TestHelpers.Assign(state, 1, Care);
             PhaseSystem.NextPhase(state);

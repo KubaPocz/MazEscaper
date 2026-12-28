@@ -27,7 +27,7 @@ namespace Tests
         {
             List<GoalCard> goals = JournalBuilder.Goals(Generated());
             Assert.AreEqual(2, goals.Count);
-            Assert.AreEqual("Gdzie jest Komora", goals[0].Title);
+            Assert.AreEqual("Komora", goals[0].Title);
             Assert.IsEmpty(goals[0].Lines);
             StringAssert.Contains("Potrzeba wskazowek", goals[0].Summary);
             Assert.AreEqual("Lezy w trzecim kregu.", goals[1].Lines.Single().Text);
@@ -110,9 +110,9 @@ namespace Tests
             ChronicleSystem.Add(state, ChronicleKind.DayOff, state.Residents[1]);
             for (int i = 0; i < 4; i++)
                 ChronicleSystem.Add(state, ChronicleKind.Mapped, first, (i + 1).ToString());
-            List<string> lines = UiHistoryText.Lines(state, first.Id, 3);
+            List<(int day, string text)> lines = UiHistoryText.Entries(state, first.Id, 3);
             Assert.AreEqual(3, lines.Count);
-            Assert.AreEqual($"Dzien 1: zmapowana strefa {state.Labyrinth.Get(4).Label}", lines[2]);
+            Assert.AreEqual((1, $"zmapowana strefa {state.Labyrinth.Get(4).Label}"), lines[2]);
         }
 
         [Test]

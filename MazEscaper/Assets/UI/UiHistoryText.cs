@@ -10,14 +10,14 @@ namespace UI
     public static class UiHistoryText
     {
         // Od najstarszego; gdy wpisów jest więcej niż max, zostają ostatnie.
-        public static List<string> Lines(GameState state, int residentId, int max)
+        public static List<(int day, string text)> Entries(GameState state, int residentId, int max)
         {
-            var lines = new List<string>();
+            var lines = new List<(int day, string text)>();
             foreach (ChronicleEntry entry in state.Chronicle)
             {
                 string text = entry.ResidentId == residentId ? Text(state, entry) : null;
                 if (text != null)
-                    lines.Add($"Dzien {entry.Day}: {text}");
+                    lines.Add((entry.Day, text));
             }
             return lines.Count > max ? lines.GetRange(lines.Count - max, max) : lines;
         }

@@ -59,7 +59,7 @@ namespace UI
                 : UiText.Colored(UiColors.WarningHex, $"brak {material}");
         }
 
-        private static string DepositLine(GameState state, StationYield station, int left)
+        public static string DepositLine(GameState state, StationYield station, int left)
         {
             if (left == 0)
                 return UiText.Colored(UiColors.WarningHex, $"zloze puste: {state.Config.DepletedYieldPercent}% plonu");

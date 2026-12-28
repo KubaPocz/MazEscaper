@@ -12,7 +12,6 @@ namespace Tests
         private static GameState DayState(int food = 400, int water = 400)
         {
             var state = TestHelpers.MakeState(food: food, water: water, random: new FakeRandom());
-            PhaseSystem.NextPhase(state);
             return state;
         }
 
@@ -182,8 +181,7 @@ namespace Tests
                             $"dzien {day + 1}, {resident.Name}: {id} nieprzewidziany");
                 }
 
-                PhaseSystem.NextPhase(state); // Poranek
-                PhaseSystem.NextPhase(state); // Dzień
+                PhaseSystem.NextPhase(state); // nowy dzień
             }
         }
 
