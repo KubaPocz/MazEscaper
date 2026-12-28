@@ -34,7 +34,7 @@ button:hover { background:#377cc9; } button.second { background:transparent; bor
 <body>
 <main>
 <h1>Ankieta po grze</h1>
-<p class="soft">Około 5 minut. Pisz szczerze i krótko: najbardziej pomaga to, co było niejasne albo nudne. Możesz pominąć każde pytanie. Odpowiedzi zostają na Twoim komputerze, dopóki sam(a) ich nie odeślesz.</p>
+<p class="soft">Około 7 minut. Pisz szczerze i krótko: najbardziej pomaga to, co było niejasne albo nudne. Możesz pominąć każde pytanie. Odpowiedzi zostają na Twoim komputerze, dopóki sam(a) ich nie odeślesz.</p>
 <form id="form"></form>
 <h2>Odeślij odpowiedzi</h2>
 <p class="soft">Skopiuj odpowiedzi i wklej je w wiadomości do osoby, od której masz grę, albo zapisz je do pliku i wyślij plik.</p>
@@ -54,7 +54,8 @@ const SECTIONS = [
   ]],
   ["Zrozumienie gry", [
     ["Po ilu dniach w grze było dla Ciebie jasne, co robić?", "one", ["Od razu", "Po 2-3 dniach", "Po 4-7 dniach", "Później", "Do końca nie było jasne"]],
-    ["Co było niejasne?", "many", ["Kości i premie za sumę oczek", "Złoża drewna i kamienia", "Stres", "Statusy", "Planowanie wypraw", "Decyzje w labiryncie", "Wskazówki o Komorze i Wyjściu", "Warsztat i części", "Ulepszenia osady", "Nic"]],
+    ["Co było niejasne?", "many", ["Kości i premie za sumę oczek", "Złoża drewna i kamienia", "Stres", "Statusy", "Planowanie wypraw", "Decyzje w labiryncie", "Wskazówki o Komorze i Wyjściu", "Warsztat i części", "Ulepszenia osady", "Poruszanie kamerą", "Nic"]],
+    ["Czy samouczek pierwszego dnia pomógł?", "one", ["Tak", "Trochę", "Nie", "Pominąłem(-ęłam) go"]],
     ["Czego nie udało Ci się zrozumieć albo znaleźć? Opisz konkretną sytuację.", "text"],
     ["Jak czytelne były ekrany i teksty?", "scale", "gubię się", "wszystko jasne"]
   ]],
@@ -65,6 +66,13 @@ const SECTIONS = [
     ["Czy przedmioty były warte dnia pracy?", "one", ["Tak", "Niektóre", "Nie", "Nie wiem"]],
     ["Czy ulepszenia osady były warte kosztu?", "one", ["Tak", "Niektóre", "Nie", "Nic nie zbudowałem(-am)"]],
     ["Jaka decyzja była najtrudniejsza albo najciekawsza?", "text"]
+  ]],
+  ["Obraz i dźwięk", [
+    ["Jak płynnie działała gra?", "one", ["Płynnie", "Czasem przycinała", "Często przycinała"]],
+    ["Jaki masz komputer (karta graficzna albo model laptopa) i jaką jakość obrazu w ustawieniach?", "line"],
+    ["Jak wygląd osady i labiryntu pasuje do gry?", "scale", "nie pasuje", "bardzo pasuje"],
+    ["Jak muzyka i dźwięki pasują do gry?", "scale", "nie pasują", "bardzo pasują"],
+    ["Który dźwięk przeszkadzał, był za głośny albo za cichy?", "text"]
   ]],
   ["Wrażenia", [
     ["Jak bardzo gra Cię wciągnęła?", "scale", "wcale", "bardzo"],

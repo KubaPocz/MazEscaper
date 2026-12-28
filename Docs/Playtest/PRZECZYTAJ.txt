@@ -10,13 +10,15 @@ Jak uruchomić
 
 Sterowanie
 - Wszystko robi się myszką: kości przeciągasz na prace, kliknięcie położonej kości ją zabiera.
-- Najedź na nazwę, ikonę albo liczbę, a pojawi się wyjaśnienie.
-- Alt + Enter przełącza pełny ekran i okno. Alt + F4 zamyka grę.
-- Gra zapisuje się sama na początku dnia, po wieczornym raporcie i po decyzji w labiryncie. Możesz ją zamknąć i dokończyć później.
+- Kamera: przesuwasz ją prawym przyciskiem myszy albo klawiszami WSAD, przybliżasz i oddalasz kółkiem.
+- Przytrzymaj Shift, a zobaczysz nazwy, premie i ryzyko. Najedź na ikonę albo liczbę, a pojawi się wyjaśnienie.
+- Esc zamyka okno albo włącza pauzę. W pauzie i w menu są ustawienia: głośność, okno lub pełny ekran, jakość obrazu.
+- Jeśli gra przycina, zmień jakość na Średnią albo Niską.
+- Gra zapisuje się sama po każdym ruchu. Możesz ją zamknąć i wrócić przyciskiem Kontynuuj.
 
 O co prosimy
 - Zagraj jedną pełną partię, do ekranu końca gry. Druga jest mile widziana, bo każda jest inna.
 - Nie pytaj nas o zasady w trakcie. Jeśli czegoś nie rozumiesz, zapisz to: właśnie tego szukamy.
 - Po grze otwórz ankieta.html, wypełnij ją i odeślij nam odpowiedzi.
 
-To prototyp: grafika jest tymczasowa, nie ma dźwięku ani polskich znaków w tekstach gry.
+To wersja testowa: część modeli jest tymczasowa, a balans i dźwięki mogą się jeszcze zmienić. Najlepiej grać z włączonym dźwiękiem.

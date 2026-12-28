@@ -86,6 +86,20 @@ namespace Tests
             Assert.AreEqual(System.Enum.GetValues(typeof(PictureQuality)).Length, SettingsService.QualityNames.Count);
         }
 
+        // Bez tego gra liczy tyle klatek, ile zdoła, i grzeje komputer nawet w menu.
+        [Test]
+        public void Quality_EveryLevelWaitsForScreen()
+        {
+            var settings = new UnityEditor.SerializedObject(UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            UnityEditor.SerializedProperty levels = settings.FindProperty("m_QualitySettings");
+            for (int i = 0; i < levels.arraySize; i++)
+            {
+                string name = levels.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue;
+                if (SettingsService.QualityNames.Contains(name))
+                    Assert.AreEqual(1, levels.GetArrayElementAtIndex(i).FindPropertyRelative("vSyncCount").intValue, name);
+            }
+        }
+
         // ---------- samouczek ----------
 
         [Test]

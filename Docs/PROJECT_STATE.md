@@ -804,6 +804,7 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - `PauseView`: Esc zamyka najpierw okno na wierzchu, a gdy nic nie jest otwarte, włącza pauzę. Czas zatrzymuje tylko `GamePause`.
 - `SettingsService` trzyma ustawienia w PlayerPrefs. Jakość to poziomy projektu Low, Medium i PC z własnymi plikami URP.
 - Samouczek pierwszego dnia: pięć podpowiedzi, które idą dalej po zrobieniu tego, o czym mówią (`TutorialProgress`). Po ukończeniu lub pominięciu wyłącza się w ustawieniach.
+- Poziomy jakości Low, Medium i PC mają włączoną synchronizację pionową: bez niej gra zajmowała kilka rdzeni procesora nawet w menu. Zbudowana wersja sprawdzona: start, zapis po restarcie, okno, jakość.
 - `SoundDirector` dobiera tła do nastroju z `SettlementAtmosphere`, a odgłosy gra po zmianach stanu gry (`SoundMoment`). Pliki, warunki i głośność są w `SoundBank.asset`; brak pliku oznacza ciszę. Nagrania leżą w `Assets/Audio`, wszystkie CC0, źródła w `Assets/Audio/LICENSES.md`.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
