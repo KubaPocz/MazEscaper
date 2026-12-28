@@ -625,6 +625,8 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
   - Skromny -25% → -20%: przy 5 jednostkach -25% zaokrąglało się do -40%.
 - Otwarte: Kąt do odpoczynku jest dla rozsądnego bota neutralny (pomaga, gdy chodzą wciąż te same osoby); koszty przepisów i schematów nie były strojone osobno; przydałyby się partie testowe z ludźmi.
 
+**Etapy 8-12 (zaprojektowane 2026-12-28, niezaczęte): dopracowanie prototypu.** Kolejno: gospodarka i osada, okrągły labirynt, Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2. GDD opisuje już stan po Etapie 12, a kod nadal stan po Etapie 7 (kwadratowa mapa 5x5, stare liczby). Pierwszy krok to 8.1. Nowe ekrany najpierw jako makiety w designerze; makieta okrągłej mapy jest zaakceptowana.
+
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 
 - Sposób wyboru racji (Część 3, pkt 4).

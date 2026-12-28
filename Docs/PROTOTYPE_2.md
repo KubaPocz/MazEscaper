@@ -196,11 +196,85 @@ Wynik balansu (3000 gier na seedach, których nie użyto do strojenia): rozsądn
 
 Nadal ROBOCZE, do sprawdzenia w partiach z ludźmi: koszty przepisów i schematów, liczba części w sektorze, częstość Skrytki rzemieślnika.
 
+### Etapy 8-12: dopracowanie prototypu (projekt zaakceptowany 2026-12-28, do zrobienia)
+
+Notatki z partii: ucieczka w 21. dniu. Drewno i kamień były prawie niepotrzebne, o jedzenie nie trzeba było się martwić, części i przedmiotów było mało, a Szczury nie miały szans wystąpić. Latarka była jednorazowa, a Kusza z Hakiem działała bez końca. Pomiar przed zmianami (1000 gier rozsądnego bota): Szczury i Zatrucie 0 razy, 6,3 części i 1,3 przedmiotu na grę, 0,7 wyprawy po surowce na grę.
+
+Pełny projekt jest w GDD. **Do końca Etapu 12 GDD wyprzedza prototyp w miejscach opisanych niżej.** Wszystkie liczby są ROBOCZE.
+
+Zasady projektu:
+
+- Surowce zależą od siebie: jedzenie wymaga drewna, woda kamienia, a złoża odnawia labirynt.
+- Suma oczek i progi zostają na każdym stanowisku; premie Wyrębu i Kamieniołomu są dodatkiem.
+- Każde złe wydarzenie ma odpowiedź na dziś (kość) i trwałe zabezpieczenie (ulepszenie osady).
+- Wyjęcie elementu jest punktem zwrotnym gry.
+- Nie dodajemy więcej statusów, części ani przedmiotów.
+- Każdy nowy ekran najpierw jako makieta w designerze, do akceptacji.
+- Każdy etap to grywalna wersja z testami, zaktualizowanymi botami i jednym commitem.
+
+### Etap 8: gospodarka i osada
+
+| Krok | Zakres (GDD) | Gotowe, gdy |
+|---|---|---|
+| 8.1 | Uprawa 2 drewna, Studnia 2 kamienie dziennie (bez materiału połowa jednostek za oczko), start 60/60/20/20, magazyn żywności i wody 150 (4.1, 4.6). Prognoza i raport liczą opłatę, boty oszczędzają materiał. | Testy, nagłówek stanowiska pokazuje opłatę i jej brak. |
+| 8.2 | Porcje: skromna 3, zwykła 5, obfita 8 (4.5). | Testy, prognoza liczy wybraną porcję, bot z nich korzysta. |
+| 8.3 | Złoża po 60, +40 za zmapowany sektor z drewnem lub kamieniem; para na Wyrębie +4, każda 5 i 6 w Kamieniołomie +2 (4.6). | Testy, w symulacji więcej wypraw po surowce. |
+| 8.4 | Szczury od 90 żywności z zapowiedzią, Zatrucie od 5 zepsutych, odpowiedzi za kość, Mroźna noc dwa razy częściej od 14. dnia (4.9). | Testy; w symulacji każde wydarzenie występuje. |
+| 8.5 | Spichlerz, Cysterna, Piec; Wypoczęty 1 dzień, z Kątem do odpoczynku 2 dni (4.2). | Testy; makieta okna z sześcioma ulepszeniami zaakceptowana przed budową. |
+| 8.6 | Panel „Dziś w osadzie” zamiast kolumn Opieka, Ognisko, Rozmowa i Budowa (10.1). | Makieta zaakceptowana przed budową. |
+| 8.7 | Balans etapu. | Rozsądny bot około 40%, ryzykant nie lepszy. |
+
+### Etap 9: okrągły labirynt
+
+| Krok | Zakres (GDD) | Gotowe, gdy |
+|---|---|---|
+| 9.1 | Model sektora bez siatki: krąg, kąt początku i końca, sąsiedzi ze wspólną ścianą zamiast `GridPosition` i `Direction`; nowa wersja zapisu (6.1). | Testy Core, zapis i odczyt. |
+| 9.2 | Generator: 24 sektory w kręgach 4-5, 7-8 i reszta, jeden na dwa kręgi, 25% dodatkowych przejść, najdalej 6 przejść, duże sektory z większym łupem i zagrożeniem (6.1, 6.2). | Testy na wielu ziarnach: każdy sektor osiągalny, limit odległości, Komora i Wyjście w zasięgu. |
+| 9.3 | Wskazówki: krąg, odległość w sektorach, strona (6.3). | Test: komplet wskazówek zawsze wskazuje jeden sektor. |
+| 9.4 | Mapa według makiety „5. Okragla mapa labiryntu” w designerze. | Akceptacja w grze. |
+| 9.5 | Zamykanie przejść dzień po dostarczeniu elementu, najpóźniej od 18. dnia, co 3 dni, z zapowiedzią (6.4, 8.1). | Testy: nic nie jest odcięte, trasa ekipy bezpieczna. |
+| 9.6 | Boty i balans etapu. | Jak w 8.7. |
+
+### Etap 10: Warsztat i przedmioty
+
+| Krok | Zakres (GDD) | Gotowe, gdy |
+|---|---|---|
+| 10.1 | 2 użycia przedmiotu, zadziałanie ulepszenia kosztuje użycie, naprawa (4.10). | Testy. |
+| 10.2 | 3-4 części w sektorze, startowy komplet części do wyboru (4.10). | Testy; w symulacji 3-5 przedmiotów na grę. |
+| 10.3 | Nowe okno Warsztatu: od razu widać, co da się zrobić i czego brakuje, a osobę wybiera się w tym samym oknie. Opis okna w GDD 10.1 zmieniamy po akceptacji makiety. | **Makieta zaakceptowana przed budową**, akceptacja w grze. |
+
+### Etap 11: historia i powtarzalność
+
+| Krok | Zakres (GDD) | Gotowe, gdy |
+|---|---|---|
+| 11.1 | Cztery sytuacje startowe (4.11). | Testy; żadna nie zmienia wygranych bota o więcej niż około 10 punktów. |
+| 11.2 | Dziennik poprzedniej osady: pięć kartek przy punktach orientacyjnych (8.2). | Teksty zaakceptowane, kartki do ponownego przeczytania w Dzienniku. |
+| 11.3 | Osiem pragnień osadników (5.10). | Testy każdego; w symulacji każde da się spełnić. |
+| 11.4 | Podsumowanie po grze i epilog (8.3). | Makieta zaakceptowana przed budową. |
+
+### Etap 12: zamknięcie prototypu
+
+| Krok | Zakres | Gotowe, gdy |
+|---|---|---|
+| 12.1 | Balans całości, także długość licznika. | Cele z GDD 9.2. |
+| 12.2 | Partie testowe z ludźmi i poprawki z notatek. | Akceptacja graczy. |
+| 12.3 | GDD, PROJECT_STATE i ARCHITECTURE zgodne z grą. | Potem osada i labirynt w 3D. |
+
+Próby przed etapami (1000 gier na wariant):
+
+- **Opłaty:** po nauczeniu bota oszczędzania 28-32% wygranych przy liczniku 26 dni i 38-40% przy 28 dniach, ryzykant 25% i 34%. Stary bot bez oszczędzania: 17-26%. Opłata za każdą kość była za ostra (około 5%).
+- **Podlewanie Uprawy wodą:** odrzucone, -3 do -5 punktów wygranych i żadnej nowej decyzji.
+- **Okrągła mapa** (generator próbny): 24 sektory, około 32 przejść jak na siatce, średnia odległość 3,6 zamiast 3,3, jednoznaczne wskazówki w 98-99% układów, resztę generator losuje od nowa.
+- **Niesprawdzone:** porcje, złoża, zimniejsze noce, zamykanie po wyjęciu elementu, pragnienia, sytuacje startowe.
+
+Gdyby trzeba było ciąć zakres: najpierw premie Wyrębu i Kamieniołomu, na końcu punkt zwrotny po wyjęciu elementu.
+
 ## Kolejność i zależności
 
 - Etap 0 i etap 1 są niezależne.
 - Etap 2 zmienia ekonomię i jest podstawą etapów 3 i 4.
 - Etap 5 wymaga etapu 1, bo punkty orientacyjne powstają w generatorze.
+- Etapy 8, 9 i 10 są od siebie niezależne w kodzie, ale balans robimy po kolei. Etap 11 wymaga 9 (punkty orientacyjne na nowej mapie), a część pragnień także 8 i 10.
 - Boty i symulator są aktualizowane w każdym etapie, żeby gra zawsze dawała się zbalansować i testy były zielone.
 
 ## Po prototypie: osada i labirynt w 3D
