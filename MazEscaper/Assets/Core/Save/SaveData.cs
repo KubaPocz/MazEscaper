@@ -21,7 +21,7 @@ namespace Core
         // 9: ulepszenia osady i budowa.
         // 10: porcja żywności, złoża, raport z materiałem i stratą z wydarzeń (Etap 8).
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -36,6 +36,8 @@ namespace Core
         public List<int> Storehouse = new List<int>();
         public List<PartCountData> Parts = new List<PartCountData>();
         public List<string> PartKinds = new List<string>();
+        public List<string> StartingKits = new List<string>();
+        public int RepairedItemId = NoValue;
         public List<EquipmentItemData> Equipment = new List<EquipmentItemData>();
         public int NextEquipmentId = 1;
         public bool HasWorkshopOrder;
@@ -305,6 +307,8 @@ namespace Core
     [Serializable]
     public class WorkshopOrderData
     {
+        public int RepairItemId = SaveData.NoValue;
+        public string RepairPartId = "";
         public string PartId = "";
         public string EquipmentId = "";
         public List<string> UpgradePartIds = new List<string>();

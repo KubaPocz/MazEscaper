@@ -250,6 +250,13 @@ namespace UI
             sendButton.interactable = interactable;
         }
 
+        // Zaznaczenie strefy z innego okna (Warsztat: skąd wziąć część).
+        public void ShowSector(int sectorId)
+        {
+            selected = sectorId;
+            Refresh();
+        }
+
         private void OnSectorClicked(int sectorId)
         {
             selected = sectorId == Sector.BaseId || sectorId == selected ? (int?)null : sectorId;

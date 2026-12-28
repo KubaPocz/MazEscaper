@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
   - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
+  upgradeNotes:
+  - belt z lina
+  - celownik
+  - okute loze
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

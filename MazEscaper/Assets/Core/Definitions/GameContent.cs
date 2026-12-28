@@ -477,43 +477,44 @@ namespace Core
             return new[]
             {
                 Item("lantern", "Latarka", "Oswietla droge, wiec ekipa idzie szybciej.",
-                    "bulb", "wire", Wood, "glass", "plate", "strap", extraTime: 4),
+                    "bulb", "wire", Wood, ("glass", "skupia swiatlo"), ("plate", "obudowa"), ("strap", "czolowka"), extraTime: 4),
                 Item("lamp", "Latarnia", "Swieci cala noc.",
-                    "bulb", "glass", Stone, "plate", "wire", "cloth"),
+                    "bulb", "glass", Stone, ("plate", "obudowa"), ("wire", "uchwyt"), ("cloth", "spokojne swiatlo")),
                 Item("rope", "Lina", "Pozwala przejsc gora i nad przepascia.",
-                    "wire", "hook", Wood, "cloth", "strap", "spring"),
+                    "wire", "hook", Wood, ("cloth", "pewny chwyt"), ("strap", "uprzaz"), ("spring", "napinacz")),
                 Item("crowbar", "Lom", "Podwaza ciezkie rzeczy.",
-                    "plate", "hook", Stone, "spring", "cloth", "strap"),
+                    "plate", "hook", Stone, ("spring", "mocniejsza dzwignia"), ("cloth", "owiniety uchwyt"), ("strap", "przy pasie")),
                 Item("brace", "Rozporka", "Podpiera strop i trzyma sciany.",
-                    "spring", "hook", Wood, "plate", "wire", "cloth"),
+                    "spring", "hook", Wood, ("plate", "mocne stopy"), ("wire", "rozbieralna rama"), ("cloth", "nic nie trzeszczy")),
                 Item("lockpick", "Wytrych", "Otwiera zamki bez halasu.",
-                    "wire", "spring", Stone, "bulb", "plate", "cloth"),
+                    "wire", "spring", Stone, ("bulb", "widac wnetrze zamka"), ("plate", "twardszy grot"), ("cloth", "cicha praca")),
                 Item("compass", "Kompas", "Pokazuje kierunek w plataninie korytarzy.",
-                    "glass", "wire", Stone, "plate", "strap", "bulb"),
+                    "glass", "wire", Stone, ("plate", "koperta"), ("strap", "na nadgarstku"), ("bulb", "podswietlana tarcza")),
                 Item("decoy", "Wabik", "Halasem odciaga stworzenia.",
-                    "spring", "plate", Wood, "wire", "bulb", "strap"),
+                    "spring", "plate", Wood, ("wire", "rozbieralna obudowa"), ("bulb", "blyska"), ("strap", "przy pasie")),
                 Item("crossbow", "Kusza", "Odstrasza stworzenia z daleka.",
-                    "spring", "strap", Wood, "hook", "glass", "plate"),
+                    "spring", "strap", Wood, ("hook", "belt z lina"), ("glass", "celownik"), ("plate", "okute loze")),
                 Item("pads", "Ochraniacze", "Oslaniaja przed urazem.",
-                    "plate", "strap", Stone, "cloth", "spring", "hook", stopsWound: true),
+                    "plate", "strap", Stone, ("cloth", "miekka podszewka"), ("spring", "lzejszy krok"), ("hook", "raki"), stopsWound: true),
                 Item("fieldkit", "Apteczka polowa", "Pozwala opatrzyc rannego na miejscu.",
-                    "cloth", "glass", Wood, "strap", "plate", "wire"),
+                    "cloth", "glass", Wood, ("strap", "torba przy pasie"), ("plate", "pudelko"), ("wire", "szyny do odzyskania")),
                 Item("hammock", "Hamak", "Daje sie w nim spac nawet w labiryncie.",
-                    "cloth", "hook", Wood, "wire", "strap", "spring", nightRest: true),
+                    "cloth", "hook", Wood, ("wire", "zdejmowane linki"), ("strap", "zwiniety na plecach"), ("spring", "szybkie rozwieszanie"), nightRest: true),
                 Item("backpack", "Plecak", "Ekipa uniesie wiecej.",
-                    "cloth", "strap", Wood, "hook", "wire", "plate", lootPercent: 50),
+                    "cloth", "strap", Wood, ("hook", "sprzet wspinaczkowy"), ("wire", "rozbieralny stelaz"), ("plate", "okute dno"), lootPercent: 50),
                 Item("spyglass", "Luneta", "Widac przez nia sasiednie strefy.",
-                    "glass", "plate", Wood, "wire", "strap", "spring", scoutsNeighbours: true)
+                    "glass", "plate", Wood, ("wire", "rozbieralny statyw"), ("strap", "na szyi"), ("spring", "skladana tuba"), scoutsNeighbours: true)
             };
         }
 
         private static EquipmentDefinition Item(string id, string name, string description, string partA, string partB, ResourceType material,
-            string upgradeA, string upgradeB, string upgradeC, int extraTime = 0, int lootPercent = 0, bool scoutsNeighbours = false,
+            (string part, string note) upgradeA, (string part, string note) upgradeB, (string part, string note) upgradeC, int extraTime = 0, int lootPercent = 0, bool scoutsNeighbours = false,
             bool stopsWound = false, bool nightRest = false)
         {
             const int MaterialCost = 6;
-            return new EquipmentDefinition(id, name, description, new[] { partA, partB }, material, MaterialCost, new[] { upgradeA, upgradeB, upgradeC },
-                extraTime, lootPercent, scoutsNeighbours, stopsWound, nightRest);
+            return new EquipmentDefinition(id, name, description, new[] { partA, partB }, material, MaterialCost,
+                new[] { upgradeA.part, upgradeB.part, upgradeC.part }, extraTime, lootPercent, scoutsNeighbours, stopsWound, nightRest,
+                new[] { upgradeA.note, upgradeB.note, upgradeC.note });
         }
 
         // GDD 7.4, zestaw prototypu. Skutek każdej opcji jest pewny, a płaci się osobą (raz na wyprawę, stres), przedmiotem

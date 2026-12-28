@@ -81,26 +81,27 @@ namespace Core
             return CrewSlots(items) > crewSize ? ExpeditionBlockReason.TooMuchEquipment : ExpeditionBlockReason.None;
         }
 
-        // Czym ekipa zapłaci za opcję z przedmiotem (null = nie ma czym). Najpierw to, co nic nie kosztuje:
-        // ulepszenie (raz na wyprawę), przedmiot, który i tak zużyje się w drodze (Latarka, też raz), potem zwykłe użycie.
+        // Czym ekipa zapłaci za opcję z przedmiotem (null = nie ma czym). Najpierw to, co nic nie kosztuje: przedmiot, który
+        // i tak zużyje się w drodze (Latarka), raz sam i raz ulepszeniem. Potem przedmiot do tego zdarzenia, na końcu cudze ulepszenie.
         public static EquipmentSolution Solver(Expedition expedition, ExpeditionOptionDefinition option)
         {
+            EquipmentSolution best = null;
             foreach (EquipmentItem item in expedition.Items)
             {
-                if (item.HasUpgrade(option.UpgradePartId) && !expedition.HasSolved(item.Id, true))
-                    return new EquipmentSolution(item, true);
-            }
-            EquipmentItem best = null;
-            foreach (EquipmentItem item in expedition.Items)
-            {
-                if (!option.AcceptsEquipment(item.Definition.Id) || item.IsWornOut)
+                if (item.IsWornOut)
                     continue;
-                if (item.Definition.WorksWholeExpedition && !expedition.HasSolved(item.Id, false))
-                    return new EquipmentSolution(item, false);
-                if (!item.Definition.WorksWholeExpedition && best == null)
-                    best = item;
+                bool whole = item.Definition.WorksWholeExpedition;
+                bool own = option.AcceptsEquipment(item.Definition.Id) && !(whole && expedition.HasSolved(item.Id, false));
+                bool upgrade = item.HasUpgrade(option.UpgradePartId) && !(whole && expedition.HasSolved(item.Id, true));
+                if (!own && !upgrade)
+                    continue;
+                var solution = new EquipmentSolution(item, !own);
+                if (whole)
+                    return solution;
+                if (best == null || (best.ByUpgrade && own))
+                    best = solution;
             }
-            return best != null ? new EquipmentSolution(best, false) : null;
+            return best;
         }
 
         private static int Sum(IEnumerable<EquipmentItem> items, Func<EquipmentItem, int> value)

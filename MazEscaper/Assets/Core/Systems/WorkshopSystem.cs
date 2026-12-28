@@ -4,8 +4,8 @@ namespace Core
 {
     /// <summary>
     /// Rola: wieczorne wytwarzanie w Warsztacie (GDD 4.10): schodzą części i surowiec z przepisu, powstaje przedmiot
-    /// (albo część według schematu), a zlecenie znika. Bez osoby przy pracy zlecenie czeka na następny dzień.
-    /// Zmienia: GameState.Parts, Storehouse, Equipment, WorkshopOrder, CraftedItem i CraftedPartId (raport), EventLog.
+    /// (albo część według schematu), albo używana sztuka odzyskuje wszystkie użycia za jedną część. Zlecenie znika. Bez osoby przy pracy zlecenie czeka na następny dzień.
+    /// Zmienia: GameState.Parts, Storehouse, Equipment, WorkshopOrder, CraftedItem, CraftedPartId i RepairedItemId (raport), EventLog.
     /// Używane przez: EveningPhaseSystem.
     /// </summary>
     public static class WorkshopSystem
@@ -14,11 +14,13 @@ namespace Core
         {
             state.CraftedItem = null;
             state.CraftedPartId = null;
+            state.RepairedItemId = null;
             Resident crafter = WorkshopRules.Crafter(state);
             WorkshopOrder order = state.WorkshopOrder;
             EquipmentDefinition definition = WorkshopRules.Item(state, order);
             PartDefinition part = WorkshopRules.MadePart(state, order);
-            if (crafter == null || (definition == null && part == null))
+            EquipmentItem repaired = WorkshopRules.Repaired(state, order);
+            if (crafter == null || (definition == null && part == null && repaired == null))
                 return;
 
             // Koszt trzeba znać przed skasowaniem zlecenia.
@@ -27,6 +29,15 @@ namespace Core
             state.Storehouse.Wood.RemoveResource(wood);
             state.Storehouse.Stone.RemoveResource(stone);
             state.WorkshopOrder = null;
+            if (repaired != null)
+            {
+                state.Parts.Remove(order.RepairPartId);
+                repaired.Repair();
+                state.RepairedItemId = repaired.Id;
+                state.EventLog.Add(state.CurrentDay, state.Phase,
+                    $"Warsztat: {crafter.Name} naprawia przedmiot {repaired.Name} (zuzyto czesc: {state.Content.FindPart(order.RepairPartId).Name}).");
+                return;
+            }
             if (part != null)
             {
                 state.Parts.Add(part.Id);

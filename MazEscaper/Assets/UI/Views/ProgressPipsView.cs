@@ -5,8 +5,8 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: postęp budowy jako rząd kresek, po jednej na kość: niebieskie są położone. Kreski ustawia layout rodzica.
-    /// Zmienia: tylko własne UI. Używane przez: SettlementUpgradesView.
+    /// Rola: licznik jako rząd kresek: położone kości budowy (niebieskie) albo użycia przedmiotu (zielone). Kreski ustawia layout rodzica.
+    /// Zmienia: tylko własne UI. Używane przez: SettlementUpgradesView, WorkshopRowView.
     /// </summary>
     public class ProgressPipsView : MonoBehaviour
     {
@@ -17,6 +17,11 @@ namespace UI
 
         public void Show(int done, int total)
         {
+            Show(done, total, UiColors.Primary);
+        }
+
+        public void Show(int done, int total, Color doneColor)
+        {
             gameObject.SetActive(true);
             if (pips.Count == 0)
                 pips.Add(pip);
@@ -25,7 +30,7 @@ namespace UI
             for (int i = 0; i < pips.Count; i++)
             {
                 pips[i].gameObject.SetActive(i < total);
-                UiSkin.PaintFlat(pips[i], i < done ? UiColors.Primary : UiColors.ControlBorder, UiSkin.RowScale);
+                UiSkin.PaintFlat(pips[i], i < done ? doneColor : UiColors.ControlBorder, UiSkin.RowScale);
             }
         }
 

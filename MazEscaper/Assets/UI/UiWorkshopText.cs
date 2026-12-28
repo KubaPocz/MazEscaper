@@ -30,15 +30,8 @@ namespace UI
                 parts.Add("niespodzianki widac od startu wyprawy");
             string solved = string.Join(", ", EventNames(content, option => option.UpgradePartId == part.Id));
             if (solved.Length > 0)
-                parts.Add($"rozwiazuje tez raz na wyprawe: {solved}");
+                parts.Add($"rozwiazuje tez: {solved} (-1 uzycie)");
             return parts.Count > 0 ? string.Join(", ", parts) : "bez dzialania";
-        }
-
-        // Podpowiedź części pod wybranym przedmiotem: nazwa i co da jako ulepszenie.
-        public static string UpgradeTooltip(GameState state, string partId)
-        {
-            PartDefinition part = state.Content.FindPart(partId);
-            return $"<b>{part.Name}</b> (w osadzie {state.Parts.Count(partId)})\n{UpgradeEffect(state.Content, part)}";
         }
 
         public static string PartNames(GameContent content, IEnumerable<string> partIds, string separator = ", ")
@@ -143,147 +136,83 @@ namespace UI
                 + $"{UiText.ResourceName(ResourceType.Stone)} <b>{state.Storehouse.Get(ResourceType.Stone).CurrentAmount}</b>";
         }
 
-        public static string EntryName(GameContent content, WorkshopEntry entry)
+        // Co warto wiedzieć pod listą zakładki.
+        public static string TabNote(WorkshopTab tab)
         {
-            switch (entry.Kind)
+            switch (tab)
             {
-                case WorkshopEntryKind.Part: return PartName(content, entry.Id);
-                case WorkshopEntryKind.PartSchematic: return $"Schemat: {PartName(content, entry.Id)}";
-                case WorkshopEntryKind.ItemSchematic: return $"Schemat: {content.FindEquipment(entry.Id).Name}";
-                default: return content.FindEquipment(entry.Id).Name;
+                case WorkshopTab.Repair: return "Przedmiot, ktory straci ostatnie uzycie, przepada. Napraw go wczesniej.";
+                case WorkshopTab.Schematics: return "Schematy leza w Skrytkach rzemieslnika. Z kazdej ekipa zabiera jeden z dwoch.\n\n"
+                    + "<b>Schemat czesci:</b> mozesz ja wykonac w Warsztacie.\n<b>Schemat przedmiotu:</b> miejsce na jeszcze jedno ulepszenie.";
+                default: return "";
             }
         }
 
-        // Liczba w rogu ikony: ile sztuk ma osada (schemat działa bez końca, więc bez liczby).
-        public static int EntryCount(GameState state, WorkshopEntry entry)
+        // Krótko, do czego jest przedmiot, na liście: "+4 czasu misji, Ciemny korytarz".
+        public static string Purpose(GameContent content, EquipmentDefinition item)
         {
-            return entry.IsSchematic ? 0 : entry.Kind == WorkshopEntryKind.Part ? state.Parts.Count(entry.Id) : state.Equipment.Count(entry.Id);
+            var parts = new List<string>();
+            if (item.ExtraTime > 0)
+                parts.Add($"+{item.ExtraTime} czasu misji");
+            if (item.LootPercent > 0)
+                parts.Add($"+{item.LootPercent}% ze zbierania");
+            if (item.ScoutsNeighbours)
+                parts.Add("widac sasiednie strefy");
+            if (item.StopsWound)
+                parts.Add("zatrzymuje rane");
+            if (item.NightRest)
+                parts.Add("nocleg bez Zmeczenia");
+            parts.AddRange(EventNames(content, option => option.AcceptsEquipment(item.Id)));
+            return string.Join(", ", parts);
         }
 
-        public static string PartDetails(GameState state, PartDefinition part)
+        // Działanie części jako ulepszenia w dwóch, trzech słowach (kafelek wyboru).
+        public static string UpgradeShort(GameContent content, PartDefinition part)
         {
-            return Lines(part.Description, PartUsesSections(state.Content, part));
+            if (part.ExtraUses > 0)
+                return $"+{part.ExtraUses} uzycie";
+            if (part.ReturnsRecipePart)
+                return "odda czesc";
+            if (part.FreesCrewSlot)
+                return "nie zajmuje miejsca";
+            if (part.StressReliefPerDay > 0)
+                return $"-{part.StressReliefPerDay}% stresu";
+            if (part.ExtraTime > 0)
+                return $"+{part.ExtraTime} czasu misji";
+            if (part.RevealsSurprises)
+                return "widac niespodzianki";
+            return "tez " + string.Join(", ", EventNames(content, option => option.UpgradePartId == part.Id));
         }
 
-        // Przedmiot z dołożonymi ulepszeniami; ich działanie widać na miejscach, tu zmieniają się tylko użycia.
-        public static string ItemDetails(GameState state, EquipmentDefinition item, IReadOnlyList<string> upgradePartIds)
+        public static string UseCount(int uses)
         {
-            int uses = EquipmentItem.BaseUses;
-            foreach (string id in upgradePartIds)
-                uses += state.Content.FindPart(id).ExtraUses;
+            return uses == 1 ? "1 uzycie" : uses < 5 ? $"{uses} uzycia" : $"{uses} uzyc";
+        }
+
+        // Czy da się go zrobić teraz, a jak nie, czego brakuje.
+        public static string RecipeState(GameState state, EquipmentDefinition item)
+        {
             List<string> missing = WorkshopRules.MissingParts(state, item);
-            string text = Lines(item.Description, Section("Co daje", $"{ItemEffect(state.Content, item)}\n{Uses(uses)}"),
-                Section("Przepis", Recipe(state.Content, item)));
-            if (missing.Count > 0)
-                text = Lines(text, Section("Brakuje", $"<b>{PartNames(state.Content, missing)}</b>"));
-            string owned = OwnedItems(state, item);
-            return owned.Length > 0 ? Lines(text, Section("Gotowe w osadzie", owned)) : text;
+            return missing.Count == 0 ? UiText.Colored(UiColors.PositiveStatusHex, "mozesz zrobic teraz")
+                : UiText.Colored(UiColors.WarningHex, $"brakuje: {PartNames(state.Content, missing)}");
         }
 
-        // Gotowe sztuki leżące w osadzie, po linii na każdą: "Lina + Plotno (uzycia 1)".
-        private static string OwnedItems(GameState state, EquipmentDefinition definition)
+        // "Lina + Plotno".
+        public static string WithUpgrades(GameContent content, EquipmentDefinition item, IReadOnlyList<string> upgradePartIds)
         {
-            var lines = new List<string>();
-            foreach (EquipmentItem item in state.Equipment.All)
-            {
-                if (item.Definition.Id == definition.Id)
-                    lines.Add($"{ItemName(item)} (uzycia {item.UsesLeft})");
-            }
-            return string.Join("\n", lines);
+            return upgradePartIds.Count > 0 ? $"{item.Name} + {PartNames(content, upgradePartIds, " + ")}" : item.Name;
         }
 
-        public static string PartSchematicDetails(GameState state, PartDefinition part)
+        public static string BlockReasonText(GameState state, WorkshopOrder order, WorkshopBlockReason reason)
         {
-            return Lines("Pozwala robic te czesc w Warsztacie, ile razy chcesz.", Section("Koszt", $"{PartCost(state)}, dzien pracy"),
-                PartUsesSections(state.Content, part));
-        }
-
-        public static string ItemSchematicDetails(GameState state, EquipmentDefinition item)
-        {
-            return Lines($"Robiac ten przedmiot, masz +{state.Config.SchematicUpgradeSlots} miejsce na ulepszenie.",
-                Section("Dotyczy przedmiotu", $"<b>{item.Name}</b>: {Recipe(state.Content, item)}"),
-                Section("Ulepszenia", PartNames(state.Content, item.UpgradePartIds)));
-        }
-
-        // Z czego i jako co przyda się część: przepisy, ulepszane przedmioty i samo działanie ulepszenia.
-        private static string PartUsesSections(GameContent content, PartDefinition part)
-        {
-            return Lines(Section("Z tego zrobisz", ItemNames(content, item => item.NeedsPart(part.Id))),
-                Section("Ulepszy", $"{ItemNames(content, item => item.AcceptsUpgrade(part.Id))}\n{UiText.Bonus(UpgradeEffect(content, part))}"));
-        }
-
-        private static string ItemNames(GameContent content, System.Predicate<EquipmentDefinition> matches)
-        {
-            var names = new List<string>();
-            foreach (EquipmentDefinition item in content.Equipment)
-            {
-                if (matches(item))
-                    names.Add(item.Name);
-            }
-            return string.Join(", ", names);
-        }
-
-        private static string Section(string caption, string text)
-        {
-            return $"{UiStyle.Caption(caption)}\n{text}";
-        }
-
-        // Akapity oddzielone wolną linią.
-        private static string Lines(params string[] paragraphs)
-        {
-            return string.Join("\n\n", paragraphs);
-        }
-
-        public static string UpgradesTitle(GameState state, EquipmentDefinition item)
-        {
-            string schematic = SchematicRules.Knows(state, SchematicKind.Item, item.Id)
-                ? "  " + UiText.Bonus($"+{state.Config.SchematicUpgradeSlots} miejsce ze schematu") : "";
-            return UiStyle.Caption("Ulepszenia") + schematic;
-        }
-
-        public const string EmptySlot = "Przeciagnij tu czesc";
-
-        // Drut: która część z przepisu wróci; kliknięcie wybiera drugą.
-        public static string ReturnPart(GameState state, string partId)
-        {
-            return $"Po ostatnim uzyciu wroci: {UiText.Bonus(PartName(state.Content, partId))}  {UiStyle.Secondary("kliknij, zeby zmienic")}";
-        }
-
-        public static string FilledSlot(GameState state, string partId)
-        {
-            PartDefinition part = state.Content.FindPart(partId);
-            return $"<b>{part.Name}</b>: {UpgradeEffect(state.Content, part)}\n{UiStyle.Secondary("kliknij, zeby zdjac")}";
-        }
-
-        public static string BlockReasonText(GameState state, WorkshopOrder order, string partId, WorkshopBlockReason reason)
-        {
-            string part = partId != null ? PartName(state.Content, partId) : "";
             switch (reason)
             {
                 case WorkshopBlockReason.None: return "";
-                case WorkshopBlockReason.NotDayPhase: return "Zlecenie wybiera sie w fazie Dzien.";
-                case WorkshopBlockReason.PartMissing: return "Do tego przedmiotu brakuje czesci.";
-                case WorkshopBlockReason.UpgradeDoesNotFit: return $"{part} nie pasuje do: {OrderName(state, order)}.";
-                case WorkshopBlockReason.UpgradeRepeated: return "To ulepszenie juz jest.";
-                case WorkshopBlockReason.NoSparePart: return $"Nie zostanie wolna sztuka: {part}.";
-                case WorkshopBlockReason.NoFreeSlot: return "Brak wolnego miejsca na ulepszenie.";
-                case WorkshopBlockReason.NotEnoughMaterial: return $"Za malo surowca: potrzeba {OrderCost(state, order)}.";
-                default: return "Tego nie da sie zrobic.";
+                case WorkshopBlockReason.NotDayPhase: return "Pracowac mozna tylko w fazie Dzien";
+                case WorkshopBlockReason.PartMissing: return "Brakuje czesci";
+                case WorkshopBlockReason.NotEnoughMaterial: return $"Za malo surowca: potrzeba {OrderCost(state, order)}";
+                default: return "Tego nie da sie zrobic";
             }
-        }
-
-        // Przycisk okna: co zrobi kliknięcie albo co zostało do zrobienia.
-        public static string OrderButton(GameState state, WorkshopOrder order, bool chosen)
-        {
-            return chosen
-                ? "Wybrane. Poloz kosc osadnika w kolumnie Warsztat"
-                : $"Wybierz do zrobienia: {OrderName(state, order)}";
-        }
-
-        private static string OrderName(GameState state, WorkshopOrder order)
-        {
-            PartDefinition part = WorkshopRules.MadePart(state, order);
-            return part != null ? part.Name : WorkshopRules.Item(state, order).Name;
         }
 
         private static string OrderCost(GameState state, WorkshopOrder order)
@@ -298,6 +227,9 @@ namespace UI
             PartDefinition part = WorkshopRules.MadePart(state, state.WorkshopOrder);
             if (part != null)
                 return $"{part.Name} >";
+            EquipmentItem repaired = WorkshopRules.Repaired(state, state.WorkshopOrder);
+            if (repaired != null)
+                return $"naprawa: {repaired.Name} >";
             EquipmentDefinition item = WorkshopRules.Item(state, state.WorkshopOrder);
             if (item == null)
                 return "wybierz >";

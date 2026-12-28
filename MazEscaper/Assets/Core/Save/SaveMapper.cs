@@ -41,6 +41,8 @@ namespace Core
             foreach (KeyValuePair<string, int> part in state.Parts.All)
                 data.Parts.Add(new PartCountData { Id = part.Key, Count = part.Value });
             data.PartKinds.AddRange(state.PartKinds);
+            data.StartingKits.AddRange(state.StartingKits);
+            data.RepairedItemId = state.RepairedItemId ?? SaveData.NoValue;
             foreach (EquipmentItem item in state.Equipment.All)
                 data.Equipment.Add(ToData(item));
             data.NextEquipmentId = state.Equipment.NextId;
@@ -53,7 +55,8 @@ namespace Core
                 {
                     EquipmentId = state.WorkshopOrder.EquipmentId ?? "", PartId = state.WorkshopOrder.PartId ?? "",
                     UpgradePartIds = new List<string>(state.WorkshopOrder.UpgradePartIds),
-                    ReturnPartId = state.WorkshopOrder.ReturnPartId ?? ""
+                    ReturnPartId = state.WorkshopOrder.ReturnPartId ?? "",
+                    RepairItemId = state.WorkshopOrder.RepairItemId ?? SaveData.NoValue, RepairPartId = state.WorkshopOrder.RepairPartId ?? ""
                 };
             }
             data.HasCraftedItem = state.CraftedItem != null;
@@ -310,6 +313,8 @@ namespace Core
             foreach (PartCountData part in data.Parts)
                 state.Parts.Add(Part(content, part.Id).Id, part.Count);
             state.PartKinds.AddRange(data.PartKinds.ConvertAll(id => Part(content, id).Id));
+            state.StartingKits.AddRange(data.StartingKits.ConvertAll(id => Equipment(content, id).Id));
+            state.RepairedItemId = data.RepairedItemId != SaveData.NoValue ? data.RepairedItemId : (int?)null;
             foreach (EquipmentItemData item in data.Equipment)
                 state.Equipment.Add(ToItem(item, content));
             state.Equipment.NextId = data.NextEquipmentId;
@@ -498,6 +503,8 @@ namespace Core
         {
             if (data.PartId.Length > 0)
                 return WorkshopOrder.ForPart(Part(content, data.PartId).Id);
+            if (data.RepairItemId != SaveData.NoValue)
+                return WorkshopOrder.ForRepair(data.RepairItemId, Part(content, data.RepairPartId).Id);
             return new WorkshopOrder(Equipment(content, data.EquipmentId).Id,
                 data.UpgradePartIds.ConvertAll(id => Part(content, id).Id), OptionalPart(content, data.ReturnPartId)?.Id);
         }

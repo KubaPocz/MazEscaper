@@ -1,7 +1,7 @@
 namespace Core
 {
     /// <summary>
-    /// Rola: czym ekipa rozwiąże zdarzenie: przedmiot i czy robi to jego ulepszenie (Żarówka, Hak), które nie zabiera użycia.
+    /// Rola: czym ekipa rozwiąże zdarzenie: przedmiot i czy robi to jego ulepszenie (Żarówka, Hak).
     /// Wybiera: EquipmentRules.Solver.
     /// </summary>
     public class EquipmentSolution

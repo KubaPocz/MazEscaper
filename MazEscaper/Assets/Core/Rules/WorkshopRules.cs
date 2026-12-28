@@ -4,7 +4,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: czyste reguły Warsztatu (GDD 4.10): co można zrobić z posiadanych części, które ulepszenie pasuje, ile się ich
-    /// zmieści, co można wykonać według schematu i kto może nad tym pracować. Jedno zlecenie dziennie; robi je jedna osoba przez cały dzień.
+    /// zmieści, co można wykonać według schematu, co naprawić i kto może nad tym pracować. Jedno zlecenie dziennie; robi je jedna osoba przez cały dzień.
     /// Zmienia: nic. Używane przez: AssignmentRules, ActionRules, SetWorkshopOrderCommand, WorkshopSystem, okno Warsztatu, bot.
     /// </summary>
     public static class WorkshopRules
@@ -31,7 +31,13 @@ namespace Core
             return order?.PartId != null ? state.Content.FindPart(order.PartId) : null;
         }
 
-        // Ile tego surowca kosztuje zlecenie: przedmiot z przepisu, część zawsze tyle samo drewna i kamienia.
+        // Sztuka do naprawy, która leży w osadzie, albo null.
+        public static EquipmentItem Repaired(GameState state, WorkshopOrder order)
+        {
+            return order?.RepairItemId != null ? state.Equipment.Find(order.RepairItemId.Value) : null;
+        }
+
+        // Ile tego surowca kosztuje zlecenie (naprawa kosztuje tylko część): przedmiot z przepisu, część zawsze tyle samo drewna i kamienia.
         public static int Cost(GameState state, WorkshopOrder order, ResourceType resource)
         {
             EquipmentDefinition item = Item(state, order);
@@ -94,6 +100,18 @@ namespace Core
             return null;
         }
 
+        // Kość, którą rzemieślnik położył dziś w Warsztacie, albo null.
+        public static Assignment CrafterDie(GameState state)
+        {
+            string workshopId = Action(state.Content)?.Id;
+            foreach (Assignment entry in state.Assignments.Entries)
+            {
+                if (entry.TargetId == workshopId)
+                    return entry;
+            }
+            return null;
+        }
+
         // Miejsca na ulepszenia w tym przedmiocie, gdy pracuje ta osoba (Majsterkowicz i znany schemat dają po jednym więcej).
         public static int UpgradeSlots(GameState state, Resident resident, EquipmentDefinition item)
         {
@@ -103,12 +121,9 @@ namespace Core
             return slots;
         }
 
-        // Miejsca w oknie Warsztatu: tej osoby, która już tam pracuje, a zanim ktoś przyjdzie, najlepszej w osadzie.
+        // Miejsca w oknie Warsztatu: tyle, ile zmieści najlepsza osoba w osadzie (kto to robi, wybiera się w tym samym oknie).
         public static int UpgradeSlots(GameState state, EquipmentDefinition item)
         {
-            Resident crafter = Crafter(state);
-            if (crafter != null)
-                return UpgradeSlots(state, crafter, item);
             int slots = BaseSlots(state, item);
             foreach (Resident resident in ExpeditionRules.AtHome(state))
                 slots = System.Math.Max(slots, UpgradeSlots(state, resident, item));
@@ -127,6 +142,8 @@ namespace Core
                 return WorkshopBlockReason.NotDayPhase;
             if (order.PartId != null)
                 return PartBlockReason(state, order);
+            if (order.RepairItemId != null)
+                return RepairBlockReason(state, order);
             EquipmentDefinition item = Item(state, order);
             if (item == null)
                 return WorkshopBlockReason.UnknownItem;
@@ -154,6 +171,54 @@ namespace Core
             if (!SchematicRules.Knows(state, SchematicKind.Part, order.PartId))
                 return WorkshopBlockReason.NoSchematic;
             return HasMaterial(state, order) ? WorkshopBlockReason.None : WorkshopBlockReason.NotEnoughMaterial;
+        }
+
+        // Naprawia się tylko używaną sztukę, zanim straci ostatnie użycie, dowolną z dwóch części z jej przepisu.
+        private static WorkshopBlockReason RepairBlockReason(GameState state, WorkshopOrder order)
+        {
+            EquipmentItem item = Repaired(state, order);
+            if (item == null)
+                return WorkshopBlockReason.UnknownItem;
+            if (!item.IsUsed)
+                return WorkshopBlockReason.RepairNotNeeded;
+            if (!item.Definition.NeedsPart(order.RepairPartId))
+                return WorkshopBlockReason.WrongRepairPart;
+            return state.Parts.Count(order.RepairPartId) > 0 ? WorkshopBlockReason.None : WorkshopBlockReason.PartMissing;
+        }
+
+        // Dlaczego ta osoba nie zrobi dziś tego zlecenia (None = zrobi). Sprawdza na planie bez dotychczasowego wyboru
+        // Warsztatu i zostawia plan taki, jaki był.
+        public static AssignBlockReason CrafterBlockReason(GameState state, WorkshopOrder order, int residentId)
+        {
+            ActionDefinition workshop = Action(state.Content);
+            if (workshop == null)
+                return AssignBlockReason.UnknownTarget;
+            WorkshopOrder previousOrder = state.WorkshopOrder;
+            Assignment previousDie = CrafterDie(state);
+            if (previousDie != null)
+                state.Assignments.Remove(previousDie.ResidentId, previousDie.DieIndex);
+            state.WorkshopOrder = order;
+            try
+            {
+                return AssignmentRules.BlockReasonAny(state, residentId, workshop.Id);
+            }
+            finally
+            {
+                state.WorkshopOrder = previousOrder;
+                if (previousDie != null)
+                    state.Assignments.Add(previousDie.ResidentId, previousDie.DieIndex, workshop.Id);
+            }
+        }
+
+        // Czynność Warsztat w treści gry albo null.
+        public static ActionDefinition Action(GameContent content)
+        {
+            foreach (ActionDefinition action in content.Actions)
+            {
+                if (action.Kind == ActionKind.Workshop)
+                    return action;
+            }
+            return null;
         }
 
         // Czy do przedmiotu z wybranymi już ulepszeniami można dołożyć jeszcze tę część.

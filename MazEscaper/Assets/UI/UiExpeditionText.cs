@@ -374,9 +374,8 @@ namespace UI
             EquipmentSolution solution = EquipmentRules.Solver(expedition, option);
             if (solution == null)
                 return AcceptedEquipment(state, option);
-            if (solution.ByUpgrade)
-                return $"{UiWorkshopText.ItemName(solution.Item)}, bez utraty uzycia";
-            return solution.Item.Definition.WorksWholeExpedition ? $"{solution.Item.Name}, raz na wyprawe" : $"{solution.Item.Name}, -1 uzycie";
+            string name = solution.ByUpgrade ? UiWorkshopText.ItemName(solution.Item) : solution.Item.Name;
+            return solution.Item.Definition.WorksWholeExpedition ? $"{name}, raz na wyprawe" : $"{name}, -1 uzycie";
         }
 
         private static string AcceptedEquipment(GameState state, ExpeditionOptionDefinition option)

@@ -90,8 +90,8 @@ namespace Core
             bool woundsActor = actor != null && ExpeditionEventRules.WoundsActor(state, instance.Definition, option, actor);
             ExpeditionDiceSystem.Spend(expedition, dice);
             EquipmentSolution solution = option.NeedsEquipment ? EquipmentRules.Solver(expedition, option) : null;
-            // Przedmiot działający całą drogę traci użycie dopiero po powrocie (ExpeditionSystem), ulepszenie wcale.
-            if (solution != null && !solution.ByUpgrade && !solution.Item.Definition.WorksWholeExpedition)
+            // Przedmiot działający całą drogę traci użycie dopiero po powrocie (ExpeditionSystem), każdy inny od razu.
+            if (solution != null && !solution.Item.Definition.WorksWholeExpedition)
                 solution.Item.Use();
 
             int partsBefore = expedition.PartFinds.Count;

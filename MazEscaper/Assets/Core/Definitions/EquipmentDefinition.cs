@@ -23,6 +23,8 @@ namespace Core
         public ResourceType CostResource { get; }
         public int CostAmount { get; }
         public IReadOnlyList<string> UpgradePartIds { get; }
+        // Czym staje sie czesc w tym przedmiocie, np. Pasek w Latarce to "czolowka". Ta sama kolejnosc co UpgradePartIds.
+        public IReadOnlyList<string> UpgradeNotes { get; }
         public int ExtraTime { get; }
         public int LootPercent { get; }
         public bool ScoutsNeighbours { get; }
@@ -37,12 +39,13 @@ namespace Core
 
         public EquipmentDefinition(string id, string name, string description, IReadOnlyList<string> recipePartIds, ResourceType costResource, int costAmount,
             IReadOnlyList<string> upgradePartIds = null, int extraTime = 0, int lootPercent = 0, bool scoutsNeighbours = false,
-            bool stopsWound = false, bool nightRest = false)
+            bool stopsWound = false, bool nightRest = false, IReadOnlyList<string> upgradeNotes = null)
         {
             if (extraTime < 0 || lootPercent < 0 || costAmount < 0)
                 throw new ArgumentException($"Wyposazenie '{id}': premia i koszt nie moga byc ujemne.");
             if (recipePartIds == null || recipePartIds.Count != RecipeParts || recipePartIds[0] == recipePartIds[1])
                 throw new ArgumentException($"Wyposazenie '{id}': przepis to dwie rozne czesci.");
+            UpgradeNotes = new List<string>(upgradeNotes ?? new string[0]);
             Id = id;
             Name = name;
             Description = description;
@@ -60,6 +63,17 @@ namespace Core
         public bool NeedsPart(string partId)
         {
             return RecipePartIds[0] == partId || RecipePartIds[1] == partId;
+        }
+
+        // Puste, gdy treść nie opisuje tego ulepszenia.
+        public string UpgradeNote(string partId)
+        {
+            for (int i = 0; i < UpgradePartIds.Count && i < UpgradeNotes.Count; i++)
+            {
+                if (UpgradePartIds[i] == partId)
+                    return UpgradeNotes[i];
+            }
+            return "";
         }
 
         public bool AcceptsUpgrade(string partId)

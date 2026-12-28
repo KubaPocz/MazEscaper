@@ -23,6 +23,8 @@ namespace Data
         [SerializeField] private int costAmount;
         [Tooltip("Czesci, ktore mozna dolozyc jako ulepszenie.")]
         [SerializeField] private List<PartAsset> upgrades = new List<PartAsset>();
+        [Tooltip("Czym staje sie ta czesc w przedmiocie (Pasek w Latarce to czolowka), w kolejnosci listy wyzej.")]
+        [SerializeField] private List<string> upgradeNotes = new List<string>();
         [Tooltip("Dodatkowy czas misji (Latarka).")]
         [SerializeField] private int extraTime;
         [Tooltip("Wiecej zebranych surowcow: 50 = +50% (Plecak).")]
@@ -39,7 +41,7 @@ namespace Data
         public EquipmentDefinition ToDefinition()
         {
             return new EquipmentDefinition(id, displayName, description, Ids(recipe), costResource, costAmount, Ids(upgrades), extraTime, lootPercent,
-                scoutsNeighbours, stopsWound, nightRest);
+                scoutsNeighbours, stopsWound, nightRest, upgradeNotes);
         }
 
         // Puste pole w liscie daje puste id: GameContent zglosi je jako nieznana czesc.

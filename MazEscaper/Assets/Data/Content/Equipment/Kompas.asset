@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
   - {fileID: 11400000, guid: 36d3d884d7a595941b7f445297f0b2fd, type: 2}
+  upgradeNotes:
+  - koperta
+  - na nadgarstku
+  - podswietlana tarcza
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

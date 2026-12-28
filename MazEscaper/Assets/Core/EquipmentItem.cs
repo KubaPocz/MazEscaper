@@ -5,13 +5,14 @@ namespace Core
 {
     /// <summary>
     /// Rola: gotowa sztuka wyposażenia (GDD 4.10): przedmiot, jego ulepszenia i ile użyć zostało.
-    /// Gotowego przedmiotu nie można zmienić; ubywa tylko użyć (UsesLeft zmieniają ExpeditionSystem i ExpeditionEventSystem).
+    /// Gotowego przedmiotu nie można zmienić: ubywa tylko użyć (ExpeditionSystem, ExpeditionEventSystem), a naprawa
+    /// w Warsztacie przywraca wszystkie (WorkshopSystem).
     /// ReturnPart: część z przepisu, która wraca po ostatnim użyciu (ulepszenie Drut), albo null.
     /// Leży w EquipmentStore, a na czas wyprawy w Expedition.Items.
     /// </summary>
     public class EquipmentItem
     {
-        public const int BaseUses = 1;
+        public const int BaseUses = 2;
 
         public int Id { get; }
         public EquipmentDefinition Definition { get; }
@@ -22,6 +23,16 @@ namespace Core
         public string Name
         {
             get { return Definition.Name; }
+        }
+
+        public int MaxUses
+        {
+            get { return BaseUses + Sum(part => part.ExtraUses); }
+        }
+
+        public bool IsUsed
+        {
+            get { return UsesLeft < MaxUses; }
         }
 
         public bool IsWornOut
@@ -56,7 +67,7 @@ namespace Core
             Definition = definition ?? throw new ArgumentNullException(nameof(definition));
             Upgrades = new List<PartDefinition>(upgrades ?? new PartDefinition[0]);
             ReturnPart = returnPart;
-            UsesLeft = usesLeft ?? BaseUses + Sum(part => part.ExtraUses);
+            UsesLeft = usesLeft ?? MaxUses;
         }
 
         public bool HasUpgrade(string partId)
@@ -69,6 +80,13 @@ namespace Core
             if (IsWornOut)
                 throw new InvalidOperationException($"{Name}: brak uzyc.");
             UsesLeft--;
+        }
+
+        public void Repair()
+        {
+            if (IsWornOut)
+                throw new InvalidOperationException($"{Name}: zuzytego przedmiotu nie da sie naprawic.");
+            UsesLeft = MaxUses;
         }
 
         private int Sum(Func<PartDefinition, int> value)

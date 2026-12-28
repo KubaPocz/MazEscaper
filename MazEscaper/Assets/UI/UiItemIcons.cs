@@ -6,7 +6,7 @@ namespace UI
     /// <summary>
     /// Rola: ikony części, przedmiotów i ulepszeń osady (białe sprite'y w Resources/ItemIcons, nazwa pliku = id z treści gry).
     /// Nowa część albo przedmiot: dodaj plik o nazwie id; pilnuje tego test. Zmienia: nic poza własną pamięcią wczytanych ikon.
-    /// Używane przez: WorkshopTileView, PartTokenView, WorkshopDetailsView, SettlementUpgradeRowView.
+    /// Używane przez: okno Warsztatu, SettlementUpgradeRowView.
     /// </summary>
     public static class UiItemIcons
     {

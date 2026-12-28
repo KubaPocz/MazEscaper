@@ -82,6 +82,7 @@ namespace Tests
             for (int i = 0; i < 5; i++)
                 state.Residents.Add(trait != null ? new Resident(i, "Test" + i, trait) : new Resident(i, "Test" + i));
             SetDice(state, DefaultDieValue);
+            state.StartingKits.Clear();
 
             return state;
         }
@@ -205,6 +206,15 @@ namespace Tests
         {
             return state.Equipment.Create(state.Content.FindEquipment(equipmentId),
                 System.Array.ConvertAll(upgradePartIds, state.Content.FindPart), null);
+        }
+
+        // Używana sztuka z podaną liczbą pozostałych użyć.
+        public static EquipmentItem AddUsedItem(GameState state, int usesLeft, string equipmentId, params string[] upgradePartIds)
+        {
+            var item = new EquipmentItem(state.Equipment.NextId, state.Content.FindEquipment(equipmentId),
+                System.Array.ConvertAll(upgradePartIds, state.Content.FindPart), null, usesLeft);
+            state.Equipment.Add(item);
+            return item;
         }
 
         // Wszystko, co panel planu mówi o wyprawie: wiersze i ocena.

@@ -67,7 +67,7 @@ namespace Data
             public bool expertOnly;
             [Tooltip("Robi to jeden z tych przedmiotow i traci uzycie (Lom albo Rozporka).")]
             public List<EquipmentAsset> equipment = new List<EquipmentAsset>();
-            [Tooltip("Przedmiot z tym ulepszeniem tez to zrobi, raz na wyprawe, bez utraty uzycia (Hak, Zarowka).")]
+            [Tooltip("Przedmiot z tym ulepszeniem tez to zrobi i traci uzycie (Hak, Zarowka).")]
             public PartAsset upgradePart;
 
             public ExpeditionOptionDefinition ToDefinition()

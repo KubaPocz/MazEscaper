@@ -114,6 +114,8 @@ namespace UI
 
             if (state.CraftedItem != null)
                 lines.Add($"Warsztat: gotowy przedmiot <b>{UiWorkshopText.ItemName(state.CraftedItem)}</b> ({UiWorkshopText.ItemEffect(state.Content, state.CraftedItem.Definition)})");
+            if (state.RepairedItemId != null && state.Equipment.Find(state.RepairedItemId.Value) is EquipmentItem repaired)
+                lines.Add($"Warsztat: naprawiony przedmiot <b>{UiWorkshopText.ItemName(repaired)}</b> (uzycia {repaired.UsesLeft})");
             if (state.CraftedPartId != null)
                 lines.Add($"Warsztat: gotowa czesc <b>{UiWorkshopText.PartName(state.Content, state.CraftedPartId)}</b>");
             string built = UiSettlementUpgradeText.ReportLine(state);

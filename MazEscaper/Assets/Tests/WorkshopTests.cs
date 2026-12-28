@@ -206,6 +206,79 @@ namespace Tests
             Assert.AreEqual("bulb", loaded.WorkshopOrder.ReturnPartId, "Drut oddaje domyslnie pierwsza czesc");
             Assert.AreEqual(3, loaded.Parts.Total);
             CollectionAssert.AreEqual(state.PartKinds, loaded.PartKinds);
+
+            state.WorkshopOrder = WorkshopOrder.ForRepair(7, "hook");
+            loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
+            Assert.IsTrue(state.WorkshopOrder.SameAs(loaded.WorkshopOrder), "naprawa");
+        }
+
+        // ---------- naprawa ----------
+
+        [Test]
+        public void Repair_OnlyUsedItem_WithRecipePart()
+        {
+            GameState state = DayState("wire", "cloth");
+            EquipmentItem fresh = TestHelpers.AddItem(state, "rope");
+            EquipmentItem used = TestHelpers.AddUsedItem(state, 1, "rope", "plate");
+            Assert.AreEqual(WorkshopBlockReason.RepairNotNeeded, WorkshopRules.BlockReason(state, WorkshopOrder.ForRepair(fresh.Id, "wire")));
+            Assert.AreEqual(WorkshopBlockReason.WrongRepairPart, WorkshopRules.BlockReason(state, WorkshopOrder.ForRepair(used.Id, "cloth")));
+            Assert.AreEqual(WorkshopBlockReason.PartMissing, WorkshopRules.BlockReason(state, WorkshopOrder.ForRepair(used.Id, "hook")));
+            Assert.AreEqual(WorkshopBlockReason.UnknownItem, WorkshopRules.BlockReason(state, WorkshopOrder.ForRepair(99, "wire")));
+            Assert.AreEqual(WorkshopBlockReason.None, WorkshopRules.BlockReason(state, WorkshopOrder.ForRepair(used.Id, "wire")));
+        }
+
+        [Test]
+        public void Repair_Evening_RestoresAllUses_TakesOnlyPart()
+        {
+            GameState state = DayState("wire", "hook");
+            int wood = state.Storehouse.Wood.CurrentAmount;
+            EquipmentItem rope = TestHelpers.AddUsedItem(state, 1, "rope", "plate");
+            new SetWorkshopOrderCommand(WorkshopOrder.ForRepair(rope.Id, "wire"), 0).Execute(state);
+
+            PhaseSystem.NextPhase(state);
+
+            Assert.AreEqual(3, rope.UsesLeft);
+            Assert.AreEqual(rope.Id, state.RepairedItemId);
+            Assert.AreEqual(1, state.Parts.Total);
+            Assert.AreEqual(wood, state.Storehouse.Wood.CurrentAmount);
+            Assert.IsNull(state.WorkshopOrder);
+        }
+
+        // ---------- wybór razem z osobą ----------
+
+        [Test]
+        public void OrderWithCrafter_ReplacesOrderAndPerson_UndoRestoresBoth()
+        {
+            GameState state = DayState("wire", "hook", "bulb");
+            new SetWorkshopOrderCommand(Order(state, "rope"), 0).Execute(state);
+            Assert.AreEqual(0, WorkshopRules.Crafter(state).Id);
+
+            var change = new SetWorkshopOrderCommand(Order(state, "lantern"), 1);
+            change.Execute(state);
+            Assert.AreEqual((1, "lantern"), (WorkshopRules.Crafter(state).Id, state.WorkshopOrder.EquipmentId));
+            Assert.AreEqual(0, state.Assignments.DiceUsedBy(0), "poprzednia osoba odzyskuje kosc");
+
+            change.Undo(state);
+            Assert.AreEqual((0, "rope"), (WorkshopRules.Crafter(state).Id, state.WorkshopOrder.EquipmentId));
+            Assert.AreEqual(0, state.Assignments.DiceUsedBy(1));
+        }
+
+        [Test]
+        public void CrafterBlockReason_ChecksPerson_LeavesPlanAlone()
+        {
+            GameState state = DayState("wire", "hook", "cloth", "strap");
+            TestHelpers.SetTrait(state, 0, "handyman");
+            TestHelpers.Assign(state, 2, "farm");
+            WorkshopOrder rich = Order(state, "rope", "cloth", "strap");
+            Assert.AreEqual(AssignBlockReason.None, WorkshopRules.CrafterBlockReason(state, rich, 0));
+            Assert.AreEqual(AssignBlockReason.NeedsCraftsman, WorkshopRules.CrafterBlockReason(state, rich, 1));
+            Assert.AreEqual(AssignBlockReason.HasWork, WorkshopRules.CrafterBlockReason(state, rich, 2));
+            Assert.IsNull(state.WorkshopOrder);
+
+            new SetWorkshopOrderCommand(Order(state, "rope"), 0).Execute(state);
+            Assert.AreEqual(AssignBlockReason.None, WorkshopRules.CrafterBlockReason(state, state.WorkshopOrder, 1), "mozna zmienic osobe");
+            Assert.AreEqual(0, WorkshopRules.Crafter(state).Id);
+            Assert.Throws<System.InvalidOperationException>(() => new SetWorkshopOrderCommand(state.WorkshopOrder, 2).Execute(state));
         }
     }
 }

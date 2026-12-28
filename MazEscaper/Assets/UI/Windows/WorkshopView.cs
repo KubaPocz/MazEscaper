@@ -8,62 +8,70 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno Warsztatu (GDD 4.10): zakładka Części oraz zakładka Przedmioty i schematy z ikonami, a z prawej opis wybranej
-    /// ikony (WorkshopDetailsView). Otwiera je w każdej fazie przycisk Warsztat na górnym pasku, a w dzień także nagłówek kolumny.
-    /// Zlecenie wybiera się tylko w dzień; rzecz powstaje dopiero, gdy ktoś położy kość w kolumnie Warsztat.
-    /// Zmienia: tylko własne UI i szkic zlecenia (WorkshopDraft); wybór wysyła zdarzeniem OrderRequested do GameController.
-    /// Co leży w zakładkach, mówi WorkshopCatalog, co wolno, WorkshopRules, a co napisać, UiWorkshopText.
+    /// Rola: okno Warsztatu (GDD 4.10): zakładki Zrób przedmiot, Napraw i Schematy, pasek części, lista i panel wybranego wiersza.
+    /// Kliknięta część zamiast listy pokazuje swoją stronę. Otwiera się w każdej fazie; pracować można tylko w dzień.
+    /// Zmienia: tylko własne UI i szkic (WorkshopDraft); wybór wysyła zdarzeniem OrderRequested do GameController.
+    /// Treść układają WorkshopRows i WorkshopDetailsBuilder, a co wolno, mówi WorkshopRules.
     /// </summary>
     public class WorkshopView : GameView
     {
         [SerializeField] private WindowView window;
         [SerializeField] private TMP_Text materialsText;
-        [SerializeField] private Button partsTab;
-        [SerializeField] private Button itemsTab;
-        [SerializeField] private GameObject partsPage;
-        [SerializeField] private GameObject itemsPage;
+        [Tooltip("Zakladki w kolejnosci WorkshopTab.")]
+        [SerializeField] private Button[] tabs;
+        [SerializeField] private TMP_Text[] tabLabels;
+        [SerializeField] private TMP_Text partsTitle;
         [SerializeField] private RectTransform partsContainer;
-        [SerializeField] private TMP_Text noPartsText;
-        [SerializeField] private TMP_Text craftableTitle;
-        [SerializeField] private RectTransform craftableContainer;
-        [SerializeField] private TMP_Text missingTitle;
-        [SerializeField] private RectTransform missingContainer;
-        [SerializeField] private TMP_Text schematicsTitle;
-        [SerializeField] private RectTransform schematicsContainer;
-        [SerializeField] private WorkshopTileView tilePrefab;
+        [SerializeField] private ChoiceTileView partPrefab;
+        [SerializeField] private GameObject listPage;
+        [SerializeField] private RectTransform sectionsContainer;
+        [SerializeField] private WorkshopSectionView sectionPrefab;
+        [SerializeField] private Button moreButton;
+        [SerializeField] private TMP_Text moreLabel;
+        [SerializeField] private TMP_Text noteText;
+        [SerializeField] private ScrollRect listScroll;
         [SerializeField] private WorkshopDetailsView details;
+        [SerializeField] private WorkshopPartPageView partPage;
 
-        public event Action<WorkshopOrder> OrderRequested;
+        public event Action<WorkshopOrder, int> OrderRequested;
+        public event Action<int> SectorRequested;
 
-        private readonly Dictionary<RectTransform, List<WorkshopTileView>> tiles = new Dictionary<RectTransform, List<WorkshopTileView>>();
         private readonly WorkshopDraft draft = new WorkshopDraft();
-        private bool showParts;
-        // Każda zakładka pamięta swój wybór.
-        private WorkshopEntry selectedPart;
-        private WorkshopEntry selectedItem;
-        private string message = "";
+        private ViewPool<ChoiceTileView> parts;
+        private ViewPool<WorkshopSectionView> sections;
+        private WorkshopTab tab;
+        private bool showAll;
+        private string partId;
         private GameState state;
 
         private void Awake()
         {
             window.Opened += OnOpened;
-            partsTab.onClick.AddListener(() => ShowTab(true));
-            itemsTab.onClick.AddListener(() => ShowTab(false));
-            details.UpgradeAdded += OnUpgradeAdded;
-            details.UpgradeRemoved += OnUpgradeRemoved;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var clicked = (WorkshopTab)i;
+                tabs[i].onClick.AddListener(() => ShowTab(clicked));
+            }
+            moreButton.onClick.AddListener(OnMoreClicked);
+            parts = new ViewPool<ChoiceTileView>(partPrefab, partsContainer, tile => tile.Clicked += OnPartClicked);
+            sections = new ViewPool<WorkshopSectionView>(sectionPrefab, sectionsContainer, section => section.Clicked += OnEntryClicked);
+            details.UpgradeClicked += OnUpgradeClicked;
+            details.RepairPartClicked += OnRepairPartClicked;
+            details.CrafterClicked += OnCrafterClicked;
             details.ReturnPartClicked += OnReturnPartClicked;
-            details.OrderClicked += OnOrderClicked;
-            details.DragEnded += Refresh;
+            details.MapClicked += OnMapClicked;
+            details.ActionClicked += OnActionClicked;
         }
 
         private void OnDestroy()
         {
             window.Opened -= OnOpened;
-            details.UpgradeAdded -= OnUpgradeAdded;
-            details.UpgradeRemoved -= OnUpgradeRemoved;
+            details.UpgradeClicked -= OnUpgradeClicked;
+            details.RepairPartClicked -= OnRepairPartClicked;
+            details.CrafterClicked -= OnCrafterClicked;
             details.ReturnPartClicked -= OnReturnPartClicked;
-            details.OrderClicked -= OnOrderClicked;
-            details.DragEnded -= Refresh;
+            details.MapClicked -= OnMapClicked;
+            details.ActionClicked -= OnActionClicked;
         }
 
         public override void Render(GameState gameState)
@@ -81,150 +89,112 @@ namespace UI
         // Tak samo bez względu na to, co otworzyło okno (przycisk, nagłówek kolumny, później budynek w osadzie).
         private void OnOpened()
         {
-            showParts = false;
+            showAll = false;
+            partId = null;
             Select(WorkshopCatalog.Default(state));
-            Refresh();
         }
 
-        private void ShowTab(bool parts)
+        private void ShowTab(WorkshopTab clicked)
         {
-            showParts = parts;
-            message = "";
+            partId = null;
+            tab = clicked;
+            WorkshopEntry? first = WorkshopCatalog.First(state, clicked);
+            if (first.HasValue && draft.Entry.Tab != clicked)
+                draft.Start(state, first.Value);
             Refresh();
+            listScroll.verticalNormalizedPosition = 1f;
         }
 
         private void Select(WorkshopEntry entry)
         {
-            message = "";
-            if (entry.Kind == WorkshopEntryKind.Part)
-            {
-                selectedPart = entry;
-                return;
-            }
-            selectedItem = entry;
-            if (entry.Kind == WorkshopEntryKind.Item)
-                draft.Start(state, entry.Id);
+            tab = entry.Tab;
+            draft.Start(state, entry);
+            Refresh();
         }
 
         private void Refresh()
         {
-            materialsText.text = UiWorkshopText.Materials(state);
-            UiSkin.PaintSurface(partsTab.image, showParts ? UiColors.ToggleOn : UiColors.ToggleOff, UiSkin.RowScale);
-            UiSkin.PaintSurface(itemsTab.image, showParts ? UiColors.ToggleOff : UiColors.ToggleOn, UiSkin.RowScale);
-            partsPage.SetActive(showParts);
-            itemsPage.SetActive(!showParts);
-            if (showParts)
-                ShowPartsPage();
-            else
-                ShowItemsPage();
-        }
-
-        private void ShowPartsPage()
-        {
-            List<WorkshopEntry> parts = WorkshopCatalog.Parts(state);
-            noPartsText.gameObject.SetActive(parts.Count == 0);
-            // Wybrana część mogła się zużyć: wtedy opis przechodzi na pierwszą, która jest.
-            if (parts.Count > 0 && !parts.Contains(selectedPart))
-                selectedPart = parts[0];
-            ShowTiles(partsContainer, parts, selectedPart, false);
-            if (parts.Count == 0)
-            {
-                details.ShowText(null, "", "");
-                return;
-            }
-            PartDefinition part = state.Content.FindPart(selectedPart.Id);
-            details.ShowText(part.Id, part.Name, UiWorkshopText.PartDetails(state, part));
-        }
-
-        private void ShowItemsPage()
-        {
-            ShowSection(craftableTitle, craftableContainer, WorkshopCatalog.Items(state, true), false);
-            ShowSection(missingTitle, missingContainer, WorkshopCatalog.Items(state, false), true);
-            ShowSection(schematicsTitle, schematicsContainer, WorkshopCatalog.Schematics(state), false);
-            details.ShowText(selectedItem.Id, UiWorkshopText.EntryName(state.Content, selectedItem), ItemsBody());
-            if (selectedItem.Kind == WorkshopEntryKind.Item && WorkshopRules.HasRecipe(state, state.Content.FindEquipment(selectedItem.Id)))
-                details.ShowUpgrades(state, draft);
-            ShowOrder();
-        }
-
-        private string ItemsBody()
-        {
-            if (selectedItem.Kind == WorkshopEntryKind.PartSchematic)
-                return UiWorkshopText.PartSchematicDetails(state, state.Content.FindPart(selectedItem.Id));
-            EquipmentDefinition item = state.Content.FindEquipment(selectedItem.Id);
-            if (selectedItem.Kind == WorkshopEntryKind.ItemSchematic)
-                return UiWorkshopText.ItemSchematicDetails(state, item);
-            // Wieczorem część mogła odejść razem z gotowym przedmiotem.
+            KeepEntryValid();
             draft.DropMissing(state);
-            return UiWorkshopText.ItemDetails(state, item, draft.Upgrades);
+            materialsText.text = UiWorkshopText.Materials(state);
+            ShowTabs();
+            partsTitle.text = $"<b>Twoje czesci: {state.Parts.Total}</b>   Kliknij czesc, zeby zobaczyc, do czego pasuje.";
+            parts.Show(WorkshopRows.Parts(state, partId), (view, tile) => view.Show(tile, true));
+
+            listPage.SetActive(partId == null);
+            partPage.gameObject.SetActive(partId != null);
+            if (partId != null)
+                partPage.Show(WorkshopRows.Part(state, partId));
+            else
+                ShowList();
         }
 
-        private void ShowSection(TMP_Text title, RectTransform container, List<WorkshopEntry> entries, bool missing)
+        // Naprawiana sztuka mogła pójść na wyprawę: wtedy pierwszy wiersz zakładki.
+        private void KeepEntryValid()
         {
-            title.gameObject.SetActive(entries.Count > 0);
-            container.gameObject.SetActive(entries.Count > 0);
-            ShowTiles(container, entries, selectedItem, missing);
-        }
-
-        private void ShowTiles(RectTransform container, List<WorkshopEntry> entries, WorkshopEntry selected, bool missing)
-        {
-            if (!tiles.TryGetValue(container, out List<WorkshopTileView> views))
-                tiles[container] = views = new List<WorkshopTileView>();
-            while (views.Count < entries.Count)
-            {
-                WorkshopTileView view = Instantiate(tilePrefab, container);
-                view.Clicked += OnTileClicked;
-                views.Add(view);
-            }
-            for (int i = 0; i < views.Count; i++)
-            {
-                views[i].gameObject.SetActive(i < entries.Count);
-                if (i < entries.Count)
-                    views[i].Bind(entries[i], UiWorkshopText.EntryName(state.Content, entries[i]), UiWorkshopText.EntryCount(state, entries[i]),
-                        entries[i].Equals(selected), missing);
-            }
-        }
-
-        // Zlecenie wybranej ikony; null, gdy tego się nie zamawia (schemat przedmiotu, brak części).
-        private WorkshopOrder SelectedOrder()
-        {
-            if (selectedItem.Kind == WorkshopEntryKind.PartSchematic)
-                return WorkshopOrder.ForPart(selectedItem.Id);
-            bool craftable = selectedItem.Kind == WorkshopEntryKind.Item
-                && WorkshopRules.HasRecipe(state, state.Content.FindEquipment(selectedItem.Id));
-            return craftable ? draft.ToOrder(state) : null;
-        }
-
-        private void ShowOrder()
-        {
-            WorkshopOrder order = SelectedOrder();
-            if (order == null)
+            if (WorkshopCatalog.Exists(state, draft.Entry))
                 return;
-            WorkshopBlockReason reason = WorkshopRules.BlockReason(state, order);
-            bool chosen = order.SameAs(state.WorkshopOrder);
-            details.ShowOrder(UiWorkshopText.OrderButton(state, order, chosen),
-                message.Length > 0 ? message : UiWorkshopText.BlockReasonText(state, order, null, reason),
-                !chosen && reason == WorkshopBlockReason.None);
+            draft.Start(state, WorkshopCatalog.First(state, draft.Entry.Tab) ?? WorkshopCatalog.Default(state));
         }
 
-        private void OnTileClicked(WorkshopEntry entry)
+        private void ShowTabs()
+        {
+            int used = WorkshopCatalog.Owned(state).FindAll(entry => state.Equipment.Find(entry.ItemId).IsUsed).Count;
+            string[] labels = { "Zrob przedmiot", $"Napraw ({used})", $"Schematy ({state.Schematics.Count})" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                bool current = partId == null && (int)tab == i;
+                tabLabels[i].text = labels[i];
+                UiSkin.PaintSurface(tabs[i].image, current ? UiColors.ToggleOn : UiColors.ToggleOff, UiSkin.RowScale);
+            }
+        }
+
+        private void ShowList()
+        {
+            List<WorkshopSection> list = WorkshopRows.Sections(state, tab, draft.Entry, showAll);
+            sections.Show(list, (view, section) => view.Show(section));
+            int hidden = WorkshopRows.HiddenCount(state);
+            moreButton.gameObject.SetActive(tab == WorkshopTab.Make && hidden > 0);
+            moreLabel.text = showAll ? "Pokaz mniej" : $"Pokaz pozostale {hidden}";
+            string note = UiWorkshopText.TabNote(tab);
+            noteText.gameObject.SetActive(note.Length > 0);
+            noteText.text = note;
+            details.Show(draft.Entry.Tab == tab ? WorkshopDetailsBuilder.Build(state, draft) : WorkshopDetailsBuilder.Empty(tab));
+        }
+
+        private void OnMoreClicked()
+        {
+            showAll = !showAll;
+            Refresh();
+        }
+
+        // Ta sama część jeszcze raz: powrót do listy.
+        private void OnPartClicked(string clicked)
+        {
+            partId = clicked == partId ? null : clicked;
+            Refresh();
+        }
+
+        private void OnEntryClicked(WorkshopEntry entry)
         {
             Select(entry);
+        }
+
+        private void OnUpgradeClicked(string upgradeId)
+        {
+            draft.ToggleUpgrade(state, upgradeId);
             Refresh();
         }
 
-        // Część, która się nie zmieści, wraca na swoje miejsce, a okno mówi dlaczego.
-        private void OnUpgradeAdded(string partId)
+        private void OnRepairPartClicked(string chosen)
         {
-            WorkshopBlockReason reason = draft.TryAdd(state, partId);
-            message = UiWorkshopText.BlockReasonText(state, draft.ToOrder(state), partId, reason);
+            draft.ChooseRepairPart(chosen);
             Refresh();
         }
 
-        private void OnUpgradeRemoved(int index)
+        private void OnCrafterClicked(int residentId)
         {
-            draft.RemoveAt(index);
-            message = "";
+            draft.ChooseCrafter(residentId);
             Refresh();
         }
 
@@ -234,10 +204,22 @@ namespace UI
             Refresh();
         }
 
-        private void OnOrderClicked()
+        private void OnMapClicked(int sectorId)
         {
-            message = "";
-            OrderRequested?.Invoke(SelectedOrder());
+            window.Close();
+            SectorRequested?.Invoke(sectorId);
+        }
+
+        private void OnActionClicked()
+        {
+            if (draft.Entry.Kind == WorkshopEntryKind.ItemSchematic)
+            {
+                Select(new WorkshopEntry(WorkshopEntryKind.Item, draft.Entry.Id));
+                return;
+            }
+            int? crafter = draft.Crafter(state);
+            if (crafter.HasValue)
+                OrderRequested?.Invoke(draft.ToOrder(state), crafter.Value);
         }
     }
 }

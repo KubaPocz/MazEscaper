@@ -10,6 +10,7 @@ namespace Tests
             var config = new GameConfig();
             var random = new SeededRandom(42);
             GameState state = new GameState(config, random);
+            state.StartingKits.Clear();
             AdvancePhaseCommand command =  new AdvancePhaseCommand();
             command.Execute(state);
             Assert.AreEqual(Phase.Day, state.Phase);
@@ -21,6 +22,7 @@ namespace Tests
             var config = new GameConfig();
             var random = new SeededRandom(42);
             GameState state = new GameState(config, random);
+            state.StartingKits.Clear();
             AdvancePhaseCommand command =  new AdvancePhaseCommand();
             command.Execute(state);
             command.Execute(state);
@@ -33,6 +35,7 @@ namespace Tests
             var config = new GameConfig();
             var random = new SeededRandom(42);
             GameState state = new GameState(config, random);
+            state.StartingKits.Clear();
             AdvancePhaseCommand command =  new AdvancePhaseCommand();
             command.Execute(state);
             command.Execute(state);
@@ -48,6 +51,7 @@ namespace Tests
             var config = new GameConfig();
             var random = new SeededRandom(42);
             GameState state = new GameState(config, random);
+            state.StartingKits.Clear();
             AdvancePhaseCommand command =  new AdvancePhaseCommand();
             command.Execute(state);
             command.Execute(state);
@@ -61,6 +65,7 @@ namespace Tests
             var config = new GameConfig();
             var random = new SeededRandom(42);
             GameState state = new GameState(config, random);
+            state.StartingKits.Clear();
             AdvancePhaseCommand command =  new AdvancePhaseCommand();
             for (int i = 1; i <= 30; i++)
                 command.Execute(state);

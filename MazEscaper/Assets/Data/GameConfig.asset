@@ -98,8 +98,9 @@ MonoBehaviour:
     LootPerDistance: 10
     RareLootMinDistance: 2
     RareLootPercent: 60
-    PartsPerSectorMin: 2
-    PartsPerSectorMax: 3
+    PartsPerSectorMin: 3
+    PartsPerSectorMax: 4
+    StartingKitChoices: 2
     PartKindsPerGame: 6
     MinHazardsAnswered: 4
     SchematicUpgradeSlots: 1

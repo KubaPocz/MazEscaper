@@ -113,8 +113,9 @@ namespace Core
         public int LootPerDistance = 10; // ROBOCZE: dalej bogaciej
         public int RareLootMinDistance = 2; // GDD 4.1: części i leki tylko z labiryntu, ROBOCZE: od 2 przejść
         public int RareLootPercent = 60; // ROBOCZE (Etap 4): tyle % sektorów od tej odległości ma części albo leki
-        public int PartsPerSectorMin = 2; // GDD 4.10, ROBOCZE: sektor z częściami ma tyle sztuk zamiast surowca
-        public int PartsPerSectorMax = 3;
+        public int PartsPerSectorMin = 3; // GDD 4.10, ROBOCZE: sektor z częściami ma tyle sztuk zamiast surowca
+        public int PartsPerSectorMax = 4;
+        public int StartingKitChoices = 2; // GDD 4.10: z tylu kompletów części wybiera się jeden na początku gry
         public int PartKindsPerGame = 6; // GDD 4.10: tyle rodzajów części trafia się w jednej grze
         public int MinHazardsAnswered = 4; // GDD 4.10: na tyle rodzajów zagrożeń musi się dać zrobić przedmiot
         public int SchematicUpgradeSlots = 1; // GDD 4.10: dodatkowe miejsce na ulepszenie w przedmiocie ze znanym schematem

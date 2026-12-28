@@ -10,6 +10,8 @@ namespace Core
         NotDayPhase,
         UnknownItem,
         NoSchematic,
+        RepairNotNeeded,
+        WrongRepairPart,
         PartMissing,
         UpgradeDoesNotFit,
         UpgradeRepeated,

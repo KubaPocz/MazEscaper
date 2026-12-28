@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
   - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
   - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
+  upgradeNotes:
+  - miekka podszewka
+  - lzejszy krok
+  - raki
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

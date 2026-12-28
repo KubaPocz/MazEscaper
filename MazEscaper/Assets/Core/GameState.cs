@@ -31,12 +31,15 @@ namespace Core
         // Części (GDD 4.10): co ma osada i które rodzaje trafiają się w tej grze (losuje PartSystem).
         public PartStore Parts { get; } = new PartStore();
         public List<string> PartKinds { get; } = new List<string>();
+        // Komplety części do wyboru na początku gry, podane jako przedmiot, który z nich powstanie. Puste po wyborze.
+        public List<string> StartingKits { get; } = new List<string>();
         // Wyposażenie na wyprawy: gotowe sztuki, zlecenie wybrane w oknie Warsztatu (null = nic nie wybrano)
         // i to, co powstało ostatniego wieczoru (raport).
         public EquipmentStore Equipment { get; } = new EquipmentStore();
         public WorkshopOrder WorkshopOrder { get; set; }
         public EquipmentItem CraftedItem { get; set; }
         public string CraftedPartId { get; set; }
+        public int? RepairedItemId { get; set; }
         // Schematy ze Skrytki rzemieślnika (GDD 4.10): osada zna je do końca gry.
         public List<Schematic> Schematics { get; } = new List<Schematic>();
         // Ulepszenia osady (GDD 4.2): id zbudowanych, trwająca budowa (null = nic) i to, co skończono ostatniego wieczoru (raport).

@@ -21,6 +21,8 @@ namespace UI
         public static readonly Color Overlay = new Color32(0x0F, 0x13, 0x17, 0xE0);
         public static readonly Color Text = new Color32(0xE6, 0xEA, 0xEE, 0xFF);
         public static readonly Color TextSoft = new Color32(0xC9, 0xD1, 0xD8, 0xFF);
+        // Ikona rzeczy, której osada nie ma.
+        public static readonly Color IconDimmed = new Color32(0x6A, 0x75, 0x80, 0xFF);
         public static readonly Color Muted = new Color32(0x9A, 0xA4, 0xAE, 0xFF);
 
         // Akcja główna i wybór (niebieski); niewybrany przełącznik to zwykły przycisk.

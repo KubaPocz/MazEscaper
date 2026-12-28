@@ -19,8 +19,10 @@ namespace UI
         [SerializeField] private ExpeditionPanelView expeditionPanelView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
+        [SerializeField] private CenterTabsView centerTabs;
         [SerializeField] private SettlementUpgradesView settlementUpgradesView;
         [SerializeField] private GameOverView gameOverView;
+        [SerializeField] private StartScreenView startScreenView;
         [SerializeField] private ConfirmDialogView confirmDialog;
         [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
         [SerializeField] private bool useSave = true;
@@ -43,6 +45,7 @@ namespace UI
             assignmentPanelView.RationToggled += OnRationToggled;
             assignmentPanelView.WorkshopRequested += workshopView.Open;
             workshopView.OrderRequested += OnWorkshopOrderRequested;
+            workshopView.SectorRequested += OnSectorRequested;
             settlementDayView.PortionChosen += OnPortionChosen;
             settlementUpgradesView.BuildRequested += OnBuildRequested;
             assignmentPanelView.undoButton.onClick.AddListener(OnUndoButtonClicked);
@@ -51,6 +54,7 @@ namespace UI
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
             gameOverView.NewGameRequested += OnNewGameRequested;
+            startScreenView.KitChosen += OnStartingKitChosen;
         }
 
         private GameState NewGame(GameContent content)
@@ -103,6 +107,7 @@ namespace UI
             assignmentPanelView.RationToggled -= OnRationToggled;
             assignmentPanelView.WorkshopRequested -= workshopView.Open;
             workshopView.OrderRequested -= OnWorkshopOrderRequested;
+            workshopView.SectorRequested -= OnSectorRequested;
             settlementDayView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
             expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
@@ -110,6 +115,7 @@ namespace UI
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
             gameOverView.NewGameRequested -= OnNewGameRequested;
+            startScreenView.KitChosen -= OnStartingKitChosen;
         }
 
         private void RenderViews()
@@ -198,10 +204,27 @@ namespace UI
             RenderViews();
         }
 
-        private void OnWorkshopOrderRequested(WorkshopOrder order)
+        private void OnWorkshopOrderRequested(WorkshopOrder order, int crafterId)
         {
-            if (WorkshopRules.BlockReason(state, order) == WorkshopBlockReason.None)
-                Execute(new SetWorkshopOrderCommand(order));
+            if (WorkshopRules.BlockReason(state, order) == WorkshopBlockReason.None
+                && WorkshopRules.CrafterBlockReason(state, order, crafterId) == AssignBlockReason.None)
+                Execute(new SetWorkshopOrderCommand(order, crafterId));
+        }
+
+        private void OnSectorRequested(int sectorId)
+        {
+            centerTabs.ShowLabyrinth();
+            expeditionPanelView.ShowSector(sectorId);
+        }
+
+        // Decyzja otwierająca grę: bez cofania, zapis od razu.
+        private void OnStartingKitChosen(string equipmentId)
+        {
+            if (!state.StartingKits.Contains(equipmentId))
+                return;
+            new ChooseStartingKitCommand(equipmentId).Execute(state);
+            AutoSave();
+            RenderViews();
         }
 
         private void OnBuildRequested(string upgradeId)

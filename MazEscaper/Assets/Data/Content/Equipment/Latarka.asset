@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5bd674c19f73e8946a008342116f9681, type: 2}
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
+  upgradeNotes:
+  - skupia swiatlo
+  - obudowa
+  - czolowka
   extraTime: 4
   lootPercent: 0
   scoutsNeighbours: 0

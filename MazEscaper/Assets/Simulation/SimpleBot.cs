@@ -61,6 +61,9 @@ namespace Simulation
 
         public IEnumerable<ICommand> Commands(GameState state)
         {
+            if (state.StartingKits.Count > 0)
+                yield return WorkshopPlanner.StartingKit(state);
+
             // Decyzje w labiryncie blokują fazę, więc są pierwsze w każdej fazie.
             Expedition waiting;
             while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)

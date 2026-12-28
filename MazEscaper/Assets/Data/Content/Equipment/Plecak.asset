@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 466aac39d26d7684d82b83a323f91ec6, type: 2}
   - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
+  upgradeNotes:
+  - sprzet wspinaczkowy
+  - rozbieralny stelaz
+  - okute dno
   extraTime: 0
   lootPercent: 50
   scoutsNeighbours: 0

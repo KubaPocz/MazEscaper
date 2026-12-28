@@ -128,7 +128,7 @@ namespace Tests
         public void Rope_SolvesOneEvent_UnusedComesBack(bool use)
         {
             GameState state = EveningState("trap");
-            Expedition expedition = Depart(state, Plan(TestHelpers.AddItem(state, "rope")));
+            Expedition expedition = Depart(state, Plan(TestHelpers.AddUsedItem(state, 1, "rope")));
             int time = expedition.TimeSpent;
 
             Choose(state, expedition, use ? "rope" : "around");
@@ -140,10 +140,10 @@ namespace Tests
         }
 
         [Test]
-        public void Plate_SecondUse_ComesBackAfterFirst()
+        public void TwoUses_ComesBackAfterFirst()
         {
             GameState state = EveningState("collapse");
-            EquipmentItem brace = TestHelpers.AddItem(state, "brace", "plate");
+            EquipmentItem brace = TestHelpers.AddItem(state, "brace");
             Expedition expedition = Depart(state, Plan(brace));
             Choose(state, expedition, "lever");
             StringAssert.StartsWith("Rozporka", expedition.Events[0].Outcome);
@@ -159,9 +159,9 @@ namespace Tests
             EquipmentItem lantern = TestHelpers.AddItem(state, "lantern", "plate");
             Expedition expedition = Depart(state, Plan(lantern));
             Choose(state, expedition, "lantern");
-            Assert.AreEqual(2, lantern.UsesLeft, "uzycie schodzi dopiero po powrocie");
+            Assert.AreEqual(3, lantern.UsesLeft, "uzycie schodzi dopiero po powrocie");
             Return(state, expedition);
-            Assert.AreEqual(1, lantern.UsesLeft);
+            Assert.AreEqual(2, lantern.UsesLeft);
         }
 
         [Test]
@@ -170,6 +170,7 @@ namespace Tests
             GameState state = EveningState();
             EquipmentItem backpack = state.Equipment.Create(state.Content.FindEquipment("backpack"),
                 new[] { state.Content.FindPart("wire") }, state.Content.FindPart("strap"));
+            backpack.Use();
             state.Labyrinth.Get(Near).State = SectorState.Mapped;
             Expedition expedition = Depart(state, Plan(MissionType.Gathering, backpack));
             Return(state, expedition);
@@ -182,7 +183,7 @@ namespace Tests
         public void Backpack_MoreLoot_ItemUsedUp()
         {
             GameState state = EveningState();
-            EquipmentItem backpack = TestHelpers.AddItem(state, "backpack");
+            EquipmentItem backpack = TestHelpers.AddUsedItem(state, 1, "backpack");
             state.Labyrinth.Get(Near).State = SectorState.Mapped;
             Assert.AreEqual(18, ExpeditionRules.Estimate(state, Plan(MissionType.Gathering, backpack)).LootMin, "2 x 6 + 50%");
 
@@ -195,9 +196,9 @@ namespace Tests
 
         // ---------- ulepszenia ----------
 
-        // Hak w dowolnym przedmiocie rozwiązuje jedną Rozpadlinę bez utraty użycia.
+        // Hak w dowolnym przedmiocie rozwiązuje Rozpadlinę i kosztuje to użycie przedmiotu.
         [Test]
-        public void Hook_SolvesChasmWithoutUse()
+        public void Hook_SolvesChasm_CostsUse()
         {
             GameState state = EveningState("chasm");
             EquipmentItem pads = TestHelpers.AddItem(state, "pads", "hook");
@@ -207,19 +208,42 @@ namespace Tests
 
             Choose(state, expedition, option.Id);
 
-            Assert.IsNull(EquipmentRules.Solver(expedition, option), "raz na wyprawe");
             Assert.AreEqual(1, pads.UsesLeft);
+            Assert.AreSame(pads, EquipmentRules.Solver(expedition, option).Item, "zostalo jeszcze jedno uzycie");
+            pads.Use();
+            Assert.IsNull(EquipmentRules.Solver(expedition, option), "zuzyty");
+        }
+
+        // Latarka i tak zużywa się w drodze, więc jej ulepszenie działa raz bez dodatkowego użycia.
+        [Test]
+        public void Hook_InLantern_OncePerExpedition_NoExtraUse()
+        {
+            GameState state = EveningState("chasm");
+            EquipmentItem lantern = TestHelpers.AddItem(state, "lantern", "hook");
+            Expedition expedition = Depart(state, Plan(lantern));
+            ExpeditionOptionDefinition option = expedition.PendingEvent.Definition.Options.First(o => o.UpgradePartId == "hook");
+            Choose(state, expedition, option.Id);
+
+            Assert.IsNull(EquipmentRules.Solver(expedition, option), "raz na wyprawe");
+            Assert.AreEqual(2, lantern.UsesLeft);
+            Return(state, expedition);
+            Assert.AreEqual(1, lantern.UsesLeft);
         }
 
         [Test]
-        public void Solver_PrefersFreeUpgradeOverUse()
+        public void Solver_FreeFirst_ThenItemMadeForIt_ThenUpgrade()
         {
             GameState state = EveningState("chasm");
             EquipmentItem rope = TestHelpers.AddItem(state, "rope");
             EquipmentItem pads = TestHelpers.AddItem(state, "pads", "hook");
-            Expedition expedition = Depart(state, Plan(rope, pads));
-            Assert.AreSame(pads, EquipmentRules.Solver(expedition,
-                expedition.PendingEvent.Definition.Options.First(o => o.NeedsEquipment)).Item);
+            Expedition expedition = Depart(state, Plan(pads, rope));
+            ExpeditionOptionDefinition option = expedition.PendingEvent.Definition.Options.First(o => o.NeedsEquipment);
+            Assert.AreSame(rope, EquipmentRules.Solver(expedition, option).Item);
+
+            GameState other = EveningState("chasm");
+            EquipmentItem lantern = TestHelpers.AddItem(other, "lantern", "hook");
+            Expedition withLantern = Depart(other, Plan(TestHelpers.AddItem(other, "rope"), lantern));
+            Assert.AreSame(lantern, EquipmentRules.Solver(withLantern, option).Item, "nic nie kosztuje");
         }
 
         [Test]
@@ -270,7 +294,7 @@ namespace Tests
         {
             GameState state = EveningState("trap");
             state.Residents[0].Stress = 60;
-            EquipmentItem pads = TestHelpers.AddItem(state, "pads", "spring");
+            EquipmentItem pads = TestHelpers.AddUsedItem(state, 1, "pads", "spring");
             Expedition expedition = Depart(state, Plan(pads));
             ExpeditionOptionDefinition run = expedition.PendingEvent.Definition.FindOption("run");
             Assert.IsTrue(ExpeditionEventRules.WoundsActor(state, expedition.PendingEvent.Definition, run, state.Residents[0]));
@@ -290,7 +314,7 @@ namespace Tests
         {
             GameState state = EveningState();
             state.Config.TravelTimePerSector = 6;
-            Expedition expedition = Depart(state, taken ? Plan(TestHelpers.AddItem(state, "hammock")) : Plan());
+            Expedition expedition = Depart(state, taken ? Plan(TestHelpers.AddUsedItem(state, 1, "hammock")) : Plan());
             PhaseSystem.NextPhase(state);
             PhaseSystem.NextPhase(state);
 
@@ -326,10 +350,10 @@ namespace Tests
             GameState loaded = SaveMapper.ToState(SaveMapper.ToData(state), state.Content);
 
             EquipmentItem copy = loaded.Expeditions[0].Items[0];
-            Assert.AreEqual((rope.Id, "rope", 0), (copy.Id, copy.Definition.Id, copy.UsesLeft));
+            Assert.AreEqual((rope.Id, "rope", 1), (copy.Id, copy.Definition.Id, copy.UsesLeft));
             Assert.IsTrue(copy.HasUpgrade("strap") && copy.HasUpgrade("cloth"));
             Assert.IsTrue(loaded.Expeditions[0].HasSolved(rope.Id, false));
-            Assert.AreEqual(2, loaded.Equipment.Find(home.Id).UsesLeft);
+            Assert.AreEqual(3, loaded.Equipment.Find(home.Id).UsesLeft);
             Assert.AreEqual(home.Id + 1, loaded.Equipment.NextId);
         }
 

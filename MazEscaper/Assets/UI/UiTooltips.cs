@@ -630,15 +630,18 @@ namespace UI
         // Zasady Warsztatu, co powstanie dziś i co już czeka na wyprawę.
         private static void AppendWorkshop(StringBuilder b, GameState state)
         {
-            b.AppendLine("Jedna osoba na caly dzien robi jeden przedmiot na wyprawe, gotowy wieczorem. Zdejmuje to z niej "
+            b.AppendLine("Jedna osoba na caly dzien robi albo naprawia jeden przedmiot na wyprawe, gotowy wieczorem. Zdejmuje to z niej "
                 + $"{UiText.Status(state.Content, StatusIds.Fatigue)} i nie liczy sie jako dzien pracy.");
-            b.AppendLine("Kliknij naglowek, zeby otworzyc Warsztat i wybrac przedmiot.");
+            b.AppendLine("Kliknij naglowek, zeby wybrac przedmiot i osobe.");
             EquipmentDefinition item = WorkshopRules.Item(state, state.WorkshopOrder);
             if (item != null)
                 b.AppendLine($"Wybrane: <b>{item.Name}</b> ({UiWorkshopText.Recipe(state.Content, item)}).");
             PartDefinition part = WorkshopRules.MadePart(state, state.WorkshopOrder);
             if (part != null)
                 b.AppendLine($"Wybrane: <b>{part.Name}</b> wedlug schematu ({UiWorkshopText.PartCost(state)}).");
+            EquipmentItem repaired = WorkshopRules.Repaired(state, state.WorkshopOrder);
+            if (repaired != null)
+                b.AppendLine($"Wybrane: naprawa, <b>{UiWorkshopText.ItemName(repaired)}</b>.");
             foreach (EquipmentItem owned in state.Equipment.All)
                 b.AppendLine($"Gotowe: {UiWorkshopText.ItemName(owned)}");
         }

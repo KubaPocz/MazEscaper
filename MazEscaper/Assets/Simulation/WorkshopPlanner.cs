@@ -14,22 +14,38 @@ namespace Simulation
         private const double MinCraftValue = 2;
         // Część ze schematu to dwa dni pracy do przedmiotu, więc musi być wyraźnie bardziej potrzebny.
         private const double MinPartValue = 4;
+        // Naprawa daje jedno użycie za dzień pracy, więc tylko dla przedmiotu, który ma teraz dużo do roboty.
+        private const double MinRepairValue = 5;
         private const int SpareTimeWanted = 3;
         // Ulepszenia od najbardziej przydatnych: więcej użyć, czas, wolne miejsce, spokój, niespodzianki, reszta.
         private static readonly string[] UpgradeOrder = { "plate", "spring", "strap", "cloth", "hook", "bulb", "glass", "wire" };
 
         public static IEnumerable<ICommand> Craft(GameState state)
         {
-            ActionDefinition workshop = WorkshopAction(state.Content);
+            ActionDefinition workshop = WorkshopRules.Action(state.Content);
             Resident crafter = workshop != null ? ChooseCrafter(state, workshop.Id) : null;
             if (crafter == null)
                 yield break;
-            WorkshopOrder order = BestOrder(state, crafter) ?? BestPart(state);
-            if (order == null)
-                yield break;
-            yield return new SetWorkshopOrderCommand(order);
-            if (AssignmentRules.CanAssignAny(state, crafter.Id, workshop.Id))
-                yield return new AssignDieCommand(crafter.Id, DiceRules.SuggestedDie(state, crafter, workshop.Id), workshop.Id);
+            WorkshopOrder order = BestOrder(state, crafter) ?? BestRepair(state) ?? BestPart(state);
+            if (order != null && WorkshopRules.CrafterBlockReason(state, order, crafter.Id) == AssignBlockReason.None)
+                yield return new SetWorkshopOrderCommand(order, crafter.Id);
+        }
+
+        // Komplet na start: przedmiot, który najbardziej pomoże na to, co widać wokół osady.
+        public static ICommand StartingKit(GameState state)
+        {
+            string best = null;
+            double bestValue = 0;
+            foreach (string id in state.StartingKits)
+            {
+                double value = CraftValue(state, state.Content.FindEquipment(id));
+                if (best == null || value > bestValue)
+                {
+                    best = id;
+                    bestValue = value;
+                }
+            }
+            return new ChooseStartingKitCommand(best);
         }
 
         // Co bierze ekipa: najpierw to, co pomoże na zagrożenia celu, aż do wyczerpania miejsc.
@@ -100,6 +116,26 @@ namespace Simulation
                     upgrades.Add(part);
             }
             return WorkshopRules.CreateOrder(state.Content, best.Id, upgrades);
+        }
+
+        // Naprawa używanej sztuki, gdy osada ma część z jej przepisu, a przedmiot wciąż się przyda.
+        private static WorkshopOrder BestRepair(GameState state)
+        {
+            WorkshopOrder best = null;
+            double bestValue = MinRepairValue;
+            foreach (EquipmentItem item in state.Equipment.All)
+            {
+                foreach (string part in item.Definition.RecipePartIds)
+                {
+                    WorkshopOrder order = WorkshopOrder.ForRepair(item.Id, part);
+                    double value = CraftValue(state, item.Definition);
+                    if (value <= bestValue || WorkshopRules.BlockReason(state, order) != WorkshopBlockReason.None)
+                        continue;
+                    best = order;
+                    bestValue = value;
+                }
+            }
+            return best;
         }
 
         // Jedyna brakująca część najbardziej potrzebnego przedmiotu, gdy osada ma do niej schemat i surowce.
@@ -183,16 +219,6 @@ namespace Simulation
                 }
             }
             return answered;
-        }
-
-        private static ActionDefinition WorkshopAction(GameContent content)
-        {
-            foreach (ActionDefinition action in content.Actions)
-            {
-                if (action.Kind == ActionKind.Workshop)
-                    return action;
-            }
-            return null;
         }
     }
 }

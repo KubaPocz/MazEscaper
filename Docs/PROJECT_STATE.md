@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 690 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 702 zielone, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -650,7 +650,7 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Licznik 26 → 32 dni: przy opłatach i złożach rozsądny bot wygrywał 18% gier przy 26 dniach i 31% przy 30. Ostateczna długość w Etapie 12.
 - Otwarte: budowanie ulepszeń nie podnosi wygranych bota (37,3% do 40,3%), do sprawdzenia w Etapie 12.
 
-**Etapy 10-12 (zaprojektowane 2026-12-28, do zrobienia).** Kolejno: Warsztat, historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2, makiety wszystkich ekranów są zaakceptowane. GDD opisuje już stan po Etapie 12, a kod nadal kwadratową mapę 5x5 i Warsztat z Etapu 7.
+**Etapy 11-12 (zaprojektowane 2026-12-28, do zrobienia).** Kolejno: historia i powtarzalność, zamknięcie. Plan i kroki są w PROTOTYPE_2, makiety wszystkich ekranów są zaakceptowane. GDD opisuje już stan po Etapie 12.
 
 **Etap 9 (2026-12-28): okrągły labirynt.** Zastępuje siatkę 5x5 (`GridPosition`, `Direction`, `MazeSize` usunięte).
 
@@ -663,6 +663,18 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Mapa: `UI/Map/` (`MapGeometry`, `MapLines`, `SectorGraphic`, `MapLinesGraphic`) i `LabyrinthMapView`; panel strefy: `ExpeditionPanelView` z tekstami `UiExpeditionPlanText`. Misja wynika ze strefy, więc nie ma przycisków misji. Mapa zaznacza strefy pasujące do wskazówek, gdy jest ich najwyżej 8.
 - Zapis w wersji 11. Labirynt otwarty w testach: kręgi po 4, 8 i 12 równych sektorów (`TestHelpers.Near`, `Beyond`, `Outer`, `Opposite`).
 - Prefaby `SectorCell` i `EquipmentToggle` nie są już używane; zostały tylko dlatego, że wskazują na nie sceny w `Assets/_Recovery`.
+
+**Etap 10 (2026-12-28): Warsztat i przedmioty.** Zastępuje okno Warsztatu z Etapu 7.
+
+- Przedmiot ma 2 użycia (`EquipmentItem`). Zadziałanie ulepszenia w zdarzeniu też kosztuje użycie. Przedmioty na całą wyprawę (np. Latarka) działają raz za darmo.
+- Naprawa: `WorkshopOrder.ForRepair`, jedna część z przepisu przywraca wszystkie użycia.
+- Zlecenie i osobę wybiera się razem (`SetWorkshopOrderCommand(order, crafterId)`), cofnięcie zdejmuje oba.
+- Start: dwa komplety części do wyboru (`GameState.StartingKits`, `ChooseStartingKitCommand`, `StartScreenView`). Bez wyboru faza nie idzie dalej. W sektorze leżą 3-4 części.
+- Okno: treść układają czyste klasy `WorkshopRows`, `WorkshopDetailsBuilder` i `PartSource` (skąd wziąć część, tylko z tego, co gracz wie), szkic trzyma `WorkshopDraft`, a widoki (`WorkshopView`, `WorkshopDetailsView`, `WorkshopPartPageView`) tylko pokazują.
+- Listy widoków z jednego prefabu obsługuje `ViewPool`, a kafelek do wybrania `ChoiceTileView`.
+- Zapis w wersji 12.
+- Symulacja 500 gier: rozsądny 47,2%, budujący 43,8%, ryzykant 43,6%, losowy 0%. Za łatwo wobec celu 40%, do wyrównania w Etapie 12.
+- Prefaby `WorkshopTile`, `PartToken` i `UpgradeSlot` nie są już używane; zostały, bo wskazują na nie sceny w `Assets/_Recovery`.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

@@ -239,7 +239,9 @@ Wynik: rozsądny bot 38,8% wygranych, ryzykant 34,4%, losowy 0% (1000 gier). Kom
 | 9.5 | Zamykanie przejść dzień po dostarczeniu elementu, najpóźniej od 18. dnia, co 3 dni, z zapowiedzią (6.4, 8.1). | Testy: nic nie jest odcięte, trasa ekipy bezpieczna. |
 | 9.6 | Boty i balans etapu. | Jak w 8.7. |
 
-### Etap 10: Warsztat i przedmioty
+### Etap 10: Warsztat i przedmioty (gotowy 2026-12-28)
+
+Wynik: rozsądny bot 47,2% wygranych, ryzykant 43,6%, losowy 0% (500 gier). Przedmioty starczają na dłużej, więc trudność wyrównuje Etap 12.
 
 | Krok | Zakres (GDD) | Gotowe, gdy |
 |---|---|---|

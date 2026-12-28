@@ -28,6 +28,9 @@ namespace Simulation
 
         public IEnumerable<ICommand> Commands(GameState state)
         {
+            if (state.StartingKits.Count > 0)
+                yield return new ChooseStartingKitCommand(state.StartingKits[random.NextInt(0, state.StartingKits.Count)]);
+
             Expedition waiting;
             while ((waiting = ExpeditionEventRules.PendingDecision(state)) != null)
             {

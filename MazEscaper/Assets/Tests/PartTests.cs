@@ -45,7 +45,7 @@ namespace Tests
         }
 
         [Test]
-        public void NewGame_SectorsHoldTwoOrThreePartsOfThisGame()
+        public void NewGame_SectorsHoldPartsOfThisGame()
         {
             for (int seed = 1; seed <= 50; seed++)
             {
@@ -59,6 +59,35 @@ namespace Tests
                     CollectionAssert.IsSubsetOf(sector.PartIds.Distinct(), state.PartKinds);
                 }
             }
+        }
+
+        // Komplety na start: dwa różne przedmioty z części tej gry, bez wspólnych części, a gra nie rusza bez wyboru.
+        [Test]
+        public void StartingKits_TwoDifferent_ChoiceStartsGame()
+        {
+            for (int seed = 1; seed <= 50; seed++)
+            {
+                var state = new GameState(new GameConfig(), new SeededRandom(seed));
+                var kits = state.StartingKits.ConvertAll(state.Content.FindEquipment);
+                Assert.AreEqual(2, kits.Count);
+                CollectionAssert.IsSubsetOf(kits.SelectMany(kit => kit.RecipePartIds), state.PartKinds);
+                Assert.AreEqual(4, kits.SelectMany(kit => kit.RecipePartIds).Distinct().Count(), $"seed {seed}");
+                Assert.AreEqual(PhaseBlockReason.StartingKitNotChosen, PhaseRules.BlockReason(state));
+
+                new ChooseStartingKitCommand(kits[1].Id).Execute(state);
+
+                Assert.IsTrue(WorkshopRules.HasRecipe(state, kits[1]));
+                Assert.AreEqual(2, state.Parts.Total);
+                Assert.IsTrue(PhaseRules.CanAdvance(state));
+                Assert.Throws<System.InvalidOperationException>(() => new ChooseStartingKitCommand(kits[0].Id).Execute(state));
+            }
+        }
+
+        [Test]
+        public void StartingKits_SurviveSaveAndLoad()
+        {
+            var state = new GameState(new GameConfig(), new SeededRandom(5));
+            CollectionAssert.AreEqual(state.StartingKits, SaveMapper.ToState(SaveMapper.ToData(state), state.Content).StartingKits);
         }
 
         [Test]

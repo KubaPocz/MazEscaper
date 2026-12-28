@@ -7,6 +7,7 @@ namespace Core
     {
         None,
         GameOver,
+        StartingKitNotChosen,
         ExpeditionDecisionPending
     }
 }

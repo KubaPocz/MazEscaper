@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ca0ac026d90ce7149871a547633b1ba3, type: 2}
   - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
   - {fileID: 11400000, guid: b79f4fc0d2f61ee4a9c6a6560c20d594, type: 2}
+  upgradeNotes:
+  - mocne stopy
+  - rozbieralna rama
+  - nic nie trzeszczy
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 0

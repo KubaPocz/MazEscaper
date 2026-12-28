@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ce5dcab6ab83dc244bf791452a3b631b, type: 2}
   - {fileID: 11400000, guid: 9c6b0cff9b256f7498bb1c3b941f3372, type: 2}
   - {fileID: 11400000, guid: 1288da7e793b7b24b97c56c2a2ec9a47, type: 2}
+  upgradeNotes:
+  - rozbieralny statyw
+  - na szyi
+  - skladana tuba
   extraTime: 0
   lootPercent: 0
   scoutsNeighbours: 1
