@@ -21,6 +21,9 @@ namespace Data
         [SerializeField] private List<PartAsset> parts = new List<PartAsset>();
         [SerializeField] private List<EquipmentAsset> equipment = new List<EquipmentAsset>();
         [SerializeField] private List<SettlementUpgradeAsset> settlementUpgrades = new List<SettlementUpgradeAsset>();
+        [SerializeField] private List<StartingSituationAsset> situations = new List<StartingSituationAsset>();
+        [SerializeField] private List<WishAsset> wishes = new List<WishAsset>();
+        [SerializeField] private List<DiaryPageAsset> pages = new List<DiaryPageAsset>();
         [SerializeField] private List<string> residentNames = new List<string>();
 
         public GameContent ToContent()
@@ -63,7 +66,9 @@ namespace Data
 
             return new GameContent(traitDefinitions, positionDefinitions, new List<string>(residentNames), statusDefinitions,
                 actionDefinitions, eventDefinitions, expeditionEventDefinitions, equipmentDefinitions, partDefinitions,
-                settlementUpgradeDefinitions);
+                settlementUpgradeDefinitions, situations.ConvertAll(situation => situation != null ? situation.ToDefinition() : null),
+                wishes.ConvertAll(wish => wish != null ? wish.ToDefinition() : null),
+                pages.ConvertAll(page => page != null ? page.ToDefinition() : null));
         }
     }
 }

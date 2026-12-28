@@ -158,9 +158,14 @@ namespace Core
         public int StressFromCompanionDeath = 40; // każdy, kto przeżył towarzysza
         public int StressReliefQuietNight = 5; // noc w osadzie bez braków
         public int StressReliefDayOff = 30; // dzień wolny
+        public int StressReliefWish = 30; // GDD 5.10: spełnione pragnienie
+        public int WishRerolls = 1; // GDD 5.10: tyle przerzutów dziennie daje na stałe spełnione pragnienie
 
         // ---------- Część 6: zamknięcie pętli ----------
         public int ClosingCounterDays = 32; // ROBOCZE: prototyp ma jeden etap (GDD 6.4)
+        // Losowane na początku gry (GDD 4.11, 5.10). Wyłączone np. w testach, które liczą samą ekonomię.
+        public bool HasStartingSituation = true;
+        public bool HasWishes = true;
         public int EscapeElementsRequired = 1; // ROBOCZE: jeden etap w prototypie (GDD 8.1: 3-4)
 
         public GameConfig Clone()

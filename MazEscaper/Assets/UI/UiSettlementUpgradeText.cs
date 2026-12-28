@@ -133,7 +133,7 @@ namespace UI
 
         private static string CostWithStock(GameState state, SettlementUpgradeDefinition upgrade, ResourceType resource)
         {
-            return $"{upgrade.Cost(resource)} {ResourceWords.Genitive(resource)} (masz {state.Storehouse.Get(resource).CurrentAmount})";
+            return $"{SettlementUpgradeRules.Cost(state, upgrade, resource)} {ResourceWords.Genitive(resource)} (masz {state.Storehouse.Get(resource).CurrentAmount})";
         }
 
         // Tabelka: co się zmienia, ile jest bez ulepszenia i ile z nim.
@@ -238,7 +238,7 @@ namespace UI
             foreach (PositionDefinition position in state.Content.Positions)
             {
                 int upkeep = UpkeepRules.Amount(state, position);
-                int cost = upgrade.Cost(position.UpkeepResource);
+                int cost = SettlementUpgradeRules.Cost(state, upgrade, position.UpkeepResource);
                 if (upkeep == 0 || cost == 0)
                     continue;
                 int left = state.Storehouse.Get(position.UpkeepResource).CurrentAmount - cost - ActionRules.CostToday(state, position.UpkeepResource);

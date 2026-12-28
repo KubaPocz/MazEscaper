@@ -108,6 +108,26 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d02a0d8d29d17714bb3db3139d0671bf, type: 2}
   - {fileID: 11400000, guid: 88ace9d9726d1264188aeb9e101635c6, type: 2}
   - {fileID: 11400000, guid: 0befa728607af3d44830503adc822702, type: 2}
+  situations:
+  - {fileID: 11400000, guid: 3573a7f1bf1a83c42bd4ba4e6e8013e0, type: 2}
+  - {fileID: 11400000, guid: 7b970ebea8d762f48811d278372631f1, type: 2}
+  - {fileID: 11400000, guid: 8d1ce3667c7f4d448a2fb15cab8c80fe, type: 2}
+  - {fileID: 11400000, guid: fff7937a839780349be82969957c0e8a, type: 2}
+  wishes:
+  - {fileID: 11400000, guid: 04869ce66c7811047a8a6ebf7f00fe3c, type: 2}
+  - {fileID: 11400000, guid: 20e57a303e63ad041b826a8e0ca7c571, type: 2}
+  - {fileID: 11400000, guid: 187c513cd6fed0d4ca04ca7a8259de98, type: 2}
+  - {fileID: 11400000, guid: f70a0842a418f0b4880e1ade827dd0e5, type: 2}
+  - {fileID: 11400000, guid: cba7686f4f1473541b063e114c0bd3a3, type: 2}
+  - {fileID: 11400000, guid: 184f4414d8ef2224b9e3a9aa70ada50e, type: 2}
+  - {fileID: 11400000, guid: 59bb6e301d5fbf74b85bc6f4ac2cfd5f, type: 2}
+  - {fileID: 11400000, guid: 4bf1582f831d7e349a8eed4d3cf1bb0d, type: 2}
+  pages:
+  - {fileID: 11400000, guid: 61429b873b01c4244ba7ffaccf018522, type: 2}
+  - {fileID: 11400000, guid: adab334c921bde14aa8d6358f1c4c561, type: 2}
+  - {fileID: 11400000, guid: 82e8ada0c50dbba45a520df92fca26f7, type: 2}
+  - {fileID: 11400000, guid: a46a879cf5e6e824c867b14f38f9604e, type: 2}
+  - {fileID: 11400000, guid: ad1dc376326b9e94c97d4bbefaa8dfae, type: 2}
   residentNames:
   - Anna
   - Marek

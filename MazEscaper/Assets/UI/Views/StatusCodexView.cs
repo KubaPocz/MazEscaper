@@ -31,7 +31,7 @@ namespace UI
 
         private void Awake()
         {
-            codex = new StatusCodex(new PlayerPrefsStatusCodexStore());
+            codex = new StatusCodex(new PlayerPrefsKnownIdsStore(PlayerPrefsKnownIdsStore.Statuses));
             cardPanel.SetActive(false);
             glossaryPanel.SetActive(false);
             cardConfirmButton.onClick.AddListener(OnCardConfirmed);

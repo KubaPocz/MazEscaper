@@ -22,7 +22,7 @@ namespace UI
             // Zapowiedź zamknięcia przejścia ważniejsza niż reszta linii; obie naraz nie mieszczą się w nagłówku.
             string closing = UiMapText.ClosingNote(state);
             string note = closing.Length > 0 ? UiText.Colored(UiColors.WarningHex, closing) : $"zamkniecie za {days}{exit}";
-            text.text = $"<b>Dzien {state.CurrentDay} z {state.Config.ClosingCounterDays}</b>\n"
+            text.text = $"<b>Dzien {state.CurrentDay} z {SituationRules.ClosingDays(state)}</b>\n"
                 + UiStyle.Secondary($"{UiText.PhaseName(state.Phase)} · {note}");
         }
     }

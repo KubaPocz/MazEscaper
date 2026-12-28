@@ -144,6 +144,10 @@ namespace Core
                 {
                     target.State = SectorState.Mapped;
                     DepositSystem.SectorMapped(state, target);
+                    foreach (Resident member in survivors)
+                        ChronicleSystem.Add(state, ChronicleKind.Mapped, member, target.Id.ToString());
+                    if (target.Location == SectorLocation.Exit)
+                        ChronicleSystem.Add(state, ChronicleKind.ExitFound);
                 }
                 mapped = true;
                 // Kto zmapował sektor z częściami, zabiera od razu jedną.
@@ -181,7 +185,7 @@ namespace Core
             // Punkt orientacyjny widać dopiero na mapie, więc wskazówkę daje samo zmapowanie.
             if (mapped && target.Landmark != Landmark.None)
             {
-                Clue clue = ClueSystem.FromLandmark(state, target);
+                Clue clue = DiarySystem.Find(state, target);
                 state.EventLog.Add(state.CurrentDay, state.Phase,
                     $"{ClueWords.Name(target.Landmark)} w strefie {target.Label}. {ClueWords.Sentence(state.Labyrinth, clue)}");
             }
@@ -198,6 +202,9 @@ namespace Core
                 member.Experience += config.ExpeditionExperience;
 
             int nights = expedition.ReturnDay - expedition.DepartureDay;
+            foreach (Resident member in nights > 0 ? survivors : new List<Resident>())
+                ChronicleSystem.Add(state, StatusRules.IsWounded(member) ? ChronicleKind.HardNight : ChronicleKind.SafeNight, member);
+            WishSystem.CrewReturned(state, expedition, survivors);
             expedition.Result = new ExpeditionResult(mapped, target.LootResource, found, stored,
                 nights, foodReturned, waterReturned, bonus, expedition.TurnedBack, false, foundElement, escaped,
                 parts, wornOut, expedition.SchematicFinds);
@@ -283,6 +290,7 @@ namespace Core
                 return false;
             target.HasEscapeElement = false;
             state.EscapeElementsFound++;
+            ChronicleSystem.Add(state, ChronicleKind.ElementFound);
             return true;
         }
 

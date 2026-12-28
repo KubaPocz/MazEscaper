@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using Core;
+
+namespace UI
+{
+    /// <summary>
+    /// Rola: składa treść Dziennika (GDD 10.1): cele ze wskazówkami, pragnienia i kartki poprzedniej osady.
+    /// Zmienia: nic (czyste funkcje na stanie gry). Używane przez: JournalView, DiaryPageView.
+    /// </summary>
+    public static class JournalBuilder
+    {
+        public static List<GoalCard> Goals(GameState state)
+        {
+            var cards = new List<GoalCard>();
+            foreach (SectorLocation goal in new[] { SectorLocation.MechanismChamber, SectorLocation.Exit })
+            {
+                Sector sector = EscapeRules.Find(state.Labyrinth, goal);
+                if (sector != null)
+                    cards.Add(sector.IsKnown ? Located(state, sector) : Searched(state, goal));
+            }
+            return cards;
+        }
+
+        private static GoalCard Located(GameState state, Sector sector)
+        {
+            var card = new GoalCard { Title = Name(sector.Location), SectorId = sector.Id };
+            string next = sector.Location == SectorLocation.Exit
+                ? EscapeRules.IsExitOpen(state) ? "Jest otwarte: mozna ruszac." : "Otworzy je element z Komory."
+                : sector.HasEscapeElement ? "Element ucieczki dalej tam jest." : "Element ucieczki jest juz w osadzie.";
+            card.Lines.Add(($"Strefa {sector.Label}. {next}", ""));
+            return card;
+        }
+
+        private static GoalCard Searched(GameState state, SectorLocation goal)
+        {
+            var card = new GoalCard { Title = "Gdzie jest " + Name(goal) };
+            List<Clue> clues = ClueRules.About(state, goal);
+            // Bez wskazówki o kręgu gracz i tak wie, że Wyjście leży w ostatnim.
+            if (goal == SectorLocation.Exit && !clues.Exists(clue => clue.Kind == ClueKind.Ring))
+                card.Lines.Add(("Lezy w trzecim kregu.", ""));
+            foreach (Clue clue in clues)
+                card.Lines.Add((UiClueText.Sentence(ClueWords.Text(state.Labyrinth, clue)), $"{(clue.FromLandmark ? "kartka" : "slad")}, dzien {clue.Day}"));
+            card.Summary = clues.Count > 0
+                ? UiText.Colored(UiColors.ClueHex, $"<b>{UiClueText.CandidatesText(ClueRules.Candidates(state, goal))}</b>")
+                : UiText.Colored(UiColors.MutedHex, "Potrzeba wskazowek. Szukaj punktow orientacyjnych i sladow.");
+            return card;
+        }
+
+        private static string Name(SectorLocation goal)
+        {
+            return goal == SectorLocation.Exit ? "Wyjscie" : "Komora";
+        }
+
+        public static List<WishLine> Wishes(GameState state)
+        {
+            var lines = new List<WishLine>();
+            foreach (Resident resident in state.Residents)
+            {
+                if (resident.Wish != null)
+                    lines.Add(new WishLine { Name = resident.Name, Wish = WishWords.Description(resident.Wish).TrimEnd('.'), Progress = UiWishText.Progress(resident.Wish) });
+            }
+            return lines;
+        }
+
+        // Znalezione w kolejności dni wpisu, a po nich puste miejsca.
+        public static List<PageEntry> Pages(GameState state)
+        {
+            var entries = new List<PageEntry>();
+            foreach (DiaryPageDefinition page in InOrder(state.Content))
+            {
+                if (Found(state, page.Landmark) != null)
+                    entries.Add(new PageEntry { Landmark = page.Landmark, Title = $"Dzien {page.WrittenDay}", Note = ClueWords.Name(page.Landmark) });
+            }
+            while (entries.Count < state.Content.Pages.Count)
+                entries.Add(new PageEntry { Title = "Nieznana kartka", Note = "lezy gdzies w labiryncie" });
+            return entries;
+        }
+
+        public static string PagesCaption(GameState state)
+        {
+            string count = $"{state.Pages.Count} z {state.Content.Pages.Count}.";
+            return state.Pages.Count > 0 ? count + " Kliknij, zeby przeczytac jeszcze raz." : count + " Kazda lezy przy punkcie orientacyjnym.";
+        }
+
+        public static DiaryPageDetails Page(GameState state, Landmark landmark)
+        {
+            FoundPage found = Found(state, landmark);
+            DiaryPageDefinition page = state.Content.FindPage(landmark);
+            Sector sector = null;
+            foreach (Sector candidate in state.Labyrinth.All)
+            {
+                if (candidate.Landmark == landmark)
+                    sector = candidate;
+            }
+            var details = new DiaryPageDetails
+            {
+                Zone = $"Strefa {sector.Label}",
+                Title = ClueWords.Name(landmark),
+                Caption = $"Kartka z zeszytu, dzien {page.WrittenDay}",
+                Text = $"{DiaryWords.Text(state.Labyrinth, page, found.Clue)}\n<b>{page.Author}</b>",
+                ClueTitle = found.Clue != null
+                    ? $"Nowa wskazowka: {Name(found.Clue.Goal)} lezy {ClueWords.Text(state.Labyrinth, found.Clue)}" : "Bez nowej wskazowki",
+                ClueNote = found.Clue != null ? CandidatesNote(found) : "O drodze wiecie juz wszystko, co mowi ta kartka.",
+                CountText = $"{state.Pages.Count} z {state.Content.Pages.Count} kartek",
+                SectorId = sector.Id,
+                IsNew = !found.IsRead
+            };
+            foreach (DiaryPageDefinition other in InOrder(state.Content))
+                details.Collection.Add(Found(state, other.Landmark) != null);
+            return details;
+        }
+
+        private static string CandidatesNote(FoundPage page)
+        {
+            int left = page.CandidatesAfter;
+            string zones = left == 1 ? "Na mapie zostala 1 pasujaca strefa" : left <= 4 ? $"Na mapie zostaly {left} pasujace strefy"
+                : $"Na mapie zostalo {left} pasujacych stref";
+            return $"{zones} zamiast {page.CandidatesBefore}.";
+        }
+
+        private static FoundPage Found(GameState state, Landmark landmark)
+        {
+            return state.Pages.Find(page => page.Landmark == landmark);
+        }
+
+        private static List<DiaryPageDefinition> InOrder(GameContent content)
+        {
+            var pages = new List<DiaryPageDefinition>(content.Pages);
+            pages.Sort((a, b) => a.WrittenDay.CompareTo(b.WrittenDay));
+            return pages;
+        }
+    }
+}

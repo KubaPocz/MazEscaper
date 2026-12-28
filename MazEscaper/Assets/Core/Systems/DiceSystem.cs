@@ -4,7 +4,7 @@ namespace Core
 {
     /// <summary>
     /// Rola: rzuty kości (prototyp 2.0, Etap 2). Rano każdy mieszkaniec w osadzie rzuca tyloma kośćmi,
-    /// ile zostawiają mu statusy (StatusRules.DiceToRoll), i dostaje przerzuty ze statusów (Wypoczęty).
+    /// ile zostawiają mu statusy (StatusRules.DiceToRoll), i dostaje przerzuty ze statusów (Wypoczęty) i spełnionego pragnienia.
     /// Ekipa w labiryncie nie rzuca. Kolejność rzutów: mieszkańcy po kolei (stała dla seeda).
     /// Zmienia: GameState.Dice, zużywa losowania. Używane przez: PhaseSystem (Poranek), GameState (dzień 1),
     /// RerollDieCommand.
@@ -22,7 +22,7 @@ namespace Core
                 var values = new int[count];
                 for (int i = 0; i < count; i++)
                     values[i] = RollDie(state);
-                state.Dice.Set(resident.Id, values, StatusRules.Rerolls(resident));
+                state.Dice.Set(resident.Id, values, StatusRules.Rerolls(resident) + WishRules.ExtraRerolls(state.Config, resident));
             }
         }
 

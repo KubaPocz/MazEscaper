@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 702 zielone, stan 2026-12-28)
+## 7. Testy (EditMode, 741 zielone, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -401,7 +401,7 @@ Decyzja gracza: za dużo statusów; docelowo część będzie unikalna dla scena
 - `StatusDefinition.Description`: krótki opis dla gracza (asset: pole description).
 - Okienko nad ikonką: status w tekście to link TMP `status:<id>`; `TmpLinkTooltip` pokazuje nad nim `UiTooltips.StatusCard` (1. wiersz: ikonka i pogrubiona nazwa, niżej opis, skutki, jak zdjąć) przez `TooltipView.ShowAbove`; podpowiedź rodzica (`TooltipTrigger`) jest na ten czas wyciszona. Treść daje `LinkTooltips` (rejestr prefiksów).
 - W ciasnych miejscach (komórki przydziału, kary PA, wiersze) sama ikonka (`UiText.StatusIconOnly`, `StatusCompact`). Ciężka rana (zagrożenie życia) ma nazwę na czerwono.
-- Wiedza gracza: `IStatusCodex` / `StatusCodex` (Core), `PlayerPrefsStatusCodexStore` (profil, nie zapis gry), `StatusDiscoveryRules.Unknown`. `StatusCodexView`: karta "Nowy status" przy pierwszym spotkaniu, "Rozumiem" zapisuje; słownik z przycisku "Statusy" na górnym pasku pokazuje tylko poznane, reszta jako licznik nieznanych.
+- Wiedza gracza: `IStatusCodex` / `StatusCodex` (Core), `PlayerPrefsKnownIdsStore` (profil, nie zapis gry), `StatusDiscoveryRules.Unknown`. `StatusCodexView`: karta "Nowy status" przy pierwszym spotkaniu, "Rozumiem" zapisuje; słownik z przycisku "Statusy" na górnym pasku pokazuje tylko poznane, reszta jako licznik nieznanych.
 
 ### Nowy układ ekranu (2026-12-17)
 Według zaakceptowanej planszy (artefakt "MazEscaper – propozycja układu ekranu"). Czytelność czeka na zgodę gracza.
@@ -675,6 +675,19 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Zapis w wersji 12.
 - Symulacja 500 gier: rozsądny 47,2%, budujący 43,8%, ryzykant 43,6%, losowy 0%. Za łatwo wobec celu 40%, do wyrównania w Etapie 12.
 - Prefaby `WorkshopTile`, `PartToken` i `UpgradeSlot` nie są już używane; zostały, bo wskazują na nie sceny w `Assets/_Recovery`.
+
+**Etap 11 (2026-12-28): historia i powtarzalność.**
+
+- Sytuacja startowa: `StartingSituationDefinition`, losuje ją `SituationSystem`, a skutki czytają `SituationRules` i `SettlementUpgradeRules.Cost`. Licznik gry bierz zawsze z `SituationRules.ClosingDays(state)`, nie z configu.
+- Pragnienia: `WishDefinition`, `ResidentWish`, `WishSystem` (postęp), `WishRules` (przerzut na stałe). Nazwa i opis tylko przez `WishWords`, bo mają miejsce na punkt orientacyjny.
+- Kartki: `DiaryPageDefinition`, `FoundPage`, `DiarySystem.Find`, tekst składa `DiaryWords`. Nieprzeczytana kartka sama otwiera okno, `ReadPageCommand` ją zabiera.
+- Kronika: `GameState.Chronicle` (`ChronicleSystem`) to zdarzenia ważne dla historii. Czytają ją okno osadnika, raport i ekran końca. Dziennik zdarzeń (`EventLog`) dalej jest osobno.
+- Okna: `JournalView` (zakładki Wskazówki i kartki, Zdarzenia), `DiaryPageView`, `SettlerView` (kliknięcie osoby w przydziale), `EndingView` zamiast `GameOverView`. Treść układają czyste klasy `JournalBuilder`, `EndingBuilder`, `TimelineBuilder`, `EpilogueText`.
+- Odkrycia ze wszystkich gier (`DiscoveryCodex`) to profil gracza, nie zapis: `PlayerPrefsKnownIdsStore` z osobnym kluczem na rodzaj wiedzy.
+- Mapa całego labiryntu po końcu gry rysuje kopię stanu (`EndingMap`), więc liczby w podsumowaniu zostają prawdziwe.
+- Gra nie zna płci osadnika, dlatego teksty o osobach są bez rodzaju.
+- Zapis w wersji 13.
+- Symulacja 1000 gier: rozsądny 45,9%, budujący 40,4%, ryzykant 44,1%. Za łatwo wobec celu 40%, do wyrównania w Etapie 12.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

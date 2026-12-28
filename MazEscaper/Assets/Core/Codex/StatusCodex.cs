@@ -8,9 +8,9 @@ namespace Core
     public class StatusCodex : IStatusCodex
     {
         private readonly HashSet<string> known;
-        private readonly IStatusCodexStore store;
+        private readonly IKnownIdsStore store;
 
-        public StatusCodex(IStatusCodexStore store)
+        public StatusCodex(IKnownIdsStore store)
         {
             this.store = store;
             known = new HashSet<string>(store.Load());
@@ -29,19 +29,19 @@ namespace Core
     }
 
     /// <summary>Rola: store bez trwałości (testy, symulacje).</summary>
-    public class InMemoryStatusCodexStore : IStatusCodexStore
+    public class InMemoryKnownIdsStore : IKnownIdsStore
     {
-        private readonly List<string> ids = new List<string>();
+        private readonly List<string> saved = new List<string>();
 
         public IEnumerable<string> Load()
         {
-            return ids.ToArray();
+            return saved.ToArray();
         }
 
-        public void Save(IEnumerable<string> statusIds)
+        public void Save(IEnumerable<string> ids)
         {
-            ids.Clear();
-            ids.AddRange(statusIds);
+            saved.Clear();
+            saved.AddRange(ids);
         }
     }
 }

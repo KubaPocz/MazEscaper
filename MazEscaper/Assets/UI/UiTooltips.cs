@@ -35,8 +35,6 @@ namespace UI
                 parts.Add($"opieka skraca o {definition.CareShortensDays} dzien");
             foreach (string positionId in definition.BlockedPositionIds)
                 parts.Add("nie moze pracowac: " + PositionName(state, positionId));
-            if (definition.PipBonus != 0)
-                parts.Add($"{Signed(definition.PipBonus)}% produkcji na stanowisku");
             if (definition.NegativeChancePercent != 0)
                 parts.Add($"{Signed(definition.NegativeChancePercent)}% szansy na zle statusy z pracy");
             if (definition.CausesStatusId != null)

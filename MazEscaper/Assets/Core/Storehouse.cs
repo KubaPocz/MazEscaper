@@ -9,12 +9,13 @@ namespace Core
         public ResourceStore Stone { get; }
         public ResourceStore Medicine { get; }
 
-        public Storehouse(GameConfig config)
+        public Storehouse(GameConfig config, StartingSituationDefinition situation = null)
         {
-            Water = new ResourceStore(config.FoodWaterStorageCapacity);
-            Water.AddResource(config.StartingWater);
-            Food = new ResourceStore(config.FoodWaterStorageCapacity);
-            Food.AddResource(config.StartingFood);
+            int capacity = SituationRules.FoodWaterCapacity(config, situation);
+            Water = new ResourceStore(capacity);
+            Water.AddResource(SituationRules.StartingWater(config, situation));
+            Food = new ResourceStore(capacity);
+            Food.AddResource(SituationRules.StartingFood(config, situation));
             Wood = new ResourceStore(config.WoodStoneStorageCapacity);
             Wood.AddResource(config.StartingWood);
             Stone = new ResourceStore(config.WoodStoneStorageCapacity);

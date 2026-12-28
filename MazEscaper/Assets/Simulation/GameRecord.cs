@@ -40,6 +40,10 @@ namespace Simulation
         public int Upgrades { get; set; }
         // Ile razy zaczęło się każde wydarzenie w osadzie (id wydarzenia -> liczba).
         public System.Collections.Generic.Dictionary<string, int> Events { get; } = new System.Collections.Generic.Dictionary<string, int>();
+        // Id sytuacji startowej (puste = zwykły start) i spełnione pragnienia; WishesDealt: ile osób miało każde z nich.
+        public string SituationId { get; set; } = "";
+        public System.Collections.Generic.List<string> WishesDealt { get; } = new System.Collections.Generic.List<string>();
+        public System.Collections.Generic.List<string> WishesFulfilled { get; } = new System.Collections.Generic.List<string>();
         public int Commands { get; set; }
     }
 }

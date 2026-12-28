@@ -34,6 +34,7 @@ namespace Core
                 return;
             state.Labyrinth.Disconnect(closing.Passage.First, closing.Passage.Second);
             state.ClosedPassages.Add(new PassageClosing(closing.Passage, state.CurrentDay));
+            ChronicleSystem.Add(state, ChronicleKind.PassageClosed);
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Zamknelo sie przejscie {PassageWords.Name(state.Labyrinth, closing.Passage)}.");
         }
 

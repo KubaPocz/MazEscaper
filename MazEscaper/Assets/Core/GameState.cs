@@ -40,6 +40,11 @@ namespace Core
         public EquipmentItem CraftedItem { get; set; }
         public string CraftedPartId { get; set; }
         public int? RepairedItemId { get; set; }
+        // Sytuacja startowa tej gry (GDD 4.11); null = zwykły start.
+        public StartingSituationDefinition Situation { get; }
+        // Kartki poprzedniej osady (GDD 8.2) w kolejności znalezienia i kronika ważnych zdarzeń gry (GDD 8.3).
+        public List<FoundPage> Pages { get; } = new List<FoundPage>();
+        public List<ChronicleEntry> Chronicle { get; } = new List<ChronicleEntry>();
         // Schematy ze Skrytki rzemieślnika (GDD 4.10): osada zna je do końca gry.
         public List<Schematic> Schematics { get; } = new List<Schematic>();
         // Ulepszenia osady (GDD 4.2): id zbudowanych, trwająca budowa (null = nic) i to, co skończono ostatniego wieczoru (raport).
@@ -74,6 +79,7 @@ namespace Core
         private const int LabyrinthSeedSalt = 0x4D415A45;
         private const int HazardSeedSalt = 0x48415A44;
         private const int PartSeedSalt = 0x50415254;
+        private const int StorySeedSalt = 0x53544F52;
 
         public GameState(GameConfig config, IRandom random, GameContent content = null, Labyrinth labyrinth = null)
         {
@@ -81,28 +87,35 @@ namespace Core
             Random = random;
             Phase = Phase.Morning;
             CurrentDay = 1;
-            Storehouse = new Storehouse(config);
+            Content = content ?? GameContent.CreatePrototype();
+            var story = new SeededRandom(random.Seed ^ StorySeedSalt);
+            Situation = SituationSystem.Pick(config, Content, story);
+            Storehouse = new Storehouse(config, Situation);
             EveningReport = null;
             EveningLedger = null;
             EventLog = new EventLog();
-            ClosingDaysLeft = config.ClosingCounterDays;
-            Content = content ?? GameContent.CreatePrototype();
+            ClosingDaysLeft = SituationRules.ClosingDays(config, Situation);
             Deposits = new DepositStore(config, Content);
             Residents = ResidentGeneratorSystem.Generate(config.StartingResidentCount, Content, config.MaxResidentsPerTrait, random);
             Labyrinth = labyrinth ?? LabyrinthGenerator.Generate(config, new SeededRandom(random.Seed ^ LabyrinthSeedSalt));
             // Gotowy labirynt (testy) ma tylko te zagrożenia, które mu nadano.
             if (labyrinth == null)
                 HazardSystem.RollAll(this, new SeededRandom(random.Seed ^ HazardSeedSalt));
+            SituationSystem.AddParts(this);
             PartSystem.Setup(this, new SeededRandom(random.Seed ^ PartSeedSalt));
+            SituationSystem.TeachSchematics(this, story);
+            WishSystem.Deal(this, story);
             DiceSystem.RollMorning(this);
         }
 
         // Odtworzenie z zapisu (SaveMapper): mieszkańcy i labirynt są już gotowe, nic nie jest losowane.
-        internal GameState(GameConfig config, IRandom random, GameContent content, Labyrinth labyrinth, List<Resident> residents)
+        internal GameState(GameConfig config, IRandom random, GameContent content, Labyrinth labyrinth, List<Resident> residents,
+            StartingSituationDefinition situation)
         {
             Config = config;
             Random = random;
-            Storehouse = new Storehouse(config);
+            Situation = situation;
+            Storehouse = new Storehouse(config, situation);
             EventLog = new EventLog();
             Content = content;
             Deposits = new DepositStore(config, content);

@@ -22,16 +22,16 @@ namespace Core
             if (reason != ConstructionBlockReason.None)
                 throw new InvalidOperationException($"Nie mozna zaczac budowy '{upgradeId}': {reason}.");
             SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);
-            state.Storehouse.Wood.RemoveResource(upgrade.WoodCost);
-            state.Storehouse.Stone.RemoveResource(upgrade.StoneCost);
+            state.Storehouse.Wood.RemoveResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Wood));
+            state.Storehouse.Stone.RemoveResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Stone));
             state.Construction = new Construction(upgradeId);
         }
 
         public void Undo(GameState state)
         {
             SettlementUpgradeDefinition upgrade = state.Content.FindSettlementUpgrade(upgradeId);
-            state.Storehouse.Wood.AddResource(upgrade.WoodCost);
-            state.Storehouse.Stone.AddResource(upgrade.StoneCost);
+            state.Storehouse.Wood.AddResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Wood));
+            state.Storehouse.Stone.AddResource(SettlementUpgradeRules.Cost(state, upgrade, ResourceType.Stone));
             state.Construction = null;
         }
     }

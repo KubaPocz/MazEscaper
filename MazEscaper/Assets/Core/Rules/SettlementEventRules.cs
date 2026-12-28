@@ -136,17 +136,19 @@ namespace Core
             return state.CurrentDay >= state.Config.LateEventsFromDay;
         }
 
-        private static int Weight(SettlementEventDefinition definition, bool late)
+        // Sytuacja startowa może zmienić wagę (Płytka studnia: Susza).
+        private static int Weight(SettlementEventDefinition definition, bool late, StartingSituationDefinition situation)
         {
-            return late ? definition.LateWeight : definition.Weight;
+            return (late ? definition.LateWeight : definition.Weight) * SituationRules.EventWeightPercent(situation, definition.Id) / 100;
         }
 
         // Losowanie z wagami (GDD 4.9). roll: liczba z [0, suma wag). Brak kandydatów: null.
-        public static SettlementEventDefinition PickWeighted(IReadOnlyList<SettlementEventDefinition> candidates, int roll, bool late = false)
+        public static SettlementEventDefinition PickWeighted(IReadOnlyList<SettlementEventDefinition> candidates, int roll, bool late = false,
+            StartingSituationDefinition situation = null)
         {
             foreach (SettlementEventDefinition candidate in candidates)
             {
-                int weight = Weight(candidate, late);
+                int weight = Weight(candidate, late, situation);
                 if (roll < weight)
                     return candidate;
                 roll -= weight;
@@ -154,11 +156,12 @@ namespace Core
             return null;
         }
 
-        public static int TotalWeight(IReadOnlyList<SettlementEventDefinition> candidates, bool late = false)
+        public static int TotalWeight(IReadOnlyList<SettlementEventDefinition> candidates, bool late = false,
+            StartingSituationDefinition situation = null)
         {
             int total = 0;
             foreach (SettlementEventDefinition candidate in candidates)
-                total += Weight(candidate, late);
+                total += Weight(candidate, late, situation);
             return total;
         }
 

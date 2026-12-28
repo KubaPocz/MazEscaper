@@ -109,6 +109,8 @@ namespace Core
             ApplyRations(state, StatusIds.Thirst, report.ThirstyResidentIds);
             StatusSystem.RollCausedStatuses(state);
             StressSystem.Evening(state, report);
+            ChronicleSystem.Evening(state, report);
+            WishSystem.Evening(state, report);
             ActivityStatusSystem.Apply(state, outcomes);
             // Po racjach: ekipa jadła własne zapasy (racje osady zdjęły jej Głód), wyprawa nada go przy braku.
             ExpeditionSystem.Evening(state);

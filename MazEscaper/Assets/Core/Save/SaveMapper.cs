@@ -43,6 +43,17 @@ namespace Core
             data.PartKinds.AddRange(state.PartKinds);
             data.StartingKits.AddRange(state.StartingKits);
             data.RepairedItemId = state.RepairedItemId ?? SaveData.NoValue;
+            data.SituationId = state.Situation?.Id ?? "";
+            foreach (FoundPage page in state.Pages)
+            {
+                data.Pages.Add(new PageData
+                {
+                    Landmark = page.Landmark, Day = page.Day, ClueIndex = page.Clue != null ? state.Clues.IndexOf(page.Clue) : SaveData.NoValue,
+                    CandidatesBefore = page.CandidatesBefore, CandidatesAfter = page.CandidatesAfter, IsRead = page.IsRead
+                });
+            }
+            foreach (ChronicleEntry entry in state.Chronicle)
+                data.Chronicle.Add(new ChronicleData { Day = entry.Day, Kind = entry.Kind, ResidentId = entry.ResidentId ?? SaveData.NoValue, Detail = entry.Detail });
             foreach (EquipmentItem item in state.Equipment.All)
                 data.Equipment.Add(ToData(item));
             data.NextEquipmentId = state.Equipment.NextId;
@@ -158,7 +169,8 @@ namespace Core
                 Id = resident.Id, Name = resident.Name,
                 Experience = resident.Experience, ProtectedUntilDay = resident.ProtectedUntilDay,
                 RationReserved = resident.RationReserved, ConsecutiveWorkDays = resident.ConsecutiveWorkDays,
-                Stress = resident.Stress
+                Stress = resident.Stress, WishId = resident.Wish?.Definition.Id ?? "",
+                WishLandmark = resident.Wish?.Landmark ?? Landmark.None, WishProgress = resident.Wish?.Progress ?? 0
             };
             foreach (TraitDefinition trait in resident.Traits)
                 data.TraitIds.Add(trait.Id);
@@ -285,7 +297,7 @@ namespace Core
             foreach (ResidentData resident in data.Residents)
                 residents.Add(ToResident(resident, content));
 
-            var state = new GameState(data.Config, random, content, ToLabyrinth(data.Labyrinth, content), residents)
+            var state = new GameState(data.Config, random, content, ToLabyrinth(data.Labyrinth, content), residents, Situation(content, data.SituationId))
             {
                 Phase = data.Phase,
                 CurrentDay = data.CurrentDay,
@@ -349,6 +361,11 @@ namespace Core
                 state.Clues.Add(new Clue(clue.Day, clue.Goal, clue.Kind, clue.Reference,
                     clue.Value, clue.FromLandmark));
             }
+            foreach (PageData page in data.Pages)
+                state.Pages.Add(new FoundPage(page.Landmark, page.Day, page.ClueIndex != SaveData.NoValue ? state.Clues[page.ClueIndex] : null,
+                    page.CandidatesBefore, page.CandidatesAfter, page.IsRead));
+            foreach (ChronicleData entry in data.Chronicle)
+                state.Chronicle.Add(new ChronicleEntry(entry.Day, entry.Kind, Optional(entry.ResidentId), entry.Detail));
             foreach (PassageClosingData closing in data.Labyrinth.NextClosing)
                 state.NextClosing = ToClosing(closing);
             state.ClosedPassages.AddRange(data.Labyrinth.ClosedPassages.ConvertAll(ToClosing));
@@ -366,6 +383,12 @@ namespace Core
             return state;
         }
 
+        private static StartingSituationDefinition Situation(GameContent content, string id)
+        {
+            return string.IsNullOrEmpty(id) ? null
+                : content.FindSituation(id) ?? throw new SaveFormatException($"Nieznana sytuacja startowa '{id}'.");
+        }
+
         private static Resident ToResident(ResidentData data, GameContent content)
         {
             List<TraitDefinition> traits = data.TraitIds.ConvertAll(id =>
@@ -376,7 +399,10 @@ namespace Core
                 ProtectedUntilDay = data.ProtectedUntilDay,
                 RationReserved = data.RationReserved,
                 ConsecutiveWorkDays = data.ConsecutiveWorkDays,
-                Stress = data.Stress
+                Stress = data.Stress,
+                Wish = data.WishId.Length > 0
+                    ? new ResidentWish(content.FindWish(data.WishId) ?? throw new SaveFormatException($"Nieznane pragnienie '{data.WishId}'."), data.WishLandmark, data.WishProgress)
+                    : null
             };
             foreach (StatusData status in data.Statuses)
             {

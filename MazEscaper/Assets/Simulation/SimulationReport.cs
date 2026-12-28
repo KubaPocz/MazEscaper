@@ -43,6 +43,14 @@ namespace Simulation
             foreach (KeyValuePair<string, double> pair in summary.AverageEvents)
                 Line(b, pair.Key, pair.Value.ToString("0.00", Invariant));
             b.AppendLine();
+            b.AppendLine("Wygrane wedlug sytuacji startowej");
+            foreach (KeyValuePair<string, (int Won, int All)> pair in summary.Situations)
+                Line(b, pair.Key, Share(pair.Value.Won, pair.Value.All));
+            b.AppendLine();
+            b.AppendLine("Spelnione pragnienia");
+            foreach (KeyValuePair<string, (int Done, int All)> pair in summary.Wishes)
+                Line(b, pair.Key, Share(pair.Value.Done, pair.Value.All));
+            b.AppendLine();
             b.AppendLine("Labirynt");
             Line(b, "Element ucieczki zdobyty", Percent(summary.ElementShare));
             Line(b, "Dzien zdobycia (srednio)", Number(summary.AverageElementDay));

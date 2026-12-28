@@ -18,7 +18,7 @@ namespace Core
             }
         }
 
-        private static string Genitive(Landmark landmark)
+        public static string Genitive(Landmark landmark)
         {
             switch (landmark)
             {

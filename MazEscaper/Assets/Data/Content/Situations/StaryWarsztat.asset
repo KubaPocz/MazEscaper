@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1a34c341a2f9b24bb9ebb200ec1ed64, type: 3}
+  m_Name: StaryWarsztat
+  m_EditorClassIdentifier: MazEscaper.Data::Data.StartingSituationAsset
+  id: old_workshop
+  displayName: Stary warsztat
+  description: Po poprzedniej osadzie zostal stol, narzedzia i rysunek. Magazyn jest
+    maly.
+  harderText: magazyn zywnosci i wody miesci tylko po 120
+  easierText: od poczatku znacie jeden schemat przedmiotu
+  position: {fileID: 0}
+  thresholdBonusPercent: 100
+  extraPartsPerSector: 0
+  closingDaysChange: 0
+  frequentEvent: {fileID: 0}
+  eventWeightPercent: 100
+  cheaperUpgrade: {fileID: 0}
+  upgradeCostPercent: 100
+  knownItemSchematics: 1
+  foodWaterCapacity: 120
+  startingSupplies: 0

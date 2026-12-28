@@ -25,6 +25,8 @@ namespace Core
             state.Construction = null;
             Install(state, upgrade);
             state.BuiltUpgradeId = upgrade.Id;
+            ChronicleSystem.Add(state, ChronicleKind.UpgradeBuilt, null, upgrade.Id);
+            WishSystem.UpgradeBuilt(state);
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Budowa: gotowe {upgrade.Name}, dziala od jutra.");
         }
 

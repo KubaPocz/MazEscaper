@@ -122,6 +122,7 @@ namespace UI
                 case StressReason.Campfire: return "Ognisko";
                 case StressReason.ModestPortion: return "skromna porcja";
                 case StressReason.LavishPortion: return "obfita porcja";
+                case StressReason.WishFulfilled: return "spelnione pragnienie";
                 default: return "";
             }
         }

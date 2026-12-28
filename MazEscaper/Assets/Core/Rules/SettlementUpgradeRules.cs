@@ -153,10 +153,16 @@ namespace Core
                 : ConstructionBlockReason.None;
         }
 
+        // Cena w tej grze: sytuacja startowa może ją obniżyć.
+        public static int Cost(GameState state, SettlementUpgradeDefinition upgrade, ResourceType resource)
+        {
+            return upgrade.Cost(resource) * SituationRules.UpgradeCostPercent(state, upgrade.Id) / 100;
+        }
+
         // Ile surowca brakuje na budowę ponad to, co i tak pójdzie dziś na czynności i Warsztat.
         public static int Missing(GameState state, SettlementUpgradeDefinition upgrade, ResourceType resource)
         {
-            int cost = upgrade.Cost(resource);
+            int cost = Cost(state, upgrade, resource);
             if (cost == 0)
                 return 0;
             return Math.Max(0, cost + ActionRules.CostToday(state, resource) - state.Storehouse.Get(resource).CurrentAmount);

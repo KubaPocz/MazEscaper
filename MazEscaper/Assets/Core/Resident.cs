@@ -29,6 +29,9 @@ namespace Core
         // Ile dni pracuje bez dnia wolnego (FatigueWorkDaysThreshold = Zmęczenie). Zmienia ActivityStatusSystem.
         public int ConsecutiveWorkDays { get; set; }
 
+        // Pragnienie (GDD 5.10); null = bez pragnienia. Rozdaje i liczy WishSystem.
+        public ResidentWish Wish { get; set; }
+
         public Resident(int id, string name, params TraitDefinition[] traits)
         {
             var known = new List<TraitDefinition>();

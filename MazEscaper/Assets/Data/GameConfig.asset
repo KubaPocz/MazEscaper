@@ -136,5 +136,9 @@ MonoBehaviour:
     StressFromCompanionDeath: 40
     StressReliefQuietNight: 5
     StressReliefDayOff: 30
+    StressReliefWish: 30
+    WishRerolls: 1
     ClosingCounterDays: 32
+    HasStartingSituation: 1
+    HasWishes: 1
     EscapeElementsRequired: 1

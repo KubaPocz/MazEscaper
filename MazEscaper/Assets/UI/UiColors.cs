@@ -25,6 +25,12 @@ namespace UI
         public static readonly Color IconDimmed = new Color32(0x6A, 0x75, 0x80, 0xFF);
         public static readonly Color Muted = new Color32(0x9A, 0xA4, 0xAE, 0xFF);
 
+        // Kartka z zeszytu i pismo na niej.
+        public static readonly Color Paper = new Color32(0xE4, 0xE1, 0xD8, 0xFF);
+        public static readonly Color Ink = new Color32(0x22, 0x28, 0x2F, 0xFF);
+        public static readonly Color InkSoft = new Color32(0x5B, 0x61, 0x68, 0xFF);
+        public static readonly Color Stress = new Color32(0xB5, 0x65, 0xC9, 0xFF);
+
         // Akcja główna i wybór (niebieski); niewybrany przełącznik to zwykły przycisk.
         public static readonly Color Primary = new Color32(0x4C, 0x8D, 0xD6, 0xFF);
         public static readonly Color ToggleOn = Primary;

@@ -27,6 +27,17 @@ namespace Core
             return null;
         }
 
+        // Rana dowolnego stopnia.
+        public static bool IsWound(StatusDefinition status)
+        {
+            return status.Id == StatusIds.Wounded || status.Id == StatusIds.SevereWound;
+        }
+
+        public static bool IsWounded(Resident resident)
+        {
+            return Has(resident, StatusIds.Wounded) || Has(resident, StatusIds.SevereWound);
+        }
+
         public static int NegativeCount(Resident resident)
         {
             int count = 0;

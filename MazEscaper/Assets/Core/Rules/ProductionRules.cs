@@ -26,11 +26,12 @@ namespace Core
             return reached?.Bonus ?? 0;
         }
 
-        // Premia na tym stanowisku: ulepszenie osady podnosi każdy osiągnięty próg.
+        // Premia na tym stanowisku: ulepszenie osady podnosi każdy osiągnięty próg, sytuacja startowa może ją zmniejszyć.
         public static int BonusFor(GameState state, string positionId, int pips)
         {
             int bonus = BonusFor(state.Config, pips);
-            return bonus == 0 ? 0 : bonus + SettlementUpgradeRules.ThresholdBonus(state, positionId);
+            return bonus == 0 ? 0
+                : (bonus + SettlementUpgradeRules.ThresholdBonus(state, positionId)) * SituationRules.ThresholdBonusPercent(state, positionId) / 100;
         }
 
         // Najbliższy próg powyżej tej sumy albo null, gdy najwyższy jest osiągnięty.

@@ -20,8 +20,9 @@ namespace Core
         // 8: schematy i części robione w Warsztacie.
         // 9: ulepszenia osady i budowa.
         // 10: porcja żywności, złoża, raport z materiałem i stratą z wydarzeń (Etap 8).
+        // 11: okrągły labirynt (Etap 9). 12: użycia, naprawa i komplety startowe (Etap 10). 13: sytuacja, pragnienia, kartki, kronika (Etap 11).
         // Zapisy w starszych wersjach nie są wczytywane.
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
         public const int NoValue = int.MinValue;
 
         public int Version = CurrentVersion;
@@ -38,6 +39,10 @@ namespace Core
         public List<string> PartKinds = new List<string>();
         public List<string> StartingKits = new List<string>();
         public int RepairedItemId = NoValue;
+        // Puste: zwykły start.
+        public string SituationId = "";
+        public List<PageData> Pages = new List<PageData>();
+        public List<ChronicleData> Chronicle = new List<ChronicleData>();
         public List<EquipmentItemData> Equipment = new List<EquipmentItemData>();
         public int NextEquipmentId = 1;
         public bool HasWorkshopOrder;
@@ -71,6 +76,27 @@ namespace Core
     }
 
     [Serializable]
+    public class PageData
+    {
+        public Landmark Landmark;
+        public int Day;
+        // Numer wskazówki na liście Clues; NoValue = kartka nic nie wskazała.
+        public int ClueIndex = SaveData.NoValue;
+        public int CandidatesBefore;
+        public int CandidatesAfter;
+        public bool IsRead;
+    }
+
+    [Serializable]
+    public class ChronicleData
+    {
+        public int Day;
+        public ChronicleKind Kind;
+        public int ResidentId = SaveData.NoValue;
+        public string Detail = "";
+    }
+
+    [Serializable]
     public class DepositData
     {
         public string PositionId = "";
@@ -88,6 +114,10 @@ namespace Core
         public bool RationReserved;
         public int ConsecutiveWorkDays;
         public int Stress;
+        // Puste: bez pragnienia.
+        public string WishId = "";
+        public Landmark WishLandmark;
+        public int WishProgress;
         public List<StatusData> Statuses = new List<StatusData>();
     }
 

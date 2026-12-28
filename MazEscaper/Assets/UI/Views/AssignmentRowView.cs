@@ -35,6 +35,7 @@ namespace UI
         [SerializeField] private TooltipTrigger nameTooltip;
         [SerializeField] private TooltipTrigger diceTooltip;
         [SerializeField] private TooltipTrigger rationTooltip;
+        [SerializeField] private UnityEngine.UI.Button personButton;
         [SerializeField] private UnityEngine.UI.Button rationButton;
         [SerializeField] private UnityEngine.UI.Image rationImage;
         [SerializeField] private UnityEngine.UI.Image background;
@@ -50,6 +51,7 @@ namespace UI
         public event Action<int, int, string> DieMoveRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
+        public event Action<int> PersonClicked;
         /// <summary>Gracz podniósł albo puścił kość tego wiersza (karty panelu pokazują podgląd).</summary>
         public event Action<DieView> DieDragStarted;
         public event Action DieDragEnded;
@@ -64,6 +66,7 @@ namespace UI
             initial.text = resident.Name.Substring(0, 1);
             residentTrait.text = TraitText(resident);
             rationButton.onClick.AddListener(OnRationClicked);
+            personButton.onClick.AddListener(() => PersonClicked?.Invoke(residentId));
             trayDropZone.Dropped += OnTrayDropped;
             rerollDropZone.Dropped += OnRerollDropped;
         }

@@ -37,6 +37,7 @@ namespace UI
         public event Action<int, int, string> DieMoveRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
+        public event Action<int> PersonClicked;
         /// <summary>Kliknięty nagłówek Warsztatu: gracz chce wybrać, co ma powstać.</summary>
         public event Action WorkshopRequested;
 
@@ -101,6 +102,7 @@ namespace UI
                 row.DieMoveRequested += OnRowDieMoveRequested;
                 row.RerollRequested += OnRowRerollRequested;
                 row.RationToggled += OnRowRationToggled;
+                row.PersonClicked += id => PersonClicked?.Invoke(id);
                 row.DieDragStarted += OnRowDieDragStarted;
                 row.DieDragEnded += OnRowDieDragEnded;
                 row.Setup(resident, dayView.FindCard);

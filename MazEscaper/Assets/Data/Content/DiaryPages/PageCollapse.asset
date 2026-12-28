@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a80ea6f1e76a2254fa26a286c75deb9c, type: 3}
+  m_Name: PageCollapse
+  m_EditorClassIdentifier: MazEscaper.Data::Data.DiaryPageAsset
+  id: page_Collapse
+  landmark: 2
+  writtenDay: 27
+  text: 'Zostalo nas czworo. Znalezlismy brame, ale kola zamknely korytarz, a strop
+    runal, zanim zdazylismy przejsc.
+
+    Kto to czyta, niech zrobi odwrotnie niz
+    my: najpierw droga na zewnatrz, dopiero potem mechanizm.
+
+    {clue}
+
+    Probujemy
+    jeszcze raz, druga strona. Zeszyt zostawiam po kartce, zeby ktos go znalazl.'
+  author: Ola

@@ -297,6 +297,28 @@ namespace Tests
             }
         }
 
+        // Sytuacje, pragnienia i kartki: wszystkie pola naraz, bo to same dane.
+        [Test]
+        public void ToContent_StoryMatchesPrototypeInOrder()
+        {
+            var fromAsset = LoadAssetContent();
+            var prototype = GameContent.CreatePrototype();
+
+            AssertSameData(prototype.Situations, fromAsset.Situations);
+            AssertSameData(prototype.Wishes, fromAsset.Wishes);
+            AssertSameData(prototype.Pages, fromAsset.Pages);
+        }
+
+        private static void AssertSameData<T>(System.Collections.Generic.IReadOnlyList<T> expected, System.Collections.Generic.IReadOnlyList<T> actual)
+        {
+            Assert.AreEqual(expected.Count, actual.Count, typeof(T).Name);
+            for (int i = 0; i < expected.Count; i++)
+            {
+                foreach (System.Reflection.PropertyInfo property in typeof(T).GetProperties())
+                    Assert.AreEqual(property.GetValue(expected[i]), property.GetValue(actual[i]), $"{typeof(T).Name} {i}: {property.Name}");
+            }
+        }
+
         // Systemy szukają tych statusów po id w kodzie; brak w assecie = cicho wyłączony Głód.
         [Test]
         public void ToContent_HasStatusesUsedByCode()

@@ -32,7 +32,12 @@ namespace Simulation
         {
             var state = new GameState(config.Clone(), new SeededRandom(seed), content);
             IBot bot = botFactory(seed);
-            var record = new GameRecord { Seed = seed };
+            var record = new GameRecord { Seed = seed, SituationId = state.Situation?.Id ?? "" };
+            foreach (Resident resident in state.Residents)
+            {
+                if (resident.Wish != null)
+                    record.WishesDealt.Add(resident.Wish.Definition.Id);
+            }
 
             while (!state.IsOver && state.CurrentDay <= maxDays)
             {
@@ -110,6 +115,11 @@ namespace Simulation
             record.Survivors = state.Residents.Count;
             record.Fallen = state.Fallen.Count;
             record.Upgrades = state.SettlementUpgrades.Count;
+            foreach (ChronicleEntry entry in state.Chronicle)
+            {
+                if (entry.Kind == ChronicleKind.WishFulfilled)
+                    record.WishesFulfilled.Add(entry.Detail);
+            }
             var trips = new Dictionary<int, int>();
             foreach (Expedition expedition in state.Expeditions)
             {

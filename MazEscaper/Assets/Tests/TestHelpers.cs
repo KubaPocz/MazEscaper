@@ -75,6 +75,8 @@ namespace Tests
             config.EscapeElementsRequired = 1;
             config.StartingMedicine = 0;
             config.ExpeditionExperience = 3;
+            config.HasStartingSituation = false;
+            config.HasWishes = false;
 
             var state = new GameState(config, random ?? new SeededRandom(1), content, labyrinth);
 

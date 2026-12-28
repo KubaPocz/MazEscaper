@@ -16,6 +16,7 @@ namespace Core
         Campfire,
         Talk,
         ModestPortion,
-        LavishPortion
+        LavishPortion,
+        WishFulfilled
     }
 }

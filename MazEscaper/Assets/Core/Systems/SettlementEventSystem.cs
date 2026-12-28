@@ -32,10 +32,10 @@ namespace Core
 
             List<SettlementEventDefinition> candidates = SettlementEventRules.Candidates(state);
             bool late = SettlementEventRules.IsLate(state);
-            int totalWeight = SettlementEventRules.TotalWeight(candidates, late);
+            int totalWeight = SettlementEventRules.TotalWeight(candidates, late, state.Situation);
             if (totalWeight == 0)
                 return;
-            SettlementEventDefinition picked = SettlementEventRules.PickWeighted(candidates, state.Random.NextInt(0, totalWeight), late);
+            SettlementEventDefinition picked = SettlementEventRules.PickWeighted(candidates, state.Random.NextInt(0, totalWeight), late, state.Situation);
             Schedule(state, picked);
         }
 

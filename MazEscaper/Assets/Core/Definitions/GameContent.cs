@@ -20,6 +20,9 @@ namespace Core
         public IReadOnlyList<EquipmentDefinition> Equipment { get; }
         public IReadOnlyList<PartDefinition> Parts { get; }
         public IReadOnlyList<SettlementUpgradeDefinition> SettlementUpgrades { get; }
+        public IReadOnlyList<StartingSituationDefinition> Situations { get; }
+        public IReadOnlyList<WishDefinition> Wishes { get; }
+        public IReadOnlyList<DiaryPageDefinition> Pages { get; }
 
         // Sprawdza treść od razu przy tworzeniu: błąd w assecie (puste pole, powtórzone id)
         // ma wyjść na starcie gry, a nie jako dziwne zachowanie w środku rozgrywki.
@@ -32,7 +35,10 @@ namespace Core
             IReadOnlyList<ExpeditionEventDefinition> expeditionEvents = null,
             IReadOnlyList<EquipmentDefinition> equipment = null,
             IReadOnlyList<PartDefinition> parts = null,
-            IReadOnlyList<SettlementUpgradeDefinition> settlementUpgrades = null)
+            IReadOnlyList<SettlementUpgradeDefinition> settlementUpgrades = null,
+            IReadOnlyList<StartingSituationDefinition> situations = null,
+            IReadOnlyList<WishDefinition> wishes = null,
+            IReadOnlyList<DiaryPageDefinition> pages = null)
         {
             Traits = traits ?? throw new ArgumentNullException(nameof(traits));
             Positions = positions ?? throw new ArgumentNullException(nameof(positions));
@@ -44,6 +50,9 @@ namespace Core
             Equipment = equipment ?? new EquipmentDefinition[0];
             Parts = parts ?? new PartDefinition[0];
             SettlementUpgrades = settlementUpgrades ?? new SettlementUpgradeDefinition[0];
+            Situations = situations ?? new StartingSituationDefinition[0];
+            Wishes = wishes ?? new WishDefinition[0];
+            Pages = pages ?? new DiaryPageDefinition[0];
 
             var traitIds = new HashSet<string>();
             foreach (TraitDefinition trait in traits)
@@ -126,6 +135,36 @@ namespace Core
                 RequireReference(statusIds, settlementEvent.NightStatusId, settlementEvent.Id, "status nocny");
                 RequireReference(actionIds, settlementEvent.CounterActionId, settlementEvent.Id, "czynnosc przeciwdzialajaca");
             }
+            var situationIds = new HashSet<string>();
+            foreach (StartingSituationDefinition situation in Situations)
+            {
+                if (situation == null)
+                    throw new ArgumentException("Pusta sytuacja startowa w tresci gry.", nameof(situations));
+                RequireUniqueId(situationIds, situation.Id, "sytuacji startowej");
+                RequireName(situation.Id, situation.Name);
+                RequireReference(positionIds, situation.PositionId, situation.Id, "stanowisko");
+                RequireReference(eventIds, situation.FrequentEventId, situation.Id, "wydarzenie");
+                RequireReference(settlementUpgradeIds, situation.CheaperUpgradeId, situation.Id, "ulepszenie osady");
+            }
+            var wishIds = new HashSet<string>();
+            foreach (WishDefinition wish in Wishes)
+            {
+                if (wish == null)
+                    throw new ArgumentException("Puste pragnienie w tresci gry.", nameof(wishes));
+                RequireUniqueId(wishIds, wish.Id, "pragnienia");
+                RequireName(wish.Id, wish.Name);
+            }
+            var pageLandmarks = new HashSet<Landmark>();
+            foreach (DiaryPageDefinition page in Pages)
+            {
+                if (page == null)
+                    throw new ArgumentException("Pusta kartka w tresci gry.", nameof(pages));
+                if (page.Landmark == Landmark.None || !pageLandmarks.Add(page.Landmark))
+                    throw new ArgumentException($"Kartka: punkt orientacyjny '{page.Landmark}' musi byc podany i miec jedna kartke.");
+                if (string.IsNullOrEmpty(page.Text) || !page.Text.Contains(DiaryPageDefinition.CluePlaceholder))
+                    throw new ArgumentException($"Kartka '{page.Landmark}': brak miejsca na wskazowke.");
+            }
+
             foreach (ActionDefinition action in Actions)
                 RequireReference(eventIds, action.AvailableDuringEventId, action.Id, "wydarzenie");
             foreach (SettlementUpgradeDefinition upgrade in SettlementUpgrades)
@@ -230,6 +269,36 @@ namespace Core
             {
                 if (part.Id == id)
                     return part;
+            }
+            return null;
+        }
+
+        public StartingSituationDefinition FindSituation(string id)
+        {
+            foreach (StartingSituationDefinition situation in Situations)
+            {
+                if (situation.Id == id)
+                    return situation;
+            }
+            return null;
+        }
+
+        public WishDefinition FindWish(string id)
+        {
+            foreach (WishDefinition wish in Wishes)
+            {
+                if (wish.Id == id)
+                    return wish;
+            }
+            return null;
+        }
+
+        public DiaryPageDefinition FindPage(Landmark landmark)
+        {
+            foreach (DiaryPageDefinition page in Pages)
+            {
+                if (page.Landmark == landmark)
+                    return page;
             }
             return null;
         }
@@ -427,10 +496,78 @@ namespace Core
             };
 
             return new GameContent(traits, positions, names, statuses, actions, events, CreatePrototypeExpeditionEvents(),
-                CreatePrototypeEquipment(), CreatePrototypeParts(), CreatePrototypeSettlementUpgrades());
+                CreatePrototypeEquipment(), CreatePrototypeParts(), CreatePrototypeSettlementUpgrades(),
+                CreatePrototypeSituations(), CreatePrototypeWishes(), CreatePrototypePages());
         }
 
         // GDD 4.2: ulepszenia osady. Liczby ROBOCZE.
+        public static StartingSituationDefinition[] CreatePrototypeSituations()
+        {
+            return new[]
+            {
+                new StartingSituationDefinition("barren_land", "Jalowa ziemia", "Ziemia ledwo rodzi, za to w korytarzach zostalo sporo rzeczy.",
+                    "premie z progow na Uprawie o polowe mniejsze", "w strefach z czesciami o 1 czesc wiecej",
+                    positionId: "farm", thresholdBonusPercent: 50, extraPartsPerSector: 1),
+                new StartingSituationDefinition("shallow_well", "Plytka studnia", "Woda jest blisko, ale szybko znika. Trzeba myslec o zapasie od pierwszego dnia.",
+                    "Susza wypada dwa razy czesciej", "Cysterna kosztuje o polowe mniej",
+                    frequentEventId: "drought", eventWeightPercent: 200, cheaperUpgradeId: "cistern", upgradeCostPercent: 50),
+                new StartingSituationDefinition("old_workshop", "Stary warsztat", "Po poprzedniej osadzie zostal stol, narzedzia i rysunek. Magazyn jest maly.",
+                    "magazyn zywnosci i wody miesci tylko po 120", "od poczatku znacie jeden schemat przedmiotu",
+                    knownItemSchematics: 1, foodWaterCapacity: 120),
+                new StartingSituationDefinition("full_pantry", "Pelna spizarnia", "Jedzenia starczy na dlugo, ale kola juz sie obracaja.",
+                    "labirynt zamyka sie o 2 dni wczesniej", "na start 120 zywnosci i 120 wody",
+                    startingSupplies: 120, closingDaysChange: -2)
+            };
+        }
+
+        public static WishDefinition[] CreatePrototypeWishes()
+        {
+            return new[]
+            {
+                new WishDefinition("see_landmark", "Zobaczyc {landmark}", "Dojsc z ekipa do {landmark}.", WishKind.SeeLandmark),
+                new WishDefinition("reach_edge", "Zajrzec na skraj", "Dojsc z ekipa do trzeciego kregu.", WishKind.ReachEdge),
+                new WishDefinition("safe_night", "Noc pod golym niebem", "Wrocic bez Rany z wyprawy z noclegiem.", WishKind.SafeNight),
+                new WishDefinition("feast", "Uczta", "Zjesc dwa razy obfita porcje.", WishKind.Feast, 2),
+                new WishDefinition("make_item", "Cos wlasnego", "Wytworzyc przedmiot w Warsztacie.", WishKind.MakeItem),
+                new WishDefinition("finish_building", "Zostawic slad", "Polozyc kosc na Budowie w dniu, w ktorym ulepszenie bedzie gotowe.", WishKind.FinishBuilding),
+                new WishDefinition("days_off", "Chwila spokoju", "Miec trzy dni wolne.", WishKind.DayOff, 3),
+                new WishDefinition("lead_talk", "Byc potrzebnym", "Dwa razy poprowadzic Rozmowe.", WishKind.LeadTalk, 2)
+            };
+        }
+
+        // Teksty ROBOCZE do akceptacji. Kartki można znaleźć w dowolnej kolejności, więc każda jest zrozumiała sama.
+        public static DiaryPageDefinition[] CreatePrototypePages()
+        {
+            const string author = "Ola";
+            return new[]
+            {
+                new DiaryPageDefinition(Landmark.Camp, 1,
+                    "Weszlismy wczoraj w siedem osob. Rano bramy juz nie bylo, tylko sciana. Rozbilismy oboz tutaj, bo nikt nie chcial isc dalej po ciemku.\n"
+                    + "Darek mowi, ze to na pare dni. Jedzenia mamy tez na pare dni.\n"
+                    + "{clue}\n"
+                    + "Zostawiamy tu namiot i idziemy szukac wody.", author),
+                new DiaryPageDefinition(Landmark.Spring, 3,
+                    "Jest woda. Leci prosto ze sciany, czysta i zimna, jakby ktos ja tu doprowadzil.\n"
+                    + "Przenosimy sie na plac w srodku. Sa tam stare grzadki i studnia, wiec ktos mieszkal tu przed nami. Nie wiemy, co sie z nim stalo.\n"
+                    + "{clue}\n"
+                    + "Marta pierwszy raz od trzech dni sie smiala.", author),
+                new DiaryPageDefinition(Landmark.Statue, 12,
+                    "Marta twierdzi, ze posag patrzy na nas inaczej niz wczoraj. Zmierzylismy: caly krag przesunal sie o dwa kroki. To nie sa sciany. To sa kola.\n"
+                    + "{clue}\n"
+                    + "Darek chce wyjac czesc z mechanizmu od razu. Prosilam, zeby poczekal, az znajdziemy droge na zewnatrz.", author),
+                new DiaryPageDefinition(Landmark.Obelisk, 19,
+                    "Darek nie poczekal. Wyjal czesc w nocy i przyniosl ja do osady jak trofeum. Rano droga do Zrodla byla zamknieta.\n"
+                    + "Na obelisku sa naciecia, jedno na kazdy dzien. Naliczylam ich ponad trzydziesci, potem kamien jest gladki.\n"
+                    + "{clue}\n"
+                    + "Od dzis tez odliczamy.", author),
+                new DiaryPageDefinition(Landmark.Collapse, 27,
+                    "Zostalo nas czworo. Znalezlismy brame, ale kola zamknely korytarz, a strop runal, zanim zdazylismy przejsc.\n"
+                    + "Kto to czyta, niech zrobi odwrotnie niz my: najpierw droga na zewnatrz, dopiero potem mechanizm.\n"
+                    + "{clue}\n"
+                    + "Probujemy jeszcze raz, druga strona. Zeszyt zostawiam po kartce, zeby ktos go znalazl.", author)
+            };
+        }
+
         public static SettlementUpgradeDefinition[] CreatePrototypeSettlementUpgrades()
         {
             return new[]

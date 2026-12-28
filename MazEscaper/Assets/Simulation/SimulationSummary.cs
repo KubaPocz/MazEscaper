@@ -40,6 +40,9 @@ namespace Simulation
         public double AverageConflicts { get; }
         public double AverageUpgrades { get; }
         // Id wydarzenia -> średnia liczba wystąpień na grę, w stałej kolejności (alfabetycznie).
+        // Wygrane i wszystkie gry z tą sytuacją startową; spełnione i rozdane pragnienia każdego rodzaju.
+        public SortedDictionary<string, (int Won, int All)> Situations { get; } = new SortedDictionary<string, (int Won, int All)>(StringComparer.Ordinal);
+        public SortedDictionary<string, (int Done, int All)> Wishes { get; } = new SortedDictionary<string, (int Done, int All)>(StringComparer.Ordinal);
         public SortedDictionary<string, double> AverageEvents { get; } = new SortedDictionary<string, double>(StringComparer.Ordinal);
 
         public double WinRate
@@ -104,6 +107,14 @@ namespace Simulation
                 fear += record.FearEvenings;
                 conflicts += record.Conflicts;
                 upgrades += record.Upgrades;
+                string situation = record.SituationId.Length > 0 ? record.SituationId : "(brak)";
+                Situations.TryGetValue(situation, out (int Won, int All) games);
+                Situations[situation] = (games.Won + (record.Outcome == GameOutcome.Escaped ? 1 : 0), games.All + 1);
+                foreach (string wish in record.WishesDealt)
+                {
+                    Wishes.TryGetValue(wish, out (int Done, int All) count);
+                    Wishes[wish] = (count.Done + (record.WishesFulfilled.Contains(wish) ? 1 : 0), count.All + 1);
+                }
                 foreach (KeyValuePair<string, int> pair in record.Events)
                 {
                     AverageEvents.TryGetValue(pair.Key, out double average);

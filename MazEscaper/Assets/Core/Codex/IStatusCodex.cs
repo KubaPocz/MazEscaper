@@ -13,10 +13,10 @@ namespace Core
         void MarkKnown(string statusId);
     }
 
-    /// <summary>Rola: trwałe miejsce na id poznanych statusów (plik, PlayerPrefs, pamięć w testach).</summary>
-    public interface IStatusCodexStore
+    /// <summary>Rola: trwałe miejsce na id, które gracz już poznał: statusy, odkrycia (plik, PlayerPrefs, pamięć w testach).</summary>
+    public interface IKnownIdsStore
     {
         IEnumerable<string> Load();
-        void Save(IEnumerable<string> statusIds);
+        void Save(IEnumerable<string> ids);
     }
 }

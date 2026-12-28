@@ -249,7 +249,9 @@ Wynik: rozsądny bot 47,2% wygranych, ryzykant 43,6%, losowy 0% (500 gier). Prze
 | 10.2 | 3-4 części w sektorze, startowy komplet części do wyboru (4.10). | Testy; w symulacji 3-5 przedmiotów na grę. |
 | 10.3 | Nowe okno Warsztatu: od razu widać, co da się zrobić i czego brakuje, a osobę wybiera się w tym samym oknie. Opis okna w GDD 10.1 zmieniamy po akceptacji makiety. | **Makieta zaakceptowana przed budową**, akceptacja w grze. |
 
-### Etap 11: historia i powtarzalność
+### Etap 11: historia i powtarzalność (gotowy 2026-12-28)
+
+Wynik (1000 gier): rozsądny bot 45,9% wygranych, ryzykant 44,1%, budujący 40,4%. Wygrane według sytuacji startowej: 41-54%, każda w granicach 10 punktów od średniej. Teksty kartek i epilogów są ROBOCZE, do akceptacji.
 
 | Krok | Zakres (GDD) | Gotowe, gdy |
 |---|---|---|

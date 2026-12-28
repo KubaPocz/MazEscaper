@@ -73,7 +73,7 @@ namespace Simulation
         public static int MaterialWanted(GameState state, ResourceType resource, int least)
         {
             SettlementUpgradeDefinition wanted = Wanted(state);
-            return wanted == null ? least : System.Math.Max(least, wanted.Cost(resource));
+            return wanted == null ? least : System.Math.Max(least, SettlementUpgradeRules.Cost(state, wanted, resource));
         }
     }
 }

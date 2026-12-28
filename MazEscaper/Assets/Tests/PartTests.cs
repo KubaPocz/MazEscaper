@@ -49,7 +49,8 @@ namespace Tests
         {
             for (int seed = 1; seed <= 50; seed++)
             {
-                var state = new GameState(new GameConfig(), new SeededRandom(seed));
+                // Jałowa ziemia dokłada część, więc tu zwykły start (jej skutek sprawdza SituationTests).
+                var state = new GameState(new GameConfig { HasStartingSituation = false }, new SeededRandom(seed));
                 Assert.AreEqual(state.Config.PartKindsPerGame, state.PartKinds.Distinct().Count());
                 foreach (Sector sector in state.Labyrinth.All.Where(s => !s.IsBase && s.LootResource == ResourceType.Parts && s.LootRemaining > 0))
                 {

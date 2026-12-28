@@ -30,6 +30,7 @@ namespace Core
                 return;
             state.Fallen.Add(new FallenResident(resident.Id, resident.Name, state.CurrentDay, cause));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"Nie zyje {resident.Name} ({cause}).");
+            ChronicleSystem.Add(state, ChronicleKind.Died, resident, cause);
             foreach (Resident survivor in state.Residents)
                 StressSystem.Apply(state, survivor, StressReason.CompanionDeath, state.Config.StressFromCompanionDeath);
         }

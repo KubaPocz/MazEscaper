@@ -112,6 +112,13 @@ namespace UI
             foreach ((string change, List<string> names) in alike)
                 lines.Add($"<b>{string.Join(", ", names)}</b>: {change}");
 
+            foreach (ChronicleEntry entry in state.Chronicle)
+            {
+                if (entry.Kind == ChronicleKind.WishFulfilled && entry.Day == state.CurrentDay && AssignmentRules.FindResident(state, entry.ResidentId.Value) is Resident happy)
+                    lines.Add(UiText.Colored(UiColors.PositiveStatusHex, $"<b>{happy.Name}: spelnione pragnienie</b>")
+                        + $" ({WishWords.Name(happy.Wish)}). Codziennie {UiWishText.RerollsText(state.Config)}.");
+            }
+
             if (state.CraftedItem != null)
                 lines.Add($"Warsztat: gotowy przedmiot <b>{UiWorkshopText.ItemName(state.CraftedItem)}</b> ({UiWorkshopText.ItemEffect(state.Content, state.CraftedItem.Definition)})");
             if (state.RepairedItemId != null && state.Equipment.Find(state.RepairedItemId.Value) is EquipmentItem repaired)

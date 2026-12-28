@@ -58,6 +58,8 @@ namespace Core
             state.CraftedItem = state.Equipment.Create(definition, upgrades, state.Content.FindPart(order.ReturnPartId));
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Warsztat: {crafter.Name} konczy przedmiot {definition.Name} (zuzyto {definition.CostAmount} {ResourceWords.Genitive(definition.CostResource)}).");
+            ChronicleSystem.Add(state, ChronicleKind.ItemMade, crafter, definition.Id);
+            WishSystem.ItemMade(state, crafter);
         }
     }
 }

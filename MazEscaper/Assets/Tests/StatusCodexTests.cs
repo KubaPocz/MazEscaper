@@ -14,7 +14,7 @@ namespace Tests
             StatusDefinition hunger = state.Content.FindStatus(StatusIds.Hunger);
             StatusSystem.Grant(state, state.Residents[0], hunger, false);
             StatusSystem.Grant(state, state.Residents[1], hunger, false);
-            var codex = new StatusCodex(new InMemoryStatusCodexStore());
+            var codex = new StatusCodex(new InMemoryKnownIdsStore());
 
             CollectionAssert.AreEqual(new[] { hunger }, StatusDiscoveryRules.Unknown(state, codex));
 
@@ -25,7 +25,7 @@ namespace Tests
         [Test]
         public void Codex_PersistsThroughStore()
         {
-            var store = new InMemoryStatusCodexStore();
+            var store = new InMemoryKnownIdsStore();
             new StatusCodex(store).MarkKnown(StatusIds.Conflict);
 
             Assert.IsTrue(new StatusCodex(store).IsKnown(StatusIds.Conflict));
@@ -36,7 +36,7 @@ namespace Tests
         public void Glossary_ShowsOnlyKnown_AndCountsTheRest()
         {
             GameState state = TestHelpers.MakeState(content: GameContent.CreatePrototype());
-            var codex = new StatusCodex(new InMemoryStatusCodexStore());
+            var codex = new StatusCodex(new InMemoryKnownIdsStore());
             codex.MarkKnown(StatusIds.Hunger);
 
             string glossary = UiTooltips.StatusGlossary(state, codex);

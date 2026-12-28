@@ -21,7 +21,10 @@ namespace UI
         [SerializeField] private WorkshopView workshopView;
         [SerializeField] private CenterTabsView centerTabs;
         [SerializeField] private SettlementUpgradesView settlementUpgradesView;
-        [SerializeField] private GameOverView gameOverView;
+        [SerializeField] private EndingView endingView;
+        [SerializeField] private JournalView journalView;
+        [SerializeField] private DiaryPageView diaryPageView;
+        [SerializeField] private SettlerView settlerView;
         [SerializeField] private StartScreenView startScreenView;
         [SerializeField] private ConfirmDialogView confirmDialog;
         [Tooltip("Autozapis na poczatku dnia, po raporcie i po decyzji w labiryncie; wczytanie przy starcie.")]
@@ -53,8 +56,13 @@ namespace UI
             expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
-            gameOverView.NewGameRequested += OnNewGameRequested;
+            endingView.NewGameRequested += OnNewGameRequested;
             startScreenView.KitChosen += OnStartingKitChosen;
+            assignmentPanelView.PersonClicked += settlerView.Open;
+            journalView.MapRequested += OnMapRequested;
+            journalView.PageRequested += diaryPageView.Open;
+            diaryPageView.MapRequested += OnMapRequested;
+            diaryPageView.Read += OnPageRead;
         }
 
         private GameState NewGame(GameContent content)
@@ -114,8 +122,13 @@ namespace UI
             expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
-            gameOverView.NewGameRequested -= OnNewGameRequested;
+            endingView.NewGameRequested -= OnNewGameRequested;
             startScreenView.KitChosen -= OnStartingKitChosen;
+            assignmentPanelView.PersonClicked -= settlerView.Open;
+            journalView.MapRequested -= OnMapRequested;
+            journalView.PageRequested -= diaryPageView.Open;
+            diaryPageView.MapRequested -= OnMapRequested;
+            diaryPageView.Read -= OnPageRead;
         }
 
         private void RenderViews()
@@ -213,8 +226,22 @@ namespace UI
 
         private void OnSectorRequested(int sectorId)
         {
+            OnMapRequested(sectorId);
+        }
+
+        // null: sama mapa, bez zaznaczania strefy.
+        private void OnMapRequested(int? sectorId)
+        {
             centerTabs.ShowLabyrinth();
-            expeditionPanelView.ShowSector(sectorId);
+            if (sectorId.HasValue)
+                expeditionPanelView.ShowSector(sectorId.Value);
+        }
+
+        private void OnPageRead(Landmark landmark)
+        {
+            new ReadPageCommand(landmark).Execute(state);
+            AutoSave();
+            RenderViews();
         }
 
         // Decyzja otwierająca grę: bez cofania, zapis od razu.

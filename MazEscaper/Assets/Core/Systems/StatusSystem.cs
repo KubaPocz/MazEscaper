@@ -33,6 +33,7 @@ namespace Core
             resident.Statuses.Add(new ResidentStatus(definition, duration, targetId));
             state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Granted, definition, duration));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {definition.Name}.");
+            ChronicleSystem.StatusGranted(state, resident, definition);
             return true;
         }
 
@@ -59,6 +60,7 @@ namespace Core
             resident.Statuses.Add(new ResidentStatus(to, duration));
             state.RecentStatusChanges.Add(new StatusChange(resident.Id, StatusChangeKind.Escalated, to, duration, from.Definition));
             state.EventLog.Add(state.CurrentDay, state.Phase, $"{resident.Name}: {from.Definition.Name} przechodzi w {to.Name}.");
+            ChronicleSystem.StatusGranted(state, resident, to);
             return true;
         }
 

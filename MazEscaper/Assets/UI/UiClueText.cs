@@ -40,12 +40,13 @@ namespace UI
             return UiText.Colored(UiColors.SoftHex, text);
         }
 
-        private static string Sentence(string text)
+        // Pełne zdanie: "Lezy w trzecim kregu.", "2 strefy od Posagu (2H)."
+        public static string Sentence(string text)
         {
             return text.StartsWith("w ") ? $"Lezy {text}." : $"{char.ToUpperInvariant(text[0])}{text.Substring(1)}.";
         }
 
-        private static string CandidatesText(List<Sector> candidates)
+        public static string CandidatesText(List<Sector> candidates)
         {
             if (candidates.Count == 1)
                 return $"Na pewno {candidates[0].Label}";
