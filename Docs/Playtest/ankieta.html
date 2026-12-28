@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MazEscaper: ankieta po grze</title>
+<style>
+:root { --bg:#161b22; --card:#20272f; --line:#39434e; --text:#e8ecf0; --soft:#a9b4bf; --blue:#4a90e2; --warn:#f0c84b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:17px/1.55 "Segoe UI",system-ui,sans-serif; }
+main { max-width:740px; margin:0 auto; padding:40px 20px 72px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 8px; }
+h2 { font-size:20px; margin:40px 0 12px; }
+p { margin:0; } .soft, .hint { color:var(--soft); } .hint { font-size:15px; }
+fieldset, .q { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:16px 18px; margin:0 0 12px; min-width:0; }
+legend { float:left; width:100%; padding:0; margin:0 0 10px; } legend + * { clear:both; }
+.q > label { display:block; margin-bottom:10px; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; }
+.opts label { position:relative; cursor:pointer; }
+.opts input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.opts span { display:block; min-width:44px; text-align:center; padding:8px 14px; border:1px solid var(--line); border-radius:6px; }
+.opts input:hover + span { border-color:var(--soft); }
+.opts input:checked + span { background:#28517f; border-color:var(--blue); }
+input:focus-visible + span, textarea:focus-visible, .text:focus-visible, button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.ends { display:flex; justify-content:space-between; gap:16px; max-width:290px; margin-top:8px; color:var(--soft); font-size:15px; }
+textarea, .text { width:100%; background:var(--bg); color:inherit; border:1px solid var(--line); border-radius:6px; padding:10px 12px; font:inherit; }
+textarea { min-height:84px; resize:vertical; }
+.send { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 12px; }
+button { font:inherit; font-weight:600; color:#fff; background:#2f6db3; border:1px solid var(--blue); border-radius:6px; padding:11px 20px; cursor:pointer; }
+button:hover { background:#377cc9; } button.second { background:transparent; border-color:var(--line); }
+#info { min-height:26px; color:var(--warn); }
+</style>
+</head>
+<body>
+<main>
+<h1>Ankieta po grze</h1>
+<p class="soft">Około 5 minut. Pisz szczerze i krótko: najbardziej pomaga to, co było niejasne albo nudne. Możesz pominąć każde pytanie. Odpowiedzi zostają na Twoim komputerze, dopóki sam(a) ich nie odeślesz.</p>
+<form id="form"></form>
+<h2>Odeślij odpowiedzi</h2>
+<p class="soft">Skopiuj odpowiedzi i wklej je w wiadomości do osoby, od której masz grę, albo zapisz je do pliku i wyślij plik.</p>
+<div class="send"><button type="button" id="copy">Kopiuj odpowiedzi</button><button type="button" id="save" class="second">Zapisz do pliku</button></div>
+<p id="info" role="status"></p>
+<textarea id="out" hidden readonly aria-label="Odpowiedzi do skopiowania"></textarea>
+</main>
+<script>
+// Typy pytań: one (jedna odpowiedź), many (kilka), scale (1-5 z opisem krańców), line, text.
+const SECTIONS = [
+  ["Twoja partia", [
+    ["Jak masz na imię albo jaki masz pseudonim?", "line"],
+    ["Jak często grasz w gry strategiczne albo planszowe?", "one", ["Prawie nigdy", "Czasem", "Często"]],
+    ["Ile partii udało się skończyć?", "one", ["Żadnej", "1", "2", "3 lub więcej"]],
+    ["Jak skończyła się ostatnia partia?", "one", ["Ucieczka", "Labirynt się zamknął", "Wszyscy zginęli", "Partia przerwana"]],
+    ["Którego dnia się skończyła i ile czasu mniej więcej zajęła?", "line"]
+  ]],
+  ["Zrozumienie gry", [
+    ["Po ilu dniach w grze było dla Ciebie jasne, co robić?", "one", ["Od razu", "Po 2-3 dniach", "Po 4-7 dniach", "Później", "Do końca nie było jasne"]],
+    ["Co było niejasne?", "many", ["Kości i premie za sumę oczek", "Złoża drewna i kamienia", "Stres", "Statusy", "Planowanie wypraw", "Decyzje w labiryncie", "Wskazówki o Komorze i Wyjściu", "Warsztat i części", "Ulepszenia osady", "Nic"]],
+    ["Czego nie udało Ci się zrozumieć albo znaleźć? Opisz konkretną sytuację.", "text"],
+    ["Jak czytelne były ekrany i teksty?", "scale", "gubię się", "wszystko jasne"]
+  ]],
+  ["Decyzje i trudność", [
+    ["Jak trudna była gra?", "scale", "za łatwa", "za trudna"],
+    ["Czy wynik zależał bardziej od Twoich decyzji, czy od szczęścia?", "scale", "od szczęścia", "od decyzji"],
+    ["Ile przedmiotów zrobiono w Warsztacie?", "one", ["0", "1-2", "3-5", "Więcej"]],
+    ["Czy przedmioty były warte dnia pracy?", "one", ["Tak", "Niektóre", "Nie", "Nie wiem"]],
+    ["Czy ulepszenia osady były warte kosztu?", "one", ["Tak", "Niektóre", "Nie", "Nic nie zbudowałem(-am)"]],
+    ["Jaka decyzja była najtrudniejsza albo najciekawsza?", "text"]
+  ]],
+  ["Wrażenia", [
+    ["Jak bardzo gra Cię wciągnęła?", "scale", "wcale", "bardzo"],
+    ["Czy zależało Ci na osadnikach?", "scale", "wcale", "bardzo"],
+    ["Czy chcesz zagrać jeszcze raz?", "one", ["Tak, od razu", "Może kiedyś", "Nie"]],
+    ["Co podobało Ci się najbardziej?", "text"],
+    ["Co było nudne, irytujące albo się powtarzało?", "text"],
+    ["Jedna rzecz, którą trzeba zmienić najpierw?", "text"],
+    ["Błędy: co się zepsuło i co robiłeś(-aś) tuż przed tym?", "text"]
+  ]]
+];
+const form = document.getElementById("form"), info = document.getElementById("info"), out = document.getElementById("out");
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const questions = [];
+for (const [title, list] of SECTIONS) {
+  form.append(make("h2", { textContent: title }));
+  for (const [text, type, a, b] of list) {
+    const id = "q" + questions.length;
+    questions.push({ id, title, text, type, a, b });
+    if (type === "line" || type === "text") {
+      const field = make(type === "line" ? "input" : "textarea", { id, name: id });
+      if (type === "line") field.className = "text";
+      form.append(make("div", { className: "q" }, make("label", { htmlFor: id, textContent: text }), field));
+      continue;
+    }
+    const opts = make("div", { className: "opts" });
+    for (const value of type === "scale" ? ["1", "2", "3", "4", "5"] : a)
+      opts.append(make("label", {}, make("input", { type: type === "many" ? "checkbox" : "radio", name: id, value }), make("span", { textContent: value })));
+    const box = make("fieldset", {}, make("legend", { textContent: text + (type === "many" ? " (można kilka)" : "") }), opts);
+    if (type === "scale") box.append(make("div", { className: "ends" }, make("span", { textContent: "1: " + a }), make("span", { textContent: "5: " + b })));
+    form.append(box);
+  }
+}
+form.addEventListener("submit", e => e.preventDefault());
+function answers() {
+  const data = new FormData(form), lines = ["MazEscaper: ankieta po grze"];
+  let section = "";
+  for (const q of questions) {
+    if (q.title !== section) lines.push("", "== " + (section = q.title) + " ==");
+    const value = data.getAll(q.id).map(v => v.trim()).filter(Boolean).join(", ") || "-";
+    lines.push(q.text + (q.type === "scale" ? ` (1 ${q.a}, 5 ${q.b})` : ""), "   " + value);
+  }
+  return lines.join("\r\n");
+}
+document.getElementById("copy").onclick = async () => {
+  out.value = answers();
+  let ok = false;
+  try { await navigator.clipboard.writeText(out.value); ok = true; } catch { }
+  out.hidden = ok;
+  if (!ok) { out.select(); ok = document.execCommand("copy"); }
+  info.textContent = ok ? "Skopiowane. Wklej odpowiedzi w wiadomości." : "Nie udało się skopiować. Zaznacz tekst poniżej i skopiuj go ręcznie.";
+};
+document.getElementById("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob(["\ufeff" + answers()], { type: "text/plain" }));
+  make("a", { href: url, download: "mazescaper-ankieta.txt" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  info.textContent = "Zapisane jako mazescaper-ankieta.txt, zwykle w folderze Pobrane.";
+};
+</script>
+</body>
+</html>

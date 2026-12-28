@@ -1,0 +1,22 @@
+MAZESCAPER - WERSJA TESTOWA
+
+O czym jest gra
+Prowadzisz pięcioro ludzi uwięzionych w labiryncie. W dzień rozkładasz ich kości na prace w osadzie, wieczorem planujesz wyprawy. Znajdź Komorę, zdobądź element ucieczki, znajdź Wyjście i wyprowadź wszystkich, zanim labirynt się zamknie.
+
+Jak uruchomić
+1. Rozpakuj cały plik zip do zwykłego folderu (nie uruchamiaj gry z wnętrza zipa).
+2. Otwórz folder MazEscaper i uruchom MazEscaper.exe.
+3. Windows może ostrzec przed nieznanym wydawcą, bo gra nie jest podpisana. Jeśli masz ją bezpośrednio od nas, wybierz "Więcej informacji", a potem "Uruchom mimo to".
+
+Sterowanie
+- Wszystko robi się myszką: kości przeciągasz na prace, kliknięcie położonej kości ją zabiera.
+- Najedź na nazwę, ikonę albo liczbę, a pojawi się wyjaśnienie.
+- Alt + Enter przełącza pełny ekran i okno. Alt + F4 zamyka grę.
+- Gra zapisuje się sama na początku dnia, po wieczornym raporcie i po decyzji w labiryncie. Możesz ją zamknąć i dokończyć później.
+
+O co prosimy
+- Zagraj jedną pełną partię, do ekranu końca gry. Druga jest mile widziana, bo każda jest inna.
+- Nie pytaj nas o zasady w trakcie. Jeśli czegoś nie rozumiesz, zapisz to: właśnie tego szukamy.
+- Po grze otwórz ankieta.html, wypełnij ją i odeślij nam odpowiedzi.
+
+To prototyp: grafika jest tymczasowa, nie ma dźwięku ani polskich znaków w tekstach gry.

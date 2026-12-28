@@ -146,7 +146,7 @@ Inne wartości configu (pełna lista w `GameConfig`): `ActionPointsPerDay` 3, `M
 
 ---
 
-## 7. Testy (EditMode, 747 zielonych, stan 2026-12-28)
+## 7. Testy (EditMode, 748 zielonych, stan 2026-12-28)
 
 - `TestHelpers.MakeState(food, water, trait)`: stan z jawnie ustawionym configiem i **pięcioma neutralnymi mieszkańcami** (testy nie zależą od losowych cech); `Trait(id)`, `SetTrait(state, id, traitId)`. Pojemność żywność/woda 400.
 - Istniejące pliki: ResourceStore, GameState, PhaseSystem, AdvancePhaseCommand, SeededRandom, EveningPhaseSystem, ResourceForecastSystem (w tym zgodność prognozy z rzeczywistością przez 20 dni), EventLog, ResidentGenerator (trzy dziedziny dla 200 seedów), AssignmentRules, ProductionRules, ConsumptionRules, AssignmentCommands, EveningProduction, ForecastWithProduction, Labyrinth (generator dla 100 seedów, znana droga), Expedition (ocena, blokady, komendy, pełny przebieg, wypadek i nocleg, prognoza).
@@ -695,6 +695,7 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Raport symulacji podaje osobno przedmioty zrobione i zabrane na wyprawy. Wcześniej była tylko liczba zabranych.
 - Sytuację startową przypomina nagłówek panelu "Dzis w osadzie" (`UiSituationText`), a pragnienie podpowiedź przy osobie.
 - Zostały partie testowe z ludźmi (12.2).
+- Wersja dla testerów: menu MazEscaper > "Zbuduj wersje dla testerow" (`PlaytestBuild`) zapisuje ją w `Builds/` (poza repo). `PlayerSceneSettings` wyłącza w buildzie stały seed i włącza zapis, a scena zostaje bez zmian. Instrukcja i ankieta: `Docs/Playtest/`.
 
 **Poprawki po partii testowej (2026-12-28).**
 
