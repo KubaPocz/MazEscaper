@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9c0bbde2985f0d44a8e91b830448ad9, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Data::GameConfigAsset
+  config:
+    DicePerResident: 3
+    DieFaces: 6
+    MissionTimeBudget: 9
+    FoodPerResidentPerDay: 5
+    WaterPerResidentPerDay: 5
+    FoodSpoilageRate: 0.05
+    FoodSpoilageMinStock: 20
+    FoodWaterStorageCapacity: 150
+    WoodStoneStorageCapacity: 100
+    MedicineStorageCapacity: 100
+    StartingFood: 60
+    StartingWater: 60
+    StartingWood: 20
+    StartingStone: 20
+    StartingMedicine: 0
+    DepositStart: 60
+    DepositPerSector: 40
+    DepletedYieldPercent: 50
+    ModestPortionFood: 3
+    LavishPortionFood: 8
+    StressFromModestPortion: 10
+    StressReliefLavishPortion: 15
+    ForecastHorizonDays: 10
+    ForecastRedDays: 1
+    ForecastYellowDays: 3
+    StartingResidentCount: 5
+    YieldThresholds:
+    - Pips: 6
+      Bonus: 2
+    - Pips: 12
+      Bonus: 5
+    - Pips: 18
+      Bonus: 10
+    - Pips: 24
+      Bonus: 16
+    MaxResidentsPerTrait: 2
+    RiskChancePerDie: 0.05
+    MaxNegativeStatuses: 2
+    MaxTotalDicePenalty: 2
+    MinDiceForAbleResident: 1
+    ProtectionPeriodDays: 1
+    FatigueWorkDaysThreshold: 4
+    ExhaustionDaysThreshold: 2
+    SkillMinDice: 3
+    RatsMinFood: 90
+    PoisoningSpoiledFoodThreshold: 5
+    DailyEventChance: 0.3
+    MaxSettlementEventsPerDay: 1
+    LateEventsFromDay: 14
+    MinCrewSize: 2
+    MaxCrewSize: 4
+    ExpeditionFoodPerPersonPerDay: 5
+    ExpeditionWaterPerPersonPerDay: 5
+    SearchLocationTimeCost: 2
+    ExpeditionDurationWithNightDays: 2
+    MaxActiveExpeditions: 1
+    TravelTimePerSector: 1
+    MappingTimeCost: 1
+    ChamberDistanceMin: 4
+    ChamberDistanceMax: 6
+    ExitDistanceMin: 4
+    ExitDistanceMax: 6
+    MaxSectorDistance: 6
+    MazeExtraPassageChance: 0.25
+    SectorCount: 24
+    FirstRingMin: 4
+    FirstRingMax: 5
+    SecondRingMin: 7
+    SecondRingMax: 8
+    LargeSectorPercent: 150
+    LargeSectorLootPercent: 150
+    LargeSectorExtraParts: 1
+    LargeSectorExtraHazards: 1
+    PassageClosingLatestDay: 18
+    PassageClosingInterval: 3
+    LandmarkCount: 5
+    LandmarkDistanceMin: 1
+    LandmarkDistanceMax: 4
+    ThreatDistancePerLevel: 2
+    ThreatBumpChance: 0.3
+    SectorLootMin: 20
+    SectorLootMax: 40
+    LootPerDistance: 10
+    RareLootMinDistance: 2
+    RareLootPercent: 60
+    PartsPerSectorMin: 3
+    PartsPerSectorMax: 4
+    StartingKitChoices: 2
+    PartKindsPerGame: 6
+    MinHazardsAnswered: 4
+    SchematicUpgradeSlots: 1
+    SchematicPartWood: 10
+    SchematicPartStone: 10
+    WorkshopUpgradeSlots: 1
+    ConstructionDice: 3
+    GatherPerMemberMin: 6
+    GatherPerMemberMax: 10
+    ExpeditionExperience: 3
+    MappingSurprisesMin: 1
+    MappingSurprisesMax: 1
+    GatheringSurprisesMin: 1
+    GatheringSurprisesMax: 2
+    EscapeSurprises: 1
+    SurprisesPerExtraDay: 1
+    HazardsLowThreat: 1
+    HazardsMediumThreat: 2
+    HazardsHighThreat: 3
+    MaxHazardsPerSector: 3
+    CareDicePerPatient: 1
+    UntreatedDeathDays: 3
+    MaxStress: 100
+    StressPipPenaltyMin: 50
+    StressPipPenalty: 1
+    StressFearMin: 80
+    ConflictStressMin: 60
+    StressFromShortage: 20
+    StressFromLabyrinthDay: 15
+    StressLessPerExtraMember: 5
+    StressFromLabyrinthNight: 10
+    StressFromDangerousNight: 20
+    StressFromCompanionDeath: 40
+    StressReliefQuietNight: 5
+    StressReliefDayOff: 30
+    StressReliefWish: 30
+    WishRerolls: 1
+    ClosingCounterDays: 30
+    HasStartingSituation: 1
+    HasWishes: 1
+    EscapeElementsRequired: 1

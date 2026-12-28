@@ -1,6 +1,6 @@
 {
-    "name": "Core",
-    "rootNamespace": "",
+    "name": "MazEscaper.Core",
+    "rootNamespace": "Core",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

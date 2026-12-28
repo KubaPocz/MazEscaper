@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c522ba78ec0a004e9b71da10d3c28a7, type: 3}
+  m_Name: KatDoOdpoczynku
+  m_EditorClassIdentifier: MazEscaper.Data::Data.SettlementUpgradeAsset
+  id: rest_corner
+  displayName: Kat do odpoczynku
+  description: Zaciszne miejsce z daleka od pracy. Kto ma dzien wolny, szybciej dochodzi
+    do siebie. Oplaca sie, gdy na wyprawy chodza wciaz te same osoby.
+  woodCost: 10
+  stoneCost: 10
+  position: {fileID: 0}
+  thresholdBonus: 0
+  restStressRelief: 30
+  restedExtraDays: 1
+  restDaysReduction: 1
+  storageResource: 0
+  storageBonus: 0
+  spoilagePercent: 100
+  immuneEvents: []
+  softenedEvent: {fileID: 0}
+  softenPercent: 0
+  upkeepPosition: {fileID: 0}
+  upkeepReduction: 0

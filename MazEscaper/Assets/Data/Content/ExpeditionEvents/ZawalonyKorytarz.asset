@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b7b6e810dbfa7d46b36e360adb7d73f, type: 3}
+  m_Name: ZawalonyKorytarz
+  m_EditorClassIdentifier: MazEscaper.Data::Data.ExpeditionEventAsset
+  id: collapse
+  displayName: Zawalony korytarz
+  description: Strop sie osunal i zasypal przejscie.
+  kind: 0
+  condition: 0
+  weight: 0
+  weightPerThreat: 2
+  options:
+  - id: squeeze
+    label: Przecisnac sie
+    hint: Ktos przeciska sie pod stropem i odrzuca gruz z drugiej strony.
+    effect:
+      text: '{name} otwiera przejscie od drugiej strony.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 11400000, guid: 97ef980737291374eacbcca88702b0d4, type: 2}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 1
+    stress: 25
+    expertOnly: 0
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: lever
+    label: Podwazyc gruz
+    hint: Wystarczy Lom albo Rozporka.
+    effect:
+      text: '{item} podnosi strop. Droga wolna.'
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment:
+    - {fileID: 11400000, guid: 32431f8545558654193a628160048e39, type: 2}
+    - {fileID: 11400000, guid: 9805e053b5b7e7b4ca41337aed95253a, type: 2}
+    upgradePart: {fileID: 0}
+  - id: together
+    label: Odgruzowac razem
+    hint: Trzy osoby uporaja sie z tym szybciej.
+    effect:
+      text: Ekipa razem odgruzowala przejscie (+1 czasu).
+      timeCost: 1
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 3
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: clear
+    label: Oczyscic
+    hint: Kosztuje duzo czasu.
+    effect:
+      text: Ekipa odgruzowala przejscie (+4 czasu).
+      timeCost: 4
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 0
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: []
+    upgradePart: {fileID: 0}
+  - id: back
+    label: Zawrocic
+    hint: 'Misja przerwana: bez mapy i lupu.'
+    effect:
+      text: Ekipa zawrocila.
+      timeCost: 0
+      woundsMember: 0
+      worsensWound: 0
+      bonusLootPercent: 0
+      turnBack: 1
+      staysNight: 0
+      hasFind: 0
+      findResource: 2
+      findAmount: 0
+      findParts: 0
+      givesClue: 0
+      takesElement: 0
+      schematicOffer: 0
+    requirement: 0
+    requirementValue: 0
+    trait: {fileID: 0}
+    traitPips: 0
+    minCrew: 0
+    needsMember: 0
+    stress: 0
+    expertOnly: 0
+    equipment: []
+    upgradePart: {fileID: 0}

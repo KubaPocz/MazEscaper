@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b62c2a2c1969a1c418bad7946e2ac378, type: 3}
+  m_Name: Kamieniolom
+  m_EditorClassIdentifier: MazEscaper.Data::Data.PositionAsset
+  id: quarry
+  displayName: Kamieniolom
+  resource: 3
+  diceLimitPerDay: 6
+  unitsPerPip: 1
+  upkeepResource: 2
+  upkeepAmount: 0
+  unitsWithoutUpkeep: 0
+  pairBonus: 0
+  highDieMin: 5
+  highDieBonus: 2
+  hasDeposit: 1
+  riskStatus: {fileID: 0}
