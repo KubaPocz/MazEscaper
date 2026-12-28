@@ -19,15 +19,20 @@ namespace UI
         [SerializeField] private List<PlacesView> placesViews = new List<PlacesView>();
         [SerializeField] private PortionBarView portionBarView;
         [SerializeField] private Button undoButton;
-        [SerializeField] private ExpeditionPanelView expeditionPanelView;
+        [SerializeField] private ExpeditionDraft expeditionDraft;
+        [SerializeField] private ExpeditionPlanView expeditionPlanView;
+        [SerializeField] private ExpeditionRoadView expeditionRoadView;
+        [SerializeField] private ExpeditionPinsView expeditionPinsView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
-        [SerializeField] private WindowView labyrinthWindow;
+        [SerializeField] private LabyrinthMapWindow labyrinthMapWindow;
         [SerializeField] private WindowGroup windowGroup;
         [SerializeField] private WorldCamera worldCamera;
         [SerializeField] private LabyrinthSelection labyrinthSelection;
         [SerializeField] private LabyrinthSearchView labyrinthSearchView;
         [SerializeField] private ZoneCardView zoneCardView;
+        [Tooltip("Karta strefy w oknie mapy 2D.")]
+        [SerializeField] private ZoneCardView mapZoneCardView;
         [SerializeField] private EveningReportWindow eveningReportWindow;
         [SerializeField] private BuildingWindowView buildingWindow;
         [SerializeField] private StorageView storageView;
@@ -74,11 +79,13 @@ namespace UI
             settlementUpgradesView.BuildRequested += OnBuildRequested;
             settlementUpgradesView.CancelRequested += OnBuildCancelRequested;
             undoButton.onClick.AddListener(OnUndoButtonClicked);
-            expeditionPanelView.PlanRequested += OnPlanExpeditionRequested;
-            expeditionPanelView.CancelRequested += OnCancelExpeditionRequested;
-            expeditionPanelView.DecisionRequested += expeditionDecisionView.Open;
-            labyrinthSearchView.MapRequested += labyrinthWindow.Open;
-            zoneCardView.PlanRequested += labyrinthWindow.Open;
+            expeditionPlanView.PlanRequested += OnPlanExpeditionRequested;
+            expeditionRoadView.CancelRequested += OnCancelExpeditionRequested;
+            expeditionRoadView.DecisionRequested += expeditionDecisionView.Open;
+            expeditionPinsView.CrewRequested += OnCrewRequested;
+            labyrinthSearchView.MapRequested += labyrinthMapWindow.Open;
+            zoneCardView.PlanRequested += expeditionDraft.Open;
+            mapZoneCardView.PlanRequested += OnPlanFromMapRequested;
             eveningReportWindow.PlanRequested += ShowLabyrinth;
             expeditionDecisionView.OptionChosen += OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested += OnPoolRerollRequested;
@@ -154,11 +161,13 @@ namespace UI
             portionBarView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
             settlementUpgradesView.CancelRequested -= OnBuildCancelRequested;
-            expeditionPanelView.PlanRequested -= OnPlanExpeditionRequested;
-            expeditionPanelView.CancelRequested -= OnCancelExpeditionRequested;
-            expeditionPanelView.DecisionRequested -= expeditionDecisionView.Open;
-            labyrinthSearchView.MapRequested -= labyrinthWindow.Open;
-            zoneCardView.PlanRequested -= labyrinthWindow.Open;
+            expeditionPlanView.PlanRequested -= OnPlanExpeditionRequested;
+            expeditionRoadView.CancelRequested -= OnCancelExpeditionRequested;
+            expeditionRoadView.DecisionRequested -= expeditionDecisionView.Open;
+            expeditionPinsView.CrewRequested -= OnCrewRequested;
+            labyrinthSearchView.MapRequested -= labyrinthMapWindow.Open;
+            zoneCardView.PlanRequested -= expeditionDraft.Open;
+            mapZoneCardView.PlanRequested -= OnPlanFromMapRequested;
             eveningReportWindow.PlanRequested -= ShowLabyrinth;
             expeditionDecisionView.OptionChosen -= OnExpeditionOptionChosen;
             expeditionDecisionView.RerollRequested -= OnPoolRerollRequested;
@@ -323,6 +332,19 @@ namespace UI
                 labyrinthSelection.Select(sectorId);
         }
 
+        private void OnPlanFromMapRequested()
+        {
+            windowGroup.CloseCurrent();
+            expeditionDraft.Open();
+        }
+
+        // Tabliczka ekipy nad labiryntem: z bliska, a gdy ekipa czeka na decyzję, od razu z oknem.
+        private void OnCrewRequested()
+        {
+            worldCamera.Show(WorldPlace.Crew);
+            expeditionDecisionView.Open();
+        }
+
         private void OnPageRead(Landmark landmark)
         {
             new ReadPageCommand(landmark).Execute(state);
@@ -371,12 +393,14 @@ namespace UI
             RenderViews();
         }
 
-        private void OnCancelExpeditionRequested(int expeditionId)
+        // Po odwołaniu plan wraca do panelu: gracz poprawia cel, ekipę lub zapas i wysyła ponownie.
+        private void OnCancelExpeditionRequested(Expedition expedition)
         {
-            var command = new CancelExpeditionCommand(expeditionId);
+            var command = new CancelExpeditionCommand(expedition.Id);
             command.Execute(state);
             commandHistory.Add(command);
             RenderViews();
+            expeditionDraft.Restore(expedition);
         }
 
         // Decyzja w labiryncie nie trafia do historii: skutek może losować (kto ranny), cofnięcie pozwalałoby losować do skutku.

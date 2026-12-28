@@ -8,15 +8,16 @@ namespace UI
     /// </summary>
     public static class SettlerRowBuilder
     {
-        public static List<SettlerRow> Build(GameState state)
+        // draft: układany plan wyprawy; osoby, które już w nim są, wyglądają jak na wyprawie.
+        public static List<SettlerRow> Build(GameState state, ExpeditionDraft draft = null)
         {
             var rows = new List<SettlerRow>();
             foreach (Resident resident in state.Residents)
-                rows.Add(Row(state, resident));
+                rows.Add(Row(state, resident, draft));
             return rows;
         }
 
-        private static SettlerRow Row(GameState state, Resident resident)
+        private static SettlerRow Row(GameState state, Resident resident, ExpeditionDraft draft)
         {
             GameConfig config = state.Config;
             Expedition away = ExpeditionRules.ExpeditionOf(state, resident.Id, state.CurrentDay);
@@ -28,19 +29,35 @@ namespace UI
                 Stress = (float)resident.Stress / config.MaxStress,
                 StressMarks = StressMarks(config),
                 Statuses = StatusIcons(resident),
-                AwayZone = away != null ? $"strefa {state.Labyrinth.LabelOf(away.Target)}" : null,
+                AwayZone = CrewZone(state, resident.Id, draft) is int zone ? $"strefa {state.Labyrinth.LabelOf(zone)}" : null,
                 Details = UiSettlerText.Brief(state, resident, away),
                 PersonTooltip = UiTooltips.Resident(state, resident),
                 DiceTooltip = UiTooltips.Dice(state, resident)
             };
-            if (away != null)
+            if (row.IsAway)
+                return row;
+            if (draft != null && draft.CanEdit)
+            {
+                row.CanJoinCrew = draft.CanJoin(resident.Id);
+                row.BlockedReason = row.CanJoinCrew ? null : UiExpeditionText.UnavailableReason(state, resident);
+            }
+            if (row.BlockedReason != null)
                 return row;
             AddDice(state, resident, row);
             row.Ration = Ration(state, resident);
             return row;
         }
 
-        private static string StatusIcons(Resident resident)
+        // Osoba z ekipy w labiryncie, zaplanowanej na jutro albo dopiero układanej.
+        private static int? CrewZone(GameState state, int residentId, ExpeditionDraft draft)
+        {
+            Expedition active = ExpeditionRules.FindActive(state);
+            if (active != null && active.Includes(residentId))
+                return active.Target;
+            return draft != null && draft.Includes(residentId) ? draft.Target.Id : (int?)null;
+        }
+
+        public static string StatusIcons(Resident resident)
         {
             var icons = new List<string>();
             foreach (ResidentStatus status in resident.Statuses)

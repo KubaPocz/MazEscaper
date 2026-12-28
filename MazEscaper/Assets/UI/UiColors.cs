@@ -41,10 +41,6 @@ namespace UI
         public static readonly Color SelectedFill = new Color32(0x25, 0x38, 0x4C, 0xFF);
         public static readonly Color ToggleOff = ControlBorder;
 
-        // Postęp wyprawy: rozstrzygnięte, czekające na decyzję, przed ekipą.
-        public static readonly Color StepDone = Muted;
-        public static readonly Color StepWaiting = Primary;
-        public static readonly Color StepAhead = Track;
         public static readonly Color Danger = new Color32(0xE5, 0x73, 0x73, 0xFF);
 
         // Kość: jasna ścianka z ciemną liczbą; premia oczek to pomarańczowa ramka (jak premia do produkcji).
@@ -53,6 +49,11 @@ namespace UI
         public static readonly Color Bonus = new Color32(0xFF, 0xB7, 0x4D, 0xFF);
         public static readonly Color Warning = new Color32(0xFF, 0xD5, 0x4F, 0xFF);
         public static readonly Color Good = new Color32(0x81, 0xC7, 0x84, 0xFF);
+        // Postęp wyprawy: rozstrzygnięte, czekające na decyzję, przed ekipą. Po kolorach, z których korzysta: pola statyczne powstają po kolei.
+        public static readonly Color StepDone = Good;
+        public static readonly Color StepWaiting = Primary;
+        public static readonly Color StepAhead = Track;
+
         // Miejsce, na które można upuścić przeciąganą kość: niebieska obwódka na półprzezroczystym tle.
         public static readonly Color DropTarget = new Color(Primary.r, Primary.g, Primary.b, 0.55f);
 

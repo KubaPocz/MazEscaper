@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Core;
 using NUnit.Framework;
@@ -221,10 +222,11 @@ namespace Tests
             state.Labyrinth.Get(Near).HazardIds.AddRange(new[] { "lost", "trap" });
             var plan = new ExpeditionPlan(MissionType.Mapping, Near, new[] { 0, 1 });
 
-            string text = TestHelpers.PlanText(state, plan);
+            List<HazardAnswer> answers = UiExpeditionPlanText.Hazards(state, plan);
 
-            StringAssert.Contains("Test1", text);
-            StringAssert.Contains("brak: Saper", text);
+            Assert.AreEqual("Test1", answers[0].By);
+            Assert.IsNull(answers[1].By);
+            StringAssert.Contains("Saper", answers[1].Missing);
             StringAssert.Contains("Pulapka", UiExpeditionText.SectorTooltip(state, state.Labyrinth.Get(Near)));
         }
     }

@@ -101,48 +101,30 @@ namespace Tests
         }
 
         [Test]
-        public void DecisionHeader_NamesTargetAndEventNumber()
-        {
-            (GameState state, Expedition expedition) = Departed("woodpile");
-
-            Assert.AreEqual($"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)} · zdarzenie 1 z {CountRandom(expedition)}",
-                UiExpeditionText.DecisionHeader(state, expedition));
-        }
-
-        [Test]
-        public void DecisionHeader_Climax_HasNoNumber()
-        {
-            (GameState state, Expedition expedition) = Departed("woodpile");
-            expedition.Events.Clear();
-            expedition.Events.Add(new ExpeditionEventInstance(state.Content.FindExpeditionEvent("chamber"), -1));
-
-            StringAssert.EndsWith("kulminacja", UiExpeditionText.DecisionHeader(state, expedition));
-        }
-
-        [Test]
-        public void MissionInfo_ShowsTimeAndCrew()
+        public void MissionInfo_ShowsTime()
         {
             (GameState state, Expedition expedition) = Departed("woodpile");
             (int spent, int budget) = UiExpeditionText.MissionTime(state, expedition);
 
             string info = UiExpeditionText.MissionInfo(state, expedition);
-            StringAssert.Contains($"<b>{spent}/{budget}</b>", info);
-            StringAssert.Contains("Ekipa: " + UiExpeditionText.MemberNames(state, expedition), info);
+            StringAssert.Contains($"<b>{spent} z {budget}</b>", info);
         }
 
         [Test]
-        public void OptionLabel_NameAndNeedsFirst_EffectBelow()
+        public void OptionLabel_NameFirst_EffectAndPriceBelow()
         {
             (GameState state, Expedition expedition) = Departed("woodpile");
             ExpeditionOptionDefinition option = expedition.PendingEvent.Definition.Options[0];
 
             string[] lines = UiExpeditionText.OptionLabel(state, expedition, option).Split('\n');
             StringAssert.StartsWith($"<b>{option.Label}</b>", lines[0]);
-            StringAssert.Contains("osoba", lines[0]);
-            StringAssert.Contains("+10%", lines[0]);
-            StringAssert.Contains("Zwinny bez stresu", lines[0]);
-            Assert.AreEqual(UiExpeditionText.EffectText(state, expedition, option.Effect), lines[1]);
+            StringAssert.Contains(UiExpeditionText.EffectText(state, expedition, option.Effect), lines[1]);
             StringAssert.Contains($"+{UiText.Amount(8, ResourceType.Wood)}", lines[1]);
+            StringAssert.Contains("osoba", lines[1]);
+            StringAssert.Contains("Zwinny bez stresu", lines[1]);
+            string chosen = UiExpeditionText.OptionLabel(state, expedition, option, "bez stresu");
+            StringAssert.Contains("bez stresu", chosen);
+            StringAssert.DoesNotContain("osoba", chosen, "po wyborze osoby widac jej cene, a nie ogolna");
         }
 
         // Gracz widzi przy wyborze ekipy, w których zdarzeniach pomaga cecha.

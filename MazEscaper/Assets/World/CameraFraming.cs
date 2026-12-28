@@ -20,6 +20,8 @@ namespace World
         private readonly float nearPitch;
         private readonly float nearYaw;
 
+        /// <summary>Kamera może z bliska patrzeć także poza osadę (na ekipę w labiryncie).</summary>
+        public bool Roams { get; set; }
         public Vector2 Focus { get; private set; }
         public float Size { get; private set; }
 
@@ -74,7 +76,8 @@ namespace World
             return overview.Exists && !overSettlement ? overview.ZoomStep : limits.ZoomStep;
         }
 
-        private Vector2 ToGround(Vector2 pixels, float screenHeight)
+        /// <summary>O ile metrów ziemi przesuwa się obraz po ruchu o tyle pikseli w prawo i w górę ekranu.</summary>
+        public Vector2 ToGround(Vector2 pixels, float screenHeight)
         {
             float yaw = Yaw * Mathf.Deg2Rad;
             var right = new Vector2(Mathf.Cos(yaw), -Mathf.Sin(yaw));
@@ -92,7 +95,7 @@ namespace World
         // Im szerszy kadr, tym bliżej środka mapy musi zostać, żeby nie pokazywać pustki za krawędzią.
         private Vector2 ClampFocus(Vector2 focus)
         {
-            float edge = overview.Exists ? Mathf.Lerp(limits.MapHalfSide, overview.MapRadius, Distance / ReachGrowth) : limits.MapHalfSide;
+            float edge = Roams ? overview.MapRadius : overview.Exists ? Mathf.Lerp(limits.MapHalfSide, overview.MapRadius, Distance / ReachGrowth) : limits.MapHalfSide;
             float reach = Mathf.Max(0, edge - Size);
             return new Vector2(Mathf.Clamp(focus.x, -reach, reach), Mathf.Clamp(focus.y, -reach, reach));
         }

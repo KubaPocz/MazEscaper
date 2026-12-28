@@ -51,9 +51,16 @@ namespace World
                 return;
             }
             AddSurface(mesh, look == ZoneLook.Found ? palette.FoundFloor : palette.KnownFloor, sector.Shape, FloorHeight);
-            AddCorridors(mesh, labyrinth, sector, palette.Corridors);
+            AddCorridors(mesh, labyrinth, sector, sector.Passages, palette.Corridors);
             if (sector.Landmark != Landmark.None)
                 AddLandmark(mesh, sector, palette);
+        }
+
+        // Strefa, którą ekipa dopiero odkrywa: widać korytarze, ale nie to, dokąd jeszcze prowadzą ani co w niej jest.
+        public static void BuildVisited(SolidMesh mesh, Labyrinth labyrinth, Sector sector, int entry, LabyrinthPalette palette)
+        {
+            AddSurface(mesh, palette.KnownFloor, sector.Shape, FloorHeight);
+            AddCorridors(mesh, labyrinth, sector, new[] { entry }, palette.Corridors);
         }
 
         // Płaska powierzchnia całej strefy, w pasach po dwa stopnie.
@@ -122,11 +129,11 @@ namespace World
         }
 
         // Kręgi z przerwami i poprzeczki między nimi.
-        private static void AddCorridors(SolidMesh mesh, Labyrinth labyrinth, Sector sector, Material[] materials)
+        private static void AddCorridors(SolidMesh mesh, Labyrinth labyrinth, Sector sector, IEnumerable<int> passages, Material[] materials)
         {
             SectorShape shape = sector.Shape;
             Random random = RandomFor(shape);
-            List<(Vector3 from, Vector3 to)> routes = Routes(labyrinth, sector);
+            List<(Vector3 from, Vector3 to)> routes = Routes(labyrinth, sector, passages);
             Vector3? landmark = sector.Landmark != Landmark.None ? LandmarkPoint(shape) : (Vector3?)null;
             bool IsFree(Vector3 point) => !routes.Exists(route => DistanceTo(route, point) < RouteClearance)
                 && !(landmark.HasValue && Vector3.Distance(landmark.Value, point) < LandmarkClearance);
@@ -168,11 +175,11 @@ namespace World
         }
 
         // Od każdego przejścia strefy do jej środka: tędy chodzą ekipy.
-        private static List<(Vector3 from, Vector3 to)> Routes(Labyrinth labyrinth, Sector sector)
+        private static List<(Vector3 from, Vector3 to)> Routes(Labyrinth labyrinth, Sector sector, IEnumerable<int> passages)
         {
             var routes = new List<(Vector3, Vector3)>();
             Vector3 center = LabyrinthSpace.ToWorld(MapGeometry.LabelPoint(sector.Shape));
-            foreach (int neighbor in sector.Passages)
+            foreach (int neighbor in passages)
                 routes.Add((LabyrinthSpace.ToWorld(MapLines.PassagePoint(labyrinth, sector.Id, neighbor)), center));
             return routes;
         }

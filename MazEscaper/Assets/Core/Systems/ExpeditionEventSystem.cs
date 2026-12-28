@@ -125,6 +125,9 @@ namespace Core
                 outcome += shield != null ? $" {actor.Name} nie ma sil, ale ranie zapobiegl przedmiot {shield.Name}."
                     : $" {actor.Name} nie ma sil i odnosi rane.";
             instance.Resolve(option, outcome, woundedId, memberId, solution?.Item.Id, solution != null && solution.ByUpgrade);
+            // Ekipa, która zawróciła, nie dojdzie do zdarzeń leżących dalej na drodze.
+            if (expedition.TurnedBack)
+                expedition.Events.RemoveAll(ahead => !ahead.IsResolved);
             string who = actor != null ? $" ({actor.Name})" : "";
             state.EventLog.Add(state.CurrentDay, state.Phase,
                 $"Wyprawa do {state.Labyrinth.LabelOf(expedition.Target)}, {instance.Definition.Name}: {SchematicRules.Fill(state.Content, option.Label.ToLowerInvariant(), schematic)}{who}. {outcome}");

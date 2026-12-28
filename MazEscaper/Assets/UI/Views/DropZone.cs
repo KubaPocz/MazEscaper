@@ -20,7 +20,7 @@ namespace UI
             T token = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<T>() : null;
             if (token == null || !token.IsDragging || token.CameFrom(transform))
                 return;
-            token.MarkDropped();
+            token.ReturnHome();
             Dropped?.Invoke(token);
         }
     }

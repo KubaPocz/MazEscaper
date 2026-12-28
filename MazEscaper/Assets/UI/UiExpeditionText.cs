@@ -214,33 +214,8 @@ namespace UI
             return mission == MissionType.Escape ? "Dotarcie" : "Powrot";
         }
 
-        // Wiersze wyprawy, która już jest zaplanowana albo w drodze (okno Labiryntu).
-        public static List<(string caption, string value)> ActiveRows(GameState state, Expedition expedition)
-        {
-            var rows = new List<(string, string)>
-            {
-                ("Misja", MissionName(expedition.Mission).ToLowerInvariant()),
-                ("Wyrusza", expedition.DepartureDay > state.CurrentDay ? $"rano dnia {expedition.DepartureDay}" : "w drodze"),
-                (ArrivalName(expedition.Mission), $"dnia {expedition.PlannedReturnDay} wieczorem"),
-                ("Ekipa", MemberNames(state, expedition))
-            };
-            if (expedition.DepartureDay <= state.CurrentDay)
-            {
-                (int spent, int budget) = MissionTime(state, expedition);
-                string left = spent > budget ? UiText.Colored(UiColors.DangerHex, "nocleg w labiryncie") : $"do nocy {budget - spent}";
-                rows.Add(("Czas misji", $"<b>{spent}</b> z {budget}, {left}"));
-                rows.Add(("Zdarzenia", EventCountsText(expedition)));
-            }
-            if (expedition.Items.Count > 0)
-                rows.Add(("Wyposazenie", EquipmentNames(expedition.Items)));
-            List<string> foreseen = Foreseen(expedition);
-            if (foreseen.Count > 0)
-                rows.Add(("Przed ekipa", string.Join(", ", foreseen)));
-            return rows;
-        }
-
         // Szkło: nazwy wszystkich niespodzianek, które ekipa jeszcze spotka.
-        private static List<string> Foreseen(Expedition expedition)
+        public static List<string> Foreseen(Expedition expedition)
         {
             var names = new List<string>();
             if (!EquipmentRules.RevealsSurprises(expedition.Items))
@@ -261,13 +236,6 @@ namespace UI
         {
             Resident resident = residentId.HasValue ? AssignmentRules.FindResident(state, residentId.Value) : null;
             return text.Replace(ExpeditionEventSystem.NamePlaceholder, resident != null ? $"<b>{resident.Name}</b>" : "ktos z ekipy");
-        }
-
-        // Karta decyzji: nazwa zdarzenia dużo, postęp wyprawy (które zdarzenie, czas do nocy), opis zwykłym tekstem.
-        public static string Decision(GameState state, Expedition expedition, ExpeditionEventInstance pending)
-        {
-            return $"{UiStyle.Key(pending.Definition.Name)}\n{UiStyle.Secondary(Progress(state, expedition, pending))}\n"
-                + WithName(state, pending.Definition.Description, pending.SubjectId);
         }
 
         // Zdarzenia losowe wyprawy: rozstrzygnięte, czekające na decyzję (0 albo 1) i jeszcze przed ekipą.
@@ -317,36 +285,19 @@ namespace UI
             return (expedition.TimeSpent, TimeBudget(state, expedition));
         }
 
-        // "Zdarzenie 2 z 3, czas misji 5/6 (do nocy 1)". Zdarzenia systemowe (rana, noc) nie liczą się do puli.
-        public static string Progress(GameState state, Expedition expedition, ExpeditionEventInstance pending)
-        {
-            int total = 0;
-            int number = 0;
-            foreach (ExpeditionEventInstance instance in expedition.Events)
-            {
-                if (instance.Definition.Kind != ExpeditionEventKind.Random)
-                    continue;
-                total++;
-                if (instance == pending)
-                    number = total;
-            }
-            string which = number > 0 ? $"Zdarzenie {number} z {total}" : $"Zdarzen w wyprawie: {total}";
-            int budget = TimeBudget(state, expedition);
-            int left = budget - expedition.TimeSpent;
-            string night = left >= 0 ? $"do nocy {left}" : UiText.Colored(UiColors.DangerHex, "juz po zmroku");
-            return $"{which}, czas misji {expedition.TimeSpent}/{budget} ({night})";
-        }
-
         private static int TimeBudget(GameState state, Expedition expedition)
         {
             return ExpeditionRules.TimeBudget(state.Config, expedition);
         }
 
-        // Opcja w oknie decyzji: nazwa i wymaganie, pod spodem pewny skutek.
-        public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option)
+        // Opcja w oknie decyzji: nazwa, pod spodem pewny skutek i czym się płaci. status: to samo po wybraniu osoby albo kości
+        // (OptionStatus), więc zastępuje ogólne wymaganie.
+        public static string OptionLabel(GameState state, Expedition expedition, ExpeditionOptionDefinition option, string status = "")
         {
-            return $"<b>{OptionName(state, expedition, option)}</b>   {UiText.Colored(UiColors.MutedHex, OptionNeeds(state, expedition, option))}\n"
-                + EffectText(state, expedition, option.Effect);
+            string price = status.Length > 0 ? status : UiText.Colored(UiColors.MutedHex, OptionNeeds(state, expedition, option));
+            string effect = EffectText(state, expedition, option.Effect);
+            bool free = status.Length == 0 && OptionNeeds(state, expedition, option).Length == 0;
+            return $"<b>{OptionName(state, expedition, option)}</b>\n" + UiStyle.Secondary(free ? effect : $"{effect} · {price}");
         }
 
         // Nazwa opcji; w Skrytce rzemieślnika z nazwą schematu, który daje.
@@ -481,14 +432,10 @@ namespace UI
         }
 
         // Osoby z ekipy w oknie decyzji: kto może się zająć zdarzeniem.
-        public const string CrewLabel = "<b>Ekipa</b>\n<size=80%>kto sie tym zajmie?</size>";
-
-        // Osoba na żetonie: imię i stres, pod spodem cecha labiryntowa, a przy zagrożeniu ostrzeżenie, że odniesie ranę.
+        // Imię na tabliczce nad postacią, a przy zagrożeniu ostrzeżenie, że odniesie ranę.
         public static string PersonToken(GameState state, Expedition expedition, Resident resident)
         {
-            TraitDefinition trait = resident.TraitOf(TraitKind.Labyrinth);
-            return $"<b>{resident.Name}</b> {UiText.StressCompact(state.Config, resident.Stress)}\n{UiStyle.Secondary(trait != null ? trait.Name : "")}"
-                + (RisksWound(state, expedition, resident) ? " " + UiText.Colored(UiColors.DangerHex, "rana") : "");
+            return resident.Name + (RisksWound(state, expedition, resident) ? " " + UiText.Colored(UiColors.DangerHex, "rana") : "");
         }
 
         // Czy w czekającym zdarzeniu jest opcja, którą ta osoba przypłaci raną.
@@ -529,23 +476,12 @@ namespace UI
             return trait != null ? trait.Name : traitId;
         }
 
-        // Nagłówek okna decyzji: "Wyprawa do B2 · zdarzenie 2 z 3", a przy Komorze i bramie "kulminacja".
-        public static string DecisionHeader(GameState state, Expedition expedition)
-        {
-            (int done, int waiting, int ahead) = EventCounts(expedition);
-            string step = expedition.PendingEvent != null && expedition.PendingEvent.Definition.UsesDice
-                ? "kulminacja"
-                : $"zdarzenie {done + waiting} z {done + waiting + ahead}";
-            return $"{(expedition.Mission == MissionType.Escape ? "Ucieczka" : "Wyprawa")} do {state.Labyrinth.LabelOf(expedition.Target)} · {step}";
-        }
-
-        // Pasek informacji w oknie decyzji: "Czas misji 6/10   do nocy 4   Ekipa: Dawid, Ewa".
+        // Pasek informacji w oknie decyzji: "Czas misji 6 z 10".
         public static string MissionInfo(GameState state, Expedition expedition)
         {
             (int spent, int budget) = MissionTime(state, expedition);
-            string night = spent <= budget ? $"do nocy {budget - spent}" : UiText.Colored(UiColors.DangerHex, "juz po zmroku");
-            return $"Czas misji <b>{spent}/{budget}</b>     {UiText.Colored(UiColors.MutedHex, night)}     "
-                + UiText.Colored(UiColors.MutedHex, $"Ekipa: {MemberNames(state, expedition)}");
+            string night = spent <= budget ? "" : "   " + UiText.Colored(UiColors.DangerHex, "juz po zmroku");
+            return $"{UiStyle.Secondary("Czas misji")}  <b>{spent} z {budget}</b>{night}";
         }
 
         // "+1 czasu" albo "+2 czasu, nocleg" (czerwone), gdy po wyborze czas misji przekroczy budżet.
@@ -679,14 +615,6 @@ namespace UI
                 if (resident != null)
                     names.Add(resident.Name);
             }
-            return string.Join(", ", names);
-        }
-
-        public static string EquipmentNames(IEnumerable<EquipmentItem> items)
-        {
-            var names = new List<string>();
-            foreach (EquipmentItem item in items)
-                names.Add(UiWorkshopText.ItemName(item));
             return string.Join(", ", names);
         }
     }

@@ -22,7 +22,6 @@ namespace UI
         private Transform homeParent;
         private int homeIndex;
         private Rect homeArea;
-        private bool dropped;
         private float restAlpha = 1f;
         private Canvas rootCanvas;
 
@@ -46,7 +45,6 @@ namespace UI
             if (!Draggable)
                 return;
             IsDragging = true;
-            dropped = false;
             homeParent = transform.parent;
             homeIndex = transform.GetSiblingIndex();
             homeArea = ClickArea(eventData.pressEventCamera);
@@ -76,18 +74,23 @@ namespace UI
             return homeParent != null && homeParent.IsChildOf(zone);
         }
 
-        // Element trafił na inne miejsce, więc puszczenie nie jest już kliknięciem.
-        public void MarkDropped()
-        {
-            dropped = true;
-        }
-
-        // Upuszczenie (DropZone) przychodzi przed końcem przeciągania. Jeśli właściciel przeniósł już element na nowe miejsce,
-        // zostaje tam; inaczej (upuszczenie obok pola albo niedozwolone) wraca, skąd go wzięto.
+        // Upuszczenie na pole (DropZone) kończy przeciąganie, więc OnEndDrag nie ma już nic do zrobienia, a puszczenie nie jest
+        // kliknięciem. Puszczony gdzie indziej wraca tutaj.
         public void OnEndDrag(PointerEventData eventData)
         {
             if (!IsDragging)
                 return;
+            ReturnHome();
+            if (eventData.button == PointerEventData.InputButton.Left && homeArea.Contains(eventData.position))
+                OnClicked();
+        }
+
+        /// <summary>
+        /// Kończy przeciąganie: element wraca, skąd go wzięto. Pole woła to, zanim zgłosi upuszczenie: właściciel może wtedy
+        /// element przenieść albo schować, a schowany nie dostałby już od Unity końca przeciągania i zostałby na wierzchu ekranu.
+        /// </summary>
+        public void ReturnHome()
+        {
             IsDragging = false;
             canvasGroup.blocksRaycasts = true;
             canvasGroup.alpha = restAlpha;
@@ -102,8 +105,6 @@ namespace UI
                 transform.SetSiblingIndex(homeIndex);
             }
             OnDragEnded();
-            if (!dropped && eventData.button == PointerEventData.InputButton.Left && homeArea.Contains(eventData.position))
-                OnClicked();
         }
 
         public void OnPointerClick(PointerEventData eventData)

@@ -59,7 +59,7 @@ namespace World
 
         private void LateUpdate()
         {
-            float reveal = LabyrinthReveal.At(worldCamera.Distance);
+            float reveal = worldCamera.LabyrinthShown;
             nearSides.gameObject.SetActive(reveal > 0);
             nearSides.localScale = new Vector3(1, LowScale * reveal, 1);
             farSides.localScale = new Vector3(1, Mathf.Lerp(1, LowScale, reveal), 1);

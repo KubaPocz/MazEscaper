@@ -104,6 +104,19 @@ namespace Tests
         }
 
         [Test]
+        public void TurningBack_DropsEventsAhead()
+        {
+            GameState state = EveningState();
+            Expedition expedition = SendAndDepart(state, MissionType.Mapping, 0, 1);
+            expedition.Events.Add(new ExpeditionEventInstance(expedition.PendingEvent.Definition, state.CurrentDay));
+
+            Choose(state, expedition, "back");
+
+            Assert.IsNull(expedition.PendingEvent);
+            Assert.AreEqual(1, expedition.Events.Count);
+        }
+
+        [Test]
         public void Weight_ThreatMakesTrapsMoreLikely()
         {
             ExpeditionEventDefinition trap = Find("trap");

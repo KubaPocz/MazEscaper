@@ -5,7 +5,7 @@ namespace World
     /// <summary>
     /// Rola: jak wysoko stoi labirynt przy danym oddaleniu kamery. Z bliska jest schowany, bo mury od strony kamery
     /// zasłaniałyby osadę; przy oddalaniu wyrasta, a mur osady w tym samym czasie się obniża.
-    /// Zmienia: nic. Używane przez: LabyrinthModelView, LabyrinthPinsView, SettlementWallsView.
+    /// Zmienia: nic. Używane przez: SettlementCamera.
     /// </summary>
     public static class LabyrinthReveal
     {

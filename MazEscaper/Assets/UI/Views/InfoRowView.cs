@@ -4,7 +4,7 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: wiersz "nazwa ... wartość" w panelu planu wyprawy. Zmienia: tylko własne UI. Używane przez: ExpeditionPanelView.
+    /// Rola: wiersz "nazwa ... wartość" w panelu planu wyprawy. Zmienia: tylko własne UI. Używane przez: ExpeditionPlanView, ExpeditionRoadView, ZoneCardView.
     /// </summary>
     public class InfoRowView : MonoBehaviour
     {

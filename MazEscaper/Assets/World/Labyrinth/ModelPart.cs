@@ -30,6 +30,11 @@ namespace World
             renderer.sharedMaterials = solid.Materials.ToArray();
         }
 
+        public void SetVisible(bool visible)
+        {
+            body.SetActive(visible);
+        }
+
         public void Destroy()
         {
             Object.Destroy(filter.sharedMesh);

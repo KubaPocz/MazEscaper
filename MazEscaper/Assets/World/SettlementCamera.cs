@@ -11,7 +11,7 @@ namespace World
 {
     /// <summary>
     /// Rola: kamera nad osadą i labiryntem: przesuwanie klawiszami albo przeciąganiem myszą, oddalanie kółkiem
-    /// aż do całego labiryntu i przelot na żądanie. Nad interfejsem nie reaguje na mysz. Rachunki: CameraFraming.
+    /// aż do całego labiryntu i przelot na żądanie, także do ekipy w labiryncie, za którą potem jedzie. Nad interfejsem nie reaguje na mysz. Rachunki: CameraFraming.
     /// Zmienia: tylko położenie i kadr kamery oraz zasięg cieni (przywraca go, gdy się wyłącza).
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -29,6 +29,8 @@ namespace World
         [SerializeField] private float yaw = 135;
         [SerializeField] private float startSize = 24;
         [SerializeField] private Vector2 startFocus;
+        [Tooltip("O ile czesci ekranu w lewo od srodka stoi brama, gdy wraca nia ekipa: z prawej otwiera sie raport.")]
+        [SerializeField] private float gateShift = 0.12f;
         [SerializeField] private float minDistance = 100;
         // Od jakiej części oddalania ekran pokazuje labirynt (tabliczki stref zamiast tabliczek budynków).
         [SerializeField] private float labyrinthFrom = 0.2f;
@@ -36,6 +38,11 @@ namespace World
         [SerializeField] private float keySpeed = 0.7f;
         [SerializeField] private float zoomSharpness = 14;
         [SerializeField] private float flightSharpness = 6;
+        // Ekipa stoi na lewo od środka ekranu, bo po prawej otwiera się okno decyzji (część szerokości ekranu).
+        [SerializeField] private float crewShift = 0.1f;
+        // Przy ekipie mury labiryntu są niższe, żeby jej nie zasłaniały.
+        [SerializeField] private float crewWallHeight = 0.5f;
+        [SerializeField] private float revealSeconds = 0.35f;
         [SerializeField] private InputActionReference move;
         [SerializeField] private InputActionReference drag;
         [SerializeField] private InputActionReference dragDelta;
@@ -51,16 +58,30 @@ namespace World
         private float pendingZoom;
         private WorldPlace? flight;
         private WorldPlace place;
+        private Vector2? crew;
+        private Vector2 settlementFocus;
+        // 1, gdy kamera jest przy ekipie; pośrednie wartości w czasie przejścia.
+        private float nearCrew;
 
         public override WorldPlace Place => place;
 
+        /// <summary>Obrót kamery nad osadą i przy ekipie, w stopniach.</summary>
+        public float NearYaw => yaw;
+
         /// <summary>0 nad osadą, 1 nad całym labiryntem.</summary>
         public float Distance => framing.Distance;
+
+        /// <summary>0: widok osady z jej wysokim murem, 1: widok labiryntu (cały albo przy ekipie).</summary>
+        public float LabyrinthShown => Mathf.Max(LabyrinthReveal.At(framing.Distance), nearCrew);
+
+        /// <summary>Wysokość labiryntu od 0 (schowany) do 1.</summary>
+        public float LabyrinthHeight => Mathf.Max(LabyrinthReveal.At(framing.Distance), nearCrew * crewWallHeight);
 
         private void Awake()
         {
             camera = GetComponent<Camera>();
             framing = new CameraFraming(limits, pitch, yaw, startFocus, startSize, overview);
+            settlementFocus = startFocus;
         }
 
         private void OnEnable()
@@ -83,7 +104,27 @@ namespace World
         public override void Show(WorldPlace target)
         {
             pendingZoom = 0;
-            flight = target;
+            settlementFocus = startFocus;
+            // Bez ekipy w labiryncie nie ma do kogo lecieć.
+            flight = target == WorldPlace.Crew && !crew.HasValue ? WorldPlace.Labyrinth : target;
+            if (flight == WorldPlace.Crew)
+                framing.Roams = true;
+        }
+
+        public void SetCrew(Vector3 position)
+        {
+            crew = new Vector2(position.x, position.z);
+        }
+
+        // Nikogo nie ma już w labiryncie: kamera, która była przy ekipie, wraca z nią pod bramę.
+        public void ClearCrew(Vector3 gate)
+        {
+            bool left = crew.HasValue;
+            crew = null;
+            if (!left || !framing.Roams)
+                return;
+            Show(WorldPlace.Settlement);
+            settlementFocus = new Vector2(gate.x, gate.z) + framing.ToGround(new Vector2(gateShift * Screen.width, 0), Screen.height);
         }
 
         private void Update()
@@ -100,8 +141,9 @@ namespace World
                 pan -= dragDelta.action.ReadValue<Vector2>();
             float wheel = overUi ? 0 : Mathf.Clamp(zoom.action.ReadValue<float>(), -3, 3);
             pendingZoom += wheel;
-            // Gracz przejmuje kamerę w trakcie przelotu.
-            if (wheel != 0 || pan != Vector2.zero)
+            // Gracz przejmuje kamerę w trakcie przelotu, chyba że wraca ona z labiryntu, w którym nie ma już ekipy.
+            bool goingHome = framing.Roams && !crew.HasValue;
+            if (!goingHome && (wheel != 0 || pan != Vector2.zero))
                 flight = null;
 
             if (flight.HasValue)
@@ -110,14 +152,27 @@ namespace World
                 Steer(pan);
             Apply();
             UpdatePlace();
+            nearCrew = Mathf.MoveTowards(nearCrew, place == WorldPlace.Crew ? 1 : 0, Time.unscaledDeltaTime / revealSeconds);
         }
 
         private void Fly(WorldPlace target)
         {
+            if (target == WorldPlace.Crew)
+            {
+                // Bez końca: ekipa idzie dalej, a kamera za nią, dopóki gracz jej nie przejmie.
+                framing.FlyTowards(crew.Value + framing.ToGround(new Vector2(crewShift * Screen.width, 0), Screen.height), startSize, FlightPart());
+                return;
+            }
             bool labyrinth = target == WorldPlace.Labyrinth;
-            float part = 1 - Mathf.Exp(-flightSharpness * Time.unscaledDeltaTime);
-            if (framing.FlyTowards(labyrinth ? Vector2.zero : startFocus, labyrinth ? overview.Size : startSize, part))
-                flight = null;
+            if (!framing.FlyTowards(labyrinth ? Vector2.zero : settlementFocus, labyrinth ? overview.Size : startSize, FlightPart()))
+                return;
+            flight = null;
+            framing.Roams = false;
+        }
+
+        private float FlightPart()
+        {
+            return 1 - Mathf.Exp(-flightSharpness * Time.unscaledDeltaTime);
         }
 
         private void Steer(Vector2 pan)
@@ -131,7 +186,12 @@ namespace World
 
         private void UpdatePlace()
         {
-            WorldPlace current = framing.Distance >= labyrinthFrom ? WorldPlace.Labyrinth : WorldPlace.Settlement;
+            bool far = framing.Distance >= labyrinthFrom;
+            // Gracz oddalił kamerę od ekipy: przybliżanie prowadzi znowu do osady.
+            if (far && flight != WorldPlace.Crew)
+                framing.Roams = false;
+            WorldPlace current = far ? WorldPlace.Labyrinth
+                : framing.Roams && flight != WorldPlace.Settlement ? WorldPlace.Crew : WorldPlace.Settlement;
             if (current == place)
                 return;
             place = current;

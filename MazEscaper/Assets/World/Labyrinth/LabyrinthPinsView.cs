@@ -22,11 +22,14 @@ namespace World
         [SerializeField] private ClosingPinView closingPin;
         [SerializeField] private RectTransform container;
         // Kłódka stoi obok przejścia, żeby nie zasłaniać żółtego muru.
-        [SerializeField] private float closingPinOffset = 40;
+        [SerializeField] private Vector2 closingPinOffset = new Vector2(40, 0);
+        // Na drodze ekipy stoją kropki zdarzeń, więc tabliczki tych stref schodzą niżej.
+        [SerializeField] private Vector2 routePinOffset = new Vector2(0, -46);
 
         private readonly List<ZonePinView> pins = new List<ZonePinView>();
         private GameState state;
         private Vector2 closingPoint;
+        private List<int> route;
 
         public override void Render(GameState gameState)
         {
@@ -50,9 +53,9 @@ namespace World
         // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
         private void LateUpdate()
         {
-            float height = PinHeight * LabyrinthReveal.At(worldCamera.Distance);
+            float height = PinHeight * worldCamera.LabyrinthHeight;
             for (int i = 0; i < state.Labyrinth.All.Count; i++)
-                Place(pins[i].transform, MapGeometry.LabelPoint(state.Labyrinth.Get(i).Shape), height, 0);
+                Place(pins[i].transform, MapGeometry.LabelPoint(state.Labyrinth.Get(i).Shape), height, route != null && i != Sector.BaseId && route.Contains(i) ? routePinOffset : Vector2.zero);
             Place(closingPin.transform, closingPoint, height, closingPinOffset);
         }
 
@@ -71,6 +74,8 @@ namespace World
                 if (used)
                     pins[i].Show(UiZonePins.Of(state, state.Labyrinth.Get(i), selection.Goal, selection.Target));
             }
+            Expedition active = ExpeditionRules.FindActive(state);
+            route = active != null && active.IsAwayOn(state.CurrentDay) ? LabyrinthRules.KnownPath(state.Labyrinth, active.Target) : null;
             RefreshClosing();
         }
 
@@ -95,10 +100,10 @@ namespace World
         }
 
         // Płótno leży na ekranie (Overlay), więc jego współrzędne świata to piksele.
-        private void Place(Transform pin, Vector2 mapPoint, float height, float offset)
+        private void Place(Transform pin, Vector2 mapPoint, float height, Vector2 offset)
         {
             Vector2 screen = camera.WorldToScreenPoint(LabyrinthSpace.ToWorld(mapPoint, height));
-            pin.position = new Vector3(Mathf.Round(screen.x + offset * pin.lossyScale.x), Mathf.Round(screen.y), 0);
+            pin.position = new Vector3(Mathf.Round(screen.x + offset.x * pin.lossyScale.x), Mathf.Round(screen.y + offset.y * pin.lossyScale.y), 0);
         }
     }
 }

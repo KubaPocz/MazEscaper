@@ -13,14 +13,40 @@ namespace UI
     {
         [SerializeField] private GameObject note;
         [SerializeField] private TMP_Text text;
+        [SerializeField] private ExpeditionDraft draft;
 
-        public override void Render(GameState state)
+        private GameState state;
+
+        private void Awake()
         {
+            draft.Changed += Refresh;
+        }
+
+        private void OnDestroy()
+        {
+            draft.Changed -= Refresh;
+        }
+
+        public override void Render(GameState gameState)
+        {
+            state = gameState;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (state == null)
+                return;
             var parts = new List<string>();
             if (PhaseRules.BlockReason(state) == PhaseBlockReason.ExpeditionDecisionPending)
                 parts.Add("Ekipa czeka na decyzje");
             foreach (PhaseTodo item in PhaseReadiness.Pending(state))
+            {
+                // Gracz właśnie układa tę wyprawę: przypomnienie tylko zasłaniałoby panel planu.
+                if (item == PhaseTodo.ExpeditionNotPlanned && draft.IsOpen)
+                    continue;
                 parts.Add(UiText.TodoShort(state, item));
+            }
             note.SetActive(parts.Count > 0);
             text.text = string.Join("\n", parts);
         }

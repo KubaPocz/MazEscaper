@@ -796,6 +796,90 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &2559116019326332857
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3414802049205897374}
+  - component: {fileID: 3241497354497128042}
+  - component: {fileID: 4790617759196357841}
+  m_Layer: 5
+  m_Name: Holder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3414802049205897374
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2559116019326332857}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3895426929926516075}
+  m_Father: {fileID: 5157695317968885958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3241497354497128042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2559116019326332857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: 72
+  m_MinHeight: 72
+  m_PreferredWidth: 72
+  m_PreferredHeight: 72
+  m_FlexibleWidth: 0
+  m_FlexibleHeight: 0
+  m_LayoutPriority: 1
+--- !u!114 &4790617759196357841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2559116019326332857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 3
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &2753094267965590869
 GameObject:
   m_ObjectHideFlags: 0
@@ -1222,7 +1306,8 @@ MonoBehaviour:
   rowFill: {fileID: 263940687451988895}
   personButton: {fileID: 8630452335692860645}
   personTooltip: {fileID: 3042147916058881859}
-  portrait: {fileID: 2927369977126520433}
+  person: {fileID: 2601330846727030241}
+  personZone: {fileID: 2684037723364311436}
   nameText: {fileID: 687706974798905259}
   stressBar: {fileID: 1236473263205933993}
   statusesText: {fileID: 5711986172740906598}
@@ -1238,6 +1323,7 @@ MonoBehaviour:
   rationBackground: {fileID: 6686465173287271203}
   rationTooltip: {fileID: 3853146650894254617}
   awayBlock: {fileID: 2398334719943302858}
+  awayIcon: {fileID: 2753094267965590869}
   awayText: {fileID: 8658252898154072018}
   detailsText: {fileID: 2886359754764694400}
 --- !u!114 &1077868908423073906
@@ -1268,6 +1354,8 @@ GameObject:
   - component: {fileID: 104585166268662055}
   - component: {fileID: 6593689967589041357}
   - component: {fileID: 2927369977126520433}
+  - component: {fileID: 1389064496231112424}
+  - component: {fileID: 2601330846727030241}
   m_Layer: 5
   m_Name: Portrait
   m_TagString: Untagged
@@ -1289,7 +1377,7 @@ RectTransform:
   m_Children:
   - {fileID: 3209618024259172344}
   - {fileID: 8337837077803936247}
-  m_Father: {fileID: 5157695317968885958}
+  m_Father: {fileID: 3414802049205897374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -1338,7 +1426,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.16470589, g: 0.2, b: 0.23529412, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1381,6 +1469,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: MazEscaper.UI::UI.PortraitView
   photo: {fileID: 3045345196203806515}
   initialText: {fileID: 4388864878465432865}
+--- !u!225 &1389064496231112424
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3852699355595042876}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2601330846727030241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3852699355595042876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa9324fdff9bd224ea3cff2df510360c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.UI::UI.PersonTokenView
+  canvasGroup: {fileID: 1389064496231112424}
+  portrait: {fileID: 2927369977126520433}
+  nameText: {fileID: 0}
+  stressBar: {fileID: 0}
+  tooltip: {fileID: 0}
 --- !u!1 &3985318644975533353
 GameObject:
   m_ObjectHideFlags: 0
@@ -1764,7 +1881,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3895426929926516075}
+  - {fileID: 3414802049205897374}
   - {fileID: 5064842155799586118}
   m_Father: {fileID: 6223318289879047418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2827,6 +2944,7 @@ GameObject:
   - component: {fileID: 5922748555180375187}
   - component: {fileID: 2032052639781222588}
   - component: {fileID: 7545480957240389437}
+  - component: {fileID: 2684037723364311436}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -2952,6 +3070,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a74c43cb5ac19a49bafa5928f96a719, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MazEscaper.UI::UI.DieDropZone
+--- !u!114 &2684037723364311436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7941222870970831973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91f80e3c88d2c984893bec7e80333585, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MazEscaper.UI::UI.PersonDropZone
 --- !u!1 &8189218705623744079
 GameObject:
   m_ObjectHideFlags: 0

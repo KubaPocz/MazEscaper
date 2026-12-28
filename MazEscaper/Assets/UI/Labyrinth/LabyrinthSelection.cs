@@ -8,7 +8,7 @@ namespace UI
     /// Rola: co gracz ogląda w labiryncie: wybrana strefa i szukany cel (Komora albo Wyjście). Wspólne dla makiety 3D
     /// i okna z mapą, więc wybór zrobiony w jednym widać w drugim. To stan widoku, nie gry.
     /// Na liście widoków stoi przed nimi, żeby nowa gra wyczyściła wybór, zanim go narysują.
-    /// Zmienia: tylko własny wybór. Używane przez: ExpeditionPanelView, LabyrinthSearchView, ZoneCardView, World.
+    /// Zmienia: tylko własny wybór. Używane przez: LabyrinthMapWindow, LabyrinthSearchView, ExpeditionDraft, ZoneCardView, World.
     /// </summary>
     public class LabyrinthSelection : GameView
     {

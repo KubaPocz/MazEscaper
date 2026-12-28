@@ -6,7 +6,7 @@ using UnityEngine;
 namespace UI
 {
     /// <summary>
-    /// Rola: lista osadników z boku widoku osady, jeden pod drugim.
+    /// Rola: lista osadników z boku ekranu, jeden pod drugim. Przy planowaniu wyprawy osoby przeciąga się stąd do ekipy.
     /// Wejście: stan gry (Render, wołany przez GameController). Zmienia: tylko własne UI; chęci gracza przekazuje zdarzeniami.
     /// Używane przez: GameController.
     /// </summary>
@@ -14,20 +14,38 @@ namespace UI
     {
         [SerializeField] private SettlerRowView rowPrefab;
         [SerializeField] private RectTransform container;
+        [SerializeField] private ExpeditionDraft draft;
 
         private readonly List<SettlerRowView> views = new List<SettlerRowView>();
         private ViewPool<SettlerRowView> rows;
         private int? selected;
+        private GameState state;
 
         public event Action<int> PersonClicked;
         public event Action<int, int> TakeBackRequested;
         public event Action<int, int> RerollRequested;
         public event Action<int> RationToggled;
 
-        public override void Render(GameState state)
+        private void OnEnable()
+        {
+            draft.Changed += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            draft.Changed -= Refresh;
+        }
+
+        public override void Render(GameState gameState)
+        {
+            state = gameState;
+            Refresh();
+        }
+
+        private void Refresh()
         {
             rows ??= new ViewPool<SettlerRowView>(rowPrefab, container, OnRowCreated);
-            rows.Show(SettlerRowBuilder.Build(state), (view, row) => view.Show(row));
+            rows.Show(SettlerRowBuilder.Build(state, draft), (view, row) => view.Show(row));
             Select(selected);
         }
 
@@ -42,6 +60,7 @@ namespace UI
         private void OnRowCreated(SettlerRowView row)
         {
             views.Add(row);
+            row.PersonReturned += draft.Remove;
             row.PersonClicked += id => PersonClicked?.Invoke(id);
             row.TakeBackRequested += (id, die) => TakeBackRequested?.Invoke(id, die);
             row.RerollRequested += (id, die) => RerollRequested?.Invoke(id, die);

@@ -10,7 +10,7 @@ namespace UI
     /// <summary>
     /// Rola: okrągła mapa labiryntu (GDD 6.1, 10.1): strefy wokół kwadratowej osady, ściany z przejściami, droga do wybranej
     /// strefy i napisy. Kliknięcie strefy zgłasza SectorClicked.
-    /// Zmienia: tylko własne UI. Używane przez: ExpeditionPanelView.
+    /// Zmienia: tylko własne UI. Używane przez: LabyrinthMapWindow.
     /// </summary>
     public class LabyrinthMapView : MonoBehaviour
     {

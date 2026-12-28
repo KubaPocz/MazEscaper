@@ -8,31 +8,36 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: okno decyzji w labiryncie (GDD 7.1): nagłówek "Wyprawa do B2 · zdarzenie 2 z 3" z paskami postępu,
-    /// miejsce na ilustrację, tytuł i opis, pasek czasu misji, ekipa i opcje. Na opcję przeciąga się osobę, która się tym
-    /// zajmie, a w kulminacjach (Komora, brama) kości z puli ekipy; skutek widać przed wyborem, wybór potwierdza przycisk Zatwierdz.
-    /// Otwiera się samo, gdy ekipa czeka na rozkaz; zamknięte wraca z karty wyprawy.
+    /// Rola: okno decyzji w labiryncie (GDD 7.1), obok ekipy, która stanęła przy zdarzeniu: tytuł, opis, czas misji i opcje.
+    /// Osoby mają tabliczki nad swoimi postaciami i stamtąd przeciąga się je na opcję, a w kulminacjach (Komora, brama) kości
+    /// z puli ekipy; skutek widać przed wyborem, wybór potwierdza przycisk.
+    /// Przy nowym zdarzeniu kamera leci do ekipy, a okno otwiera się, gdy ekipa dojdzie. Gracz może odlecieć: decyzja czeka.
     /// Zmienia: tylko własne UI i szkic wyboru: położenie kości (DicePlacement) i osoby. Wybór i przerzut wysyła zdarzeniami do GameController.
     /// </summary>
     public class ExpeditionDecisionView : GameView
     {
         [SerializeField] private WindowView window;
-        [SerializeField] private TMP_Text headerText;
+        [SerializeField] private WorldCamera worldCamera;
+        [SerializeField] private CrewStage stage;
+        [SerializeField] private RectTransform card;
+        [Tooltip("Ogonek okna: pokazuje na ekipe.")]
+        [SerializeField] private RectTransform tail;
         [SerializeField] private ExpeditionStepsView steps;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
         [SerializeField] private TMP_Text infoText;
+        [SerializeField] private GameObject pool;
         [SerializeField] private TMP_Text poolLabel;
         [SerializeField] private RectTransform poolContainer;
-        [SerializeField] private RectTransform personsContainer;
+        [SerializeField] private RectTransform tagsContainer;
         [SerializeField] private DieDropZone poolDropZone;
-        [SerializeField] private PersonDropZone personsDropZone;
         [SerializeField] private Image poolBackground;
         [SerializeField] private DieDropZone rerollDropZone;
         [SerializeField] private Image rerollBackground;
         [SerializeField] private TMP_Text rerollLabel;
         [SerializeField] private DieView diePrefab;
-        [SerializeField] private PersonTokenView personPrefab;
+        [SerializeField] private PersonTagView tagPrefab;
+        [SerializeField] private float tagGap = 8;
         [SerializeField] private RectTransform optionsContainer;
         [SerializeField] private DecisionOptionView optionPrefab;
 
@@ -42,7 +47,8 @@ namespace UI
 
         private readonly List<DecisionOptionView> options = new List<DecisionOptionView>();
         private readonly List<DieView> dice = new List<DieView>();
-        private readonly List<PersonTokenView> persons = new List<PersonTokenView>();
+        private readonly List<PersonTagView> tags = new List<PersonTagView>();
+        private readonly List<Resident> crew = new List<Resident>();
         private readonly DicePlacement placement = new DicePlacement();
         // Osoba położona na opcji (najwyżej jedna naraz); null = nikt.
         private int? actorId;
@@ -50,18 +56,22 @@ namespace UI
         private GameState state;
         private Expedition expedition;
         private ExpeditionEventInstance shown;
+        // Kamera leci do ekipy albo ekipa jeszcze idzie: okno otworzy się na miejscu.
+        private bool opening;
 
         private void Awake()
         {
             poolDropZone.Dropped += OnPoolDropped;
-            personsDropZone.Dropped += OnPersonReturned;
+            PersonDrag.Changed += OnPersonDragChanged;
+            worldCamera.PlaceChanged += OnPlaceChanged;
             rerollDropZone.Dropped += OnRerollDropped;
         }
 
         private void OnDestroy()
         {
             poolDropZone.Dropped -= OnPoolDropped;
-            personsDropZone.Dropped -= OnPersonReturned;
+            PersonDrag.Changed -= OnPersonDragChanged;
+            worldCamera.PlaceChanged -= OnPlaceChanged;
             rerollDropZone.Dropped -= OnRerollDropped;
         }
 
@@ -73,6 +83,7 @@ namespace UI
             if (pending == null)
             {
                 shown = null;
+                opening = false;
                 window.Close();
                 return;
             }
@@ -82,37 +93,63 @@ namespace UI
             {
                 placement.Clear();
                 PutPerson(null, null);
+                window.Close();
             }
             shown = pending;
-            headerText.text = UiExpeditionText.DecisionHeader(state, expedition);
             steps.Show(expedition);
             titleText.text = pending.Definition.Name;
-            string history = UiExpeditionText.History(state, expedition);
-            bodyText.text = UiExpeditionText.WithName(state, pending.Definition.Description, pending.SubjectId)
-                + (history.Length > 0 ? $"\n{UiStyle.Secondary(history)}" : "");
+            bodyText.text = UiExpeditionText.WithName(state, pending.Definition.Description, pending.SubjectId);
             infoText.text = UiExpeditionText.MissionInfo(state, expedition);
             Refresh();
             if (opened)
-                window.Open();
+                Open();
         }
 
+        /// <summary>Pokazuje ekipę i, gdy już stoi, okno decyzji. Bez czekającej decyzji nic nie robi.</summary>
         public void Open()
         {
-            if (shown != null)
-                window.Open();
+            if (shown == null)
+                return;
+            opening = true;
+            worldCamera.Show(WorldPlace.Crew);
+        }
+
+        private void Update()
+        {
+            if (!opening || !stage.HasArrived || worldCamera.Place != WorldPlace.Crew)
+                return;
+            opening = false;
+            window.Open();
+        }
+
+        // Okno pokazuje na ekipę, więc bez niej w kadrze się zamyka. Powrót do osady to też rezygnacja z otwierania.
+        private void OnPlaceChanged()
+        {
+            if (worldCamera.Place != WorldPlace.Crew)
+                window.Close();
+            if (worldCamera.Place == WorldPlace.Settlement)
+                opening = false;
+        }
+
+        // Po ruchu kamery (Update), żeby tabliczki nie zostawały o klatkę z tyłu.
+        private void LateUpdate()
+        {
+            if (!window.IsOpen)
+                return;
+            PlaceTags();
+            float half = card.rect.height / 2 - tail.rect.height;
+            float height = card.InverseTransformPoint(stage.CrewPoint).y - card.rect.center.y;
+            tail.anchoredPosition = new Vector2(tail.anchoredPosition.x, Mathf.Clamp(height, -half, half));
         }
 
         private void Refresh()
         {
             ShowOptions();
             bool dice = shown.Definition.UsesDice;
-            poolContainer.gameObject.SetActive(dice);
-            personsContainer.gameObject.SetActive(!dice);
+            pool.SetActive(dice);
             if (dice)
                 ShowPool();
-            else
-                rerollDropZone.gameObject.SetActive(false);
-            ShowPersons(!dice);
+            ShowTags(!dice);
             UiSkin.PaintSurface(poolBackground, UiColors.PanelBorder, UiSkin.RowScale);
         }
 
@@ -124,6 +161,7 @@ namespace UI
                 DecisionOptionView view = Instantiate(optionPrefab, optionsContainer);
                 view.InsertClicked += OnInsertClicked;
                 view.ConfirmClicked += OnConfirmClicked;
+                view.ActorRemoved += OnActorRemoved;
                 view.DieDropped += OnOptionDropped;
                 view.PersonDropped += OnOptionPersonDropped;
                 options.Add(view);
@@ -140,14 +178,14 @@ namespace UI
         // Kości puli to stałe widoki: Refresh wkłada każdą na jej opcję albo do puli; wydane zostają przygaszone.
         private void ShowPool()
         {
-            ExpeditionDicePool pool = expedition.Dice;
-            poolLabel.text = UiExpeditionText.PoolLabel(pool);
-            while (dice.Count < pool.Dice.Count)
+            ExpeditionDicePool crewDice = expedition.Dice;
+            poolLabel.text = UiExpeditionText.PoolLabel(crewDice);
+            while (dice.Count < crewDice.Dice.Count)
                 dice.Add(CreateDie());
             for (int i = 0; i < dice.Count; i++)
             {
                 DieView die = dice[i];
-                bool used = i < pool.Dice.Count;
+                bool used = i < crewDice.Dice.Count;
                 die.gameObject.SetActive(used);
                 if (!used)
                     continue;
@@ -157,50 +195,48 @@ namespace UI
                     die.transform.SetParent(option != null ? option.DiceContainer : poolContainer, false);
                     die.transform.SetAsLastSibling();
                 }
-                die.BindPlain(i, pool.Dice[i].Value, pool.IsFree(i));
+                die.BindPlain(i, crewDice.Dice[i].Value, crewDice.IsFree(i));
             }
 
-            rerollDropZone.gameObject.SetActive(pool.RerollsLeft > 0);
-            rerollLabel.text = $"Przerzuc ({pool.RerollsLeft})";
+            rerollDropZone.gameObject.SetActive(crewDice.RerollsLeft > 0);
+            rerollLabel.text = $"Przerzuc ({crewDice.RerollsLeft})";
             UiSkin.PaintSurface(rerollBackground, UiColors.ControlBorder, UiSkin.PillScale);
         }
 
-        // Żetony osób: na wybranej opcji albo w ekipie; kto już się czymś zajmował (albo sam potrzebuje pomocy), jest przygaszony.
-        private void ShowPersons(bool visible)
+        // Tabliczki nad postaciami; kto już się czymś zajmował (albo sam potrzebuje pomocy), jest przygaszony.
+        private void ShowTags(bool visible)
         {
+            crew.Clear();
             if (visible)
-                poolLabel.text = UiExpeditionText.CrewLabel;
-            List<Resident> crew = visible
-                ? state.Residents.FindAll(resident => expedition.Includes(resident.Id))
-                : new List<Resident>();
-            while (persons.Count < crew.Count)
-                persons.Add(CreatePerson());
-            for (int i = 0; i < persons.Count; i++)
+                crew.AddRange(state.Residents.FindAll(resident => expedition.Includes(resident.Id)));
+            while (tags.Count < crew.Count)
+                tags.Add(Instantiate(tagPrefab, tagsContainer));
+            for (int i = 0; i < tags.Count; i++)
             {
-                PersonTokenView person = persons[i];
-                person.gameObject.SetActive(i < crew.Count);
+                tags[i].gameObject.SetActive(i < crew.Count);
                 if (i >= crew.Count)
                     continue;
                 Resident resident = crew[i];
-                if (!person.IsDragging)
-                {
-                    DecisionOptionView option = actorId == resident.Id ? OptionView(actorOptionId) : null;
-                    person.transform.SetParent(option != null ? option.PersonContainer : personsContainer, false);
-                    person.transform.SetAsLastSibling();
-                }
                 bool free = !expedition.HasActed(resident.Id) && shown.SubjectId != resident.Id;
-                person.Bind(resident.Id, UiExpeditionText.PersonToken(state, expedition, resident),
-                    UiExpeditionText.PersonTooltip(state, expedition, resident), free);
+                tags[i].Person.Bind(resident.Id, UiPortraits.Of(state, resident.Id), free, !free);
+                tags[i].Person.ShowDetails(UiExpeditionText.PersonToken(state, expedition, resident), (float)resident.Stress / state.Config.MaxStress,
+                    SettlerRowBuilder.StressMarks(state.Config), UiExpeditionText.PersonTooltip(state, expedition, resident));
+                tags[i].ShowTrait(resident.TraitOf(TraitKind.Labyrinth)?.Name ?? "");
             }
         }
 
-        private PersonTokenView CreatePerson()
+        // Płótno leży na ekranie (Overlay), więc jego współrzędne świata to piksele.
+        private void PlaceTags()
         {
-            PersonTokenView person = Instantiate(personPrefab, personsContainer);
-            person.DragStarted += OnPersonDragStarted;
-            person.DragEnded += OnPersonDragEnded;
-            person.Clicked += OnPersonClicked;
-            return person;
+            if (crew.Count == 0)
+                return;
+            var anchors = new List<Vector2>();
+            foreach (Resident resident in crew)
+                anchors.Add(stage.HeadPoint(resident.Id) ?? stage.CrewPoint);
+            Vector2 size = Vector2.Scale(tags[0].Rect.rect.size, tags[0].Rect.lossyScale);
+            List<Vector2> places = TagSpread.Apart(anchors, size, tagGap * tags[0].Rect.lossyScale.y);
+            for (int i = 0; i < crew.Count; i++)
+                tags[i].Rect.position = new Vector3(Mathf.Round(places[i].x), Mathf.Round(places[i].y), 0);
         }
 
         private void PutPerson(int? residentId, string optionId)
@@ -209,18 +245,17 @@ namespace UI
             actorOptionId = optionId;
         }
 
-        private void OnPersonDragStarted(PersonTokenView person)
+        private void OnPersonDragChanged()
         {
-            foreach (DecisionOptionView option in options)
-                option.ShowPersonPreview(person.ResidentId);
-            if (actorId == person.ResidentId)
-                UiSkin.PaintSurface(poolBackground, UiColors.DropTarget, UiSkin.RowScale);
-        }
-
-        private void OnPersonDragEnded(PersonTokenView person)
-        {
-            if (shown != null)
+            if (shown == null || !window.IsOpen)
+                return;
+            if (PersonDrag.Current == null)
+            {
                 Refresh();
+                return;
+            }
+            foreach (DecisionOptionView option in options)
+                option.ShowPersonPreview(PersonDrag.Current.ResidentId);
         }
 
         // Osoba, która nie może się tym zająć, wraca tam, skąd ją wzięto.
@@ -228,19 +263,14 @@ namespace UI
         {
             ExpeditionOptionDefinition option = shown != null ? shown.Definition.FindOption(optionId) : null;
             if (option != null && ExpeditionEventRules.AbleMembers(state, expedition, option).Exists(member => member.Id == person.ResidentId))
+            {
                 PutPerson(person.ResidentId, optionId);
+                Refresh();
+            }
         }
 
-        private void OnPersonReturned(PersonTokenView person)
+        private void OnActorRemoved(string optionId)
         {
-            if (actorId == person.ResidentId)
-                PutPerson(null, null);
-        }
-
-        private void OnPersonClicked(PersonTokenView person)
-        {
-            if (shown == null || actorId != person.ResidentId)
-                return;
             PutPerson(null, null);
             Refresh();
         }
@@ -289,11 +319,14 @@ namespace UI
             if (!requirement.Accepts(expedition.Dice.Dice[die.DieIndex].Value))
                 return;
             placement.Put(die.DieIndex, optionId, requirement.MaxDice);
+            Refresh();
         }
 
         private void OnPoolDropped(DieView die)
         {
             placement.Remove(die.DieIndex);
+            if (shown != null)
+                Refresh();
         }
 
         private void OnDieClicked(DieView die)

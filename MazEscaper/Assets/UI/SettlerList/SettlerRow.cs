@@ -16,8 +16,12 @@ namespace UI
         public float[] StressMarks { get; set; }
         /// <summary>Same ikonki statusów (tekst TMP z linkami do opisów).</summary>
         public string Statuses { get; set; }
-        /// <summary>Strefa, do której poszła osoba na wyprawie; null, gdy jest w osadzie.</summary>
+        /// <summary>Strefa, do której osoba poszła albo ma pójść z ekipą; null, gdy zostaje w osadzie.</summary>
         public string AwayZone { get; set; }
+        /// <summary>Dlaczego nie może iść na planowaną wyprawę; null, gdy może albo nikt jej nie planuje.</summary>
+        public string BlockedReason { get; set; }
+        /// <summary>Czy można ją teraz przeciągnąć do ekipy.</summary>
+        public bool CanJoinCrew { get; set; }
         public List<SettlerDie> Dice { get; } = new List<SettlerDie>();
         public int Rerolls { get; set; }
         /// <summary>Racja: null, gdy jedzenia i wody starcza dla wszystkich.</summary>

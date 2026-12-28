@@ -64,9 +64,11 @@ namespace World
 
         private void LateUpdate()
         {
-            float height = LabyrinthReveal.At(worldCamera.Distance);
+            float height = worldCamera.LabyrinthHeight;
             model.gameObject.SetActive(height > 0);
             model.localScale = new Vector3(1, Mathf.Max(MinScale, height), 1);
+            // Przerywana droga i obrys celu wiszą nad ziemią, więc z bliska przeszkadzają.
+            marks.SetVisible(worldCamera.Place != WorldPlace.Crew);
         }
 
         private void Refresh()
@@ -103,13 +105,27 @@ namespace World
         private void RefreshZone(Sector sector)
         {
             ZoneLook look = ZoneLooks.Of(state, sector, selection.Goal);
-            string key = sector.IsKnown ? $"{look}:{PassagesOf(sector)}" : look.ToString();
+            int? entry = EntryOf(sector);
+            string key = sector.IsKnown ? $"{look}:{PassagesOf(sector)}" : $"{look}:{entry}";
             if (zoneKeys[sector.Id] == key)
                 return;
             zoneKeys[sector.Id] = key;
             var mesh = new SolidMesh();
-            ZoneModel.Build(mesh, shown, sector, look, palette);
+            if (entry.HasValue)
+                ZoneModel.BuildVisited(mesh, shown, sector, entry.Value, palette);
+            else
+                ZoneModel.Build(mesh, shown, sector, look, palette);
             zones[sector.Id].Show(mesh);
+        }
+
+        // Nieznana strefa, do której poszła ekipa: strefa, z której do niej weszła. Dach znika, żeby było widać ludzi.
+        private int? EntryOf(Sector sector)
+        {
+            Expedition active = ExpeditionRules.FindActive(state);
+            if (sector.IsKnown || active == null || active.Target != sector.Id || !active.IsAwayOn(state.CurrentDay))
+                return null;
+            List<int> path = LabyrinthRules.KnownPath(shown, sector.Id);
+            return path[path.Count - 2];
         }
 
         // Mury zależą tylko od tego, co zmapowane, i od przejść.

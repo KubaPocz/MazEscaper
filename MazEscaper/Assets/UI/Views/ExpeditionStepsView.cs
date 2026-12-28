@@ -6,9 +6,9 @@ using UnityEngine.UI;
 namespace UI
 {
     /// <summary>
-    /// Rola: paski zdarzeń wyprawy (jeden na zdarzenie losowe): szary za ekipą, niebieski czeka na decyzję,
+    /// Rola: paski zdarzeń wyprawy (jeden na zdarzenie losowe): zielony za ekipą, niebieski czeka na decyzję,
     /// ciemny przed ekipą. Kontener ma HorizontalLayoutGroup; szerokość paska: stała (segmentWidth > 0)
-    /// albo równy podział (0). Ten sam element w karcie wyprawy i w oknie decyzji.
+    /// albo równy podział (0). Ten sam element na panelu wyprawy i w oknie decyzji.
     /// </summary>
     public class ExpeditionStepsView : MonoBehaviour
     {

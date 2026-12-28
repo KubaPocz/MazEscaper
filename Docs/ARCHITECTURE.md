@@ -170,6 +170,9 @@ Zasady:
 - **Kość chowa się razem ze swoim miejscem, nigdy sama.** Wyłączony obiekt nie dostaje końca przeciągania.
 - **Na ekranie stoją ikony, a nazwy i skutki pokazuje klawisz szczegółów.** Jedno źródło: `DetailsMode`. Do samego pokazania obiektu wystarczy komponent `DetailsOnly`; żaden widok nie czyta klawiatury sam.
 - **Labirynt ma jedno źródło kształtu i wyglądu.** Mapa 2D i model 3D biorą kształty z `MapGeometry`, wygląd stref z `ZoneLooks`, a wybraną strefę z `LabyrinthSelection`.
+- **Położenie ekipy wynika ze stanu gry.** Liczy je `ExpeditionStops`, a postacie tylko do niego dochodzą. UI pyta o punkty na ekranie i o dojście ekipy przez bazę `CrewStage`, więc nie zna świata 3D.
+- **Szkic wyprawy żyje poza stanem gry** (`ExpeditionDraft`), dopóki gracz nie wyśle ekipy komendą.
+- **Pole upuszczania najpierw odkłada żeton na miejsce, potem zgłasza upuszczenie** (`DragToken.ReturnHome`), bo odświeżony widok może ten żeton schować.
 - **Tabliczki nad światem nie są panelem.** Ich warstwa ma komponent `WorldLabels`, więc kamera działa także pod nimi. UI steruje kamerą tylko przez bazę `WorldCamera`.
 - Osobę pokazuje `PortraitView` ze zdjęciem z `UiPortraits.Of`, tak samo w każdym miejscu.
 - Teksty z liczbami składają klasy `Ui...Text` bez stanu, żeby dało się je testować bez sceny.

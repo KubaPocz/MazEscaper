@@ -119,7 +119,7 @@ Czego brakuje:
 
 **Gotowe, gdy:** z widoku 3D da się wybrać cel i odczytać wskazówki.
 
-### Etap 8: wyprawy
+### Etap 8: wyprawy (gotowy 2026-12-28)
 
 - Planowanie wyprawy przy bramie albo wieży: przeciągasz ludzi i przedmioty.
 - Ekipa wychodzi przez bramę i idzie po trasie na makiecie.

@@ -41,7 +41,8 @@ namespace UI
 
         private void Paint()
         {
-            bool here = worldCamera.Place == place;
+            // Ekipa jest w labiryncie, więc przy niej świeci się Labirynt.
+            bool here = worldCamera.Place == place || place == WorldPlace.Labyrinth && worldCamera.Place == WorldPlace.Crew;
             UiSkin.PaintOutlined(border, fill, here ? UiColors.Primary : UiColors.PanelBorder, here ? UiColors.SelectedFill : UiColors.Panel, skinScale);
         }
     }

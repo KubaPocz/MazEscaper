@@ -275,7 +275,7 @@ namespace Tests
             Expedition expedition = Depart(state, Plan(TestHelpers.AddItem(state, "lantern", "glass")));
             Assert.AreEqual(1, expedition.Foreseen.Count + expedition.Events.Count - 1);
             string foreseen = expedition.Foreseen[0].Id;
-            StringAssert.Contains(expedition.Foreseen[0].Name, string.Join("\n", UiExpeditionText.ActiveRows(state, expedition).ConvertAll(row => row.value)));
+            StringAssert.Contains(expedition.Foreseen[0].Name, string.Join("\n", UiExpeditionRoad.Rows(state, expedition).ConvertAll(row => row.value)));
             Assert.AreEqual(1, SaveMapper.ToState(SaveMapper.ToData(state), state.Content).Expeditions[0].Foreseen.Count);
 
             while (expedition.PendingEvent != null)
@@ -375,8 +375,10 @@ namespace Tests
         {
             GameState state = EveningState("trap");
             ExpeditionPlan with = Plan(TestHelpers.AddItem(state, "rope"));
-            StringAssert.Contains($"{UiColors.PositiveStatusHex}>Lina", TestHelpers.PlanText(state, with));
-            StringAssert.Contains("brak:", TestHelpers.PlanText(state, Plan()));
+            Assert.AreEqual("Lina", UiExpeditionPlanText.Hazards(state, with)[0].By);
+            HazardAnswer open = UiExpeditionPlanText.Hazards(state, Plan())[0];
+            Assert.IsNull(open.By);
+            StringAssert.Contains("Lina", open.Missing);
         }
     }
 }

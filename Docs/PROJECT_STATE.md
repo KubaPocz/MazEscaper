@@ -767,7 +767,18 @@ Po partiach testowych prototypu 1.0 przyjęty plan zmian: `Docs/PROTOTYPE_2.md` 
 - Tabliczki (`ZonePinView`) pokazują łup, a pod Shiftem też nazwę strefy i legendę. Obok stoją wskazówki z przyciskiem „Mapa 2D” (`LabyrinthSearchView`) i karta strefy (`ZoneCardView`) z przyciskiem planowania.
 - Wybór strefy i szukanego celu trzyma `LabyrinthSelection`, wspólny dla widoku 3D i okna mapy.
 - `SettlementWallsView` stawia mury osady z bramami tam, gdzie wypadły przejścia pierwszego kręgu, i przesuwa punkt wyjścia wyprawy do bramy.
-- Dziennik, Warsztat, wieża i raport wieczorny prowadzą do widoku 3D. Skład ekipy wybiera się nadal w oknie mapy 2D (do Etapu 8).
+- Dziennik, Warsztat, wieża i raport wieczorny prowadzą do widoku 3D. Skład ekipy układa się obok makiety (Etap 8).
+
+**Etap 8: wyprawy (2026-12-28).** Makieta zaakceptowana. Kod w `Assets/UI/Expedition` i `Assets/World/Expedition`. Stary panel wyprawy usunięty; okno mapy 2D służy do oglądania i wyboru strefy.
+
+- Plan powstaje w widoku labiryntu: osoby przeciąga się z listy osadników, przedmioty z tacy na osobę. Szkic trzyma `ExpeditionDraft` (zasady miejsc: `CrewDraft`), rysuje go `ExpeditionPlanView`. Kto niesie co, pamięta `CrewLoads`; anulowanie wyprawy przywraca szkic.
+- `ExpeditionStops` liczy ze stanu gry, w którym punkcie drogi stoi ekipa (0 brama, 1 cel, 2 z powrotem w osadzie). `ExpeditionCrewView` prowadzi tam postacie po korytarzach (`CrewRoute`, `CrewFormation`). Stan gry nigdy nie czeka na postacie, tylko okienko decyzji otwiera się po ich dojściu.
+- Kamera leci do ekipy i idzie za nią, dopóki gracz jej nie przejmie. Nowe miejsce kamery: `WorldPlace.Crew`.
+- `ExpeditionDecisionView` stoi obok ekipy; nad głowami są tabliczki osób, które przeciąga się na odpowiedź. Kto już zajął się zdarzeniem, jest przygaszony.
+- Z daleka ekipę pokazuje kafelek na trasie i kropki zdarzeń (`ExpeditionPinsView`), a jej stan panel `ExpeditionRoadView`.
+- Nocleg: ognisko i ciemna scena (`CampNight`), panel ze zmianą stresu z tej nocy. Powrót: kamera pod bramą, a nad nią tabliczka z łupem.
+- „Co się zmieniło” czeka z otwarciem, aż gracz wróci wzrokiem do osady.
+- Zmiana w regułach: ekipa, która zawróciła, nie spotyka już zdarzeń leżących dalej na drodze.
 
 ### Decyzje do podjęcia (po jednej, gdy do nich dojdziemy)
 

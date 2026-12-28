@@ -12,6 +12,8 @@ namespace UI
     public class LabyrinthSearchView : GameView
     {
         [SerializeField] private LabyrinthSelection selection;
+        [SerializeField] private ExpeditionDraft draft;
+        [SerializeField] private GameObject card;
         [SerializeField] private TabStripView goalTabs;
         [SerializeField] private HintsCardView hints;
         [SerializeField] private Button mapButton;
@@ -30,6 +32,7 @@ namespace UI
         private void OnEnable()
         {
             selection.Changed += Refresh;
+            draft.Changed += Refresh;
             if (state != null)
                 Refresh();
         }
@@ -37,6 +40,7 @@ namespace UI
         private void OnDisable()
         {
             selection.Changed -= Refresh;
+            draft.Changed -= Refresh;
         }
 
         public override void Render(GameState gameState)
@@ -47,6 +51,8 @@ namespace UI
 
         private void Refresh()
         {
+            // Panel planu i panel wyprawy w toku stoją w tym samym miejscu.
+            card.SetActive(!draft.IsOpen && ExpeditionRules.FindActive(state) == null);
             goalTabs.Select(selection.GoalTab);
             hints.Show(state, selection.Goal);
         }
