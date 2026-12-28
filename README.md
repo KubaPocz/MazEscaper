@@ -45,12 +45,7 @@ Each game has a different map, settlers, starting situation and events.
 
 ## Download
 
-There is no ready-made download yet. For now you can run the game through Unity:
-
-1. Install **Unity 6000.3.27f1** with Unity Hub.
-2. On this page choose **Code > Download ZIP** and unpack it.
-3. In Unity Hub, add the `MazEscaper` folder from inside the unpacked one and open it.
-4. Open `Assets/Scenes/Prototype.unity` and press **Play**.
+There is no ready-made download yet.
 
 ## Authors
 
