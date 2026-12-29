@@ -105,7 +105,7 @@ namespace World
         private void RefreshZone(Sector sector)
         {
             ZoneLook look = ZoneLooks.Of(state, sector, selection.Goal);
-            int? entry = EntryOf(sector);
+            int? entry = EntryOf(state, sector);
             string key = sector.IsKnown ? $"{look}:{PassagesOf(sector)}" : $"{look}:{entry}";
             if (zoneKeys[sector.Id] == key)
                 return;
@@ -119,13 +119,19 @@ namespace World
         }
 
         // Nieznana strefa, do której poszła ekipa: strefa, z której do niej weszła. Dach znika, żeby było widać ludzi.
-        private int? EntryOf(Sector sector)
+        private static int? EntryOf(GameState state, Sector sector)
         {
             Expedition active = ExpeditionRules.FindActive(state);
             if (sector.IsKnown || active == null || active.Target != sector.Id || !active.IsAwayOn(state.CurrentDay))
                 return null;
-            List<int> path = LabyrinthRules.KnownPath(shown, sector.Id);
+            List<int> path = LabyrinthRules.KnownPath(state.Labyrinth, sector.Id);
             return path[path.Count - 2];
+        }
+
+        /// <summary>Czy strefę zakrywa dach: nieznana i nie ma w niej ekipy.</summary>
+        public static bool IsRoofed(GameState state, Sector sector)
+        {
+            return !sector.IsKnown && !EntryOf(state, sector).HasValue;
         }
 
         // Mury zależą tylko od tego, co zmapowane, i od przejść.

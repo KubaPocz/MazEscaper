@@ -15,7 +15,7 @@ namespace World
 
         private bool? shown;
 
-        public void Apply(Mood mood, bool atOnce)
+        public virtual void Apply(Mood mood, bool atOnce)
         {
             bool fits = when.Exists(condition => condition.Fits(mood));
             if (shown == fits)

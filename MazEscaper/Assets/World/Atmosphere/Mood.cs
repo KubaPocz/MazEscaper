@@ -12,11 +12,14 @@ namespace World
 
         public DayTime Time { get; }
         public float Dread { get; }
+        /// <summary>Jak blisko podszedł cień labiryntu: 0 pierwszego dnia, 1 ostatniego.</summary>
+        public float Shadow { get; }
 
-        public Mood(DayTime time, float dread, IReadOnlyCollection<string> eventIds)
+        public Mood(DayTime time, float dread, IReadOnlyCollection<string> eventIds, float shadow = 0)
         {
             Time = time;
             Dread = dread;
+            Shadow = shadow;
             this.eventIds = eventIds;
         }
 

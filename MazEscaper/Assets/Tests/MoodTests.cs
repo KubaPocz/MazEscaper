@@ -133,6 +133,56 @@ namespace Tests
             Assert.AreEqual(Palette().Of(new Mood(DayTime.Day, 0, events), 1).SunColor, Palette().Of(new Mood(DayTime.Morning, 0, events), 1).SunColor);
         }
 
+        // ---------- cień labiryntu ----------
+
+        [TestCase(30, 0f)]
+        [TestCase(1, 1f)]
+        [TestCase(0, 1f)]
+        public void Shadow_GrowsFromFirstToLastDay(int daysLeft, float expected)
+        {
+            Assert.AreEqual(expected, MoodRules.ShadowOf(daysLeft, 30), 0.001f);
+            Assert.Greater(MoodRules.ShadowOf(14, 30), MoodRules.ShadowOf(15, 30));
+        }
+
+        [TestCase(DayTime.Morning)]
+        [TestCase(DayTime.Day)]
+        [TestCase(DayTime.Evening)]
+        public void Shadow_ComesCloserEveryDayAndInTheEvening(DayTime time)
+        {
+            Assert.Less(EdgeOf(time, 0.5f), EdgeOf(time, 0));
+            Assert.Less(EdgeOf(time, 1), EdgeOf(time, 0.5f));
+            Assert.LessOrEqual(EdgeOf(DayTime.Evening, 0.5f), EdgeOf(time, 0.5f));
+        }
+
+        [Test]
+        public void Shadow_GoneAfterEscape_EverywhereWhenTrapped()
+        {
+            Assert.AreEqual(ShadowRules.Nowhere, EdgeOf(DayTime.Escaped, 1));
+            Assert.AreEqual(ShadowRules.Everywhere, EdgeOf(DayTime.Trapped, 0));
+        }
+
+        private static float EdgeOf(DayTime time, float shadow)
+        {
+            return ShadowRules.EdgeOf(new Mood(time, 0, new string[0], shadow));
+        }
+
+        // Osada jest mroczna także w dzień, ale nad labiryntem kolory stref muszą być czytelne.
+        [Test]
+        public void Palette_DayOverLabyrinth_IsBrighterThanOverSettlement()
+        {
+            var day = new Mood(DayTime.Day, 0, new string[0]);
+            Assert.Greater(Palette().Of(day, 1).SunPower, Palette().Of(day, 0).SunPower);
+            Assert.Greater(Palette().Of(day, 1).Saturation, Palette().Of(day, 0).Saturation);
+        }
+
+        [Test]
+        public void Palette_DuskOverLabyrinth_IsAlreadyEvening()
+        {
+            LightLook evening = Palette().Of(new Mood(DayTime.Evening, 0, new string[0]), 1);
+            Assert.AreEqual(evening.SunColor, Palette().Dusk(1).SunColor);
+            Assert.AreNotEqual(evening.SunColor, Palette().Dusk(0).SunColor);
+        }
+
         [Test]
         public void Look_YawTurnsShorterWay()
         {

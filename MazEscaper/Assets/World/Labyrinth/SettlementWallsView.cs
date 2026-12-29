@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UI;
 
 namespace World
@@ -67,6 +68,10 @@ namespace World
                 shown = key;
                 Rebuild(gates);
             }
+            // W trakcie gry cień muru rysuje LivingShadow; zwykły wraca dopiero o świcie ucieczki.
+            ShadowCastingMode shadows = state.Outcome == GameOutcome.Escaped ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            foreach (MeshRenderer piece in walls.GetComponentsInChildren<MeshRenderer>(true))
+                piece.shadowCastingMode = shadows;
             PlaceExit(state, gates);
         }
 

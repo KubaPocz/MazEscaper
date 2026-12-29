@@ -12,9 +12,15 @@ namespace World
     {
         [SerializeField] private LightLook morning;
         [SerializeField] private LightLook day;
+        [Tooltip("Dzień nad całym labiryntem: jaśniejszy, żeby kolory stref były czytelne.")]
+        [SerializeField] private LightLook dayMap;
+        [Tooltip("Ostatnie światło: krótkie przejście między dniem a wieczorem.")]
+        [SerializeField] private LightLook dusk;
         [SerializeField] private LightLook evening;
         [Tooltip("Wieczór nad całym labiryntem: jaśniejszy, bo wtedy planuje się wyprawę.")]
         [SerializeField] private LightLook eveningMap;
+        [Tooltip("Świt po ucieczce: jedyne ciepłe i jasne światło w grze.")]
+        [SerializeField] private LightLook escaped;
         [Tooltip("Noc po przegranej.")]
         [SerializeField] private LightLook trapped;
         [SerializeField] private List<EventLayer> events = new List<EventLayer>();
@@ -36,16 +42,22 @@ namespace World
             return end.Over(look, mood.Time, mood.Dread);
         }
 
+        /// <summary>Zachód słońca; nad labiryntem od razu wieczór, bo tam planuje się wyprawę.</summary>
+        public LightLook Dusk(float distance)
+        {
+            return LightLook.Lerp(dusk, eveningMap, distance);
+        }
+
         private LightLook Of(DayTime time, float distance)
         {
             switch (time)
             {
                 // Nad labiryntem poranek ma światło dnia: pomarańczowy mają tam strefy zgodne ze wskazówkami.
-                case DayTime.Morning:
-                case DayTime.Escaped: return LightLook.Lerp(morning, day, distance);
+                case DayTime.Morning: return LightLook.Lerp(morning, dayMap, distance);
+                case DayTime.Escaped: return LightLook.Lerp(escaped, dayMap, distance);
                 case DayTime.Evening: return LightLook.Lerp(evening, eveningMap, distance);
                 case DayTime.Trapped: return trapped;
-                default: return day;
+                default: return LightLook.Lerp(day, dayMap, distance);
             }
         }
     }

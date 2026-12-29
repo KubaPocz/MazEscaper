@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LabyrinthFog
+  m_Shader: {fileID: 4800000, guid: 26e6092041b23f046a683ab3a26fcd32, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _OldZones:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Zones:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Darkness: 0.8
+    - _Fill: 0.45
+    - _Groove: 0.9
+    - _Height: 30
+    - _Scale: 0.017
+    - _Speed: 0.09
+    m_Colors:
+    - _Clue: {r: 0.62, g: 0.36999995, b: 0.13999993, a: 1}
+    - _Ink: {r: 0.06999995, g: 0.08999997, b: 0.12999994, a: 1}
+    - _Smoke: {r: 0.23999992, g: 0.28999993, b: 0.34999993, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

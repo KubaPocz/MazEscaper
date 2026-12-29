@@ -15,20 +15,36 @@ MonoBehaviour:
   morning:
     SunPitch: 20
     SunYaw: 205
-    SunPower: 3.1
-    SunColor: {r: 1, g: 0.76862746, b: 0.5411765, a: 1}
-    ShadowStrength: 0.7
-    Sky: {r: 0.6627451, g: 0.73333335, b: 0.8392157, a: 1}
-    Sides: {r: 0.7254902, g: 0.6745098, b: 0.6117647, a: 1}
-    Ground: {r: 0.41568628, g: 0.36862746, b: 0.29803923, a: 1}
-    Exposure: 0.3
-    Contrast: 4
-    Saturation: 4
-    Filter: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
-    Temperature: 6
-    Vignette: 0.16
-    Bloom: 0.45
+    SunPower: 1.7
+    SunColor: {r: 0.90980392, g: 0.82352941, b: 0.7372549, a: 1}
+    ShadowStrength: 0.75
+    Sky: {r: 0.48627451, g: 0.54509804, b: 0.59607843, a: 1}
+    Sides: {r: 0.42352941, g: 0.44705882, b: 0.45490196, a: 1}
+    Ground: {r: 0.25882353, g: 0.25882353, b: 0.24705882, a: 1}
+    Exposure: 0.1
+    Contrast: 12
+    Saturation: -32
+    Filter: {r: 0.9254902, g: 0.94117647, b: 0.94901961, a: 1}
+    Temperature: -6
+    Vignette: 0.3
+    Bloom: 0.5
   day:
+    SunPitch: 42
+    SunYaw: 175
+    SunPower: 1.25
+    SunColor: {r: 0.81176471, g: 0.85882353, b: 0.88627451, a: 1}
+    ShadowStrength: 0.7
+    Sky: {r: 0.43529412, g: 0.49803922, b: 0.54117647, a: 1}
+    Sides: {r: 0.36078431, g: 0.4, b: 0.42352941, a: 1}
+    Ground: {r: 0.21176471, g: 0.23137255, b: 0.23529412, a: 1}
+    Exposure: 0
+    Contrast: 18
+    Saturation: -46
+    Filter: {r: 0.88627451, g: 0.9254902, b: 0.94117647, a: 1}
+    Temperature: -12
+    Vignette: 0.36
+    Bloom: 0.5
+  dayMap:
     SunPitch: 48
     SunYaw: 175
     SunPower: 2.5
@@ -44,22 +60,38 @@ MonoBehaviour:
     Temperature: 0
     Vignette: 0.14
     Bloom: 0.3
+  dusk:
+    SunPitch: 17
+    SunYaw: 215
+    SunPower: 3.4
+    SunColor: {r: 1, g: 0.64313725, b: 0.40784314, a: 1}
+    ShadowStrength: 0.92
+    Sky: {r: 0.3372549, g: 0.37647059, b: 0.48627451, a: 1}
+    Sides: {r: 0.29803922, g: 0.29019608, b: 0.36078431, a: 1}
+    Ground: {r: 0.16078431, g: 0.15294118, b: 0.2, a: 1}
+    Exposure: 0.35
+    Contrast: 20
+    Saturation: -30
+    Filter: {r: 1, g: 0.95686275, b: 0.91764706, a: 1}
+    Temperature: 0
+    Vignette: 0.36
+    Bloom: 0.6
   evening:
-    SunPitch: 24
+    SunPitch: 32
     SunYaw: 150
     SunPower: 0.75
-    SunColor: {r: 0.56078434, g: 0.6627451, b: 0.9098039, a: 1}
-    ShadowStrength: 0.7
-    Sky: {r: 0.2509804, g: 0.33333334, b: 0.49411765, a: 1}
-    Sides: {r: 0.27450982, g: 0.3137255, b: 0.4392157, a: 1}
-    Ground: {r: 0.14901961, g: 0.15686275, b: 0.21960784, a: 1}
-    Exposure: 0.22
-    Contrast: 6
-    Saturation: -4
-    Filter: {r: 0.9098039, g: 0.92156863, b: 1, a: 1}
+    SunColor: {r: 0.5254902, g: 0.64313725, b: 0.8627451, a: 1}
+    ShadowStrength: 0.85
+    Sky: {r: 0.17254902, g: 0.23137255, b: 0.36078431, a: 1}
+    Sides: {r: 0.16470588, g: 0.2, b: 0.31372549, a: 1}
+    Ground: {r: 0.08627451, g: 0.10196078, b: 0.14901961, a: 1}
+    Exposure: 0.35
+    Contrast: 18
+    Saturation: -16
+    Filter: {r: 0.90196078, g: 0.92156863, b: 1, a: 1}
     Temperature: -6
-    Vignette: 0.32
-    Bloom: 0.9
+    Vignette: 0.4
+    Bloom: 1.0
   eveningMap:
     SunPitch: 38
     SunYaw: 150
@@ -76,6 +108,22 @@ MonoBehaviour:
     Temperature: -3
     Vignette: 0.24
     Bloom: 0.5
+  escaped:
+    SunPitch: 20
+    SunYaw: 205
+    SunPower: 3.1
+    SunColor: {r: 1, g: 0.76862746, b: 0.5411765, a: 1}
+    ShadowStrength: 0.7
+    Sky: {r: 0.6627451, g: 0.73333335, b: 0.8392157, a: 1}
+    Sides: {r: 0.7254902, g: 0.6745098, b: 0.6117647, a: 1}
+    Ground: {r: 0.41568628, g: 0.36862746, b: 0.29803923, a: 1}
+    Exposure: 0.3
+    Contrast: 4
+    Saturation: 4
+    Filter: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
+    Temperature: 6
+    Vignette: 0.16
+    Bloom: 0.45
   trapped:
     SunPitch: 24
     SunYaw: 150
@@ -137,15 +185,15 @@ MonoBehaviour:
     Look:
       SunPitch: 34
       SunYaw: 175
-      SunPower: 1.7
+      SunPower: 0.95
       SunColor: {r: 0.9098039, g: 0.68235296, b: 0.5647059, a: 1}
       ShadowStrength: 0.85
       Sky: {r: 0.4627451, g: 0.4862745, b: 0.59607846, a: 1}
       Sides: {r: 0.4392157, g: 0.3764706, b: 0.42352942, a: 1}
       Ground: {r: 0.2509804, g: 0.21960784, b: 0.22745098, a: 1}
-      Exposure: 0.15
+      Exposure: 0
       Contrast: 12
-      Saturation: -24
+      Saturation: -40
       Filter: {r: 0.95686275, g: 0.9254902, b: 0.9254902, a: 1}
       Temperature: -4
       Vignette: 0.38

@@ -26,11 +26,14 @@ namespace World
         [SerializeField] private MoodGround ground;
         [SerializeField] private MainMenuView menu;
         [SerializeField] private float sharpness = 2.2f;
+        [Tooltip("Ile sekund trwa ostatnie światło po zakończeniu dnia.")]
+        [SerializeField] private float duskSeconds = 4;
 
         private MoodEffect[] effects;
         private GameState shown;
         private Mood mood;
         private LightLook look;
+        private float duskLeft;
         private ColorAdjustments colors;
         private WhiteBalance balance;
         private Vignette vignette;
@@ -68,7 +71,12 @@ namespace World
         {
             bool atOnce = shown != state;
             shown = state;
-            mood = menu.IsOpen ? MoodRules.InMenu() : MoodRules.Of(state);
+            Mood next = menu.IsOpen ? MoodRules.InMenu() : MoodRules.Of(state);
+            if (next.Time != DayTime.Evening || atOnce || menu.IsOpen)
+                duskLeft = 0;
+            else if (mood.Time != DayTime.Evening)
+                duskLeft = duskSeconds;
+            mood = next;
             ground.Apply(mood);
             foreach (MoodEffect effect in effects)
                 effect.Apply(mood, atOnce);
@@ -80,7 +88,9 @@ namespace World
         {
             if (shown == null)
                 return;
-            Use(LightLook.Lerp(look, palette.Of(mood, worldCamera.Distance), 1 - Mathf.Exp(-sharpness * Time.unscaledDeltaTime)));
+            duskLeft -= Time.unscaledDeltaTime;
+            LightLook target = duskLeft > 0 ? palette.Dusk(worldCamera.Distance) : palette.Of(mood, worldCamera.Distance);
+            Use(LightLook.Lerp(look, target, 1 - Mathf.Exp(-sharpness * Time.unscaledDeltaTime)));
         }
 
         private void Use(LightLook newLook)

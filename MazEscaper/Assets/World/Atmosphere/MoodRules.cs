@@ -24,7 +24,8 @@ namespace World
                 if (settlementEvent.IsActiveOn(state.CurrentDay))
                     events.Add(settlementEvent.Definition.Id);
             }
-            return new Mood(TimeOf(state), DreadOf(state.ClosingDaysLeft), events);
+            return new Mood(TimeOf(state), DreadOf(state.ClosingDaysLeft), events,
+                ShadowOf(state.ClosingDaysLeft, SituationRules.ClosingDays(state)));
         }
 
         /// <summary>Pod menu głównym zawsze jest spokojna noc, bez wydarzeń i bez śladów końca.</summary>
@@ -39,6 +40,12 @@ namespace World
             if (state.Phase == Phase.Evening)
                 return DayTime.Evening;
             return state.Assignments.Entries.Count == 0 ? DayTime.Morning : DayTime.Day;
+        }
+
+        /// <summary>0 pierwszego dnia, 1 w ostatnim; rośnie codziennie o tyle samo.</summary>
+        public static float ShadowOf(int daysLeft, int allDays)
+        {
+            return allDays <= 1 ? 1 : Mathf.Clamp01((allDays - daysLeft) / (float)(allDays - 1));
         }
 
         /// <summary>0 na długo przed końcem, 1 w ostatnim dniu.</summary>
