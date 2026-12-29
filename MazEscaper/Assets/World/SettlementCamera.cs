@@ -23,6 +23,11 @@ namespace World
         private const float DistancePerSize = 2.5f;
         private const float FarPerDistance = 4;
         private const float ShadowPerDistance = 2.1f;
+        // Zbliżenie na stół ma perspektywę. Tak wąski kąt na początku wygląda jak rzut ortograficzny, więc przejścia nie widać.
+        private const float FlatFieldOfView = 4;
+        private const float NearPerDistance = 0.03f;
+        private const float CloseUpFar = 300;
+        private const float CloseUpShadows = 40;
 
         [SerializeField] private CameraLimits limits = new CameraLimits { MapHalfSide = 62, MinSize = 9, MaxSize = 38, ZoomStep = 0.88f };
         [SerializeField] private CameraOverview overview = new CameraOverview { Pitch = 58, Yaw = 90, Size = 405, MapRadius = 405, ZoomStep = 0.78f };
@@ -46,6 +51,8 @@ namespace World
         [SerializeField] private float revealSeconds = 0.35f;
         // Ile trwa przejście z gotowego ujęcia do gry i odwrotnie.
         [SerializeField] private float holdSeconds = 1.6f;
+        [Tooltip("Ile trwa zjazd na stół warsztatu i powrót.")]
+        [SerializeField] private float closeUpSeconds = 0.45f;
         [SerializeField] private InputActionReference move;
         [SerializeField] private InputActionReference drag;
         [SerializeField] private InputActionReference dragDelta;
@@ -71,6 +78,10 @@ namespace World
         private bool holding;
         // 1, gdy widać gotowe ujęcie; pośrednie wartości w czasie przejścia.
         private float held;
+        private CloseUp closeUp;
+        private bool isClose;
+        private float closeness;
+        private float nearPlane;
 
         public override WorldPlace Place => place;
 
@@ -89,9 +100,13 @@ namespace World
         /// <summary>Wysokość labiryntu od 0 (schowany) do 1.</summary>
         public float LabyrinthHeight => Mathf.Max(LabyrinthReveal.At(framing.Distance), nearCrew * crewWallHeight);
 
+        /// <summary>0: zwykły widok, 1: kamera stoi nad stołem.</summary>
+        public float Closeness => closeness;
+
         private void Awake()
         {
             camera = GetComponent<Camera>();
+            nearPlane = camera.nearClipPlane;
             framing = new CameraFraming(limits, pitch, yaw, startFocus, startSize, overview);
             settlementFocus = startFocus;
         }
@@ -137,6 +152,19 @@ namespace World
             holding = false;
         }
 
+        /// <summary>Zjazd na stół; gracz nie rusza wtedy kamerą.</summary>
+        public void ComeClose(CloseUp target)
+        {
+            closeUp = target;
+            isClose = true;
+        }
+
+        /// <summary>Powrót ze stołu do widoku, z którego kamera zjechała.</summary>
+        public void StepBack()
+        {
+            isClose = false;
+        }
+
         public void SetCrew(Vector3 position)
         {
             crew = new Vector2(position.x, position.z);
@@ -158,7 +186,8 @@ namespace World
             held = Mathf.MoveTowards(held, holding ? 1 : 0, Time.unscaledDeltaTime / holdSeconds);
             shot = CameraShot.Lerp(shot, shotTarget, FlightPart());
             // W pauzie stoi także to, co nie zależy od czasu świata.
-            bool still = holding || GamePause.Active;
+            closeness = Mathf.MoveTowards(closeness, isClose ? 1 : 0, Time.unscaledDeltaTime / closeUpSeconds);
+            bool still = holding || GamePause.Active || closeness > 0;
             bool overUi = still || IsOverUi();
             Vector2 pan = still ? Vector2.zero : move.action.ReadValue<Vector2>() * (keySpeed * Screen.height * Time.unscaledDeltaTime);
 
@@ -270,7 +299,28 @@ namespace World
             transform.position = new Vector3(view.Focus.x, 0, view.Focus.y) - transform.forward * distance;
             camera.orthographicSize = view.Size;
             camera.farClipPlane = distance * FarPerDistance;
-            UseShadows(distance * ShadowPerDistance);
+            camera.nearClipPlane = nearPlane;
+            camera.orthographic = closeness <= 0;
+            if (closeness > 0)
+                ApplyCloseUp(view, Mathf.SmoothStep(0, 1, closeness));
+            else
+                UseShadows(distance * ShadowPerDistance);
+        }
+
+        private void ApplyCloseUp(CameraShot view, float part)
+        {
+            float size = view.Size * Mathf.Pow(closeUp.HalfHeight / view.Size, part);
+            // Punkt patrzenia zbliża się tak samo jak kadr maleje, więc stół przez cały zjazd jest na ekranie.
+            Vector3 focus = Vector3.Lerp(new Vector3(view.Focus.x, 0, view.Focus.y), closeUp.Focus, (view.Size - size) / (view.Size - closeUp.HalfHeight));
+            float angle = Mathf.Lerp(FlatFieldOfView, closeUp.FieldOfView, part);
+            float distance = size / Mathf.Tan(angle / 2 * Mathf.Deg2Rad);
+            Vector3 turn = transform.eulerAngles;
+            transform.rotation = Quaternion.Euler(Mathf.LerpAngle(turn.x, closeUp.Pitch, part), Mathf.LerpAngle(turn.y, closeUp.Yaw, part), 0);
+            transform.position = focus - transform.forward * distance;
+            camera.fieldOfView = angle;
+            camera.nearClipPlane = distance * NearPerDistance;
+            camera.farClipPlane = Mathf.Max(CloseUpFar, distance * FarPerDistance);
+            UseShadows(Mathf.Max(CloseUpShadows, distance * ShadowPerDistance));
         }
     }
 }

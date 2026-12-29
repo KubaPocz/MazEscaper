@@ -25,6 +25,8 @@ namespace UI
         [SerializeField] private ExpeditionPinsView expeditionPinsView;
         [SerializeField] private ExpeditionDecisionView expeditionDecisionView;
         [SerializeField] private WorkshopView workshopView;
+        [Tooltip("Próba: Warsztat jako stół, otwierany kliknięciem budynku. Puste: budynek otwiera zwykłe okno.")]
+        [SerializeField] private WorkshopTableView workshopTableView;
         [SerializeField] private LabyrinthMapWindow labyrinthMapWindow;
         [SerializeField] private WindowGroup windowGroup;
         [SerializeField] private WorldCamera worldCamera;
@@ -78,6 +80,11 @@ namespace UI
             settlerListView.RationToggled += OnRationToggled;
             workshopView.OrderRequested += OnWorkshopOrderRequested;
             workshopView.SectorRequested += OnSectorRequested;
+            if (workshopTableView != null)
+            {
+                workshopTableView.OrderRequested += OnWorkshopOrderRequested;
+                workshopTableView.OtherWorkRequested += workshopView.Open;
+            }
             portionBarView.PortionChosen += OnPortionChosen;
             settlementUpgradesView.BuildRequested += OnBuildRequested;
             settlementUpgradesView.CancelRequested += OnBuildCancelRequested;
@@ -205,6 +212,11 @@ namespace UI
             settlerListView.RationToggled -= OnRationToggled;
             workshopView.OrderRequested -= OnWorkshopOrderRequested;
             workshopView.SectorRequested -= OnSectorRequested;
+            if (workshopTableView != null)
+            {
+                workshopTableView.OrderRequested -= OnWorkshopOrderRequested;
+                workshopTableView.OtherWorkRequested -= workshopView.Open;
+            }
             portionBarView.PortionChosen -= OnPortionChosen;
             settlementUpgradesView.BuildRequested -= OnBuildRequested;
             settlementUpgradesView.CancelRequested -= OnBuildCancelRequested;
@@ -274,7 +286,10 @@ namespace UI
                     buildingWindow.Toggle(place.Badge.PlaceId, (RectTransform)place.transform);
                     break;
                 case PlaceAction.Workshop:
-                    workshopView.Open();
+                    if (workshopTableView != null)
+                        workshopTableView.Open();
+                    else
+                        workshopView.Open();
                     break;
                 case PlaceAction.Upgrades:
                     settlementUpgradesView.Open();
